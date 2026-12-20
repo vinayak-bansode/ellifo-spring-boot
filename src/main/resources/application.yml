@@ -1,0 +1,53 @@
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+
+# Avoid logging rejected request values (including login password input).
+logging:
+  level:
+    org.springframework.web.servlet.mvc.support.DefaultHandlerExceptionResolver: ERROR
+
+spring:
+  application:
+    name: ellifo-spring-boot
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/ellifo}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${DB_DDL_AUTO:validate}
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  thymeleaf:
+    cache: true
+    encoding: UTF-8
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: ${JWT_ISSUER:ellifo-backend}
+    audience: ${JWT_AUDIENCE:ellifo-api}
+    expiry-seconds: ${JWT_EXPIRY_SECONDS:900}
+  bootstrap:
+    email: ${BOOTSTRAP_EMAIL:}
+    password: ${BOOTSTRAP_PASSWORD:}

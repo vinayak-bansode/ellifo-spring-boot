@@ -1,0 +1,45 @@
+package com.ellifo.backend.service;
+
+import com.ellifo.backend.dto.LoginResponse;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.*;
+import org.springframework.stereotype.Service;
+
+import java.time.Instant;
+import java.util.List;
+
+@Service
+public class JwtService {
+    private final JwtEncoder encoder;
+    private final String issuer;
+    private final String audience;
+    private final long expirySeconds;
+
+    public JwtService(JwtEncoder encoder,
+                      @Value("${app.jwt.issuer}") String issuer,
+                      @Value("${app.jwt.audience}") String audience,
+                      @Value("${app.jwt.expiry-seconds}") long expirySeconds) {
+        if (expirySeconds <= 0 || expirySeconds > 86400) {
+            throw new IllegalArgumentException("JWT_EXPIRY_SECONDS must be between 1 and 86400");
+        }
+        this.encoder = encoder;
+        this.issuer = issuer;
+        this.audience = audience;
+        this.expirySeconds = expirySeconds;
+    }
+
+    public LoginResponse issue(Integer userId) {
+        Instant now = Instant.now();
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer(issuer)
+                .audience(List.of(audience))
+                .subject(userId.toString())
+                .issuedAt(now)
+                .expiresAt(now.plusSeconds(expirySeconds))
+                .build();
+        String token = encoder.encode(JwtEncoderParameters.from(
+                JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
+        return new LoginResponse(token, "Bearer", expirySeconds);
+    }
+}
