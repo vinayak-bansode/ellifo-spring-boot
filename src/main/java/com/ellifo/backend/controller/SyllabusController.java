@@ -3,7 +3,7 @@ import com.ellifo.backend.dto.ApiResponseDto;import com.ellifo.backend.security.
 @RestController @RequestMapping("/syllabi") @RequiredArgsConstructor
 public class SyllabusController{
  private final SyllabusManagementService service;
- @GetMapping("/viewer/mappings") public ApiResponseDto<?> viewerMappings(){return service.mappings(Map.of());}
+ @GetMapping("/viewer/mappings") public ApiResponseDto<?> viewerMappings(){return service.viewerMappings();}
  @GetMapping("/youtube/lookup") @RequiresAnyPermission({"ADD_SYLLABUS","EDIT_SYLLABUS"}) public ApiResponseDto<?> youtube(@RequestParam Map<String,String>q){return service.youtube(q);}
  @GetMapping("/mappings") @RequiresAnyPermission({"MANAGE_SYLLABUS_MAPPING","VIEW_SYLLABUS"}) public ApiResponseDto<?> mappings(@RequestParam Map<String,String>q){return service.mappings(q);}
  @PostMapping("/mappings") @RequiresAnyPermission({"MANAGE_SYLLABUS_MAPPING"}) public ApiResponseDto<?> createMappings(@RequestBody Map<String,Object>b){return service.createMapping(b);}
@@ -22,7 +22,7 @@ public class SyllabusController{
  @PutMapping("/{id}") @RequiresAnyPermission({"EDIT_SYLLABUS"}) public ApiResponseDto<?> update(@PathVariable Integer id,@RequestBody Map<String,Object>b){return service.update(id,b);}
  @PostMapping("/{id}/archive") @RequiresAnyPermission({"DELETE_SYLLABUS","EDIT_SYLLABUS"}) public ApiResponseDto<?> archive(@PathVariable Integer id){return service.archive(id,true);}
  @PostMapping("/{id}/restore") @RequiresAnyPermission({"DELETE_SYLLABUS","EDIT_SYLLABUS"}) public ApiResponseDto<?> restore(@PathVariable Integer id){return service.archive(id,false);}
- @GetMapping("/{id}/tree") @RequiresAnyPermission({"VIEW_SYLLABUS","ADD_SYLLABUS","EDIT_SYLLABUS","DELETE_SYLLABUS"}) public ApiResponseDto<?> tree(@PathVariable Integer id){return service.tree(id);}
+ @GetMapping("/{id}/tree") public ApiResponseDto<?> tree(@PathVariable Integer id,@RequestParam Map<String,String>q){return service.tree(id,q);}
  @GetMapping("/{id}/usage") @RequiresAnyPermission({"VIEW_SYLLABUS","ADD_SYLLABUS","EDIT_SYLLABUS","DELETE_SYLLABUS"}) public ApiResponseDto<?> usage(@PathVariable Integer id){return service.usage(id);}
  @GetMapping("/{id}/dependencies") @RequiresAnyPermission({"VIEW_SYLLABUS","ADD_SYLLABUS","EDIT_SYLLABUS","DELETE_SYLLABUS"}) public ApiResponseDto<?> dependencies(@PathVariable Integer id,@RequestParam Map<String,String>q){return service.dependencies(id,q);}
  @GetMapping("/{id}/records/{kind}/{recordId}") @RequiresAnyPermission({"VIEW_SYLLABUS","ADD_SYLLABUS","EDIT_SYLLABUS","DELETE_SYLLABUS"}) public ApiResponseDto<?> record(@PathVariable Integer id,@PathVariable String kind,@PathVariable Integer recordId){return service.record(id,kind,recordId);}
@@ -32,8 +32,8 @@ public class SyllabusController{
  @PostMapping("/{id}/items/reorder") @RequiresAnyPermission({"EDIT_SYLLABUS"}) public ApiResponseDto<?> reorderItems(@PathVariable Integer id,@RequestBody Map<String,Object>b){return service.reorderItems(id,b);}
  @PostMapping("/{id}/items/{itemId}/move") @RequiresAnyPermission({"EDIT_SYLLABUS"}) public ApiResponseDto<?> moveItem(@PathVariable Integer id,@PathVariable Integer itemId,@RequestBody Map<String,Object>b){return service.moveItem(id,itemId,b);}
  @PostMapping("/{id}/items/{itemId}/lock") public ApiResponseDto<?> lock(@PathVariable Integer id,@PathVariable Integer itemId,@RequestBody Map<String,Object>b){return service.setLock(id,itemId,b);}
- @GetMapping("/{id}/items/{itemId}/blocks") @RequiresAnyPermission({"VIEW_SYLLABUS","ADD_SYLLABUS","EDIT_SYLLABUS","DELETE_SYLLABUS"}) public ApiResponseDto<?> blocks(@PathVariable Integer id,@PathVariable Integer itemId){return service.blocks(id,itemId);}
- @GetMapping("/{id}/blocks/{blockId}/file") public ResponseEntity<Resource> blockFile(@PathVariable Integer id,@PathVariable Integer blockId){return service.file(id,blockId);}
+ @GetMapping("/{id}/items/{itemId}/blocks") public ApiResponseDto<?> blocks(@PathVariable Integer id,@PathVariable Integer itemId,@RequestParam Map<String,String>q){return service.blocks(id,itemId,q);}
+ @GetMapping("/{id}/blocks/{blockId}/file") public ResponseEntity<Resource> blockFile(@PathVariable Integer id,@PathVariable Integer blockId,@RequestParam Map<String,String>q){return service.file(id,blockId,q);}
  @PostMapping("/{id}/blocks") @RequiresAnyPermission({"ADD_SYLLABUS","EDIT_SYLLABUS"}) public ApiResponseDto<?> addBlock(@PathVariable Integer id,@RequestBody Map<String,Object>b){return service.addBlock(id,b);}
  @PostMapping("/{id}/blocks/attachment") @RequiresAnyPermission({"ADD_SYLLABUS","EDIT_SYLLABUS"}) public ApiResponseDto<?> uploadBlock(@PathVariable Integer id,@RequestPart("file")MultipartFile file,@RequestParam Map<String,String>q){return service.uploadBlock(id,file,q);}
  @PostMapping("/{id}/import") @RequiresAnyPermission({"ADD_SYLLABUS","EDIT_SYLLABUS"}) public ApiResponseDto<?> importOutline(@PathVariable Integer id,@RequestPart("file")MultipartFile file){return service.importOutline(id,file);}

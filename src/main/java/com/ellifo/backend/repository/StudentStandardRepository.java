@@ -15,6 +15,7 @@ public interface StudentStandardRepository extends JpaRepository<StudentStandard
 
         List<StudentStandard> findAllByOrganization_IdAndAcademicYear_Id(Integer organizationId, Integer academicYearId);
         List<StudentStandard> findAllByOrganization_IdAndAcademicYear_IdAndStandard_Id(Integer organizationId, Integer academicYearId, Integer standardId);
+        long countByOrganization_IdAndAcademicYear_IdAndStandard_Id(Integer organizationId, Integer academicYearId, Integer standardId);
         java.util.Optional<StudentStandard> findByIdAndOrganization_Id(Integer id, Integer organizationId);
         long countByOrganization_IdAndStandard_Id(Integer organizationId, Integer standardId);
 
