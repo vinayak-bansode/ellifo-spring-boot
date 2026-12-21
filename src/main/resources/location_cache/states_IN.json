@@ -1,0 +1,362 @@
+[
+  {
+    "id": "4023",
+    "name": "Andaman and Nicobar Islands",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "AN",
+    "latitude": "12.6112387",
+    "longitude": "92.8316541",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4017",
+    "name": "Andhra Pradesh",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "AP",
+    "latitude": "15.9240905",
+    "longitude": "80.1863809",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4024",
+    "name": "Arunachal Pradesh",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "AR",
+    "latitude": "28.0937702",
+    "longitude": "94.5921326",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4027",
+    "name": "Assam",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "AS",
+    "latitude": "26.4073841",
+    "longitude": "93.2551303",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4037",
+    "name": "Bihar",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "BR",
+    "latitude": "25.6440845",
+    "longitude": "85.906508",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4031",
+    "name": "Chandigarh",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "CH",
+    "latitude": "30.7333148",
+    "longitude": "76.7794179",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4040",
+    "name": "Chhattisgarh",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "CT",
+    "latitude": "21.6637359",
+    "longitude": "81.8406351",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4033",
+    "name": "Dadra and Nagar Haveli and Daman and Diu",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "DH",
+    "latitude": "20.7181749",
+    "longitude": "70.9323834",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4021",
+    "name": "Delhi",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "DL",
+    "latitude": "28.6328027",
+    "longitude": "77.2197713",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4009",
+    "name": "Goa",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "GA",
+    "latitude": "15.3004543",
+    "longitude": "74.0855134",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4030",
+    "name": "Gujarat",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "GJ",
+    "latitude": "22.3850051",
+    "longitude": "71.745261",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4007",
+    "name": "Haryana",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "HR",
+    "latitude": "29",
+    "longitude": "76",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4020",
+    "name": "Himachal Pradesh",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "HP",
+    "latitude": "31.9292352",
+    "longitude": "77.1828462",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4029",
+    "name": "Jammu and Kashmir",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "JK",
+    "latitude": "33.6649297",
+    "longitude": "75.1629584",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4025",
+    "name": "Jharkhand",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "JH",
+    "latitude": "23.4559809",
+    "longitude": "85.2557301",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4026",
+    "name": "Karnataka",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "KA",
+    "latitude": "14.5203896",
+    "longitude": "75.7223521",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4028",
+    "name": "Kerala",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "KL",
+    "latitude": "10.3528744",
+    "longitude": "76.5120396",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4852",
+    "name": "Ladakh",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "LA",
+    "latitude": "33.9456407",
+    "longitude": "77.6568576",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4019",
+    "name": "Lakshadweep",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "LD",
+    "latitude": "10.3337313",
+    "longitude": "72.9205386",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4039",
+    "name": "Madhya Pradesh",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "MP",
+    "latitude": "23.8143419",
+    "longitude": "77.5340719",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4008",
+    "name": "Maharashtra",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "MH",
+    "latitude": "18.9068356",
+    "longitude": "75.6741579",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4010",
+    "name": "Manipur",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "MN",
+    "latitude": "24.7208818",
+    "longitude": "93.9229386",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4006",
+    "name": "Meghalaya",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "ML",
+    "latitude": "25.5379432",
+    "longitude": "91.2999102",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4036",
+    "name": "Mizoram",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "MZ",
+    "latitude": "23.2146169",
+    "longitude": "92.8687612",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4018",
+    "name": "Nagaland",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "NL",
+    "latitude": "26.1630556",
+    "longitude": "94.5884911",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4013",
+    "name": "Odisha",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "OR",
+    "latitude": "20.5431241",
+    "longitude": "84.6897321",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4011",
+    "name": "Puducherry",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "PY",
+    "latitude": "11.9340568",
+    "longitude": "79.8306447",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4015",
+    "name": "Punjab",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "PB",
+    "latitude": "30.9293211",
+    "longitude": "75.5004841",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4014",
+    "name": "Rajasthan",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "RJ",
+    "latitude": "26.8105777",
+    "longitude": "73.7684549",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4034",
+    "name": "Sikkim",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "SK",
+    "latitude": "27.601029",
+    "longitude": "88.4541364",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4035",
+    "name": "Tamil Nadu",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "TN",
+    "latitude": "10.9094334",
+    "longitude": "78.3665347",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4012",
+    "name": "Telangana",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "TG",
+    "latitude": "17.8495919",
+    "longitude": "79.1151663",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4038",
+    "name": "Tripura",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "TR",
+    "latitude": "23.7750823",
+    "longitude": "91.7025091",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4016",
+    "name": "Uttarakhand",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "UK",
+    "latitude": "30.0417376",
+    "longitude": "79.089691",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4022",
+    "name": "Uttar Pradesh",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "UP",
+    "latitude": "27.1303344",
+    "longitude": "80.859666",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "4853",
+    "name": "West Bengal",
+    "country_id": "101",
+    "country_code": "IN",
+    "iso2": "WB",
+    "latitude": "22.9964948",
+    "longitude": "87.6855882",
+    "timezone": "Asia/Kolkata"
+  }
+]

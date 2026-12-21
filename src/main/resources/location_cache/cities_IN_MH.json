@@ -1,0 +1,2762 @@
+[
+  {
+    "id": "57589",
+    "name": "Achalpur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147667",
+    "name": "Adawad",
+    "kind": "settlement"
+  },
+  {
+    "id": "147668",
+    "name": "Agar Panchaitan",
+    "kind": "settlement"
+  },
+  {
+    "id": "147669",
+    "name": "Aheri",
+    "kind": "settlement"
+  },
+  {
+    "id": "147670",
+    "name": "Ahilyanagar",
+    "kind": "settlement"
+  },
+  {
+    "id": "57604",
+    "name": "Ahmadpur",
+    "kind": "settlement"
+  },
+  {
+    "id": "57609",
+    "name": "Airoli",
+    "kind": "section"
+  },
+  {
+    "id": "57617",
+    "name": "Ajara",
+    "kind": "settlement"
+  },
+  {
+    "id": "57618",
+    "name": "Akalkot",
+    "kind": "settlement"
+  },
+  {
+    "id": "147672",
+    "name": "Akluj",
+    "kind": "settlement"
+  },
+  {
+    "id": "57627",
+    "name": "Akola",
+    "kind": "settlement"
+  },
+  {
+    "id": "147673",
+    "name": "Akolner",
+    "kind": "settlement"
+  },
+  {
+    "id": "57628",
+    "name": "Akot",
+    "kind": "settlement"
+  },
+  {
+    "id": "147674",
+    "name": "Akrani",
+    "kind": "settlement"
+  },
+  {
+    "id": "57633",
+    "name": "Alandi",
+    "kind": "settlement"
+  },
+  {
+    "id": "147675",
+    "name": "Ale",
+    "kind": "settlement"
+  },
+  {
+    "id": "57652",
+    "name": "Alibag",
+    "kind": "settlement"
+  },
+  {
+    "id": "147676",
+    "name": "Alkuti",
+    "kind": "settlement"
+  },
+  {
+    "id": "57642",
+    "name": "Allapalli",
+    "kind": "settlement"
+  },
+  {
+    "id": "57657",
+    "name": "Amalner",
+    "kind": "settlement"
+  },
+  {
+    "id": "57665",
+    "name": "Ambad",
+    "kind": "settlement"
+  },
+  {
+    "id": "57674",
+    "name": "Ambajogai",
+    "kind": "settlement"
+  },
+  {
+    "id": "57660",
+    "name": "Ambarnath",
+    "kind": "settlement"
+  },
+  {
+    "id": "147678",
+    "name": "Ambegaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147679",
+    "name": "Amgaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "57689",
+    "name": "Amravati",
+    "kind": "settlement"
+  },
+  {
+    "id": "147680",
+    "name": "Andheri",
+    "kind": "section"
+  },
+  {
+    "id": "147681",
+    "name": "Andura",
+    "kind": "settlement"
+  },
+  {
+    "id": "57707",
+    "name": "Anjangaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147682",
+    "name": "Anjarle",
+    "kind": "settlement"
+  },
+  {
+    "id": "57716",
+    "name": "Anshing",
+    "kind": "settlement"
+  },
+  {
+    "id": "147683",
+    "name": "Arag",
+    "kind": "settlement"
+  },
+  {
+    "id": "134461",
+    "name": "Arangaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147684",
+    "name": "Ardhapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147685",
+    "name": "Argaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "57741",
+    "name": "Artist Village",
+    "kind": "section"
+  },
+  {
+    "id": "134463",
+    "name": "Arvi",
+    "kind": "settlement"
+  },
+  {
+    "id": "57751",
+    "name": "Ashta",
+    "kind": "settlement"
+  },
+  {
+    "id": "57753",
+    "name": "Ashti",
+    "kind": "settlement"
+  },
+  {
+    "id": "147686",
+    "name": "Asoda",
+    "kind": "settlement"
+  },
+  {
+    "id": "147687",
+    "name": "Assaye",
+    "kind": "settlement"
+  },
+  {
+    "id": "147688",
+    "name": "Astagaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147689",
+    "name": "Aundh Satara",
+    "kind": "settlement"
+  },
+  {
+    "id": "57765",
+    "name": "Aurangabad",
+    "kind": "settlement"
+  },
+  {
+    "id": "57770",
+    "name": "Ausa",
+    "kind": "settlement"
+  },
+  {
+    "id": "57792",
+    "name": "Badlapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147690",
+    "name": "Badnapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147691",
+    "name": "Badnera",
+    "kind": "settlement"
+  },
+  {
+    "id": "58121",
+    "name": "Balapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "57829",
+    "name": "Ballalpur",
+    "kind": "section"
+  },
+  {
+    "id": "147694",
+    "name": "Ballard Estate",
+    "kind": "section"
+  },
+  {
+    "id": "147695",
+    "name": "Ballarpur",
+    "kind": "section"
+  },
+  {
+    "id": "147696",
+    "name": "Banda Maharashtra",
+    "kind": "settlement"
+  },
+  {
+    "id": "147697",
+    "name": "Bandra",
+    "kind": "section"
+  },
+  {
+    "id": "147698",
+    "name": "Baner",
+    "kind": "settlement"
+  },
+  {
+    "id": "147699",
+    "name": "Bankot",
+    "kind": "settlement"
+  },
+  {
+    "id": "58146",
+    "name": "Baramati",
+    "kind": "settlement"
+  },
+  {
+    "id": "58144",
+    "name": "Barshi",
+    "kind": "settlement"
+  },
+  {
+    "id": "57897",
+    "name": "Basmat",
+    "kind": "settlement"
+  },
+  {
+    "id": "147701",
+    "name": "Bavdhan",
+    "kind": "settlement"
+  },
+  {
+    "id": "147702",
+    "name": "Bawanbir",
+    "kind": "settlement"
+  },
+  {
+    "id": "57912",
+    "name": "Beed",
+    "kind": "settlement"
+  },
+  {
+    "id": "147703",
+    "name": "Bhadgaon Maharashtra",
+    "kind": "settlement"
+  },
+  {
+    "id": "57961",
+    "name": "Bhandara",
+    "kind": "settlement"
+  },
+  {
+    "id": "147704",
+    "name": "Bhandardara",
+    "kind": "settlement"
+  },
+  {
+    "id": "147705",
+    "name": "Bhandup",
+    "kind": "section"
+  },
+  {
+    "id": "57978",
+    "name": "Bhayandar",
+    "kind": "settlement"
+  },
+  {
+    "id": "57979",
+    "name": "Bhigvan",
+    "kind": "settlement"
+  },
+  {
+    "id": "57987",
+    "name": "Bhiwandi",
+    "kind": "settlement"
+  },
+  {
+    "id": "147706",
+    "name": "Bhiwapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147707",
+    "name": "Bhokar",
+    "kind": "settlement"
+  },
+  {
+    "id": "147708",
+    "name": "Bhokardan",
+    "kind": "settlement"
+  },
+  {
+    "id": "58024",
+    "name": "Bhoom",
+    "kind": "settlement"
+  },
+  {
+    "id": "57997",
+    "name": "Bhor",
+    "kind": "settlement"
+  },
+  {
+    "id": "58001",
+    "name": "Bhudgaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147710",
+    "name": "Bhugaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "58005",
+    "name": "Bhusawal",
+    "kind": "settlement"
+  },
+  {
+    "id": "147713",
+    "name": "Bilashi",
+    "kind": "settlement"
+  },
+  {
+    "id": "58047",
+    "name": "Biloli",
+    "kind": "settlement"
+  },
+  {
+    "id": "58074",
+    "name": "Boisar",
+    "kind": "settlement"
+  },
+  {
+    "id": "147714",
+    "name": "Borgaon Manju",
+    "kind": "settlement"
+  },
+  {
+    "id": "147715",
+    "name": "Borivali",
+    "kind": "section"
+  },
+  {
+    "id": "147716",
+    "name": "Bramhapuri",
+    "kind": "settlement"
+  },
+  {
+    "id": "147717",
+    "name": "Breach Candy",
+    "kind": "section"
+  },
+  {
+    "id": "58094",
+    "name": "Buldana",
+    "kind": "settlement"
+  },
+  {
+    "id": "147719",
+    "name": "Byculla",
+    "kind": "section"
+  },
+  {
+    "id": "131589",
+    "name": "Chakan",
+    "kind": "settlement"
+  },
+  {
+    "id": "147720",
+    "name": "Chakur",
+    "kind": "settlement"
+  },
+  {
+    "id": "131592",
+    "name": "Chalisgaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "131596",
+    "name": "Chanda",
+    "kind": "settlement"
+  },
+  {
+    "id": "147721",
+    "name": "Chandgad",
+    "kind": "settlement"
+  },
+  {
+    "id": "131599",
+    "name": "Chandor",
+    "kind": "settlement"
+  },
+  {
+    "id": "58192",
+    "name": "Chandrapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "131601",
+    "name": "Chandur",
+    "kind": "settlement"
+  },
+  {
+    "id": "131603",
+    "name": "Chandur Bazar",
+    "kind": "settlement"
+  },
+  {
+    "id": "147722",
+    "name": "Chausala",
+    "kind": "settlement"
+  },
+  {
+    "id": "147723",
+    "name": "Chembur",
+    "kind": "section"
+  },
+  {
+    "id": "131544",
+    "name": "Chicholi",
+    "kind": "settlement"
+  },
+  {
+    "id": "147724",
+    "name": "Chichondi Patil",
+    "kind": "settlement"
+  },
+  {
+    "id": "131549",
+    "name": "Chikhli",
+    "kind": "settlement"
+  },
+  {
+    "id": "147725",
+    "name": "Chikhli (Jalna)",
+    "kind": "settlement"
+  },
+  {
+    "id": "147726",
+    "name": "Chimur",
+    "kind": "settlement"
+  },
+  {
+    "id": "131558",
+    "name": "Chinchani",
+    "kind": "settlement"
+  },
+  {
+    "id": "147727",
+    "name": "Chinchpokli",
+    "kind": "section"
+  },
+  {
+    "id": "131567",
+    "name": "Chiplun",
+    "kind": "settlement"
+  },
+  {
+    "id": "131580",
+    "name": "Chopda",
+    "kind": "settlement"
+  },
+  {
+    "id": "147728",
+    "name": "Colaba",
+    "kind": "section"
+  },
+  {
+    "id": "131805",
+    "name": "Dabhol",
+    "kind": "settlement"
+  },
+  {
+    "id": "147729",
+    "name": "Daddi",
+    "kind": "settlement"
+  },
+  {
+    "id": "131807",
+    "name": "Dahanu",
+    "kind": "settlement"
+  },
+  {
+    "id": "147730",
+    "name": "Dahivel",
+    "kind": "settlement"
+  },
+  {
+    "id": "147731",
+    "name": "Dapoli",
+    "kind": "settlement"
+  },
+  {
+    "id": "131810",
+    "name": "Darwha",
+    "kind": "settlement"
+  },
+  {
+    "id": "131659",
+    "name": "Daryapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "131663",
+    "name": "Dattapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "131666",
+    "name": "Daulatabad",
+    "kind": "settlement"
+  },
+  {
+    "id": "131667",
+    "name": "Daund",
+    "kind": "settlement"
+  },
+  {
+    "id": "147732",
+    "name": "Deccan Gymkhana",
+    "kind": "settlement"
+  },
+  {
+    "id": "131815",
+    "name": "Deglur",
+    "kind": "settlement"
+  },
+  {
+    "id": "131678",
+    "name": "Dehu",
+    "kind": "settlement"
+  },
+  {
+    "id": "131688",
+    "name": "Deolali",
+    "kind": "settlement"
+  },
+  {
+    "id": "147734",
+    "name": "Deolapar",
+    "kind": "settlement"
+  },
+  {
+    "id": "131686",
+    "name": "Deoli",
+    "kind": "settlement"
+  },
+  {
+    "id": "147735",
+    "name": "Deoni",
+    "kind": "settlement"
+  },
+  {
+    "id": "164924",
+    "name": "Desaiganj",
+    "kind": "settlement"
+  },
+  {
+    "id": "131709",
+    "name": "Deulgaon Raja",
+    "kind": "settlement"
+  },
+  {
+    "id": "147736",
+    "name": "Devrukh",
+    "kind": "settlement"
+  },
+  {
+    "id": "131722",
+    "name": "Dharangaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147737",
+    "name": "Dharavi",
+    "kind": "section"
+  },
+  {
+    "id": "131728",
+    "name": "Dharmabad",
+    "kind": "settlement"
+  },
+  {
+    "id": "131758",
+    "name": "Dharur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147738",
+    "name": "Dhawalpuri",
+    "kind": "settlement"
+  },
+  {
+    "id": "131746",
+    "name": "Dhule",
+    "kind": "settlement"
+  },
+  {
+    "id": "131759",
+    "name": "Dhule",
+    "kind": "settlement"
+  },
+  {
+    "id": "147739",
+    "name": "Dighori",
+    "kind": "settlement"
+  },
+  {
+    "id": "131768",
+    "name": "Digras",
+    "kind": "settlement"
+  },
+  {
+    "id": "147740",
+    "name": "Dindori Maharashtra",
+    "kind": "settlement"
+  },
+  {
+    "id": "147741",
+    "name": "Diveagar",
+    "kind": "settlement"
+  },
+  {
+    "id": "131785",
+    "name": "Dombivli",
+    "kind": "settlement"
+  },
+  {
+    "id": "131786",
+    "name": "Dondaicha",
+    "kind": "settlement"
+  },
+  {
+    "id": "147742",
+    "name": "Dongri",
+    "kind": "settlement"
+  },
+  {
+    "id": "131792",
+    "name": "Dudhani",
+    "kind": "settlement"
+  },
+  {
+    "id": "131802",
+    "name": "Durgapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "164869",
+    "name": "Dyane",
+    "kind": "settlement"
+  },
+  {
+    "id": "131838",
+    "name": "Erandol",
+    "kind": "settlement"
+  },
+  {
+    "id": "131850",
+    "name": "Faizpur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147744",
+    "name": "Fort",
+    "kind": "section"
+  },
+  {
+    "id": "131886",
+    "name": "Gadchiroli",
+    "kind": "administrative"
+  },
+  {
+    "id": "131889",
+    "name": "Gadhinglaj",
+    "kind": "settlement"
+  },
+  {
+    "id": "131907",
+    "name": "Gangakher",
+    "kind": "settlement"
+  },
+  {
+    "id": "131910",
+    "name": "Gangapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147745",
+    "name": "Ganpatipule",
+    "kind": "settlement"
+  },
+  {
+    "id": "131934",
+    "name": "Gevrai",
+    "kind": "settlement"
+  },
+  {
+    "id": "147746",
+    "name": "Ghargaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "131951",
+    "name": "Ghatanji",
+    "kind": "settlement"
+  },
+  {
+    "id": "147747",
+    "name": "Ghatkopar",
+    "kind": "section"
+  },
+  {
+    "id": "131947",
+    "name": "Ghoti Budrukh",
+    "kind": "settlement"
+  },
+  {
+    "id": "131948",
+    "name": "Ghugus",
+    "kind": "settlement"
+  },
+  {
+    "id": "147748",
+    "name": "Girgaon",
+    "kind": "section"
+  },
+  {
+    "id": "147749",
+    "name": "Gondia",
+    "kind": "settlement"
+  },
+  {
+    "id": "147750",
+    "name": "Gorai",
+    "kind": "section"
+  },
+  {
+    "id": "131994",
+    "name": "Goregaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "132014",
+    "name": "Guhagar",
+    "kind": "settlement"
+  },
+  {
+    "id": "147751",
+    "name": "Hadapsar Pune",
+    "kind": "settlement"
+  },
+  {
+    "id": "132054",
+    "name": "Hadgaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147752",
+    "name": "Halkarni",
+    "kind": "settlement"
+  },
+  {
+    "id": "147753",
+    "name": "Harangul",
+    "kind": "settlement"
+  },
+  {
+    "id": "132078",
+    "name": "Harnai",
+    "kind": "settlement"
+  },
+  {
+    "id": "147754",
+    "name": "Helwak",
+    "kind": "settlement"
+  },
+  {
+    "id": "132100",
+    "name": "Hinganghat",
+    "kind": "settlement"
+  },
+  {
+    "id": "132101",
+    "name": "Hingoli",
+    "kind": "settlement"
+  },
+  {
+    "id": "147755",
+    "name": "Hirapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "132149",
+    "name": "Hirapur Hamesha",
+    "kind": "settlement"
+  },
+  {
+    "id": "147756",
+    "name": "Hotgi",
+    "kind": "settlement"
+  },
+  {
+    "id": "132150",
+    "name": "Ichalkaranji",
+    "kind": "settlement"
+  },
+  {
+    "id": "132155",
+    "name": "Igatpuri",
+    "kind": "settlement"
+  },
+  {
+    "id": "132168",
+    "name": "Indapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "132205",
+    "name": "Jaisingpur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147757",
+    "name": "Jaitapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147758",
+    "name": "Jakhangaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "132214",
+    "name": "Jalgaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "132215",
+    "name": "Jalgaon Jamod",
+    "kind": "settlement"
+  },
+  {
+    "id": "147759",
+    "name": "Jalkot",
+    "kind": "settlement"
+  },
+  {
+    "id": "132216",
+    "name": "Jalna",
+    "kind": "settlement"
+  },
+  {
+    "id": "147760",
+    "name": "Jamkhed",
+    "kind": "settlement"
+  },
+  {
+    "id": "147761",
+    "name": "Jamod",
+    "kind": "settlement"
+  },
+  {
+    "id": "147762",
+    "name": "Janephal",
+    "kind": "settlement"
+  },
+  {
+    "id": "147763",
+    "name": "Jaoli",
+    "kind": "settlement"
+  },
+  {
+    "id": "147765",
+    "name": "Jategaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147764",
+    "name": "Jat Sangli",
+    "kind": "settlement"
+  },
+  {
+    "id": "132254",
+    "name": "Jawhar",
+    "kind": "settlement"
+  },
+  {
+    "id": "147766",
+    "name": "Jaysingpur",
+    "kind": "settlement"
+  },
+  {
+    "id": "132260",
+    "name": "Jejuri",
+    "kind": "settlement"
+  },
+  {
+    "id": "132282",
+    "name": "Jintur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147767",
+    "name": "Jogeshwari",
+    "kind": "section"
+  },
+  {
+    "id": "147768",
+    "name": "Juhu",
+    "kind": "section"
+  },
+  {
+    "id": "132301",
+    "name": "Junnar",
+    "kind": "settlement"
+  },
+  {
+    "id": "147769",
+    "name": "Kachurwahi",
+    "kind": "settlement"
+  },
+  {
+    "id": "147770",
+    "name": "Kadegaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147771",
+    "name": "Kadus",
+    "kind": "section"
+  },
+  {
+    "id": "132677",
+    "name": "Kagal",
+    "kind": "settlement"
+  },
+  {
+    "id": "147772",
+    "name": "Kaij",
+    "kind": "settlement"
+  },
+  {
+    "id": "132345",
+    "name": "Kalamb",
+    "kind": "settlement"
+  },
+  {
+    "id": "147774",
+    "name": "Kalamboli",
+    "kind": "settlement"
+  },
+  {
+    "id": "147773",
+    "name": "Kalamb Osmanabad",
+    "kind": "settlement"
+  },
+  {
+    "id": "132346",
+    "name": "Kalamnuri",
+    "kind": "settlement"
+  },
+  {
+    "id": "132348",
+    "name": "Kalas",
+    "kind": "settlement"
+  },
+  {
+    "id": "147775",
+    "name": "Kali(DK)",
+    "kind": "settlement"
+  },
+  {
+    "id": "132355",
+    "name": "Kalmeshwar",
+    "kind": "settlement"
+  },
+  {
+    "id": "132684",
+    "name": "Kalundri",
+    "kind": "settlement"
+  },
+  {
+    "id": "132359",
+    "name": "Kalyan",
+    "kind": "settlement"
+  },
+  {
+    "id": "147776",
+    "name": "Kalyani Nagar",
+    "kind": "settlement"
+  },
+  {
+    "id": "147777",
+    "name": "Kamargaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147779",
+    "name": "Kamptee",
+    "kind": "settlement"
+  },
+  {
+    "id": "165059",
+    "name": "Kandari",
+    "kind": "settlement"
+  },
+  {
+    "id": "132700",
+    "name": "Kandri",
+    "kind": "settlement"
+  },
+  {
+    "id": "164968",
+    "name": "Kanhan",
+    "kind": "settlement"
+  },
+  {
+    "id": "132375",
+    "name": "Kankauli",
+    "kind": "settlement"
+  },
+  {
+    "id": "132377",
+    "name": "Kannad",
+    "kind": "settlement"
+  },
+  {
+    "id": "132412",
+    "name": "Karad",
+    "kind": "settlement"
+  },
+  {
+    "id": "147781",
+    "name": "Karajagi",
+    "kind": "settlement"
+  },
+  {
+    "id": "132717",
+    "name": "Karanja",
+    "kind": "settlement"
+  },
+  {
+    "id": "132403",
+    "name": "Karjat",
+    "kind": "settlement"
+  },
+  {
+    "id": "147783",
+    "name": "Karkamb",
+    "kind": "settlement"
+  },
+  {
+    "id": "132404",
+    "name": "Karmala",
+    "kind": "settlement"
+  },
+  {
+    "id": "147784",
+    "name": "Kasara",
+    "kind": "settlement"
+  },
+  {
+    "id": "147785",
+    "name": "Kasoda",
+    "kind": "settlement"
+  },
+  {
+    "id": "132724",
+    "name": "Kati",
+    "kind": "settlement"
+  },
+  {
+    "id": "132725",
+    "name": "Katol",
+    "kind": "settlement"
+  },
+  {
+    "id": "147786",
+    "name": "Katral",
+    "kind": "settlement"
+  },
+  {
+    "id": "132450",
+    "name": "Khadki",
+    "kind": "settlement"
+  },
+  {
+    "id": "147787",
+    "name": "Khalapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147788",
+    "name": "Khallar",
+    "kind": "settlement"
+  },
+  {
+    "id": "132513",
+    "name": "Khamgaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147789",
+    "name": "Khanapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147790",
+    "name": "Khandala",
+    "kind": "settlement"
+  },
+  {
+    "id": "147791",
+    "name": "Khangaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "132517",
+    "name": "Khapa",
+    "kind": "settlement"
+  },
+  {
+    "id": "132471",
+    "name": "Kharakvasla",
+    "kind": "settlement"
+  },
+  {
+    "id": "147792",
+    "name": "Kharda",
+    "kind": "settlement"
+  },
+  {
+    "id": "147793",
+    "name": "Kharghar",
+    "kind": "settlement"
+  },
+  {
+    "id": "147794",
+    "name": "Kharsundi",
+    "kind": "settlement"
+  },
+  {
+    "id": "132487",
+    "name": "Khed",
+    "kind": "settlement"
+  },
+  {
+    "id": "147796",
+    "name": "Khoni",
+    "kind": "settlement"
+  },
+  {
+    "id": "132500",
+    "name": "Khopoli",
+    "kind": "settlement"
+  },
+  {
+    "id": "132505",
+    "name": "Khuldabad",
+    "kind": "settlement"
+  },
+  {
+    "id": "132524",
+    "name": "Kinwat",
+    "kind": "settlement"
+  },
+  {
+    "id": "132543",
+    "name": "Kodoli",
+    "kind": "settlement"
+  },
+  {
+    "id": "132556",
+    "name": "Kolhapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "132566",
+    "name": "Kondalwadi",
+    "kind": "settlement"
+  },
+  {
+    "id": "147797",
+    "name": "Kondhali",
+    "kind": "settlement"
+  },
+  {
+    "id": "132572",
+    "name": "Kopargaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147798",
+    "name": "Kopar Khairane",
+    "kind": "section"
+  },
+  {
+    "id": "147799",
+    "name": "Kopela",
+    "kind": "settlement"
+  },
+  {
+    "id": "132586",
+    "name": "Koradi",
+    "kind": "settlement"
+  },
+  {
+    "id": "132582",
+    "name": "Koregaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "132618",
+    "name": "Koynanagar",
+    "kind": "settlement"
+  },
+  {
+    "id": "132629",
+    "name": "Kudal",
+    "kind": "settlement"
+  },
+  {
+    "id": "147800",
+    "name": "Kuhi",
+    "kind": "settlement"
+  },
+  {
+    "id": "132656",
+    "name": "Kurandvad",
+    "kind": "settlement"
+  },
+  {
+    "id": "147801",
+    "name": "Kurankhed",
+    "kind": "settlement"
+  },
+  {
+    "id": "132657",
+    "name": "Kurduvadi",
+    "kind": "settlement"
+  },
+  {
+    "id": "147802",
+    "name": "Kusumba",
+    "kind": "settlement"
+  },
+  {
+    "id": "147803",
+    "name": "Lakhandur",
+    "kind": "settlement"
+  },
+  {
+    "id": "132799",
+    "name": "Lanja",
+    "kind": "settlement"
+  },
+  {
+    "id": "132800",
+    "name": "Lasalgaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "132759",
+    "name": "Latur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147804",
+    "name": "Lavasa",
+    "kind": "settlement"
+  },
+  {
+    "id": "164962",
+    "name": "Loha",
+    "kind": "settlement"
+  },
+  {
+    "id": "132770",
+    "name": "Lohogaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "165021",
+    "name": "Lonand",
+    "kind": "settlement"
+  },
+  {
+    "id": "132776",
+    "name": "Lonar",
+    "kind": "settlement"
+  },
+  {
+    "id": "132773",
+    "name": "Lonavla",
+    "kind": "settlement"
+  },
+  {
+    "id": "132844",
+    "name": "Mahabaleshwar",
+    "kind": "settlement"
+  },
+  {
+    "id": "132846",
+    "name": "Mahad",
+    "kind": "settlement"
+  },
+  {
+    "id": "147805",
+    "name": "Mahape",
+    "kind": "section"
+  },
+  {
+    "id": "147806",
+    "name": "Mahim",
+    "kind": "section"
+  },
+  {
+    "id": "132856",
+    "name": "Maindargi",
+    "kind": "settlement"
+  },
+  {
+    "id": "133062",
+    "name": "Majalgaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147813",
+    "name": "Majalgaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "133063",
+    "name": "Makhjan",
+    "kind": "settlement"
+  },
+  {
+    "id": "147807",
+    "name": "Malabar Hill",
+    "kind": "section"
+  },
+  {
+    "id": "147808",
+    "name": "Malad",
+    "kind": "section"
+  },
+  {
+    "id": "133065",
+    "name": "Malegaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "132872",
+    "name": "Malkapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "133070",
+    "name": "Malvan",
+    "kind": "settlement"
+  },
+  {
+    "id": "132886",
+    "name": "Manchar",
+    "kind": "settlement"
+  },
+  {
+    "id": "147809",
+    "name": "Mandangad",
+    "kind": "settlement"
+  },
+  {
+    "id": "147810",
+    "name": "Mandhal",
+    "kind": "settlement"
+  },
+  {
+    "id": "147811",
+    "name": "Mandwa",
+    "kind": "settlement"
+  },
+  {
+    "id": "147812",
+    "name": "Mangaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "132909",
+    "name": "Mangrul Pir",
+    "kind": "settlement"
+  },
+  {
+    "id": "147814",
+    "name": "Mankeshwar",
+    "kind": "settlement"
+  },
+  {
+    "id": "147815",
+    "name": "Mankhurd",
+    "kind": "section"
+  },
+  {
+    "id": "132918",
+    "name": "Manmad",
+    "kind": "settlement"
+  },
+  {
+    "id": "132924",
+    "name": "Manor",
+    "kind": "settlement"
+  },
+  {
+    "id": "132926",
+    "name": "Mansar",
+    "kind": "settlement"
+  },
+  {
+    "id": "133084",
+    "name": "Manwath",
+    "kind": "settlement"
+  },
+  {
+    "id": "147817",
+    "name": "Maregaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147818",
+    "name": "Mastiholi",
+    "kind": "settlement"
+  },
+  {
+    "id": "147819",
+    "name": "Masur India",
+    "kind": "settlement"
+  },
+  {
+    "id": "133090",
+    "name": "Matheran",
+    "kind": "settlement"
+  },
+  {
+    "id": "147820",
+    "name": "Matunga",
+    "kind": "section"
+  },
+  {
+    "id": "147821",
+    "name": "Mazagaon",
+    "kind": "section"
+  },
+  {
+    "id": "147822",
+    "name": "Mehergaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "132961",
+    "name": "Mehkar",
+    "kind": "settlement"
+  },
+  {
+    "id": "132971",
+    "name": "Mhasla",
+    "kind": "settlement"
+  },
+  {
+    "id": "132972",
+    "name": "Mhaswad",
+    "kind": "settlement"
+  },
+  {
+    "id": "147824",
+    "name": "Miraj",
+    "kind": "settlement"
+  },
+  {
+    "id": "147825",
+    "name": "Mohadi",
+    "kind": "settlement"
+  },
+  {
+    "id": "147826",
+    "name": "Mohol",
+    "kind": "settlement"
+  },
+  {
+    "id": "132985",
+    "name": "Mohpa",
+    "kind": "settlement"
+  },
+  {
+    "id": "147827",
+    "name": "Mokhada taluka",
+    "kind": "settlement"
+  },
+  {
+    "id": "132992",
+    "name": "Moram",
+    "kind": "settlement"
+  },
+  {
+    "id": "147828",
+    "name": "Mora Maharashtra",
+    "kind": "settlement"
+  },
+  {
+    "id": "132999",
+    "name": "Morsi",
+    "kind": "settlement"
+  },
+  {
+    "id": "133006",
+    "name": "Mowad",
+    "kind": "settlement"
+  },
+  {
+    "id": "133012",
+    "name": "Mudkhed",
+    "kind": "settlement"
+  },
+  {
+    "id": "133018",
+    "name": "Mukher",
+    "kind": "settlement"
+  },
+  {
+    "id": "133099",
+    "name": "Mul",
+    "kind": "settlement"
+  },
+  {
+    "id": "147829",
+    "name": "Mulher",
+    "kind": "settlement"
+  },
+  {
+    "id": "147830",
+    "name": "Mulund",
+    "kind": "section"
+  },
+  {
+    "id": "133024",
+    "name": "Mumbai",
+    "kind": "settlement"
+  },
+  {
+    "id": "133025",
+    "name": "Mumbai Suburban",
+    "kind": "administrative"
+  },
+  {
+    "id": "133035",
+    "name": "Murbad",
+    "kind": "settlement"
+  },
+  {
+    "id": "133036",
+    "name": "Murgud",
+    "kind": "settlement"
+  },
+  {
+    "id": "133039",
+    "name": "Murtajapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "133040",
+    "name": "Murud (Raigad)",
+    "kind": "settlement"
+  },
+  {
+    "id": "147831",
+    "name": "Murud (Ratnagiri)",
+    "kind": "settlement"
+  },
+  {
+    "id": "147833",
+    "name": "Nadgaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147834",
+    "name": "Nagapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "133260",
+    "name": "Nagothana",
+    "kind": "settlement"
+  },
+  {
+    "id": "133116",
+    "name": "Nagpur",
+    "kind": "settlement"
+  },
+  {
+    "id": "133117",
+    "name": "Nagpur Division",
+    "kind": "settlement"
+  },
+  {
+    "id": "147835",
+    "name": "Nala Sopara",
+    "kind": "settlement"
+  },
+  {
+    "id": "133131",
+    "name": "Naldurg",
+    "kind": "settlement"
+  },
+  {
+    "id": "147836",
+    "name": "Nalegaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147837",
+    "name": "Nampur",
+    "kind": "settlement"
+  },
+  {
+    "id": "133141",
+    "name": "Nanded",
+    "kind": "settlement"
+  },
+  {
+    "id": "133267",
+    "name": "Nandgaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147838",
+    "name": "Nandnee",
+    "kind": "settlement"
+  },
+  {
+    "id": "147839",
+    "name": "Nandura",
+    "kind": "settlement"
+  },
+  {
+    "id": "133268",
+    "name": "Nandura Buzurg",
+    "kind": "settlement"
+  },
+  {
+    "id": "133145",
+    "name": "Nandurbar",
+    "kind": "settlement"
+  },
+  {
+    "id": "147840",
+    "name": "Narayangaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147841",
+    "name": "Nardana",
+    "kind": "settlement"
+  },
+  {
+    "id": "147842",
+    "name": "Nariman Point",
+    "kind": "section"
+  },
+  {
+    "id": "147843",
+    "name": "Narkhed",
+    "kind": "settlement"
+  },
+  {
+    "id": "133177",
+    "name": "Nashik",
+    "kind": "settlement"
+  },
+  {
+    "id": "133178",
+    "name": "Nashik Division",
+    "kind": "settlement"
+  },
+  {
+    "id": "147844",
+    "name": "Navapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "133186",
+    "name": "Navi Mumbai",
+    "kind": "settlement"
+  },
+  {
+    "id": "133208",
+    "name": "Neral",
+    "kind": "settlement"
+  },
+  {
+    "id": "147845",
+    "name": "Nerur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147846",
+    "name": "Nevasa",
+    "kind": "settlement"
+  },
+  {
+    "id": "147847",
+    "name": "Nighoj",
+    "kind": "settlement"
+  },
+  {
+    "id": "133217",
+    "name": "Nilanga",
+    "kind": "settlement"
+  },
+  {
+    "id": "164892",
+    "name": "Nildoh",
+    "kind": "settlement"
+  },
+  {
+    "id": "147848",
+    "name": "Niphad",
+    "kind": "settlement"
+  },
+  {
+    "id": "147849",
+    "name": "Nira Narsingpur",
+    "kind": "settlement"
+  },
+  {
+    "id": "133305",
+    "name": "Osmanabad",
+    "kind": "settlement"
+  },
+  {
+    "id": "133307",
+    "name": "Ozar",
+    "kind": "settlement"
+  },
+  {
+    "id": "147850",
+    "name": "Pabal",
+    "kind": "settlement"
+  },
+  {
+    "id": "133520",
+    "name": "Pachora",
+    "kind": "settlement"
+  },
+  {
+    "id": "147851",
+    "name": "Pahur Maharashtra",
+    "kind": "settlement"
+  },
+  {
+    "id": "133319",
+    "name": "Paithan",
+    "kind": "settlement"
+  },
+  {
+    "id": "133527",
+    "name": "Palghar",
+    "kind": "settlement"
+  },
+  {
+    "id": "147852",
+    "name": "Pali Raigad",
+    "kind": "settlement"
+  },
+  {
+    "id": "147853",
+    "name": "Palso",
+    "kind": "settlement"
+  },
+  {
+    "id": "133537",
+    "name": "Panchgani",
+    "kind": "settlement"
+  },
+  {
+    "id": "133347",
+    "name": "Pandharpur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147854",
+    "name": "Pandhurli",
+    "kind": "settlement"
+  },
+  {
+    "id": "133349",
+    "name": "Panhala",
+    "kind": "settlement"
+  },
+  {
+    "id": "133353",
+    "name": "Panvel",
+    "kind": "settlement"
+  },
+  {
+    "id": "165020",
+    "name": "Paranda",
+    "kind": "settlement"
+  },
+  {
+    "id": "133358",
+    "name": "Parbhani",
+    "kind": "settlement"
+  },
+  {
+    "id": "147855",
+    "name": "Parel",
+    "kind": "section"
+  },
+  {
+    "id": "133360",
+    "name": "Parli Vaijnath",
+    "kind": "settlement"
+  },
+  {
+    "id": "147856",
+    "name": "Parner",
+    "kind": "settlement"
+  },
+  {
+    "id": "133364",
+    "name": "Parola",
+    "kind": "settlement"
+  },
+  {
+    "id": "147857",
+    "name": "Parseoni",
+    "kind": "settlement"
+  },
+  {
+    "id": "133367",
+    "name": "Partur",
+    "kind": "settlement"
+  },
+  {
+    "id": "133554",
+    "name": "Patan",
+    "kind": "settlement"
+  },
+  {
+    "id": "133556",
+    "name": "Pathardi",
+    "kind": "settlement"
+  },
+  {
+    "id": "133558",
+    "name": "Pathri",
+    "kind": "settlement"
+  },
+  {
+    "id": "133559",
+    "name": "Patur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147858",
+    "name": "Paturda",
+    "kind": "settlement"
+  },
+  {
+    "id": "147859",
+    "name": "Paud",
+    "kind": "settlement"
+  },
+  {
+    "id": "147860",
+    "name": "Pauni",
+    "kind": "settlement"
+  },
+  {
+    "id": "133397",
+    "name": "Pawni",
+    "kind": "settlement"
+  },
+  {
+    "id": "147861",
+    "name": "Pedgaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147862",
+    "name": "Peint",
+    "kind": "settlement"
+  },
+  {
+    "id": "133404",
+    "name": "Pen",
+    "kind": "settlement"
+  },
+  {
+    "id": "133434",
+    "name": "Phaltan",
+    "kind": "settlement"
+  },
+  {
+    "id": "147863",
+    "name": "Phulambri",
+    "kind": "settlement"
+  },
+  {
+    "id": "147864",
+    "name": "Piliv",
+    "kind": "settlement"
+  },
+  {
+    "id": "147865",
+    "name": "Pimpalgaon Baswant",
+    "kind": "settlement"
+  },
+  {
+    "id": "147866",
+    "name": "Pimpalgaon Raja",
+    "kind": "settlement"
+  },
+  {
+    "id": "133449",
+    "name": "Pimpri",
+    "kind": "settlement"
+  },
+  {
+    "id": "147867",
+    "name": "Pimpri-Chinchwad",
+    "kind": "settlement"
+  },
+  {
+    "id": "133564",
+    "name": "Pipri",
+    "kind": "settlement"
+  },
+  {
+    "id": "133484",
+    "name": "Powai",
+    "kind": "section"
+  },
+  {
+    "id": "147868",
+    "name": "Prabhadevi",
+    "kind": "section"
+  },
+  {
+    "id": "147869",
+    "name": "Prakasha",
+    "kind": "settlement"
+  },
+  {
+    "id": "133496",
+    "name": "Pulgaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "133504",
+    "name": "Pune",
+    "kind": "settlement"
+  },
+  {
+    "id": "133505",
+    "name": "Pune Division",
+    "kind": "administrative"
+  },
+  {
+    "id": "147870",
+    "name": "Puntamba",
+    "kind": "settlement"
+  },
+  {
+    "id": "147871",
+    "name": "Pural",
+    "kind": "settlement"
+  },
+  {
+    "id": "133571",
+    "name": "Purna",
+    "kind": "settlement"
+  },
+  {
+    "id": "133515",
+    "name": "Pusad",
+    "kind": "settlement"
+  },
+  {
+    "id": "147872",
+    "name": "Radhanagari",
+    "kind": "settlement"
+  },
+  {
+    "id": "147873",
+    "name": "Rahata",
+    "kind": "settlement"
+  },
+  {
+    "id": "133583",
+    "name": "Rahimatpur",
+    "kind": "settlement"
+  },
+  {
+    "id": "133663",
+    "name": "Rahuri",
+    "kind": "settlement"
+  },
+  {
+    "id": "133588",
+    "name": "Raigarh",
+    "kind": "settlement"
+  },
+  {
+    "id": "147874",
+    "name": "Raireshwar",
+    "kind": "settlement"
+  },
+  {
+    "id": "133687",
+    "name": "Rajapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "133677",
+    "name": "Rajgurunagar",
+    "kind": "settlement"
+  },
+  {
+    "id": "133685",
+    "name": "Rajur",
+    "kind": "settlement"
+  },
+  {
+    "id": "133689",
+    "name": "Rajura",
+    "kind": "settlement"
+  },
+  {
+    "id": "147875",
+    "name": "Ralegaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147876",
+    "name": "Ramewadi",
+    "kind": "settlement"
+  },
+  {
+    "id": "133710",
+    "name": "Ramtek",
+    "kind": "settlement"
+  },
+  {
+    "id": "133619",
+    "name": "Ratnagiri",
+    "kind": "settlement"
+  },
+  {
+    "id": "133724",
+    "name": "Raver",
+    "kind": "settlement"
+  },
+  {
+    "id": "147877",
+    "name": "Renapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147878",
+    "name": "Renavi",
+    "kind": "settlement"
+  },
+  {
+    "id": "133631",
+    "name": "Revadanda",
+    "kind": "settlement"
+  },
+  {
+    "id": "133639",
+    "name": "Risod",
+    "kind": "settlement"
+  },
+  {
+    "id": "133644",
+    "name": "Roha",
+    "kind": "settlement"
+  },
+  {
+    "id": "147880",
+    "name": "Sailu",
+    "kind": "settlement"
+  },
+  {
+    "id": "147881",
+    "name": "Sakol",
+    "kind": "settlement"
+  },
+  {
+    "id": "147882",
+    "name": "Sakoli",
+    "kind": "settlement"
+  },
+  {
+    "id": "147883",
+    "name": "Sakri",
+    "kind": "settlement"
+  },
+  {
+    "id": "147884",
+    "name": "Samudrapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147885",
+    "name": "Sangameshwar",
+    "kind": "settlement"
+  },
+  {
+    "id": "133780",
+    "name": "Sangamner",
+    "kind": "settlement"
+  },
+  {
+    "id": "133782",
+    "name": "Sangli",
+    "kind": "settlement"
+  },
+  {
+    "id": "134074",
+    "name": "Sangola",
+    "kind": "settlement"
+  },
+  {
+    "id": "147887",
+    "name": "Sangrampur Maharashtra",
+    "kind": "settlement"
+  },
+  {
+    "id": "147888",
+    "name": "Saoli",
+    "kind": "settlement"
+  },
+  {
+    "id": "133797",
+    "name": "Saoner",
+    "kind": "settlement"
+  },
+  {
+    "id": "147889",
+    "name": "Sarangkheda",
+    "kind": "settlement"
+  },
+  {
+    "id": "147890",
+    "name": "Saswad",
+    "kind": "settlement"
+  },
+  {
+    "id": "133825",
+    "name": "Satana",
+    "kind": "settlement"
+  },
+  {
+    "id": "133815",
+    "name": "Satara",
+    "kind": "settlement"
+  },
+  {
+    "id": "133816",
+    "name": "Satara Division",
+    "kind": "settlement"
+  },
+  {
+    "id": "147891",
+    "name": "Satpati",
+    "kind": "settlement"
+  },
+  {
+    "id": "134082",
+    "name": "Savantvadi",
+    "kind": "settlement"
+  },
+  {
+    "id": "134083",
+    "name": "Savda",
+    "kind": "settlement"
+  },
+  {
+    "id": "147892",
+    "name": "Savlaj",
+    "kind": "settlement"
+  },
+  {
+    "id": "147893",
+    "name": "Sawantvadi",
+    "kind": "settlement"
+  },
+  {
+    "id": "133836",
+    "name": "Selu",
+    "kind": "settlement"
+  },
+  {
+    "id": "147894",
+    "name": "Sevagram",
+    "kind": "settlement"
+  },
+  {
+    "id": "147895",
+    "name": "Sewri",
+    "kind": "section"
+  },
+  {
+    "id": "133908",
+    "name": "Shahada",
+    "kind": "settlement"
+  },
+  {
+    "id": "133909",
+    "name": "Shahapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147896",
+    "name": "Shedbal",
+    "kind": "settlement"
+  },
+  {
+    "id": "133857",
+    "name": "Shegaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "164979",
+    "name": "Shendurjana",
+    "kind": "settlement"
+  },
+  {
+    "id": "147897",
+    "name": "Shevgaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147898",
+    "name": "Shikrapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147899",
+    "name": "Shirala",
+    "kind": "settlement"
+  },
+  {
+    "id": "133874",
+    "name": "Shirdi",
+    "kind": "settlement"
+  },
+  {
+    "id": "133875",
+    "name": "Shirgaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147900",
+    "name": "Shirol",
+    "kind": "settlement"
+  },
+  {
+    "id": "133877",
+    "name": "Shirpur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147901",
+    "name": "Shirud",
+    "kind": "settlement"
+  },
+  {
+    "id": "133878",
+    "name": "Shirwal",
+    "kind": "settlement"
+  },
+  {
+    "id": "133879",
+    "name": "Shivaji Nagar",
+    "kind": "section"
+  },
+  {
+    "id": "133886",
+    "name": "Shrigonda",
+    "kind": "settlement"
+  },
+  {
+    "id": "164850",
+    "name": "Shrirampur",
+    "kind": "settlement"
+  },
+  {
+    "id": "133936",
+    "name": "Sillod",
+    "kind": "settlement"
+  },
+  {
+    "id": "147902",
+    "name": "Sindewahi",
+    "kind": "settlement"
+  },
+  {
+    "id": "133943",
+    "name": "Sindhudurg",
+    "kind": "administrative"
+  },
+  {
+    "id": "133944",
+    "name": "Sindi",
+    "kind": "settlement"
+  },
+  {
+    "id": "147903",
+    "name": "Sindkheda",
+    "kind": "settlement"
+  },
+  {
+    "id": "165057",
+    "name": "Sindkhed Raja",
+    "kind": "settlement"
+  },
+  {
+    "id": "133953",
+    "name": "Sinnar",
+    "kind": "settlement"
+  },
+  {
+    "id": "147904",
+    "name": "Sion Mumbai",
+    "kind": "section"
+  },
+  {
+    "id": "147905",
+    "name": "Sironcha",
+    "kind": "settlement"
+  },
+  {
+    "id": "133970",
+    "name": "Sirur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147906",
+    "name": "Sivala East Godavari",
+    "kind": "settlement"
+  },
+  {
+    "id": "133986",
+    "name": "Solapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147907",
+    "name": "Sonala",
+    "kind": "settlement"
+  },
+  {
+    "id": "133993",
+    "name": "Sonegaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147908",
+    "name": "Songir",
+    "kind": "settlement"
+  },
+  {
+    "id": "147909",
+    "name": "Sonvad",
+    "kind": "settlement"
+  },
+  {
+    "id": "134015",
+    "name": "Soygaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "134033",
+    "name": "Srivardhan",
+    "kind": "settlement"
+  },
+  {
+    "id": "134052",
+    "name": "Surgana",
+    "kind": "settlement"
+  },
+  {
+    "id": "147910",
+    "name": "Taklibhan",
+    "kind": "settlement"
+  },
+  {
+    "id": "147911",
+    "name": "Talbid",
+    "kind": "settlement"
+  },
+  {
+    "id": "134100",
+    "name": "Talegaon Dabhade",
+    "kind": "settlement"
+  },
+  {
+    "id": "147912",
+    "name": "Talegaon Dhamdhere",
+    "kind": "settlement"
+  },
+  {
+    "id": "134104",
+    "name": "Taloda",
+    "kind": "settlement"
+  },
+  {
+    "id": "147913",
+    "name": "Talode",
+    "kind": "settlement"
+  },
+  {
+    "id": "134241",
+    "name": "Tarapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147914",
+    "name": "Tardeo",
+    "kind": "section"
+  },
+  {
+    "id": "134242",
+    "name": "Tasgaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "134128",
+    "name": "Telhara",
+    "kind": "settlement"
+  },
+  {
+    "id": "147915",
+    "name": "Thalner",
+    "kind": "settlement"
+  },
+  {
+    "id": "134138",
+    "name": "Thane",
+    "kind": "settlement"
+  },
+  {
+    "id": "134212",
+    "name": "Trimbak",
+    "kind": "settlement"
+  },
+  {
+    "id": "147916",
+    "name": "Trombay",
+    "kind": "section"
+  },
+  {
+    "id": "134217",
+    "name": "Tuljapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "134221",
+    "name": "Tumsar",
+    "kind": "settlement"
+  },
+  {
+    "id": "134255",
+    "name": "Udgir",
+    "kind": "settlement"
+  },
+  {
+    "id": "134267",
+    "name": "Ulhasnagar",
+    "kind": "settlement"
+  },
+  {
+    "id": "134269",
+    "name": "Umarga",
+    "kind": "settlement"
+  },
+  {
+    "id": "134272",
+    "name": "Umarkhed",
+    "kind": "settlement"
+  },
+  {
+    "id": "134274",
+    "name": "Umred",
+    "kind": "settlement"
+  },
+  {
+    "id": "134291",
+    "name": "Uran",
+    "kind": "settlement"
+  },
+  {
+    "id": "147917",
+    "name": "Uruli Kanchan",
+    "kind": "settlement"
+  },
+  {
+    "id": "134379",
+    "name": "Vada",
+    "kind": "settlement"
+  },
+  {
+    "id": "147919",
+    "name": "Vadner",
+    "kind": "settlement"
+  },
+  {
+    "id": "134312",
+    "name": "Vaijapur",
+    "kind": "settlement"
+  },
+  {
+    "id": "147920",
+    "name": "Vairag",
+    "kind": "settlement"
+  },
+  {
+    "id": "147921",
+    "name": "Valsang",
+    "kind": "settlement"
+  },
+  {
+    "id": "147922",
+    "name": "Vangaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "134328",
+    "name": "Varangaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147923",
+    "name": "Vashi",
+    "kind": "section"
+  },
+  {
+    "id": "134334",
+    "name": "Vasind",
+    "kind": "settlement"
+  },
+  {
+    "id": "147924",
+    "name": "Vatul",
+    "kind": "settlement"
+  },
+  {
+    "id": "147925",
+    "name": "Velas Maharashtra",
+    "kind": "settlement"
+  },
+  {
+    "id": "147926",
+    "name": "Velneshwar",
+    "kind": "settlement"
+  },
+  {
+    "id": "134346",
+    "name": "Vengurla",
+    "kind": "settlement"
+  },
+  {
+    "id": "147927",
+    "name": "Vijaydurg",
+    "kind": "settlement"
+  },
+  {
+    "id": "147928",
+    "name": "Vikhroli",
+    "kind": "section"
+  },
+  {
+    "id": "147929",
+    "name": "Vile Parle",
+    "kind": "section"
+  },
+  {
+    "id": "147930",
+    "name": "Vinchur",
+    "kind": "settlement"
+  },
+  {
+    "id": "134368",
+    "name": "Virar",
+    "kind": "settlement"
+  },
+  {
+    "id": "134372",
+    "name": "Vite",
+    "kind": "settlement"
+  },
+  {
+    "id": "147932",
+    "name": "Wadala",
+    "kind": "section"
+  },
+  {
+    "id": "134388",
+    "name": "Wadgaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147933",
+    "name": "Wadner",
+    "kind": "settlement"
+  },
+  {
+    "id": "147934",
+    "name": "Wadwani",
+    "kind": "settlement"
+  },
+  {
+    "id": "147935",
+    "name": "Wagholi",
+    "kind": "settlement"
+  },
+  {
+    "id": "134390",
+    "name": "Wai",
+    "kind": "settlement"
+  },
+  {
+    "id": "147936",
+    "name": "Wakad",
+    "kind": "settlement"
+  },
+  {
+    "id": "147937",
+    "name": "Walgaon",
+    "kind": "settlement"
+  },
+  {
+    "id": "147938",
+    "name": "Walki",
+    "kind": "settlement"
+  },
+  {
+    "id": "134393",
+    "name": "Wani",
+    "kind": "settlement"
+  },
+  {
+    "id": "134396",
+    "name": "Wardha",
+    "kind": "settlement"
+  },
+  {
+    "id": "134397",
+    "name": "Warora",
+    "kind": "settlement"
+  },
+  {
+    "id": "134398",
+    "name": "Warud",
+    "kind": "settlement"
+  },
+  {
+    "id": "134399",
+    "name": "Washim",
+    "kind": "settlement"
+  },
+  {
+    "id": "147939",
+    "name": "Worli",
+    "kind": "section"
+  },
+  {
+    "id": "134438",
+    "name": "Yaval",
+    "kind": "settlement"
+  },
+  {
+    "id": "134427",
+    "name": "Yavatmal",
+    "kind": "settlement"
+  },
+  {
+    "id": "134434",
+    "name": "Yeola",
+    "kind": "settlement"
+  }
+]
