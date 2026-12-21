@@ -26,254 +26,285 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @RequiredArgsConstructor
 public class ExamResultService {
-    private final ExamResultRepository results;
-    private final ExamRepository exams;
-    private final StudentRepository students;
-    private final StudentStandardRepository enrollments;
-    private final CurrentUserService current;
+  private final ExamResultRepository results;
+  private final ExamRepository exams;
+  private final StudentRepository students;
+  private final StudentStandardRepository enrollments;
+  private final CurrentUserService current;
 
-    private Integer organizationId() {
-        return current.organizationId();
+  private Integer organizationId() {
+    return current.organizationId();
+  }
+
+  private Exam findExam(Integer id) {
+    return exams
+        .findByIdAndOrganizationId(id, organizationId())
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Exam not found"));
+  }
+
+  @Transactional(readOnly = true)
+  public ApiResponseDto<?> byExam(Integer id) {
+    findExam(id);
+    return ApiResponseDto.success(results.findAllByExamId(id).stream().map(this::map).toList());
+  }
+
+  @Transactional(readOnly = true)
+  public ApiResponseDto<?> byStudent(Integer id) {
+    students
+        .findByIdAndOrganization_Id(id, organizationId())
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found"));
+    var examIds =
+        exams.findAllByOrganizationId(organizationId()).stream().map(Exam::getId).toList();
+    var data =
+        results.findAllByExamIdIn(examIds).stream()
+            .filter(result -> result.getStudentId().equals(id))
+            .map(this::map)
+            .toList();
+    return ApiResponseDto.success(data);
+  }
+
+  @Transactional(readOnly = true)
+  public ApiResponseDto<?> all() {
+    var examIds =
+        exams.findAllByOrganizationId(organizationId()).stream().map(Exam::getId).toList();
+    return ApiResponseDto.success(
+        results.findAllByExamIdIn(examIds).stream().map(this::map).toList());
+  }
+
+  @Transactional(readOnly = true)
+  public ApiResponseDto<?> byId(Integer id) {
+    ExamResult result =
+        results
+            .findById(id)
+            .orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Exam result not found"));
+    findExam(result.getExamId());
+    return ApiResponseDto.success(map(result));
+  }
+
+  @Transactional
+  public ApiResponseDto<?> create(ExamResultRequestDto dto) {
+    return ApiResponseDto.success(save(dto, null));
+  }
+
+  @Transactional
+  public ApiResponseDto<?> update(Integer id, ExamResultRequestDto dto) {
+    ExamResult old =
+        results
+            .findById(id)
+            .orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Exam result not found"));
+    findExam(old.getExamId());
+    return ApiResponseDto.success(save(dto, old));
+  }
+
+  private Map<String, Object> save(ExamResultRequestDto dto, ExamResult result) {
+    Exam exam = findExam(dto.exam_id());
+    Student student =
+        students
+            .findByIdAndOrganization_Id(dto.student_id(), organizationId())
+            .orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found"));
+
+    boolean enrolledInExamClass =
+        enrollments
+            .findByStudent_IdAndOrganization_IdAndAcademicYear_Id(
+                student.getId(), organizationId(), exam.getAcademicYearId())
+            .map(enrollment -> enrollment.getStandard().getId().equals(exam.getStandardId()))
+            .orElse(false);
+    if (!enrolledInExamClass) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Student is not enrolled in this exam class");
     }
 
-    private Exam findExam(Integer id) {
-        return exams.findByIdAndOrganizationId(id, organizationId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Exam not found"));
+    if (result == null) {
+      result =
+          results.findAllByExamId(exam.getId()).stream()
+              .filter(existing -> existing.getStudentId().equals(student.getId()))
+              .findFirst()
+              .orElseGet(ExamResult::new);
     }
 
-    @Transactional(readOnly = true)
-    public ApiResponseDto<?> byExam(Integer id) {
-        findExam(id);
-        return ApiResponseDto.success(results.findAllByExamId(id).stream().map(this::map).toList());
+    BigDecimal maxMarks = dto.max_marks() == null ? exam.getMaxMarks() : dto.max_marks();
+    BigDecimal marks = Boolean.TRUE.equals(dto.is_absent()) ? BigDecimal.ZERO : dto.marks();
+    if (maxMarks == null || maxMarks.signum() <= 0) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Maximum marks must be greater than zero");
+    }
+    if (marks == null || marks.signum() < 0 || marks.compareTo(maxMarks) > 0) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Marks must be between zero and maximum marks");
     }
 
-    @Transactional(readOnly = true)
-    public ApiResponseDto<?> byStudent(Integer id) {
-        students.findByIdAndOrganization_Id(id, organizationId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found"));
-        var examIds = exams.findAllByOrganizationId(organizationId()).stream().map(Exam::getId).toList();
-        var data = results.findAllByExamIdIn(examIds).stream()
-                .filter(result -> result.getStudentId().equals(id))
-                .map(this::map)
-                .toList();
-        return ApiResponseDto.success(data);
+    result.setExamId(exam.getId());
+    result.setStudentId(student.getId());
+    result.setMarks(marks);
+    result.setMaxMarks(maxMarks);
+    result.setAbsent(Boolean.TRUE.equals(dto.is_absent()));
+    result.setComment(dto.comment());
+    result.setPercentage(result.isAbsent() ? BigDecimal.ZERO : percentage(marks, maxMarks));
+    result.setGrade(grade(result.getPercentage()));
+    result.setUpdatedBy(current.userId());
+    if (result.getId() == null) {
+      result.setCreatedBy(current.userId());
     }
 
-    @Transactional(readOnly = true)
-    public ApiResponseDto<?> all() {
-        var examIds = exams.findAllByOrganizationId(organizationId()).stream().map(Exam::getId).toList();
-        return ApiResponseDto.success(results.findAllByExamIdIn(examIds).stream().map(this::map).toList());
+    ExamResult saved = results.save(result);
+    recalculate(exam);
+    return map(saved);
+  }
+
+  @Transactional
+  public ApiResponseDto<?> bulk(BulkExamResultsRequestDto request) {
+    List<Map<String, Object>> data = new ArrayList<>();
+    for (ExamResultRequestDto dto : request.results()) {
+      data.add(save(dto, null));
     }
+    return ApiResponseDto.success("Exam results saved successfully", data);
+  }
 
-    @Transactional(readOnly = true)
-    public ApiResponseDto<?> byId(Integer id) {
-        ExamResult result = results.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Exam result not found"));
-        findExam(result.getExamId());
-        return ApiResponseDto.success(map(result));
-    }
-
-    @Transactional
-    public ApiResponseDto<?> create(ExamResultRequestDto dto) {
-        return ApiResponseDto.success(save(dto, null));
-    }
-
-    @Transactional
-    public ApiResponseDto<?> update(Integer id, ExamResultRequestDto dto) {
-        ExamResult old = results.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Exam result not found"));
-        findExam(old.getExamId());
-        return ApiResponseDto.success(save(dto, old));
-    }
-
-    private Map<String, Object> save(ExamResultRequestDto dto, ExamResult result) {
-        Exam exam = findExam(dto.exam_id());
-        Student student = students.findByIdAndOrganization_Id(dto.student_id(), organizationId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found"));
-
-        boolean enrolledInExamClass = enrollments
-                .findByStudent_IdAndOrganization_IdAndAcademicYear_Id(
-                        student.getId(), organizationId(), exam.getAcademicYearId())
-                .map(enrollment -> enrollment.getStandard().getId().equals(exam.getStandardId()))
-                .orElse(false);
-        if (!enrolledInExamClass) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Student is not enrolled in this exam class");
-        }
-
-        if (result == null) {
-            result = results.findAllByExamId(exam.getId()).stream()
-                    .filter(existing -> existing.getStudentId().equals(student.getId()))
-                    .findFirst()
-                    .orElseGet(ExamResult::new);
-        }
-
-        BigDecimal maxMarks = dto.max_marks() == null ? exam.getMaxMarks() : dto.max_marks();
-        BigDecimal marks = Boolean.TRUE.equals(dto.is_absent()) ? BigDecimal.ZERO : dto.marks();
-        if (maxMarks == null || maxMarks.signum() <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Maximum marks must be greater than zero");
-        }
-        if (marks == null || marks.signum() < 0 || marks.compareTo(maxMarks) > 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Marks must be between zero and maximum marks");
-        }
-
-        result.setExamId(exam.getId());
-        result.setStudentId(student.getId());
-        result.setMarks(marks);
-        result.setMaxMarks(maxMarks);
-        result.setAbsent(Boolean.TRUE.equals(dto.is_absent()));
-        result.setComment(dto.comment());
-        result.setPercentage(result.isAbsent() ? BigDecimal.ZERO : percentage(marks, maxMarks));
-        result.setGrade(grade(result.getPercentage()));
-        result.setUpdatedBy(current.userId());
-        if (result.getId() == null) {
-            result.setCreatedBy(current.userId());
-        }
-
-        ExamResult saved = results.save(result);
-        recalculate(exam);
-        return map(saved);
-    }
-
-    @Transactional
-    public ApiResponseDto<?> bulk(BulkExamResultsRequestDto request) {
-        List<Map<String, Object>> data = new ArrayList<>();
-        for (ExamResultRequestDto dto : request.results()) {
-            data.add(save(dto, null));
-        }
-        return ApiResponseDto.success("Exam results saved successfully", data);
-    }
-
-    @Transactional
-    public ApiResponseDto<?> calculate(Integer id) {
-        Exam exam = findExam(id);
-        List<ExamResult> rows = recalculate(exam);
-        List<Map<String, Object>> ranked = rows.stream()
-                .sorted(Comparator.comparing(ExamResult::getMarks, Comparator.reverseOrder())
-                        .thenComparing(ExamResult::getStudentId))
-                .map(result -> {
-                    Map<String, Object> entry = new LinkedHashMap<>();
-                    entry.put("student_id", result.getStudentId());
-                    entry.put("rank", 1L + rows.stream()
-                            .filter(other -> other.getMarks().compareTo(result.getMarks()) > 0)
-                            .count());
-                    entry.put("marks", result.getMarks());
-                    return entry;
+  @Transactional
+  public ApiResponseDto<?> calculate(Integer id) {
+    Exam exam = findExam(id);
+    List<ExamResult> rows = recalculate(exam);
+    List<Map<String, Object>> ranked =
+        rows.stream()
+            .sorted(
+                Comparator.comparing(ExamResult::getMarks, Comparator.reverseOrder())
+                    .thenComparing(ExamResult::getStudentId))
+            .map(
+                result -> {
+                  Map<String, Object> entry = new LinkedHashMap<>();
+                  entry.put("student_id", result.getStudentId());
+                  entry.put(
+                      "rank",
+                      1L
+                          + rows.stream()
+                              .filter(other -> other.getMarks().compareTo(result.getMarks()) > 0)
+                              .count());
+                  entry.put("marks", result.getMarks());
+                  return entry;
                 })
-                .toList();
+            .toList();
 
-        Map<String, Object> data = new LinkedHashMap<>();
-        data.put("exam_id", id);
-        data.put("total_results", rows.size());
-        data.put("calculated", true);
-        data.put("rank_json", ranked);
-        return ApiResponseDto.success("Exam results calculated successfully", data);
+    Map<String, Object> data = new LinkedHashMap<>();
+    data.put("exam_id", id);
+    data.put("total_results", rows.size());
+    data.put("calculated", true);
+    data.put("rank_json", ranked);
+    return ApiResponseDto.success("Exam results calculated successfully", data);
+  }
+
+  private List<ExamResult> recalculate(Exam exam) {
+    List<ExamResult> rows = results.findAllByExamId(exam.getId());
+    if (rows.isEmpty()) {
+      return rows;
     }
 
-    private List<ExamResult> recalculate(Exam exam) {
-        List<ExamResult> rows = results.findAllByExamId(exam.getId());
-        if (rows.isEmpty()) {
-            return rows;
-        }
+    List<BigDecimal> presentScores =
+        rows.stream().filter(result -> !result.isAbsent()).map(ExamResult::getMarks).toList();
+    for (ExamResult result : rows) {
+      BigDecimal maxMarks =
+          result.getMaxMarks() == null ? exam.getMaxMarks() : result.getMaxMarks();
+      BigDecimal resultPercentage =
+          result.isAbsent() ? BigDecimal.ZERO : percentage(result.getMarks(), maxMarks);
+      result.setPercentage(resultPercentage);
+      result.setGrade(grade(resultPercentage));
 
-        List<BigDecimal> presentScores = rows.stream()
-                .filter(result -> !result.isAbsent())
-                .map(ExamResult::getMarks)
-                .toList();
-        for (ExamResult result : rows) {
-            BigDecimal maxMarks = result.getMaxMarks() == null ? exam.getMaxMarks() : result.getMaxMarks();
-            BigDecimal resultPercentage = result.isAbsent()
-                    ? BigDecimal.ZERO
-                    : percentage(result.getMarks(), maxMarks);
-            result.setPercentage(resultPercentage);
-            result.setGrade(grade(resultPercentage));
-
-            long lowerScores = presentScores.stream()
-                    .filter(score -> score.compareTo(result.getMarks()) < 0)
-                    .count();
-            BigDecimal percentile = result.isAbsent() || presentScores.isEmpty()
-                    ? BigDecimal.ZERO
-                    : BigDecimal.valueOf(lowerScores * 100.0 / presentScores.size()).setScale(2, RoundingMode.HALF_UP);
-            result.setPercentile(percentile);
-        }
-        return results.saveAll(rows);
+      long lowerScores =
+          presentScores.stream().filter(score -> score.compareTo(result.getMarks()) < 0).count();
+      BigDecimal percentile =
+          result.isAbsent() || presentScores.isEmpty()
+              ? BigDecimal.ZERO
+              : BigDecimal.valueOf(lowerScores * 100.0 / presentScores.size())
+                  .setScale(2, RoundingMode.HALF_UP);
+      result.setPercentile(percentile);
     }
+    return results.saveAll(rows);
+  }
 
-    @Transactional
-    public ApiResponseDto<?> delete(Integer id) {
-        ExamResult result = results.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Exam result not found"));
-        findExam(result.getExamId());
-        results.delete(result);
-        return ApiResponseDto.success("Exam result deleted successfully", Map.of("id", id));
-    }
+  @Transactional
+  public ApiResponseDto<?> delete(Integer id) {
+    ExamResult result =
+        results
+            .findById(id)
+            .orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Exam result not found"));
+    findExam(result.getExamId());
+    results.delete(result);
+    return ApiResponseDto.success("Exam result deleted successfully", Map.of("id", id));
+  }
 
-    @Transactional(readOnly = true)
-    public ApiResponseDto<?> roster(Integer id) {
-        Exam exam = findExam(id);
-        var data = enrollments
-                .findAllByStandard_IdAndOrganization_IdAndAcademicYear_Id(
-                        exam.getStandardId(), organizationId(), exam.getAcademicYearId())
-                .stream()
-                .map(enrollment -> {
-                    Student student = enrollment.getStudent();
-                    Map<String, Object> row = new LinkedHashMap<>();
-                    row.put("id", student.getId());
-                    row.put("first_name", student.getFirstName());
-                    row.put("middle_name", student.getMiddleName());
-                    row.put("last_name", student.getLastName());
-                    row.put("roll_number", student.getRollNumber());
-                    row.put("class_name", enrollment.getStandard().getClassName());
-                    row.put("section", enrollment.getStandard().getSection());
-                    return row;
+  @Transactional(readOnly = true)
+  public ApiResponseDto<?> roster(Integer id) {
+    Exam exam = findExam(id);
+    var data =
+        enrollments
+            .findAllByStandard_IdAndOrganization_IdAndAcademicYear_Id(
+                exam.getStandardId(), organizationId(), exam.getAcademicYearId())
+            .stream()
+            .map(
+                enrollment -> {
+                  Student student = enrollment.getStudent();
+                  Map<String, Object> row = new LinkedHashMap<>();
+                  row.put("id", student.getId());
+                  row.put("first_name", student.getFirstName());
+                  row.put("middle_name", student.getMiddleName());
+                  row.put("last_name", student.getLastName());
+                  row.put("roll_number", student.getRollNumber());
+                  row.put("class_name", enrollment.getStandard().getClassName());
+                  row.put("section", enrollment.getStandard().getSection());
+                  return row;
                 })
-                .toList();
-        return ApiResponseDto.success(data);
+            .toList();
+    return ApiResponseDto.success(data);
+  }
+
+  private Map<String, Object> map(ExamResult result) {
+    Student student =
+        students.findByIdAndOrganization_Id(result.getStudentId(), organizationId()).orElse(null);
+    Exam exam = exams.findByIdAndOrganizationId(result.getExamId(), organizationId()).orElse(null);
+
+    Map<String, Object> examData = new LinkedHashMap<>();
+    if (exam != null) {
+      examData.put("id", exam.getId());
+      examData.put("title", exam.getTitle());
+      examData.put("exam_type", exam.getExamType());
     }
 
-    private Map<String, Object> map(ExamResult result) {
-        Student student = students.findByIdAndOrganization_Id(result.getStudentId(), organizationId()).orElse(null);
-        Exam exam = exams.findByIdAndOrganizationId(result.getExamId(), organizationId()).orElse(null);
-
-        Map<String, Object> examData = new LinkedHashMap<>();
-        if (exam != null) {
-            examData.put("id", exam.getId());
-            examData.put("title", exam.getTitle());
-            examData.put("exam_type", exam.getExamType());
-        }
-
-        Map<String, Object> studentData = new LinkedHashMap<>();
-        if (student != null) {
-            studentData.put("id", student.getId());
-            studentData.put("first_name", student.getFirstName());
-            studentData.put("last_name", student.getLastName());
-            studentData.put("roll_number", student.getRollNumber());
-        }
-
-        Map<String, Object> data = new LinkedHashMap<>();
-        data.put("id", result.getId());
-        data.put("exam_id", result.getExamId());
-        data.put("student_id", result.getStudentId());
-        data.put("marks", result.getMarks());
-        data.put("max_marks", result.getMaxMarks());
-        data.put("percentage", result.getPercentage());
-        data.put("percentile", result.getPercentile());
-        data.put("grade", result.getGrade());
-        data.put("is_absent", result.isAbsent());
-        data.put("comment", result.getComment());
-        data.put("Student", studentData);
-        data.put("Exam", examData);
-        return data;
+    Map<String, Object> studentData = new LinkedHashMap<>();
+    if (student != null) {
+      studentData.put("id", student.getId());
+      studentData.put("first_name", student.getFirstName());
+      studentData.put("last_name", student.getLastName());
+      studentData.put("roll_number", student.getRollNumber());
     }
 
-    private BigDecimal percentage(BigDecimal marks, BigDecimal maxMarks) {
-        return marks.multiply(new BigDecimal("100")).divide(maxMarks, 2, RoundingMode.HALF_UP);
-    }
+    Map<String, Object> data = new LinkedHashMap<>();
+    data.put("id", result.getId());
+    data.put("exam_id", result.getExamId());
+    data.put("student_id", result.getStudentId());
+    data.put("marks", result.getMarks());
+    data.put("max_marks", result.getMaxMarks());
+    data.put("percentage", result.getPercentage());
+    data.put("percentile", result.getPercentile());
+    data.put("grade", result.getGrade());
+    data.put("is_absent", result.isAbsent());
+    data.put("comment", result.getComment());
+    data.put("Student", studentData);
+    data.put("Exam", examData);
+    return data;
+  }
 
-    private String grade(BigDecimal percentage) {
-        if (percentage.compareTo(new BigDecimal("90")) >= 0) return "A";
-        if (percentage.compareTo(new BigDecimal("75")) >= 0) return "B";
-        if (percentage.compareTo(new BigDecimal("60")) >= 0) return "C";
-        if (percentage.compareTo(new BigDecimal("40")) >= 0) return "D";
-        return "F";
-    }
+  private BigDecimal percentage(BigDecimal marks, BigDecimal maxMarks) {
+    return marks.multiply(new BigDecimal("100")).divide(maxMarks, 2, RoundingMode.HALF_UP);
+  }
+
+  private String grade(BigDecimal percentage) {
+    if (percentage.compareTo(new BigDecimal("90")) >= 0) return "A";
+    if (percentage.compareTo(new BigDecimal("75")) >= 0) return "B";
+    if (percentage.compareTo(new BigDecimal("60")) >= 0) return "C";
+    if (percentage.compareTo(new BigDecimal("40")) >= 0) return "D";
+    return "F";
+  }
 }

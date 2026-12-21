@@ -22,37 +22,37 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/skills")
 @RequiredArgsConstructor
 public class SkillController {
-    private final SkillService service;
+  private final SkillService service;
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
-    @RequiresPermission(value = "ADD_SKILL", allowScoped = true)
-    public ApiResponseDto<?> create(@RequestBody Map<String, Object> body) {
-        return service.create(body);
-    }
+  @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
+  @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
+  @RequiresPermission(value = "ADD_SKILL", allowScoped = true)
+  public ApiResponseDto<?> create(@RequestBody Map<String, Object> body) {
+    return service.create(body);
+  }
 
-    @GetMapping
-    public ApiResponseDto<?> all(@RequestParam Map<String, String> query) {
-        return service.all(query);
-    }
+  @GetMapping
+  public ApiResponseDto<?> all(@RequestParam Map<String, String> query) {
+    return service.all(query);
+  }
 
-    @GetMapping("/{id}")
-    public ApiResponseDto<?> get(@PathVariable Integer id) {
-        return service.get(id);
-    }
+  @GetMapping("/{id}")
+  public ApiResponseDto<?> get(@PathVariable Integer id) {
+    return service.get(id);
+  }
 
-    @PutMapping("/{id}")
-    @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
-    @RequiresPermission(value = "EDIT_SKILL", allowScoped = true)
-    public ApiResponseDto<?> update(@PathVariable Integer id, @RequestBody Map<String, Object> body) {
-        return service.update(id, body);
-    }
+  @PutMapping("/{id}")
+  @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
+  @RequiresPermission(value = "EDIT_SKILL", allowScoped = true)
+  public ApiResponseDto<?> update(@PathVariable Integer id, @RequestBody Map<String, Object> body) {
+    return service.update(id, body);
+  }
 
-    @DeleteMapping("/{id}")
-    @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
-    @RequiresPermission(value = "DELETE_SKILL", allowScoped = true)
-    public ApiResponseDto<?> delete(@PathVariable Integer id) {
-        return service.delete(id);
-    }
+  @DeleteMapping("/{id}")
+  @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
+  @RequiresPermission(value = "DELETE_SKILL", allowScoped = true)
+  public ApiResponseDto<?> delete(@PathVariable Integer id) {
+    return service.delete(id);
+  }
 }

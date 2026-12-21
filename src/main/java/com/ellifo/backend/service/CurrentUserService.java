@@ -12,39 +12,41 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class CurrentUserService {
-    private final UserRepository userRepository;
+  private final UserRepository userRepository;
 
-    public User requireUser(Integer userId) {
-        return userRepository.findByIdAndOrganization_Id(userId, organizationId())
-                .orElseThrow(() -> new IllegalStateException("Authenticated user was not found"));
-    }
+  public User requireUser(Integer userId) {
+    return userRepository
+        .findByIdAndOrganization_Id(userId, organizationId())
+        .orElseThrow(() -> new IllegalStateException("Authenticated user was not found"));
+  }
 
-    public Integer organizationId(Authentication authentication) {
-        if (!(authentication instanceof JwtAuthenticationToken jwt) || !authentication.isAuthenticated()) {
-            throw new AccessDeniedException("Validated JWT authentication is required");
-        }
-        Object value = jwt.getToken().getClaims().get("organization_id");
-        if (value instanceof Number number)
-            return number.intValue();
-        throw new AccessDeniedException("Authenticated user has no organization");
+  public Integer organizationId(Authentication authentication) {
+    if (!(authentication instanceof JwtAuthenticationToken jwt)
+        || !authentication.isAuthenticated()) {
+      throw new AccessDeniedException("Validated JWT authentication is required");
     }
+    Object value = jwt.getToken().getClaims().get("organization_id");
+    if (value instanceof Number number) return number.intValue();
+    throw new AccessDeniedException("Authenticated user has no organization");
+  }
 
-    public Integer organizationId() {
-        return organizationId(SecurityContextHolder.getContext().getAuthentication());
-    }
+  public Integer organizationId() {
+    return organizationId(SecurityContextHolder.getContext().getAuthentication());
+  }
 
-    public Integer userId() {
-        var authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated()) {
-            throw new AccessDeniedException("Validated authentication is required");
-        }
-        return Integer.valueOf(authentication.getName());
+  public Integer userId() {
+    var authentication = SecurityContextHolder.getContext().getAuthentication();
+    if (authentication == null || !authentication.isAuthenticated()) {
+      throw new AccessDeniedException("Validated authentication is required");
     }
+    return Integer.valueOf(authentication.getName());
+  }
 
-    public String role() {
-        if (!(SecurityContextHolder.getContext().getAuthentication() instanceof JwtAuthenticationToken jwt)) {
-            throw new AccessDeniedException("Validated JWT authentication is required");
-        }
-        return jwt.getToken().getClaimAsString("role");
+  public String role() {
+    if (!(SecurityContextHolder.getContext().getAuthentication()
+        instanceof JwtAuthenticationToken jwt)) {
+      throw new AccessDeniedException("Validated JWT authentication is required");
     }
+    return jwt.getToken().getClaimAsString("role");
+  }
 }

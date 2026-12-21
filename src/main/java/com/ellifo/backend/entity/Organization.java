@@ -1,15 +1,14 @@
 package com.ellifo.backend.entity;
 
 import jakarta.persistence.*;
+import java.time.Instant;
+import java.util.Map;
+import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-
-import java.time.Instant;
-import java.util.Map;
-import java.util.UUID;
 
 @Getter
 @Setter
@@ -17,120 +16,120 @@ import java.util.UUID;
 @Entity
 @Table(name = "organizations")
 public class Organization {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Integer id;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt;
+  @Column(name = "created_at", nullable = false, updatable = false)
+  private Instant createdAt;
 
-    @Column(name = "updated_at", nullable = false)
-    private Instant updatedAt;
+  @Column(name = "updated_at", nullable = false)
+  private Instant updatedAt;
 
-    @PrePersist
-    protected void onCreate() {
-        Instant now = Instant.now();
-        if (createdAt == null) createdAt = now;
-        updatedAt = now;
-    }
+  @PrePersist
+  protected void onCreate() {
+    Instant now = Instant.now();
+    if (createdAt == null) createdAt = now;
+    updatedAt = now;
+  }
 
-    @PreUpdate
-    protected void onUpdate() {
-        updatedAt = Instant.now();
-    }
-    @Column(nullable = false, length = 255)
-    private String name;
+  @PreUpdate
+  protected void onUpdate() {
+    updatedAt = Instant.now();
+  }
 
-    @Column(length = 255)
-    private String email;
+  @Column(nullable = false, length = 255)
+  private String name;
 
-    @Column(length = 20)
-    private String phone;
+  @Column(length = 255)
+  private String email;
 
-    @Column(length = 500)
-    private String website;
+  @Column(length = 20)
+  private String phone;
 
-    @Column(length = 500)
-    private String address;
+  @Column(length = 500)
+  private String website;
 
-    @Column(length = 100)
-    private String city;
+  @Column(length = 500)
+  private String address;
 
-    @Column(length = 100)
-    private String state;
+  @Column(length = 100)
+  private String city;
 
-    @Column(length = 100)
-    private String country;
+  @Column(length = 100)
+  private String state;
 
-    @Column(name = "postal_code", length = 20)
-    private String postalCode;
+  @Column(length = 100)
+  private String country;
 
-    @Column(name = "organization_type", nullable = false, length = 50)
-    private String organizationType = "SCHOOL";
+  @Column(name = "postal_code", length = 20)
+  private String postalCode;
 
-    @Column(name = "udise_code", length = 50)
-    private String udiseCode;
+  @Column(name = "organization_type", nullable = false, length = 50)
+  private String organizationType = "SCHOOL";
 
-    @Column(name = "affiliation_number", length = 100)
-    private String affiliationNumber;
+  @Column(name = "udise_code", length = 50)
+  private String udiseCode;
 
-    @Column(name = "gst_number", length = 50)
-    private String gstNumber;
+  @Column(name = "affiliation_number", length = 100)
+  private String affiliationNumber;
 
-    @Column(name = "pan_number", length = 50)
-    private String panNumber;
+  @Column(name = "gst_number", length = 50)
+  private String gstNumber;
 
-    @Column(name = "logo_url", length = 500)
-    private String logoUrl;
+  @Column(name = "pan_number", length = 50)
+  private String panNumber;
 
-    @Column(name = "stamp_url", length = 500)
-    private String stampUrl;
+  @Column(name = "logo_url", length = 500)
+  private String logoUrl;
 
-    @Column(name = "principal_signature_url", length = 500)
-    private String principalSignatureUrl;
+  @Column(name = "stamp_url", length = 500)
+  private String stampUrl;
 
-    @Column(columnDefinition = "TEXT")
-    private String description;
+  @Column(name = "principal_signature_url", length = 500)
+  private String principalSignatureUrl;
 
-    @Column(name = "is_active", nullable = false)
-    private boolean active = true;
+  @Column(columnDefinition = "TEXT")
+  private String description;
 
-    @Column(name = "credit_balance", nullable = false)
-    private int creditBalance = 0;
+  @Column(name = "is_active", nullable = false)
+  private boolean active = true;
 
-    @Column(name = "is_trial", nullable = true)
-    private Boolean trial = true;
+  @Column(name = "credit_balance", nullable = false)
+  private int creditBalance = 0;
 
-    @Column(name = "trial_ends_at")
-    private Instant trialEndsAt;
+  @Column(name = "is_trial", nullable = true)
+  private Boolean trial = true;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "subscription_status")
-    private SubscriptionStatus subscriptionStatus = SubscriptionStatus.TRIAL;
+  @Column(name = "trial_ends_at")
+  private Instant trialEndsAt;
 
-    // The academic_years entity is intentionally outside this starter's scope.
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "current_academic_year_id")
-    private AcademicYear currentAcademicYear;
+  @Enumerated(EnumType.STRING)
+  @Column(name = "subscription_status")
+  private SubscriptionStatus subscriptionStatus = SubscriptionStatus.TRIAL;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "extra_data")
-    private Map<String, Object> extraData;
+  // The academic_years entity is intentionally outside this starter's scope.
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "current_academic_year_id")
+  private AcademicYear currentAcademicYear;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "features")
-    private Map<String, Object> features;
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "extra_data")
+  private Map<String, Object> extraData;
 
-    @Column(name = "max_students")
-    private Integer maxStudents;
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "features")
+  private Map<String, Object> features;
 
-    @Column(length = 63)
-    private String slug;
+  @Column(name = "max_students")
+  private Integer maxStudents;
 
-    @Column(name = "public_token", length = 36, columnDefinition = "CHAR(36)")
-    private String publicToken = UUID.randomUUID().toString();
+  @Column(length = 63)
+  private String slug;
 
-    @Column(name = "deleted_at")
-    private Instant deletedAt;
+  @Column(name = "public_token", length = 36, columnDefinition = "CHAR(36)")
+  private String publicToken = UUID.randomUUID().toString();
 
+  @Column(name = "deleted_at")
+  private Instant deletedAt;
 }

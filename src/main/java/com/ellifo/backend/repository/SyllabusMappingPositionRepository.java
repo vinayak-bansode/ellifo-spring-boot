@@ -1,9 +1,10 @@
 package com.ellifo.backend.repository;
 
 import com.ellifo.backend.entity.SyllabusMappingPosition;
-import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface SyllabusMappingPositionRepository extends JpaRepository<SyllabusMappingPosition, Integer> {
-    List<SyllabusMappingPosition> findAllByMappingId(Integer mappingId);
+public interface SyllabusMappingPositionRepository
+    extends JpaRepository<SyllabusMappingPosition, Integer> {
+  List<SyllabusMappingPosition> findAllByMappingId(Integer mappingId);
 }

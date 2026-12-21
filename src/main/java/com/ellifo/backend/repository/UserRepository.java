@@ -1,23 +1,23 @@
 package com.ellifo.backend.repository;
 
 import com.ellifo.backend.entity.User;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.List;
-
 public interface UserRepository extends JpaRepository<User, Integer> {
-    java.util.Optional<User> findByIdAndOrganization_Id(Integer id, Integer organizationId);
-    List<User> findAllByOrganization_IdAndEmailIgnoreCase(Integer organizationId, String email);
+  java.util.Optional<User> findByIdAndOrganization_Id(Integer id, Integer organizationId);
 
-    // Pre-authentication identity lookup when no organization has been selected.
-    List<User> findAllByEmailIgnoreCase(String email);
+  List<User> findAllByOrganization_IdAndEmailIgnoreCase(Integer organizationId, String email);
 
-    boolean existsByEmailIgnoreCase(String email);
+  // Pre-authentication identity lookup when no organization has been selected.
+  List<User> findAllByEmailIgnoreCase(String email);
 
-    long countByOrganization_IdAndRoleAndActiveTrue(Integer organizationId, String role);
+  boolean existsByEmailIgnoreCase(String email);
 
-    List<User> findAllByOrganization_Id(Integer organizationId);
+  long countByOrganization_IdAndRoleAndActiveTrue(Integer organizationId, String role);
 
-    List<User> findAllByOrganization_IdAndRoleNotInOrderByRoleAscIdAsc(
-            Integer organizationId, List<String> excludedRoles);
+  List<User> findAllByOrganization_Id(Integer organizationId);
+
+  List<User> findAllByOrganization_IdAndRoleNotInOrderByRoleAscIdAsc(
+      Integer organizationId, List<String> excludedRoles);
 }

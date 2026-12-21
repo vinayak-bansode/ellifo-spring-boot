@@ -4,83 +4,97 @@ import com.ellifo.backend.dto.ApiResponseDto;
 import com.ellifo.backend.security.RequiresPermission;
 import com.ellifo.backend.security.RequiresRole;
 import com.ellifo.backend.service.DocTemplateService;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
-
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/templates")
 public class DocTemplateController {
-    private static final MediaType XLSX_MEDIA_TYPE = MediaType.parseMediaType(
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-    private final DocTemplateService docTemplateService;
+  private static final MediaType XLSX_MEDIA_TYPE =
+      MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  private final DocTemplateService docTemplateService;
 
-    @PostMapping
-    @RequiresRole("ADMIN")
-    @RequiresPermission("ADD_DOC_TEMPLATE")
-    public ResponseEntity<ApiResponseDto<Map<String, Object>>> create(@RequestBody Map<String, Object> request) {
-        return ResponseEntity.status(201).body(docTemplateService.create(request));
-    }
+  @PostMapping
+  @RequiresRole("ADMIN")
+  @RequiresPermission("ADD_DOC_TEMPLATE")
+  public ResponseEntity<ApiResponseDto<Map<String, Object>>> create(
+      @RequestBody Map<String, Object> request) {
+    return ResponseEntity.status(201).body(docTemplateService.create(request));
+  }
 
-    @GetMapping
-    public ApiResponseDto<?> list() { return docTemplateService.listForCurrentOrganization(); }
+  @GetMapping
+  public ApiResponseDto<?> list() {
+    return docTemplateService.listForCurrentOrganization();
+  }
 
-    @GetMapping("/search")
-    public ApiResponseDto<?> search(@RequestParam String query) { return docTemplateService.search(query); }
+  @GetMapping("/search")
+  public ApiResponseDto<?> search(@RequestParam String query) {
+    return docTemplateService.search(query);
+  }
 
-    @GetMapping("/favorites")
-    public ApiResponseDto<?> favorites() {
-        return docTemplateService.byFilter("is_favorite", "true", "Favorite templates fetched successfully");
-    }
+  @GetMapping("/favorites")
+  public ApiResponseDto<?> favorites() {
+    return docTemplateService.byFilter(
+        "is_favorite", "true", "Favorite templates fetched successfully");
+  }
 
-    @GetMapping("/premium")
-    public ApiResponseDto<?> premium() {
-        return docTemplateService.byFilter("is_premium", "true", "Premium templates fetched successfully");
-    }
+  @GetMapping("/premium")
+  public ApiResponseDto<?> premium() {
+    return docTemplateService.byFilter(
+        "is_premium", "true", "Premium templates fetched successfully");
+  }
 
-    @GetMapping("/type/{type}")
-    public ApiResponseDto<?> byType(@PathVariable String type) {
-        return docTemplateService.byFilter("type", type, "Templates fetched by type successfully");
-    }
+  @GetMapping("/type/{type}")
+  public ApiResponseDto<?> byType(@PathVariable String type) {
+    return docTemplateService.byFilter("type", type, "Templates fetched by type successfully");
+  }
 
-    @GetMapping("/category/{category}")
-    public ApiResponseDto<?> byCategory(@PathVariable String category) {
-        return docTemplateService.byFilter("category", category, "Templates fetched by category successfully");
-    }
+  @GetMapping("/category/{category}")
+  public ApiResponseDto<?> byCategory(@PathVariable String category) {
+    return docTemplateService.byFilter(
+        "category", category, "Templates fetched by category successfully");
+  }
 
-    @GetMapping("/status/{status}")
-    public ApiResponseDto<?> byStatus(@PathVariable String status) {
-        return docTemplateService.byFilter("status", status, "Templates fetched by status successfully");
-    }
+  @GetMapping("/status/{status}")
+  public ApiResponseDto<?> byStatus(@PathVariable String status) {
+    return docTemplateService.byFilter(
+        "status", status, "Templates fetched by status successfully");
+  }
 
-    @GetMapping("/download/{filename}")
-    public ResponseEntity<byte[]> download(@PathVariable String filename) {
-        return ResponseEntity.ok().contentType(XLSX_MEDIA_TYPE)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
-                .body(docTemplateService.download(filename));
-    }
+  @GetMapping("/download/{filename}")
+  public ResponseEntity<byte[]> download(@PathVariable String filename) {
+    return ResponseEntity.ok()
+        .contentType(XLSX_MEDIA_TYPE)
+        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+        .body(docTemplateService.download(filename));
+  }
 
-    @GetMapping("/{id}")
-    public ApiResponseDto<?> get(@PathVariable Integer id) { return docTemplateService.get(id); }
+  @GetMapping("/{id}")
+  public ApiResponseDto<?> get(@PathVariable Integer id) {
+    return docTemplateService.get(id);
+  }
 
-    @PutMapping("/{id}")
-    @RequiresPermission("EDIT_DOC_TEMPLATE")
-    public ApiResponseDto<?> update(@PathVariable Integer id, @RequestBody Map<String, Object> request) {
-        return docTemplateService.update(id, request);
-    }
+  @PutMapping("/{id}")
+  @RequiresPermission("EDIT_DOC_TEMPLATE")
+  public ApiResponseDto<?> update(
+      @PathVariable Integer id, @RequestBody Map<String, Object> request) {
+    return docTemplateService.update(id, request);
+  }
 
-    @PatchMapping("/{id}/favorite")
-    @RequiresPermission("EDIT_DOC_TEMPLATE")
-    public ApiResponseDto<?> toggleFavorite(@PathVariable Integer id) {
-        return docTemplateService.toggleFavorite(id);
-    }
+  @PatchMapping("/{id}/favorite")
+  @RequiresPermission("EDIT_DOC_TEMPLATE")
+  public ApiResponseDto<?> toggleFavorite(@PathVariable Integer id) {
+    return docTemplateService.toggleFavorite(id);
+  }
 
-    @DeleteMapping("/{id}")
-    @RequiresPermission("DELETE_DOC_TEMPLATE")
-    public ApiResponseDto<?> delete(@PathVariable Integer id) { return docTemplateService.delete(id); }
+  @DeleteMapping("/{id}")
+  @RequiresPermission("DELETE_DOC_TEMPLATE")
+  public ApiResponseDto<?> delete(@PathVariable Integer id) {
+    return docTemplateService.delete(id);
+  }
 }

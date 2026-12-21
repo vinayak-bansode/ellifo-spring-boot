@@ -1,10 +1,10 @@
 package com.ellifo.backend.entity;
 
 import jakarta.persistence.*;
+import java.time.Instant;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import java.time.Instant;
 
 @Getter
 @Setter
@@ -12,40 +12,39 @@ import java.time.Instant;
 @Entity
 @Table(name = "teacher_standard_subjects")
 public class TeacherStandardSubject {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Integer id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "user_id", nullable = false)
+  private User user;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "organization_id", nullable = false)
-    private Organization organization;
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "organization_id", nullable = false)
+  private Organization organization;
 
-    @Column(nullable = false, length = 50)
-    private String type;
+  @Column(nullable = false, length = 50)
+  private String type;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "academic_year_id")
-    private AcademicYear academicYear;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "academic_year_id")
+  private AcademicYear academicYear;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "standard_id")
-    private Standard standard;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "standard_id")
+  private Standard standard;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "subject_id")
-    private Subject subject;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "subject_id")
+  private Subject subject;
 
-    @Column(name = "class_teacher", nullable = false)
-    private boolean classTeacher;
+  @Column(name = "class_teacher", nullable = false)
+  private boolean classTeacher;
 
-    @Column(name = "created_at")
-    private Instant createdAt;
+  @Column(name = "created_at")
+  private Instant createdAt;
 
-    @Column(name = "updated_at")
-    private Instant updatedAt;
-
+  @Column(name = "updated_at")
+  private Instant updatedAt;
 }

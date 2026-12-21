@@ -22,67 +22,65 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @Validated
 public class ExamResultController {
-    private final ExamResultService service;
+  private final ExamResultService service;
 
-    @GetMapping("/by-exam/{examId}")
-    public ApiResponseDto<?> byExam(@PathVariable Integer examId) {
-        return service.byExam(examId);
-    }
+  @GetMapping("/by-exam/{examId}")
+  public ApiResponseDto<?> byExam(@PathVariable Integer examId) {
+    return service.byExam(examId);
+  }
 
-    @GetMapping("/roster/{examId}")
-    @RequiresPermission("VIEW_EXAM_RESULT")
-    public ApiResponseDto<?> roster(@PathVariable Integer examId) {
-        return service.roster(examId);
-    }
+  @GetMapping("/roster/{examId}")
+  @RequiresPermission("VIEW_EXAM_RESULT")
+  public ApiResponseDto<?> roster(@PathVariable Integer examId) {
+    return service.roster(examId);
+  }
 
-    @GetMapping("/by-student/{studentId}")
-    @RequiresPermission("VIEW_EXAM_RESULT")
-    public ApiResponseDto<?> byStudent(@PathVariable Integer studentId) {
-        return service.byStudent(studentId);
-    }
+  @GetMapping("/by-student/{studentId}")
+  @RequiresPermission("VIEW_EXAM_RESULT")
+  public ApiResponseDto<?> byStudent(@PathVariable Integer studentId) {
+    return service.byStudent(studentId);
+  }
 
-    @PostMapping("/bulk")
-    @RequiresPermission("ADD_EXAM_RESULT")
-    public ApiResponseDto<?> bulk(@Valid @RequestBody BulkExamResultsRequestDto body) {
-        return service.bulk(body);
-    }
+  @PostMapping("/bulk")
+  @RequiresPermission("ADD_EXAM_RESULT")
+  public ApiResponseDto<?> bulk(@Valid @RequestBody BulkExamResultsRequestDto body) {
+    return service.bulk(body);
+  }
 
-    @PostMapping("/calculate/{examId}")
-    @RequiresPermission("EDIT_EXAM_RESULT")
-    public ApiResponseDto<?> calculate(@PathVariable Integer examId) {
-        return service.calculate(examId);
-    }
+  @PostMapping("/calculate/{examId}")
+  @RequiresPermission("EDIT_EXAM_RESULT")
+  public ApiResponseDto<?> calculate(@PathVariable Integer examId) {
+    return service.calculate(examId);
+  }
 
-    @GetMapping
-    @RequiresPermission("VIEW_EXAM_RESULT")
-    public ApiResponseDto<?> all() {
-        return service.all();
-    }
+  @GetMapping
+  @RequiresPermission("VIEW_EXAM_RESULT")
+  public ApiResponseDto<?> all() {
+    return service.all();
+  }
 
-    @PostMapping
-    @RequiresPermission("ADD_EXAM_RESULT")
-    public ApiResponseDto<?> create(@Valid @RequestBody ExamResultRequestDto body) {
-        return service.create(body);
-    }
+  @PostMapping
+  @RequiresPermission("ADD_EXAM_RESULT")
+  public ApiResponseDto<?> create(@Valid @RequestBody ExamResultRequestDto body) {
+    return service.create(body);
+  }
 
-    @GetMapping("/{id}")
-    @RequiresPermission("VIEW_EXAM_RESULT")
-    public ApiResponseDto<?> get(@PathVariable Integer id) {
-        return service.byId(id);
-    }
+  @GetMapping("/{id}")
+  @RequiresPermission("VIEW_EXAM_RESULT")
+  public ApiResponseDto<?> get(@PathVariable Integer id) {
+    return service.byId(id);
+  }
 
-    @PutMapping("/{id}")
-    @RequiresPermission("EDIT_EXAM_RESULT")
-    public ApiResponseDto<?> update(
-            @PathVariable Integer id,
-            @Valid @RequestBody ExamResultRequestDto body
-    ) {
-        return service.update(id, body);
-    }
+  @PutMapping("/{id}")
+  @RequiresPermission("EDIT_EXAM_RESULT")
+  public ApiResponseDto<?> update(
+      @PathVariable Integer id, @Valid @RequestBody ExamResultRequestDto body) {
+    return service.update(id, body);
+  }
 
-    @DeleteMapping("/{id}")
-    @RequiresPermission("DELETE_EXAM_RESULT")
-    public ApiResponseDto<?> delete(@PathVariable Integer id) {
-        return service.delete(id);
-    }
+  @DeleteMapping("/{id}")
+  @RequiresPermission("DELETE_EXAM_RESULT")
+  public ApiResponseDto<?> delete(@PathVariable Integer id) {
+    return service.delete(id);
+  }
 }

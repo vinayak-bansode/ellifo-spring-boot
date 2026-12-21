@@ -1,9 +1,11 @@
 package com.ellifo.backend.repository;
 
 import com.ellifo.backend.entity.SyllabusContentBlock;
-import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface SyllabusContentBlockRepository extends JpaRepository<SyllabusContentBlock, Integer> {
-    List<SyllabusContentBlock> findAllByOrganizationIdAndSyllabusId(Integer organizationId, Integer syllabusId);
+public interface SyllabusContentBlockRepository
+    extends JpaRepository<SyllabusContentBlock, Integer> {
+  List<SyllabusContentBlock> findAllByOrganizationIdAndSyllabusId(
+      Integer organizationId, Integer syllabusId);
 }

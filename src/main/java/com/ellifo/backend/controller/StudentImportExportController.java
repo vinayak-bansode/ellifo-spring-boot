@@ -21,49 +21,63 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/student-import-export")
 @RequiredArgsConstructor
 public class StudentImportExportController {
-    private static final MediaType XLSX = MediaType.parseMediaType(
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-    private final StudentImportExportService service;
+  private static final MediaType XLSX =
+      MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  private final StudentImportExportService service;
 
-    @GetMapping("/template/{standard_id}")
-    @RequiresPermission("ADD_STUDENT")
-    public ResponseEntity<byte[]> template(@PathVariable Integer standard_id) {
-        return download(service.templateForCurrentOrganization(standard_id), "student_template_" + standard_id + ".xlsx");
-    }
+  @GetMapping("/template/{standard_id}")
+  @RequiresPermission("ADD_STUDENT")
+  public ResponseEntity<byte[]> template(@PathVariable Integer standard_id) {
+    return download(
+        service.templateForCurrentOrganization(standard_id),
+        "student_template_" + standard_id + ".xlsx");
+  }
 
-    @GetMapping("/export/{standard_id}")
-    @RequiresPermission("VIEW_STUDENT")
-    public ResponseEntity<byte[]> export(@PathVariable Integer standard_id) {
-        return download(service.exportForCurrentOrganization(standard_id), "students_export_" + standard_id + ".xlsx");
-    }
+  @GetMapping("/export/{standard_id}")
+  @RequiresPermission("VIEW_STUDENT")
+  public ResponseEntity<byte[]> export(@PathVariable Integer standard_id) {
+    return download(
+        service.exportForCurrentOrganization(standard_id),
+        "students_export_" + standard_id + ".xlsx");
+  }
 
-    @PostMapping(value = "/import/{standard_id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @RequiresPermission("ADD_STUDENT")
-    public ApiResponseDto<?> importStudents(@PathVariable Integer standard_id, @RequestParam("file") MultipartFile file) {
-        return ApiResponseDto.success("Student import completed", service.importForCurrentOrganization(standard_id, file));
-    }
+  @PostMapping(value = "/import/{standard_id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  @RequiresPermission("ADD_STUDENT")
+  public ApiResponseDto<?> importStudents(
+      @PathVariable Integer standard_id, @RequestParam("file") MultipartFile file) {
+    return ApiResponseDto.success(
+        "Student import completed", service.importForCurrentOrganization(standard_id, file));
+  }
 
-    @PostMapping(value = "/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @RequiresPermission("ADD_STUDENT")
-    public ApiResponseDto<?> preview(@RequestParam("file") MultipartFile file) {
-        return ApiResponseDto.success("Import preview loaded", service.previewForCurrentOrganization(file));
-    }
+  @PostMapping(value = "/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  @RequiresPermission("ADD_STUDENT")
+  public ApiResponseDto<?> preview(@RequestParam("file") MultipartFile file) {
+    return ApiResponseDto.success(
+        "Import preview loaded", service.previewForCurrentOrganization(file));
+  }
 
-    @PostMapping("/import-mapped")
-    @RequiresPermission("ADD_STUDENT")
-    public ApiResponseDto<?> importMapped(@RequestBody Map<String, Object> body) {
-        Object rows = body.get("rows");
-        if (!(rows instanceof List<?> list)) throw new IllegalArgumentException("rows must be a list");
-        Integer standardId = number(body.get("standard_id"));
-        return ApiResponseDto.success("Student import completed", service.importMappedForCurrentOrganization(standardId, list));
-    }
+  @PostMapping("/import-mapped")
+  @RequiresPermission("ADD_STUDENT")
+  public ApiResponseDto<?> importMapped(@RequestBody Map<String, Object> body) {
+    Object rows = body.get("rows");
+    if (!(rows instanceof List<?> list)) throw new IllegalArgumentException("rows must be a list");
+    Integer standardId = number(body.get("standard_id"));
+    return ApiResponseDto.success(
+        "Student import completed", service.importMappedForCurrentOrganization(standardId, list));
+  }
 
-    private ResponseEntity<byte[]> download(byte[] bytes, String filename) {
-        return ResponseEntity.ok().contentType(XLSX).header("Content-Disposition", "attachment; filename=\"" + filename + "\"").body(bytes);
-    }
+  private ResponseEntity<byte[]> download(byte[] bytes, String filename) {
+    return ResponseEntity.ok()
+        .contentType(XLSX)
+        .header("Content-Disposition", "attachment; filename=\"" + filename + "\"")
+        .body(bytes);
+  }
 
-    private Integer number(Object value) {
-        try { return value == null ? null : Integer.valueOf(String.valueOf(value)); }
-        catch (NumberFormatException exception) { throw new IllegalArgumentException("standard_id must be numeric"); }
+  private Integer number(Object value) {
+    try {
+      return value == null ? null : Integer.valueOf(String.valueOf(value));
+    } catch (NumberFormatException exception) {
+      throw new IllegalArgumentException("standard_id must be numeric");
     }
+  }
 }

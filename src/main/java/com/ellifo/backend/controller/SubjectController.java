@@ -3,6 +3,7 @@ package com.ellifo.backend.controller;
 import com.ellifo.backend.dto.ApiResponseDto;
 import com.ellifo.backend.service.CurrentUserService;
 import com.ellifo.backend.service.SubjectService;
+import java.util.Map;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,51 +14,50 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Map;
-
 @RestController
 @RequestMapping("/subjects")
 public class SubjectController extends OrganizationScopedController {
-    private final SubjectService subjectService;
+  private final SubjectService subjectService;
 
-    public SubjectController(CurrentUserService currentUserService, SubjectService subjectService) {
-        super(currentUserService);
-        this.subjectService = subjectService;
-    }
+  public SubjectController(CurrentUserService currentUserService, SubjectService subjectService) {
+    super(currentUserService);
+    this.subjectService = subjectService;
+  }
 
-    @GetMapping
-    public ApiResponseDto<?> list(Authentication authentication) {
-        return subjectService.listByOrganization(organizationId(authentication));
-    }
+  @GetMapping
+  public ApiResponseDto<?> list(Authentication authentication) {
+    return subjectService.listByOrganization(organizationId(authentication));
+  }
 
-    @PostMapping
-    public ApiResponseDto<?> create(@RequestBody Map<String, Object> request) {
-        return subjectService.create(request);
-    }
+  @PostMapping
+  public ApiResponseDto<?> create(@RequestBody Map<String, Object> request) {
+    return subjectService.create(request);
+  }
 
-    @PostMapping("/copy")
-    public ApiResponseDto<?> copy(@RequestBody Map<String, Object> request) {
-        return subjectService.copyToStandard(request);
-    }
+  @PostMapping("/copy")
+  public ApiResponseDto<?> copy(@RequestBody Map<String, Object> request) {
+    return subjectService.copyToStandard(request);
+  }
 
-    @PutMapping("/{id}")
-    public ApiResponseDto<?> update(@PathVariable Integer id, @RequestBody Map<String, Object> request) {
-        return subjectService.update(id, request);
-    }
+  @PutMapping("/{id}")
+  public ApiResponseDto<?> update(
+      @PathVariable Integer id, @RequestBody Map<String, Object> request) {
+    return subjectService.update(id, request);
+  }
 
-    @GetMapping("/{id}/students")
-    public ApiResponseDto<?> electiveStudents(@PathVariable Integer id) {
-        return subjectService.electiveStudents(id);
-    }
+  @GetMapping("/{id}/students")
+  public ApiResponseDto<?> electiveStudents(@PathVariable Integer id) {
+    return subjectService.electiveStudents(id);
+  }
 
-    @PutMapping("/{id}/students")
-    public ApiResponseDto<?> assignElectiveStudents(@PathVariable Integer id,
-            @RequestBody Map<String, Object> request) {
-        return subjectService.assignElectiveStudents(id, request);
-    }
+  @PutMapping("/{id}/students")
+  public ApiResponseDto<?> assignElectiveStudents(
+      @PathVariable Integer id, @RequestBody Map<String, Object> request) {
+    return subjectService.assignElectiveStudents(id, request);
+  }
 
-    @DeleteMapping("/{id}")
-    public ApiResponseDto<?> delete(@PathVariable Integer id) {
-        return subjectService.delete(id);
-    }
+  @DeleteMapping("/{id}")
+  public ApiResponseDto<?> delete(@PathVariable Integer id) {
+    return subjectService.delete(id);
+  }
 }

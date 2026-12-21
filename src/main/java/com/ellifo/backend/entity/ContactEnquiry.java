@@ -22,65 +22,65 @@ import org.hibernate.type.SqlTypes;
 @Entity
 @Table(name = "contact_enquiries")
 public class ContactEnquiry {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Integer id;
 
-    @Column(nullable = false, length = 150)
-    private String name;
+  @Column(nullable = false, length = 150)
+  private String name;
 
-    @Column(length = 255)
-    private String email;
+  @Column(length = 255)
+  private String email;
 
-    @Column(length = 20)
-    private String phone;
+  @Column(length = 20)
+  private String phone;
 
-    @Column(length = 255)
-    private String subject;
+  @Column(length = 255)
+  private String subject;
 
-    @Column(columnDefinition = "TEXT")
-    private String message;
+  @Column(columnDefinition = "TEXT")
+  private String message;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "extra_data", columnDefinition = "json")
-    private Map<String, Object> extraData;
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(name = "extra_data", columnDefinition = "json")
+  private Map<String, Object> extraData;
 
-    @Column(name = "organization_name", length = 200)
-    private String organizationName;
+  @Column(name = "organization_name", length = 200)
+  private String organizationName;
 
-    @Column(length = 100)
-    private String city;
+  @Column(length = 100)
+  private String city;
 
-    @Column(columnDefinition = "TEXT")
-    private String address;
+  @Column(columnDefinition = "TEXT")
+  private String address;
 
-    @Column(name = "maps_url", length = 500)
-    private String mapsUrl;
+  @Column(name = "maps_url", length = 500)
+  private String mapsUrl;
 
-    @Column(length = 50)
-    private String source = "website";
+  @Column(length = 50)
+  private String source = "website";
 
-    @Column(name = "created_by", length = 255)
-    private String createdBy;
+  @Column(name = "created_by", length = 255)
+  private String createdBy;
 
-    @Column(columnDefinition = "ENUM('NEW','READ','RESPONDED','ARCHIVED')")
-    private String status = "NEW";
+  @Column(columnDefinition = "ENUM('NEW','READ','RESPONDED','ARCHIVED')")
+  private String status = "NEW";
 
-    @Column(name = "created_at")
-    private Instant createdAt;
+  @Column(name = "created_at")
+  private Instant createdAt;
 
-    @Column(name = "updated_at")
-    private Instant updatedAt;
+  @Column(name = "updated_at")
+  private Instant updatedAt;
 
-    @PrePersist
-    void onCreate() {
-        Instant now = Instant.now();
-        createdAt = now;
-        updatedAt = now;
-    }
+  @PrePersist
+  void onCreate() {
+    Instant now = Instant.now();
+    createdAt = now;
+    updatedAt = now;
+  }
 
-    @PreUpdate
-    void onUpdate() {
-        updatedAt = Instant.now();
-    }
+  @PreUpdate
+  void onUpdate() {
+    updatedAt = Instant.now();
+  }
 }

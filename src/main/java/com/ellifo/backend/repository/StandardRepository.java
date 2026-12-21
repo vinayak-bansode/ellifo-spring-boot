@@ -1,19 +1,24 @@
 package com.ellifo.backend.repository;
 
 import com.ellifo.backend.entity.Standard;
-import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface StandardRepository extends JpaRepository<Standard, Integer> {
 
-    List<Standard> findAllByOrganization_IdAndAcademicYear_Id(Integer organizationId, Integer academicYearId);
+  List<Standard> findAllByOrganization_IdAndAcademicYear_Id(
+      Integer organizationId, Integer academicYearId);
 
-    List<Standard> findAllByOrganization_IdAndAcademicYear_IdAndClassNameIgnoreCase(
-            Integer organizationId, Integer academicYearId, String className);
+  List<Standard> findAllByOrganization_IdAndAcademicYear_IdAndClassNameIgnoreCase(
+      Integer organizationId, Integer academicYearId, String className);
 
-    Optional<Standard> findByIdAndOrganization_Id(Integer id, Integer organizationId);
+  Optional<Standard> findByIdAndOrganization_Id(Integer id, Integer organizationId);
 
-    boolean existsByOrganization_IdAndAcademicYear_IdAndClassNameAndSectionAndStream(
-            Integer organizationId, Integer academicYearId, String className, String section, String stream);
+  boolean existsByOrganization_IdAndAcademicYear_IdAndClassNameAndSectionAndStream(
+      Integer organizationId,
+      Integer academicYearId,
+      String className,
+      String section,
+      String stream);
 }

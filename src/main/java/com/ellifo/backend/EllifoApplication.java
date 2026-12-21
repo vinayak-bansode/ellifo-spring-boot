@@ -7,7 +7,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 @SpringBootApplication
 @EnableAsync
 public class EllifoApplication {
-    public static void main(String[] args) {
-        SpringApplication.run(EllifoApplication.class, args);
-    }
+  public static void main(String[] args) {
+    SpringApplication.run(EllifoApplication.class, args);
+  }
 }

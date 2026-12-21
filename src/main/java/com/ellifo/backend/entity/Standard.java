@@ -1,10 +1,10 @@
 package com.ellifo.backend.entity;
 
 import jakarta.persistence.*;
+import java.time.Instant;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import java.time.Instant;
 
 @Getter
 @Setter
@@ -12,34 +12,33 @@ import java.time.Instant;
 @Entity
 @Table(name = "standard")
 public class Standard {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Integer id;
 
-    @Column(name = "class_name", nullable = false, length = 50)
-    private String className;
+  @Column(name = "class_name", nullable = false, length = 50)
+  private String className;
 
-    @Column(length = 20)
-    private String section;
+  @Column(length = 20)
+  private String section;
 
-    @Column(length = 50)
-    private String stream;
+  @Column(length = 50)
+  private String stream;
 
-    @Column(name = "room_name", length = 100)
-    private String roomName;
+  @Column(name = "room_name", length = 100)
+  private String roomName;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "organization_id", nullable = false)
-    private Organization organization;
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "organization_id", nullable = false)
+  private Organization organization;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "academic_year_id")
-    private AcademicYear academicYear;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "academic_year_id")
+  private AcademicYear academicYear;
 
-    @Column(name = "created_at")
-    private Instant createdAt;
+  @Column(name = "created_at")
+  private Instant createdAt;
 
-    @Column(name = "updated_at")
-    private Instant updatedAt;
-
+  @Column(name = "updated_at")
+  private Instant updatedAt;
 }

@@ -5,5 +5,5 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface OnlineTestOptionRepository extends JpaRepository<OnlineTestOption, Integer> {
-    List<OnlineTestOption> findAllByQuestionIdOrderByOrderIndex(Integer questionId);
+  List<OnlineTestOption> findAllByQuestionIdOrderByOrderIndex(Integer questionId);
 }

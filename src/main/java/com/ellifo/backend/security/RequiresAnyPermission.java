@@ -9,6 +9,7 @@ import java.lang.annotation.Target;
 @Target({ElementType.METHOD, ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface RequiresAnyPermission {
-    String[] value();
-    boolean allowScoped() default false;
+  String[] value();
+
+  boolean allowScoped() default false;
 }
