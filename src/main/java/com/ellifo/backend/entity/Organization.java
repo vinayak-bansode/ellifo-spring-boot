@@ -17,16 +17,29 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "organizations", uniqueConstraints = {
-        @UniqueConstraint(name = "udise_code", columnNames = "udise_code"),
-        @UniqueConstraint(name = "gst_number", columnNames = "gst_number"),
-        @UniqueConstraint(name = "pan_number", columnNames = "pan_number"),
-        @UniqueConstraint(name = "unique_organization_slug", columnNames = "slug"),
-        @UniqueConstraint(name = "unique_public_token", columnNames = "public_token")
-})
-@SQLDelete(sql = "UPDATE organizations SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
-@SQLRestriction("deleted_at IS NULL")
-public class Organization extends BaseEntity {
+@Table(name = "organizations")
+public class Organization {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
+    @PrePersist
+    protected void onCreate() {
+        Instant now = Instant.now();
+        if (createdAt == null) createdAt = now;
+        updatedAt = now;
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = Instant.now();
+    }
     @Column(nullable = false, length = 255)
     private String name;
 
@@ -98,8 +111,9 @@ public class Organization extends BaseEntity {
     private SubscriptionStatus subscriptionStatus = SubscriptionStatus.TRIAL;
 
     // The academic_years entity is intentionally outside this starter's scope.
-    @Column(name = "current_academic_year_id")
-    private Integer currentAcademicYearId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "current_academic_year_id")
+    private AcademicYear currentAcademicYear;
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "extra_data")
@@ -120,4 +134,5 @@ public class Organization extends BaseEntity {
 
     @Column(name = "deleted_at")
     private Instant deletedAt;
+
 }

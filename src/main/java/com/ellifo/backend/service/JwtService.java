@@ -40,6 +40,6 @@ public class JwtService {
                 .build();
         String token = encoder.encode(JwtEncoderParameters.from(
                 JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
-        return new LoginResponse(token, "Bearer", expirySeconds);
+        return new LoginResponse(true, null, token, null, null, null, false, null);
     }
 }

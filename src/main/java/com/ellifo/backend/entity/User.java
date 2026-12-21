@@ -18,7 +18,28 @@ import java.util.Map;
 @NoArgsConstructor
 @Entity
 @Table(name = "users")
-public class User extends BaseEntity {
+public class User {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
+    @PrePersist
+    protected void onCreate() {
+        Instant now = Instant.now();
+        if (createdAt == null) createdAt = now;
+        updatedAt = now;
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = Instant.now();
+    }
     @Column(name = "first_name", nullable = false, length = 100)
     private String firstName;
 
@@ -38,8 +59,9 @@ public class User extends BaseEntity {
     @Column(name = "user_type", nullable = false, length = 50)
     private String userType = "SCHOOL";
 
-    @Column(name = "organization_id")
-    private Integer organizationId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "organization_id")
+    private Organization organization;
 
     @Column(nullable = false, length = 50)
     private String role = "ADMIN";
@@ -72,4 +94,5 @@ public class User extends BaseEntity {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "notification_preferences")
     private Map<String, Object> notificationPreferences;
+
 }

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{school.name}} - ID Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #cbd5e1;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Roboto', Arial, sans-serif;
+    }
+
+    /* Standard Landscape Card Ratio (500px x 330px) */
+    .id-card {
+      width: 500px;
+      height: 330px;
+      background: #e7f7fd; /* Soft sky blue inner body */
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+
+    /* Top Red Header Container */
+    .header-banner {
+      background-color: #cb1c1d;
+      height: 74px;
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+
+    /* Logo White Box */
+    .logo-box {
+      width: 65px;
+      height: 52px;
+      background: #ffffff;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .logo-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .dav-emblem {
+      width: 52px;
+      height: 44px;
+    }
+
+    /* School Title & Address */
+    .header-text {
+      flex: 1;
+      text-align: center;
+      color: #ffffff;
+      padding-left: 6px;
+      min-width: 0;
+    }
+
+    .school-name {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      line-height: 1.1;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .school-address {
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-top: 4px;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Dashed White/Red Divider */
+    .dashed-line {
+      width: 100%;
+      height: 6px;
+      background: #cb1c1d;
+      border-top: 1.5px dashed #ffffff;
+      border-bottom: 1.5px solid #cb1c1d;
+    }
+
+    /* Session Pill (Yellow with Red text) */
+    .session-badge {
+      display: inline-block;
+      margin-top: 8px;
+      margin-left: 22px;
+      background: #fff836;
+      color: #cb1c1d;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 3px 18px;
+      border-radius: 14px;
+      letter-spacing: 0.4px;
+    }
+
+    /* Two Column Body Grid */
+    .card-body {
+      display: flex;
+      padding: 6px 20px 0 22px;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    /* Left: Information Table */
+    .info-table {
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 2px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .info-table td {
+      padding: 2.5px 0;
+      vertical-align: middle;
+    }
+
+    .info-table .key {
+      color: #172467; /* Distinct Navy Blue */
+      font-weight: 900;
+      width: 80px;
+      letter-spacing: 0.3px;
+    }
+
+    .info-table .colon {
+      color: #111111;
+      font-weight: 900;
+      padding-right: 6px;
+      width: 10px;
+    }
+
+    .info-table .val {
+      color: #111111;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 200px;
+    }
+
+    /* Right: Photo Frame */
+    .photo-wrapper {
+      width: 135px;
+      height: 162px;
+      border: 2.5px solid #1e2875; /* Navy outer photo stroke */
+      background: #ffffff;
+      padding: 2px;
+      margin-left: 10px;
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+
+    .photo-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Bottom Section */
+    .footer-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+    }
+
+    .email-and-principal {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 24px 4px 22px;
+      font-size: 12px;
+    }
+
+    .email-text {
+      color: #cb1c1d;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+    }
+
+    .principal-box {
+      text-align: center;
+      margin-right: 20px;
+    }
+
+    .principal-text {
+      color: #111111;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+    }
+
+    /* Solid Red Bottom Footer Stripe */
+    .footer-stripe {
+      width: 100%;
+      height: 14px;
+      background: #cb1c1d;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="id-card">
+    <!-- Header Banner -->
+    <div class="header-banner">
+      <!-- School Logo Box -->
+      <div class="logo-box">
+        {{#if school.logo}}
+        <img src="{{school.logo}}" alt="School Logo">
+        {{else}}
+        <svg class="dav-emblem" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="#f8b62d" stroke="#cb1c1d" stroke-width="4"/>
+          <circle cx="50" cy="46" r="22" fill="#cb1c1d"/>
+          <path d="M 40,56 C 45,62 55,62 60,56" stroke="#ffffff" stroke-width="3" fill="none"/>
+          <path d="M 30,76 L 70,76 L 60,86 L 40,86 Z" fill="#1e2875"/>
+          <text x="50" y="52" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">SCHOOL</text>
+        </svg>
+        {{/if}}
+      </div>
+
+      <!-- School Name & Contact -->
+      <div class="header-text">
+        <h1 class="school-name">{{school.name}}</h1>
+        <p class="school-address">{{school.address}}{{#if school.phone}} Ph. : {{school.phone}}{{/if}}</p>
+      </div>
+    </div>
+
+    <!-- Dashed separator -->
+    <div class="dashed-line"></div>
+
+    <!-- Session Badge -->
+    <div class="session-badge">SESSION : {{#if report.academicYear}}{{report.academicYear}}{{else}}2025-26{{/if}}</div>
+
+    <!-- Card Body Content -->
+    <div class="card-body">
+      <!-- Bio details -->
+      <table class="info-table">
+        <tr>
+          <td class="key">NAME</td><td class="colon">:</td>
+          <td class="val">{{student.name}}</td>
+        </tr>
+        <tr>
+          <td class="key">F. NAME</td><td class="colon">:</td>
+          <td class="val">{{student.father_name}}</td>
+        </tr>
+        <tr>
+          <td class="key">M. NAME</td><td class="colon">:</td>
+          <td class="val">{{student.mother_name}}</td>
+        </tr>
+        <tr>
+          <td class="key">CLASS</td><td class="colon">:</td>
+          <td class="val">{{student.class_name}} {{student.section}}</td>
+        </tr>
+        <tr>
+          <td class="key">Ph. No.</td><td class="colon">:</td>
+          <td class="val">{{student.phone}}</td>
+        </tr>
+        <tr>
+          <td class="key">D.O.B.</td><td class="colon">:</td>
+          <td class="val">{{student.date_of_birth}}</td>
+        </tr>
+        <tr>
+          <td class="key">ADM.</td><td class="colon">:</td>
+          <td class="val">{{#if student.registration_number}}{{student.registration_number}}{{else}}{{student.admission_number}}{{/if}}</td>
+        </tr>
+        <tr>
+          <td class="key">ADDRESS</td><td class="colon">:</td>
+          <td class="val">{{student.address}}</td>
+        </tr>
+      </table>
+
+      <!-- Student Portrait -->
+      <div class="photo-wrapper">
+        {{#if student.photo_url}}
+        <img src="{{student.photo_url}}" alt="Student Photo">
+        {{else}}
+        <img src="https://cdn-icons-png.flaticon.com/512/847/847969.png" alt="Student Photo">
+        {{/if}}
+      </div>
+    </div>
+
+    <!-- Footer Bar -->
+    <div class="footer-bar">
+      <div class="email-and-principal">
+        <div class="email-text">E-mail : {{#if school.email}}{{school.email}}{{else}}school@info.com{{/if}}</div>
+        <div class="principal-box">
+          {{#if signatures.principal}}
+          <img src="{{signatures.principal}}" style="max-height: 20px; display: block; margin: 0 auto 2px;" alt="Signature">
+          {{/if}}
+          <div class="principal-text">PRINCIPAL</div>
+        </div>
+      </div>
+      <div class="footer-stripe"></div>
+    </div>
+  </div>
+
+</body>
+</html>

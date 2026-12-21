@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student ID Card - {{school.name}}</title>
+    <style>
+        /* Force background colors to render in PDF (Crucial for Puppeteer) */
+        * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .id-card {
+            width: 600px;
+            height: 380px;
+            background: white;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #ccc;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        /* --- Header Section --- */
+        .header {
+            background-color: #008080; /* Primary Teal */
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            height: 90px;
+            border-bottom: 4px solid #F2A900; /* Gold Accent Line */
+        }
+
+        .school-logo {
+            width: 65px;
+            height: 65px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            overflow: hidden;
+            border: 2px solid #F2A900; /* Gold border around logo */
+        }
+
+        .school-logo img {
+            width: 90%;
+            height: 90%;
+            object-fit: contain;
+        }
+
+        .header-text {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .school-name {
+            color: #FFFFFF; /* White for sharp contrast against teal */
+            font-size: 36px;
+            font-family: "Times New Roman", Times, serif;
+            font-weight: bold;
+            margin: 0;
+            line-height: 1;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .school-address {
+            color: #F2A900; /* Gold/Yellow for the address */
+            font-size: 16px;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        /* --- Identity Card Title --- */
+        .title {
+            text-align: center;
+            color: #008080; /* Teal to match header */
+            font-size: 18px;
+            font-weight: bold;
+            text-decoration: underline;
+            margin-top: 12px;
+            font-family: "Times New Roman", Times, serif;
+            letter-spacing: 1px;
+        }
+
+        /* --- Main Body Content --- */
+        .card-body {
+            display: flex;
+            padding: 12px 30px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Left Column: Photo & Signature */
+        .left-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 140px;
+        }
+
+        .photo-container {
+            width: 110px;
+            height: 130px;
+            border: 2px solid #008080; /* Teal border for photo */
+            background-color: #f9f9f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        .photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Default icon styling */
+        .photo-container .default-icon {
+            width: 60%;
+            height: 60%;
+            opacity: 0.25;
+        }
+
+        .signature-container {
+            margin-top: 25px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .signature-img {
+            height: 30px;
+            margin-bottom: 2px;
+        }
+
+        .signature-line {
+            border-top: 1px solid #2C3E50;
+            padding-top: 3px;
+            font-size: 14px;
+            color: #2C3E50;
+            font-weight: bold;
+        }
+
+        /* Right Column: Student Details */
+        .right-col {
+            margin-left: 30px;
+            flex-grow: 1;
+            padding-top: 5px;
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 8px;
+            font-size: 18px;
+            color: #2C3E50; /* Dark slate grey for excellent readability */
+            font-weight: bold;
+        }
+
+        .detail-label {
+            width: 140px;
+            color: #008080; /* Subtle teal hint for labels */
+        }
+
+        .detail-value {
+            flex-grow: 1;
+            color: #2C3E50;
+        }
+
+        /* --- Footer Wave Design --- */
+        .footer-waves {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            z-index: 1;
+        }
+
+        .wave-accent {
+            position: absolute;
+            bottom: -20px;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background-color: #F2A900; /* Gold Wave */
+            border-radius: 100% 50% 0 0 / 100% 100% 0 0;
+        }
+
+        .wave-primary {
+            position: absolute;
+            bottom: -30px;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background-color: #008080; /* Teal Wave */
+            border-radius: 50% 100% 0 0 / 100% 100% 0 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="id-card">
+    {{#if qrCodeDataUrl}}
+    <div style="position:absolute;top:8px;right:8px;z-index:20;background:#fff;padding:3px;border-radius:4px;line-height:0;">
+        <img src="{{qrCodeDataUrl}}" alt="Scan to verify" style="width:50px;height:50px;display:block;" />
+    </div>
+    {{/if}}
+    <div class="header">
+        <div class="school-logo">
+            {{#if school.logo}}
+            <img src="{{school.logo}}" alt="School Logo">
+            {{else}}
+            <img src="https://pub-f9e1fcec6739478e8892df251035a844.r2.dev/system/default_icons/school.png" alt="Default Logo">
+            {{/if}}
+        </div>
+        <div class="header-text">
+            <h1 class="school-name">{{school.name}}</h1>
+            <div class="school-address">{{school.address}}</div>
+        </div>
+    </div>
+
+    <div class="title">IDENTITY CARD</div>
+
+    <div class="card-body">
+        <div class="left-col">
+            <div class="photo-container">
+                {{#if student.photo_url}}
+                <img src="{{student.photo_url}}" alt="Student Photo">
+                {{else}}
+                <img class="default-icon" src="https://cdn-icons-png.flaticon.com/512/847/847969.png" alt="Default User Icon">
+                {{/if}}
+            </div>
+
+            <div class="signature-container">
+                {{#if signatures.principal}}
+                <img src="{{signatures.principal}}" class="signature-img" alt="Signature">
+                {{else}}
+                <div style="height: 30px;"></div>
+                {{/if}}
+                <div class="signature-line">Principal</div>
+            </div>
+        </div>
+
+        <div class="right-col">
+            <div class="detail-row">
+                <div class="detail-label">Name</div>
+                <div class="detail-value">: {{student.name}}</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Father's Name</div>
+                <div class="detail-value">: {{student.father_name}}</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">D.O.B</div>
+                <div class="detail-value">: {{student.date_of_birth}}</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Class</div>
+                <div class="detail-value">: {{student.class_name}} {{student.section}}</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Roll No.</div>
+                <div class="detail-value">: {{student.roll_number}}</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Mobile No.</div>
+                <div class="detail-value">: {{student.phone}}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-waves">
+        <div class="wave-accent"></div>
+        <div class="wave-primary"></div>
+    </div>
+</div>
+
+</body>
+</html>

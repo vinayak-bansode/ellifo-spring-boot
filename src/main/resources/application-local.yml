@@ -1,0 +1,25 @@
+server:
+  port: ${PORT:3000}
+  servlet:
+    context-path: /api
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:pdf_manager}}
+    username: ${DB_USERNAME:${DB_USER:root}}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: ${DB_DDL_AUTO:validate}
+  mail:
+    host: ${MAIL_HOST:${EMAIL_HOST:smtp.gmail.com}}
+    port: ${MAIL_PORT:${EMAIL_PORT:587}}
+    username: ${MAIL_USERNAME:${EMAIL_USER:}}
+    password: ${MAIL_PASSWORD:${EMAIL_PASS:}}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: ${JWT_ISSUER:ellifo-backend}
+    audience: ${JWT_AUDIENCE:ellifo-api}
+    expiry-seconds: ${JWT_EXPIRY_SECONDS:900}

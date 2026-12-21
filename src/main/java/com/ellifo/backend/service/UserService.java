@@ -25,20 +25,21 @@ public class UserService {
     }
 
     public boolean canAccess(User user) {
-        return user.isActive() && (user.getOrganizationId() == null
-                || organizationService.findActive(user.getOrganizationId()).isPresent());
+        return user.isActive() && (user.getOrganization() == null
+                || organizationService.findActive(user.getOrganization().getId()).isPresent());
     }
 
     @Transactional(readOnly = true)
     public UserProfileResponse getProfile(Integer id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
-        Optional<Organization> organization = organizationService.findActive(user.getOrganizationId());
-        if (!user.isActive() || (user.getOrganizationId() != null && organization.isEmpty())) {
+        Integer organizationId = user.getOrganization() == null ? null : user.getOrganization().getId();
+        Optional<Organization> organization = organizationService.findActive(organizationId);
+        if (!user.isActive() || (organizationId != null && organization.isEmpty())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
         return new UserProfileResponse(user.getId(), user.getFirstName(), user.getLastName(),
-                user.getEmail(), user.getUserType(), user.getRole(), user.getOrganizationId(),
+                user.getEmail(), user.getUserType(), user.getRole(), organizationId,
                 organization.map(Organization::getName).orElse(null),
                 user.isVerified(), user.isMustChangePassword());
     }

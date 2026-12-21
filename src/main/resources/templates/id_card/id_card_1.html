@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{school.name}} - ID Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Playball&display=swap" rel="stylesheet">
+  <style>
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #1e1e1e;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Montserrat', sans-serif;
+      padding: 20px;
+    }
+
+    /* Standalone ID Card */
+    .id-card-insert {
+      width: 306px;
+      height: 472px;
+      background: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Top Crimson Arc & Slices */
+    .top-bg-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 250px;
+      z-index: 1;
+    }
+
+    /* Bottom Crimson Wave */
+    .bottom-bg-svg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 70px;
+      z-index: 1;
+    }
+
+    /* Header block */
+    .card-header {
+      position: absolute;
+      top: 14px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      z-index: 2;
+    }
+
+    .school-crest {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .school-info {
+      flex: 1;
+      text-align: center;
+      color: #ffffff;
+      padding-right: 6px;
+      min-width: 0;
+    }
+
+    .school-name {
+      font-size: 13.5px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .school-type {
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-top: 3px;
+      text-transform: uppercase;
+    }
+
+    .school-address {
+      font-size: 7.5px;
+      font-weight: 600;
+      margin-top: 2px;
+      opacity: 0.95;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Session Tag (Rotated 90deg vertically) */
+    .session-badge {
+      position: absolute;
+      top: 185px;
+      left: 36px;
+      transform: rotate(-90deg);
+      transform-origin: left top;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #1a1a1a;
+      letter-spacing: 0.6px;
+      z-index: 3;
+    }
+
+    /* Centered Circular Portrait */
+    .portrait-wrap {
+      position: absolute;
+      top: 140px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 95px;
+      height: 95px;
+      border-radius: 50%;
+      border: 3.5px solid #a3222a;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+      z-index: 3;
+    }
+
+    .portrait-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Admission Header */
+    .admission-title {
+      position: absolute;
+      top: 246px;
+      width: 100%;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #1a1a1a;
+      z-index: 3;
+    }
+
+    .admission-title span {
+      color: #8c1d24;
+    }
+
+    /* Data Fields Grid */
+    .student-data {
+      position: absolute;
+      top: 266px;
+      left: 18px;
+      right: 18px;
+      z-index: 3;
+      font-size: 9.8px;
+      color: #1a1a1a;
+    }
+
+    .row {
+      display: flex;
+      margin-bottom: 3.5px;
+      align-items: baseline;
+    }
+
+    .field-name {
+      font-weight: 700;
+      width: 82px;
+      flex-shrink: 0;
+    }
+
+    .field-sep {
+      margin-right: 6px;
+      font-weight: 700;
+    }
+
+    .field-val {
+      font-weight: 800;
+      color: #111111;
+      letter-spacing: 0.1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .val-red {
+      color: #a3222a;
+    }
+
+    .address-lines {
+      line-height: 1.35;
+      letter-spacing: 0.3px;
+      word-break: break-all;
+      white-space: normal;
+    }
+
+    /* Bottom Principal Seal */
+    .principal-block {
+      position: absolute;
+      bottom: 6px;
+      left: 36px;
+      text-align: center;
+      color: #ffffff;
+      z-index: 3;
+    }
+
+    .principal-sign {
+      font-family: 'Playball', cursive;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .school-tiny {
+      font-size: 5.5px;
+      margin-top: 1px;
+      opacity: 0.9;
+    }
+
+    .principal-lbl {
+      font-size: 9px;
+      font-weight: 800;
+      margin-top: 1px;
+      letter-spacing: 0.3px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="id-card-insert">
+    <!-- Vector Top Crimson Curved Swooshes -->
+    <svg class="top-bg-svg" viewBox="0 0 306 250" fill="none">
+      <rect width="306" height="150" fill="#8d1c24"/>
+      <!-- Soft Arc Transition Behind Student Photo -->
+      <path d="M 0,150 Q 80,180 153,180 Q 226,180 306,150 L 306,200 Q 220,250 153,200 Q 80,160 0,200 Z" fill="#b12933" opacity="0.6"/>
+      <path d="M 0,140 Q 153,200 306,140 L 306,0 L 0,0 Z" fill="#8d1c24"/>
+    </svg>
+
+    <!-- Vector Bottom Crimson Shape -->
+    <svg class="bottom-bg-svg" viewBox="0 0 306 70" preserveAspectRatio="none">
+      <path d="M 0,22 Q 130,48 306,24 L 306,70 L 0,70 Z" fill="#8d1c24"/>
+      <path d="M 0,20 Q 80,36 140,25 Q 220,12 306,20 L 306,24 Q 220,16 140,29 Q 80,40 0,24 Z" fill="#d94b54"/>
+    </svg>
+
+    <!-- School Crest Header -->
+    <div class="card-header">
+      {{#if school.logo}}
+      <img src="{{school.logo}}" alt="Logo" class="school-crest" style="object-fit: contain;">
+      {{else}}
+      <svg class="school-crest" viewBox="0 0 60 60">
+        <circle cx="30" cy="30" r="28" fill="#a42831" stroke="#f6c343" stroke-width="2"/>
+        <circle cx="30" cy="30" r="23" fill="none" stroke="#f6c343" stroke-width="1.2" stroke-dasharray="2,2"/>
+        <circle cx="30" cy="30" r="18" fill="#ffffff"/>
+        <path d="M 30,17 L 34,25 L 26,25 Z" fill="#f6c343"/>
+        <path d="M 23,26 Q 30,23 37,26 L 37,36 Q 30,33 23,36 Z" fill="#a42831"/>
+      </svg>
+      {{/if}}
+
+      <div class="school-info">
+        <div class="school-name">{{school.name}}</div>
+        <div class="school-address">{{#if school.address}}{{school.address}}{{else}}STUDENT ID CARD{{/if}}</div>
+      </div>
+    </div>
+
+    <!-- Vertical Session Text -->
+    <div class="session-badge">Session<br>{{#if report.academicYear}}{{report.academicYear}}{{else}}2025-26{{/if}}</div>
+
+    <!-- Circular Photo Avatar -->
+    <div class="portrait-wrap">
+      {{#if student.photo_url}}
+      <img src="{{student.photo_url}}" alt="Student">
+      {{else}}
+      <img src="https://cdn-icons-png.flaticon.com/512/847/847969.png" alt="Student">
+      {{/if}}
+    </div>
+
+    <!-- Admission No Header -->
+    <div class="admission-title">Admission No : <span>{{#if student.registration_number}}{{student.registration_number}}{{else}}{{student.admission_number}}{{/if}}</span></div>
+
+    <!-- Student Records -->
+    <div class="student-data">
+      <div class="row">
+        <div class="field-name">Name</div><div class="field-sep">:</div>
+        <div class="field-val val-red">{{student.name}}</div>
+      </div>
+      <div class="row">
+        <div class="field-name">Class</div><div class="field-sep">:</div>
+        <div class="field-val">{{student.class_name}} &nbsp; &nbsp; {{#if student.section}}<span style="font-weight:700">Section :</span> {{student.section}}{{/if}}</div>
+      </div>
+      <div class="row">
+        <div class="field-name">D.O.B</div><div class="field-sep">:</div>
+        <div class="field-val val-red">{{student.date_of_birth}}{{#if student.blood_group}} &nbsp; <span style="color:#111; font-weight:700">Blood Group :</span> {{student.blood_group}}{{/if}}</div>
+      </div>
+      <div class="row">
+        <div class="field-name">Guardian</div><div class="field-sep">:</div>
+        <div class="field-val val-red">{{#if student.father_name}}{{student.father_name}}{{else}}{{student.guardian_name}}{{/if}}</div>
+      </div>
+      <div class="row">
+        <div class="field-name">Tel No</div><div class="field-sep">:</div>
+        <div class="field-val">{{student.phone}}</div>
+      </div>
+      <div class="row">
+        <div class="field-name">Address</div><div class="field-sep">:</div>
+        <div class="field-val address-lines">{{student.address}}</div>
+      </div>
+    </div>
+
+    <!-- Principal Signature Area -->
+    <div class="principal-block">
+      {{#if signatures.principal}}
+      <img src="{{signatures.principal}}" style="max-height: 18px; display: block; margin: 0 auto 1px;" alt="Signature">
+      {{/if}}
+      <div class="school-tiny">{{school.name}}</div>
+      <div class="principal-lbl">Principal</div>
+    </div>
+  </div>
+
+</body>
+</html>
