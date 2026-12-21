@@ -77,6 +77,23 @@ public class Student {
     @Column(name = "parent_occupation", length = 100)
     private String parentOccupation;
 
+    @Column(name = "father_name", length = 100)
+    private String fatherName;
+    @Column(name = "father_phone", length = 20)
+    private String fatherPhone;
+    @Column(name = "father_email", length = 255)
+    private String fatherEmail;
+    @Column(name = "father_occupation", length = 100)
+    private String fatherOccupation;
+    @Column(name = "mother_name", length = 100)
+    private String motherName;
+    @Column(name = "mother_phone", length = 20)
+    private String motherPhone;
+    @Column(name = "mother_email", length = 255)
+    private String motherEmail;
+    @Column(name = "mother_occupation", length = 100)
+    private String motherOccupation;
+
     @Column(name = "roll_number", length = 50)
     private String rollNumber;
 

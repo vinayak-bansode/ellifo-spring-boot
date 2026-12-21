@@ -24,7 +24,8 @@ public class CurrentUserService {
             throw new AccessDeniedException("Validated JWT authentication is required");
         }
         Object value = jwt.getToken().getClaims().get("organization_id");
-        if (value instanceof Number number) return number.intValue();
+        if (value instanceof Number number)
+            return number.intValue();
         throw new AccessDeniedException("Authenticated user has no organization");
     }
 
@@ -41,8 +42,7 @@ public class CurrentUserService {
     }
 
     public String role() {
-        if (!(SecurityContextHolder.getContext().getAuthentication()
-                instanceof JwtAuthenticationToken jwt)) {
+        if (!(SecurityContextHolder.getContext().getAuthentication() instanceof JwtAuthenticationToken jwt)) {
             throw new AccessDeniedException("Validated JWT authentication is required");
         }
         return jwt.getToken().getClaimAsString("role");

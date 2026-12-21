@@ -10,4 +10,8 @@ public interface AcademicYearRepository extends JpaRepository<AcademicYear, Inte
     List<AcademicYear> findAllByOrganization_Id(Integer organizationId);
 
     Optional<AcademicYear> findByIdAndOrganization_Id(Integer id, Integer organizationId);
+
+    Optional<AcademicYear> findFirstByOrganization_IdAndCurrentTrueAndActiveTrue(Integer organizationId);
+
+    boolean existsByOrganization_IdAndName(Integer organizationId, String name);
 }

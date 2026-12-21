@@ -23,12 +23,9 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.DayOfWeek;
-import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.Set;
@@ -270,7 +267,8 @@ public class AttendanceService {
         var enrollments = studentStandardRepository
                 .findAllByStandard_IdAndOrganization_IdAndAcademicYear_Id(standardId, organizationId, yearId);
         Map<Integer, com.ellifo.backend.entity.Student> enrolledStudents = new HashMap<>();
-        for (var enrollment : enrollments) enrolledStudents.put(enrollment.getStudent().getId(), enrollment.getStudent());
+        for (var enrollment : enrollments)
+            enrolledStudents.put(enrollment.getStudent().getId(), enrollment.getStudent());
         Map<Integer, Attendance> existing = new HashMap<>();
         for (Attendance row : attendanceRepository
                 .findAllByOrganization_IdAndStandard_IdAndAcademicYear_IdAndAttendanceDateBetween(
@@ -308,7 +306,8 @@ public class AttendanceService {
             attendance.setPresent(item.present());
             attendance.setReason(item.reason() == null || item.reason().isBlank() ? null : item.reason().trim());
             attendance.setMarkedBy(String.valueOf(userId));
-            if (attendance.getCreatedAt() == null) attendance.setCreatedAt(java.time.Instant.now());
+            if (attendance.getCreatedAt() == null)
+                attendance.setCreatedAt(java.time.Instant.now());
             attendance.setUpdatedAt(java.time.Instant.now());
             toSave.add(attendance);
         }
@@ -387,7 +386,8 @@ public class AttendanceService {
         List<Attendance> rows = attendanceRepository
                 .findAllByOrganization_IdAndAcademicYear_IdAndAttendanceDate(organizationId, yearId, targetDate);
         Set<Integer> allowed = teacherStandardIds(false, null, organizationId);
-        if (allowed != null) rows = rows.stream().filter(row -> allowed.contains(row.getStandard().getId())).toList();
+        if (allowed != null)
+            rows = rows.stream().filter(row -> allowed.contains(row.getStandard().getId())).toList();
         long present = rows.stream().filter(Attendance::isPresent).count();
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("date", targetDate);
@@ -419,10 +419,12 @@ public class AttendanceService {
         Integer yearId = academicYearId(null, organizationId);
         List<Integer> standardIds = classStandardIds(className, organizationId, yearId);
         LocalDate start = startDate == null || startDate.isBlank()
-                ? LocalDate.of(LocalDate.now().getYear(), 1, 1) : date(startDate);
+                ? LocalDate.of(LocalDate.now().getYear(), 1, 1)
+                : date(startDate);
         LocalDate end = endDate == null || endDate.isBlank() ? LocalDate.now() : date(endDate);
-        if (start.isAfter(end)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                "start_date cannot be after end_date");
+        if (start.isAfter(end))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "start_date cannot be after end_date");
         List<Attendance> rows = standardIds.isEmpty() ? List.of()
                 : attendanceRepository
                         .findAllByOrganization_IdAndStandard_IdInAndAcademicYear_IdAndAttendanceDateBetweenOrderByAttendanceDateDesc(
@@ -434,7 +436,8 @@ public class AttendanceService {
                     long present = records.stream().filter(Attendance::isPresent).count();
                     Map<String, Object> item = new LinkedHashMap<>();
                     item.put("student_id", first.getStudent().getId());
-                    item.put("student_name", first.getStudent().getFirstName() + " " + first.getStudent().getLastName());
+                    item.put("student_name",
+                            first.getStudent().getFirstName() + " " + first.getStudent().getLastName());
                     item.put("roll_number", first.getStudent().getRollNumber());
                     item.put("total_days", records.size());
                     item.put("present_days", present);
@@ -457,7 +460,8 @@ public class AttendanceService {
         Integer yearId = academicYearId(null, organizationId);
         List<Map<String, Object>> records = attendanceRepository
                 .findAllByOrganization_IdAndStudent_IdAndAcademicYear_IdOrderByAttendanceDateDesc(
-                        organizationId, studentId, yearId).stream().map(this::attendanceMap).toList();
+                        organizationId, studentId, yearId)
+                .stream().map(this::attendanceMap).toList();
         return response(records);
     }
 
@@ -492,7 +496,8 @@ public class AttendanceService {
         }
         List<Integer> ids = standardRepository
                 .findAllByOrganization_IdAndAcademicYear_IdAndClassNameIgnoreCase(
-                        organizationId, yearId, className.trim()).stream().map(s -> s.getId()).toList();
+                        organizationId, yearId, className.trim())
+                .stream().map(s -> s.getId()).toList();
         Set<Integer> allowed = teacherStandardIds(false, null, organizationId);
         return allowed == null ? ids : ids.stream().filter(allowed::contains).toList();
     }
@@ -559,7 +564,8 @@ public class AttendanceService {
         var enrollments = studentStandardRepository
                 .findAllByStandard_IdAndOrganization_IdAndAcademicYear_Id(standardId, organizationId, yearId);
         Map<Integer, com.ellifo.backend.entity.Student> enrolledStudents = new HashMap<>();
-        for (var enrollment : enrollments) enrolledStudents.put(enrollment.getStudent().getId(), enrollment.getStudent());
+        for (var enrollment : enrollments)
+            enrolledStudents.put(enrollment.getStudent().getId(), enrollment.getStudent());
         int slot = 1;
         Map<Integer, SubjectAttendance> existing = new HashMap<>();
         for (SubjectAttendance row : subjectAttendanceRepository
@@ -600,7 +606,8 @@ public class AttendanceService {
             attendance.setPresent(item.present());
             attendance.setReason(item.reason() == null || item.reason().isBlank() ? null : item.reason().trim());
             attendance.setMarkedBy(String.valueOf(userId));
-            if (attendance.getCreatedAt() == null) attendance.setCreatedAt(java.time.Instant.now());
+            if (attendance.getCreatedAt() == null)
+                attendance.setCreatedAt(java.time.Instant.now());
             attendance.setUpdatedAt(java.time.Instant.now());
             toSave.add(attendance);
         }
