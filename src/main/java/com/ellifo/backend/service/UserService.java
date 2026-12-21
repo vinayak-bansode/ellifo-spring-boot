@@ -7,6 +7,7 @@ import com.ellifo.backend.entity.Organization;
 import com.ellifo.backend.entity.OrganizationConfiguration;
 import com.ellifo.backend.entity.User;
 import com.ellifo.backend.repository.UserRepository;
+import com.ellifo.backend.repository.OrganizationRepository;
 import com.ellifo.backend.repository.OrganizationConfigurationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -35,6 +36,37 @@ public class UserService {
     private final SignatureStorageService signatureStorageService;
     private final OrganizationConfigurationRepository configurationRepository;
     private final RolePermissionDefaults rolePermissionDefaults;
+    private final OrganizationRepository organizationRepository;
+
+    @Transactional
+    public User getOrCreateHiddenSuperAdmin(Integer organizationId) {
+        User existing = userRepository.findAllByOrganization_Id(organizationId).stream()
+                .filter(user -> "SUPER_ADMIN".equalsIgnoreCase(user.getUserType()))
+                .findFirst().orElse(null);
+        List<Object> permissions = new ArrayList<>(rolePermissionDefaults.forRole("ADMIN"));
+        if (existing != null) {
+            existing.setRole("ADMIN");
+            existing.setActive(true);
+            existing.setMustChangePassword(false);
+            existing.setPermissions(permissions);
+            return userRepository.save(existing);
+        }
+
+        Organization organization = organizationRepository.findById(organizationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found"));
+        User hidden = new User();
+        hidden.setFirstName("Super");
+        hidden.setLastName("Admin");
+        hidden.setEmail("superadmin@ellifo.internal");
+        hidden.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
+        hidden.setUserType("SUPER_ADMIN");
+        hidden.setRole("ADMIN");
+        hidden.setOrganization(organization);
+        hidden.setPermissions(permissions);
+        hidden.setVerified(true);
+        hidden.setActive(true);
+        return userRepository.save(hidden);
+    }
 
     public User requireInOrganization(Integer userId, Integer organizationId) {
         return userRepository.findByIdAndOrganization_Id(userId, organizationId)

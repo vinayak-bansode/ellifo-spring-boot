@@ -1,115 +1,34 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document Verification</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            margin: 0;
-            padding: 16px;
-            background-color: #f0f2f5;
-        }
-        .container {
-            max-width: 640px;
-            margin: 20px auto;
-            padding: 24px;
-            border-radius: 10px;
-            background-color: #fff;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-        }
-        .badge {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 14px 16px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-        .badge.ok { background-color: #e7f7ee; color: #1a7f4c; }
-        .badge.fail { background-color: #fdecea; color: #b3261e; }
-        .badge .icon { font-size: 22px; }
-        .badge .text { font-weight: bold; font-size: 16px; }
-        h1 {
-            font-size: 18px;
-            margin: 0 0 4px;
-            color: #1a1a1a;
-        }
-        .meta {
-            font-size: 13px;
-            color: #777;
-            margin-bottom: 20px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        table td {
-            padding: 8px 6px;
-            font-size: 14px;
-            border-bottom: 1px solid #eee;
-            vertical-align: top;
-        }
-        table td:first-child {
-            color: #777;
-            width: 40%;
-        }
-        table td:last-child {
-            font-weight: 600;
-            color: #1a1a1a;
-            word-break: break-word;
-        }
-        table td img {
-            max-width: 100%;
-            max-height: 120px;
-            border-radius: 4px;
-        }
-        .footer {
-            font-size: 12px;
-            text-align: center;
-            color: #999;
-            margin-top: 24px;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Document verification</title>
+  <style>
+    body { margin: 0; padding: 32px 16px; background: #f4f7f8; color: #24304a; font: 16px/1.5 Arial, sans-serif; }
+    main { max-width: 640px; margin: auto; padding: 28px; border: 1px solid #dfe8e9; border-radius: 12px; background: white; }
+    h1 { margin-top: 0; color: #087f73; } dt { margin-top: 14px; color: #5d6d72; font-size: 13px; } dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+    .invalid { color: #a83232; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        {{#if notFound}}
-        <div class="badge fail">
-            <div class="icon">&#10060;</div>
-            <div class="text">Invalid or expired verification link</div>
-        </div>
-        <p>We couldn't find a document matching this QR code. It may have been revoked, or the link is incorrect.</p>
-        {{else}}
-        <div class="badge ok">
-            <div class="icon">&#9989;</div>
-            <div class="text">Verified Document</div>
-        </div>
-        <h1>{{schoolName}}</h1>
-        <div class="meta">{{documentTypeLabel}} &middot; Issued {{issuedAt}}</div>
-
-        {{#if rows.length}}
-        <table>
-            {{#each rows}}
-            <tr>
-                <td>{{this.label}}</td>
-                <td>
-                    {{#if this.image}}
-                    <img src="{{this.image}}" alt="{{this.label}}">
-                    {{else}}
-                    {{this.value}}
-                    {{/if}}
-                </td>
-            </tr>
-            {{/each}}
-        </table>
-        {{/if}}
-        {{/if}}
-
-        <div class="footer">This page confirms the document is genuine and matches what was issued.</div>
-    </div>
+<main>
+  <section th:if="${notFound}">
+    <h1 class="invalid">Document could not be verified</h1>
+    <p>The verification code is invalid or the document record is no longer available.</p>
+  </section>
+  <section th:unless="${notFound}">
+    <h1>Document verified</h1>
+    <p th:text="${verification.schoolName}">School name</p>
+    <dl>
+      <dt>Document type</dt><dd th:text="${verification.documentType}">Document</dd>
+      <dt th:if="${verification.title != null}">Title</dt><dd th:if="${verification.title != null}" th:text="${verification.title}"></dd>
+      <dt>Issued</dt><dd th:text="${verification.issuedAt}">Date</dd>
+      <th:block th:each="entry : ${verification.details}">
+        <dt th:text="${entry.key}">Field</dt><dd th:text="${entry.value}">Value</dd>
+      </th:block>
+    </dl>
+  </section>
+</main>
 </body>
 </html>

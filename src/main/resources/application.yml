@@ -57,3 +57,6 @@ app:
   bootstrap:
     email: ${BOOTSTRAP_EMAIL:}
     password: ${BOOTSTRAP_PASSWORD:}
+  super-admin:
+    emails: ${SUPER_ADMIN_EMAILS:}
+    secret: ${SUPER_ADMIN_SECRET:}

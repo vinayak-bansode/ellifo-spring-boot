@@ -47,4 +47,20 @@ public class JwtService {
                 JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
         return new LoginResponse(true, null, token, null, null, null, false, null);
     }
+
+    public String issueSuperAdminAccessToken(String email) {
+        Instant now = Instant.now();
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer(issuer)
+                .audience(List.of(audience))
+                .subject("1")
+                .claim("role", "SUPER_ADMIN")
+                .claim("email", email)
+                .claim("active", true)
+                .issuedAt(now)
+                .expiresAt(now.plusSeconds(expirySeconds))
+                .build();
+        return encoder.encode(JwtEncoderParameters.from(
+                JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
+    }
 }

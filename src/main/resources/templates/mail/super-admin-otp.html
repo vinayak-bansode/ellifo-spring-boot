@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Super Admin Login Code</title>
+  </head>
+  <body style="font-family: Arial, sans-serif; color: #24304a; line-height: 1.6">
+    <h1 style="color: #173d3c">Super Admin sign-in code</h1>
+    <p>Use this code to sign in to the Ellifo Super Admin panel:</p>
+    <div style="margin: 6px 0 22px; padding: 20px; text-align: center; background: #f4f9f8; border: 1px dashed #1fc3b4">
+      <div style="font-size: 34px; line-height: 40px; font-weight: bold; letter-spacing: 10px; color: #173d3c; font-family: 'Courier New', Courier, monospace" th:text="${otp}">000000</div>
+      <div style="margin-top: 8px; font-size: 13px; line-height: 20px; color: #748481">Valid for 10 minutes · Single-use code</div>
+    </div>
+    <p style="font-size: 13px; line-height: 21px; color: #8a6d1f; background: #fff8e1; border-left: 3px solid #ffd54a; padding: 10px 14px">
+      If you did not request this code, ignore this email. Never share the code.
+    </p>
+  </body>
+</html>

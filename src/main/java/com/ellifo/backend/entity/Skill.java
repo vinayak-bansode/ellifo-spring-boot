@@ -14,7 +14,9 @@ import java.util.Map;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "skills")
+@Table(name = "skills", uniqueConstraints = @UniqueConstraint(
+        name = "skills_organization_level_scope_unique",
+        columnNames = {"organization_id", "name", "level", "standard_id", "subject_id"}))
 public class Skill {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

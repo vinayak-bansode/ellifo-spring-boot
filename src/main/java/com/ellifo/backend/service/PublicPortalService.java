@@ -4,7 +4,9 @@ import com.ellifo.backend.dto.ApiResponseDto;
 import com.ellifo.backend.dto.PublicFormSubmissionDto;
 import com.ellifo.backend.entity.Enquiry;
 import com.ellifo.backend.entity.Organization;
+import com.ellifo.backend.entity.ContactEnquiry;
 import com.ellifo.backend.repository.AdmissionRepository;
+import com.ellifo.backend.repository.ContactEnquiryRepository;
 import com.ellifo.backend.repository.EnquiryRepository;
 import com.ellifo.backend.repository.OrganizationConfigurationRepository;
 import com.ellifo.backend.repository.OrganizationRepository;
@@ -23,6 +25,37 @@ public class PublicPortalService {
     private final OrganizationConfigurationRepository configurations;
     private final EnquiryRepository enquiries;
     private final AdmissionRepository admissions;
+    private final ContactEnquiryRepository contactEnquiries;
+
+    @Transactional
+    public ApiResponseDto<?> submitContact(Map<String, Object> request) {
+        ContactEnquiry enquiry = new ContactEnquiry();
+        enquiry.setName(value(request, "name"));
+        enquiry.setEmail(value(request, "email"));
+        enquiry.setPhone(value(request, "phone"));
+        enquiry.setSubject(value(request, "subject"));
+        enquiry.setMessage(value(request, "message"));
+        enquiry.setOrganizationName(value(request, "organization_name"));
+        enquiry.setCity(value(request, "city"));
+        enquiry.setAddress(value(request, "address"));
+        enquiry.setMapsUrl(value(request, "maps_url"));
+        enquiry.setSource(Objects.requireNonNullElse(value(request, "source"), "website"));
+        enquiry.setStatus("NEW");
+        Object extra = request.get("extra_data");
+        if (extra instanceof Map<?, ?> values) {
+            Map<String, Object> normalized = new LinkedHashMap<>();
+            values.forEach((key, value) -> { if (key != null) normalized.put(key.toString(), value); });
+            enquiry.setExtraData(normalized);
+        }
+        if (enquiry.getName() == null || enquiry.getName().length() > 150) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A valid name is required");
+        }
+        if (enquiry.getEmail() == null && enquiry.getPhone() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email or phone is required");
+        }
+        contactEnquiries.save(enquiry);
+        return ApiResponseDto.success("Contact enquiry submitted successfully", Map.of("id", enquiry.getId()));
+    }
 
     @Transactional(readOnly = true)
     public ApiResponseDto<?> resolveTenant(String slug) {

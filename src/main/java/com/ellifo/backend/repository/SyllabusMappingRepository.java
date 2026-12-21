@@ -8,4 +8,5 @@ import java.util.Optional;
 public interface SyllabusMappingRepository extends JpaRepository<SyllabusMapping, Integer> {
     List<SyllabusMapping> findAllByOrganizationIdAndAcademicYearId(Integer organizationId, Integer academicYearId);
     Optional<SyllabusMapping> findByIdAndOrganizationId(Integer id, Integer organizationId);
+    List<SyllabusMapping> findAllByOrganizationIdAndSyllabusId(Integer organizationId, Integer syllabusId);
 }

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>School enquiry</title>
+  <style>
+    body { margin: 0; padding: 28px 16px; font: 16px/1.5 Arial, sans-serif; color: #24304a; background: #f5f8fa; }
+    main { max-width: 620px; margin: 0 auto; padding: 28px; border: 1px solid #e0e7ec; border-radius: 12px; background: white; }
+    h1 { margin-top: 0; } label { display: block; margin: 16px 0; font-weight: 600; }
+    input, textarea { box-sizing: border-box; width: 100%; margin-top: 6px; padding: 10px; border: 1px solid #bdcbd2; border-radius: 6px; font: inherit; }
+    button { padding: 11px 18px; border: 0; border-radius: 6px; color: white; background: #087f73; font: inherit; cursor: pointer; }
+    #message { margin: 12px 0; }
+  </style>
+</head>
+<body>
+<main id="form-root" th:attr="data-public-token=${publicToken},data-form-type=${formType}">
+  <h1 id="school-name">Loading school form…</h1>
+  <form id="public-form"></form>
+  <p id="message" role="status"></p>
+</main>
+<script>
+(() => {
+  const root = document.getElementById('form-root');
+  const kind = root.dataset.formType;
+  const token = encodeURIComponent(root.dataset.publicToken);
+  const endpoint = `/public/${kind}/${token}`;
+  const form = document.getElementById('public-form');
+  const status = document.getElementById('message');
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  fetch(endpoint).then(async response => {
+    const payload = await response.json();
+    if (!response.ok || payload.success !== true) throw new Error(payload.message || 'This form is unavailable.');
+    const data = payload.data || {};
+    document.getElementById('school-name').textContent = data.organization?.name || (kind === 'enquiry' ? 'Enquiry form' : 'Admission form');
+    const fields = (data.fields || []).filter(field => field.enabled !== false).sort((a, b) => (a.order || 0) - (b.order || 0));
+    const defaults = kind === 'enquiry'
+      ? [{name:'first_name',label:'First name',required:true},{name:'last_name',label:'Last name'},{name:'phone',label:'Phone',required:true},{name:'email',label:'Email'},{name:'student_name',label:'Student name'},{name:'enquiry_for_class',label:'Class'},{name:'notes',label:'Message',type:'textarea'}]
+      : [{name:'first_name',label:'First name',required:true},{name:'last_name',label:'Last name'},{name:'phone',label:'Phone',required:true},{name:'email',label:'Email'},{name:'gender',label:'Gender'},{name:'class_applied',label:'Class applied for'},{name:'notes',label:'Message',type:'textarea'}];
+    const visible = fields.length ? fields : defaults;
+    form.innerHTML = visible.map(field => {
+      const name = escapeHtml(field.name || field.key || '');
+      const label = escapeHtml(field.label || name);
+      const required = field.required ? ' required' : '';
+      const control = field.type === 'textarea'
+        ? `<textarea name="${name}"${required}></textarea>`
+        : `<input name="${name}" type="${field.type === 'email' || field.type === 'tel' ? field.type : 'text'}"${required}>`;
+      return `<label>${label}${control}</label>`;
+    }).join('') + '<button type="submit">Submit</button>';
+  }).catch(error => { status.textContent = error.message; });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    status.textContent = 'Submitting…';
+    const fields = Object.fromEntries(new FormData(form).entries());
+    try {
+      const response = await fetch(endpoint, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(fields)});
+      const payload = await response.json();
+      if (!response.ok || payload.success !== true) throw new Error(payload.message || 'Submission failed.');
+      form.hidden = true;
+      status.textContent = `Thank you. ${kind === 'enquiry' ? 'Your enquiry' : 'Your admission request'} has been submitted.`;
+    } catch (error) { status.textContent = error.message; }
+  });
+})();
+</script>
+</body>
+</html>

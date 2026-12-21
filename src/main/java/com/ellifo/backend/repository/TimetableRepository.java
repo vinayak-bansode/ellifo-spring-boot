@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface TimetableRepository extends JpaRepository<Timetable, Integer> {
+    List<Timetable> findAllByOrganization_IdAndAcademicYear_IdAndUser_Id(Integer organizationId, Integer academicYearId, Integer userId);
     @Query("select t from Timetable t left join fetch t.standard left join fetch t.subject left join fetch t.user where t.organization.id=:org and t.academicYear.id=:year and t.standard.id in :standards and t.active=true and (:includeCancelled=true or t.cancelled=false) and (:kind is null or (:kind='weekly' and t.specificDate is null) or (:kind='dated' and t.specificDate is not null)) and (:fromDate is null or t.specificDate is null or t.specificDate>=:fromDate) and (:toDate is null or t.specificDate is null or t.specificDate<=:toDate) and (:date is null or t.specificDate=:date or (t.specificDate is null and upper(t.dayOfWeek)=upper(:day))) order by t.startTime")
     List<Timetable> findForStandards(@Param("org") Integer organizationId, @Param("year") Integer yearId,
             @Param("standards") List<Integer> standardIds, @Param("date") LocalDate date,

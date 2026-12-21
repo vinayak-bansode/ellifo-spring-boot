@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Xperties Super Admin</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface2: #f1f5f9;
+    --border: #e2e8f0;
+    --primary: #006a61;
+    --primary-hover: #005049;
+    --danger: #dc2626;
+    --danger-hover: #b91c1c;
+    --success: #059669;
+    --warning: #d97706;
+    --text: #0b1b50;
+    --text-muted: #61737f;
+    --radius: 10px;
+  }
+
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* LOGIN */
+  #login-page {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 60% 40%, #eafbf8 0%, #f8fafc 70%);
+  }
+  .login-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 48px 40px; width: 420px; max-width: 95vw;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+  }
+  .login-logo { text-align: center; margin-bottom: 32px; }
+  .login-logo .brand {
+    font-size: 28px; font-weight: 700;
+    background: linear-gradient(135deg, #006a61, #1fc3b4);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .login-logo .sub { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; }
+  .form-group input, .form-group select {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 11px 14px; color: var(--text); font-size: 14px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
+  .form-group select option { background: var(--surface2); }
+  #login-error { color: var(--danger); font-size: 13px; margin-bottom: 14px; text-align: center; display: none; }
+  #login-info { color: var(--success); font-size: 13px; margin-bottom: 14px; text-align: center; display: none; line-height: 1.5; }
+  .otp-input { text-align: center; font-size: 26px !important; letter-spacing: 12px; font-weight: 700; }
+  .login-links { display: flex; justify-content: space-between; margin-top: 14px; }
+  .link-btn { background: none; border: none; color: var(--primary); font-size: 13px; cursor: pointer; padding: 4px 0; }
+  .link-btn:disabled { color: var(--text-muted); cursor: default; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 18px; border: none; border-radius: 8px;
+    font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: var(--danger-hover); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #047857; }
+  .btn-warning { background: var(--warning); color: #1a1a1a; }
+  .btn-warning:hover { background: #b45309; }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+  .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-full { width: 100%; justify-content: center; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  /* DASHBOARD & TOP BAR LAYOUT */
+  #dashboard-page { display: none; min-height: 100vh; }
+  .app-container { display: block; min-height: 100vh; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 150;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(11,27,80,.04);
+  }
+  .topbar-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    max-width: 1400px; margin: 0 auto; padding: 12px 28px 6px;
+  }
+  .topbar-brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .topbar-brand .brand-name {
+    font-size: 19px; font-weight: 700; white-space: nowrap;
+    background: linear-gradient(135deg, #006a61, #1fc3b4);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .topbar-brand .brand-sub { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+  .topbar-user { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .admin-email-text {
+    font-size: 12px; color: var(--text-muted);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 280px;
+  }
+  .admin-email-text strong { color: var(--primary); font-weight: 600; }
+
+  .topbar-nav {
+    display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin;
+    max-width: 1400px; margin: 0 auto; padding: 0 20px;
+  }
+  .topbar-nav .tab-btn {
+    flex-shrink: 0; display: flex; align-items: center; gap: 6px; white-space: nowrap;
+    background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0;
+    color: var(--text-muted); font-size: 13px; font-weight: 600;
+    padding: 10px 12px; cursor: pointer; transition: color .18s, border-color .18s;
+  }
+  .topbar-nav .tab-btn:hover { color: var(--text); background: none; }
+  .topbar-nav .tab-btn.active { color: var(--primary); font-weight: 700; border-bottom-color: var(--primary); background: none; }
+
+  .main { min-width: 0; padding: 24px 28px; max-width: 1400px; margin: 0 auto; }
+
+  @media (max-width: 900px) {
+    .topbar-row { padding: 10px 16px 4px; }
+    .topbar-brand .brand-sub, .admin-email-text { display: none; }
+    .topbar-nav { padding: 0 8px; }
+    .main { padding: 16px; }
+  }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: var(--primary); }
+  .stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .stat-value { font-size: 32px; font-weight: 700; color: var(--text); }
+  .stat-value.primary { color: var(--primary); }
+  .stat-value.success { color: var(--success); }
+  .stat-value.danger { color: var(--danger); }
+
+  /* TABLE */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+  .section-title { font-size: 18px; font-weight: 600; }
+  .search-box { display: flex; align-items: center; gap: 10px; }
+  .search-box input {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 14px; color: var(--text);
+    font-size: 14px; outline: none; width: 280px; transition: border-color 0.2s;
+  }
+  .search-box input:focus { border-color: var(--primary); }
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead { background: var(--surface2); border-bottom: 1px solid var(--border); }
+  th { padding: 14px 16px; text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+  td { padding: 14px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(0,106,97,0.04); }
+  .org-name { font-weight: 600; }
+  .org-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .badge-active { background: rgba(5,150,105,0.12); color: #047857; }
+  .badge-inactive { background: rgba(220,38,38,0.1); color: #dc2626; }
+  .badge-trial { background: rgba(217,119,6,0.12); color: #b45309; }
+  .badge-expired { background: rgba(220,38,38,0.1); color: #dc2626; }
+  .badge-cancelled { background: rgba(97,115,127,0.12); color: #61737f; }
+  .count-cell { text-align: center; }
+  .count-num { font-weight: 700; font-size: 15px; }
+  .count-students { color: #006a61; }
+  .count-teachers { color: #059669; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .expiry-date { font-size: 12px; color: var(--text-muted); }
+  .expiry-date.expired { color: var(--danger); }
+  .expiry-date.soon { color: var(--warning); }
+  .empty-row td { text-align: center; padding: 48px; color: var(--text-muted); }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 32px; width: 420px; max-width: 95vw;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.6); animation: pop 0.2s ease;
+  }
+  @keyframes pop { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+  .or-divider { text-align: center; color: var(--text-muted); margin: 8px 0; font-size: 13px; }
+  .confirm-msg { color: var(--text-muted); font-size: 14px; line-height: 1.6; margin-bottom: 4px; }
+  .confirm-org-name { font-weight: 700; color: var(--danger); font-size: 15px; margin: 8px 0 0; }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 28px; right: 28px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 20px; font-size: 14px;
+    z-index: 999; opacity: 0; transform: translateY(10px);
+    transition: all 0.25s; max-width: 340px; pointer-events: none;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast.success { border-color: var(--success); color: var(--success); }
+  #toast.error { border-color: var(--danger); color: var(--danger); }
+  #toast.info { border-color: var(--primary); color: var(--primary); }
+
+  @media (max-width: 768px) {
+    .main { padding: 16px; }
+    th:nth-child(4), td:nth-child(4), th:nth-child(5), td:nth-child(5) { display: none; }
+    .search-box input { width: 180px; }
+  }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; padding: 0 28px; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab-btn { flex-shrink: 0; }
+  .tab-btn {
+    background: none; border: none; color: var(--text-muted); font-size: 14px; font-weight: 600;
+    padding: 14px 18px; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.18s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .badge-new { background: rgba(0,106,97,0.12); color: #006a61; }
+  .badge-read { background: rgba(97,115,127,0.12); color: #61737f; }
+  .badge-responded { background: rgba(5,150,105,0.12); color: #047857; }
+  .badge-archived { background: rgba(220,38,38,0.1); color: #dc2626; }
+  .message-cell { max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* TEMPLATES */
+  .form-group textarea {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 11px 14px; color: var(--text); font-size: 14px;
+    outline: none; font-family: inherit; resize: vertical; min-height: 70px;
+  }
+  .form-group textarea:focus { border-color: var(--primary); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+  .check-row { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); cursor: pointer; }
+  .check-row input { width: 16px; height: 16px; accent-color: var(--primary); }
+  .modal.modal-wide { width: 640px; max-height: 92vh; overflow-y: auto; }
+  .modal.modal-preview { width: 1000px; height: 90vh; display: flex; flex-direction: column; padding: 20px; }
+  .preview-frame { flex: 1; width: 100%; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+  .file-cell code { font-size: 12px; color: var(--text-muted); }
+  .file-missing { color: var(--danger); font-size: 11px; font-weight: 600; }
+  .badge-global { background: rgba(0,106,97,0.12); color: #006a61; }
+  .badge-school { background: rgba(217,119,6,0.12); color: #b45309; }
+  .badge-premium { background: rgba(217,119,6,0.12); color: #b45309; margin-left: 6px; }
+  .field-input-row { display: flex; gap: 8px; }
+  .field-input-row select { flex: 1; }
+  @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+  /* DATABASE */
+  .db-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .db-sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; position: sticky; top: 112px; max-height: calc(100vh - 136px); display: flex; flex-direction: column; }
+  .db-sidebar input { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; color: var(--text); font-size: 13px; outline: none; margin-bottom: 8px; }
+  .db-sidebar input:focus { border-color: var(--primary); }
+  .db-table-list { overflow-y: auto; flex: 1; }
+  .db-table-item { display: flex; justify-content: space-between; gap: 8px; width: 100%; background: none; border: none; color: var(--text); text-align: left; padding: 7px 8px; border-radius: 6px; font-size: 13px; cursor: pointer; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .db-table-item:hover { background: var(--surface2); color: var(--primary); }
+  .db-table-item span { color: var(--text-muted); font-size: 11px; }
+  .db-editor { width: 100%; min-height: 140px; resize: vertical; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); padding: 14px; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; outline: none; }
+  .db-editor:focus { border-color: var(--primary); }
+  .db-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+  .db-toolbar .hint { color: var(--text-muted); font-size: 12px; margin-left: auto; }
+  .db-status { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; min-height: 18px; }
+  .db-status.error { color: var(--danger); white-space: pre-wrap; }
+  .db-status.ok { color: var(--success); }
+  .db-results { overflow: auto; max-height: 64vh; }
+  .db-results table { font-size: 13px; }
+  .db-results th { position: sticky; top: 0; background: var(--surface2); z-index: 1; text-transform: none; letter-spacing: 0; font-size: 12px; }
+  .db-results th small { display: block; font-weight: 400; color: var(--text-muted); font-size: 10px; }
+  .db-results td { padding: 8px 12px; white-space: nowrap; max-width: 320px; overflow: hidden; text-overflow: ellipsis; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .db-results td.null { color: var(--text-muted); font-style: italic; }
+  .db-query-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; max-height: 180px; overflow: auto; margin-bottom: 14px; }
+  .db-preview { font-size: 14px; margin-bottom: 12px; }
+  .db-preview strong { color: var(--warning); font-size: 18px; }
+  .row-field { display: grid; grid-template-columns: 170px 1fr; gap: 10px; align-items: start; margin-bottom: 10px; }
+  .row-field label { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-muted); padding-top: 9px; word-break: break-all; }
+  .row-field label small { display: block; font-size: 10px; opacity: 0.8; }
+  .row-field textarea { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; color: var(--text); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 36px; resize: vertical; outline: none; }
+  .row-field textarea:focus { border-color: var(--primary); }
+  .row-field textarea[readonly] { opacity: 0.55; }
+  .row-field .null-toggle { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; margin-top: 4px; }
+  .row-section-title { font-size: 13px; font-weight: 700; color: var(--primary); margin: 6px 0 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  @media (max-width: 900px) { .db-layout { grid-template-columns: 1fr; } .db-sidebar { position: static; max-height: 260px; } .row-field { grid-template-columns: 1fr; } }
+  /* LOGS */
+  .log-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); max-height: 70vh; overflow-y: auto; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .log-entry { display: grid; grid-template-columns: 150px 64px minmax(0, 1fr); gap: 12px; padding: 7px 14px; border-bottom: 1px solid var(--border); align-items: start; }
+  .log-entry:last-child { border-bottom: none; }
+  .log-entry.has-meta { cursor: pointer; }
+  .log-entry.has-meta:hover { background: rgba(0,106,97,0.05); }
+  .log-time { color: var(--text-muted); white-space: nowrap; }
+  .log-level { font-weight: 700; text-transform: uppercase; font-size: 11px; padding-top: 1px; }
+  .log-level.error { color: var(--danger); }
+  .log-level.warn { color: var(--warning); }
+  .log-level.info { color: #0284c7; }
+  .log-level.debug, .log-level.raw, .log-level.http, .log-level.verbose { color: var(--text-muted); }
+  .log-message { color: var(--text); white-space: pre-wrap; word-break: break-word; }
+  .log-entry.error .log-message { color: #b91c1c; }
+  .log-meta { grid-column: 3; display: none; margin-top: 6px; padding: 8px 10px; background: var(--surface2); border-radius: 6px; color: var(--text-muted); white-space: pre-wrap; word-break: break-word; }
+  .log-entry.open .log-meta { display: block; }
+  .log-more { color: var(--primary); font-size: 11px; margin-left: 6px; }
+  .log-live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); cursor: pointer; }
+  .search-box .log-live input { width: auto; padding: 0; accent-color: var(--primary); }
+  @media (max-width: 700px) { .log-entry { grid-template-columns: 1fr; gap: 2px; } .log-meta { grid-column: 1; } }
+  .log-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-right: 6px; vertical-align: 1px; }
+  .log-tag { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 11px; background: var(--surface2); color: var(--text-muted); white-space: nowrap; }
+  .log-tag.status-ok { color: var(--success); }
+  .log-tag.status-warn { color: var(--warning); }
+  .log-tag.status-error { color: var(--danger); }
+  .log-tag.reqt { color: #8b5cf6; }
+  .log-tag.who { color: #006a61; cursor: pointer; }
+  .log-tag.school { color: #0284c7; cursor: pointer; }
+  .log-error-text { display: block; color: var(--danger); margin-top: 2px; }
+
+  /* ORG ROW MENU */
+  .kebab { width: 32px; height: 30px; padding: 0; justify-content: center; font-size: 18px; line-height: 1; }
+  .row-menu { position: fixed; z-index: 150; display: none; min-width: 190px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 6px; box-shadow: 0 16px 40px rgba(0,0,0,0.5); }
+  .row-menu.open { display: block; }
+  .row-menu button { display: flex; width: 100%; align-items: center; gap: 10px; background: none; border: none; color: var(--text); font-size: 13px; padding: 9px 12px; border-radius: 6px; cursor: pointer; text-align: left; }
+  .row-menu button:hover { background: var(--surface2); }
+  .row-menu button.danger { color: var(--danger); }
+  .row-menu hr { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+
+  /* SCHOOL USAGE MODAL */
+  .modal.modal-wide { width: 880px; max-height: 90vh; overflow-y: auto; }
+  .usage-sub { color: var(--text-muted); font-size: 13px; margin: -12px 0 20px; }
+  .usage-section { margin-bottom: 20px; }
+  .usage-section h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 10px; font-weight: 600; }
+  .usage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .usage-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .usage-card .num { font-size: 22px; font-weight: 700; }
+  .usage-card .num.zero { color: var(--text-muted); }
+  .usage-card .lbl { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .usage-card .when { font-size: 13px; font-weight: 600; }
+  .usage-card .when.stale { color: var(--warning); }
+  .usage-card .when.never { color: var(--text-muted); }
+  .usage-table { width: 100%; font-size: 13px; }
+  .usage-table th, .usage-table td { padding: 8px 10px; }
+
+  /* MESSAGES */
+  .compose { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; max-width: 860px; }
+  .channel-switch { display: inline-flex; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 3px; margin-bottom: 18px; }
+  .channel-switch button { background: none; border: none; color: var(--text-muted); font-weight: 600; font-size: 14px; padding: 8px 18px; border-radius: 6px; cursor: pointer; }
+  .channel-switch button.active { background: var(--primary); color: #fff; }
+  .channel-switch button[data-channel=WHATSAPP].active { background: #25d366; color: #0b2e17; }
+  .enquiry-banner { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: rgba(0,106,97,0.08); border: 1px solid rgba(0,106,97,0.24); border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px; }
+  .enquiry-banner strong { color: var(--text); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { background: var(--surface2); border: 1px solid var(--border); color: var(--text-muted); border-radius: 14px; padding: 3px 10px; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; cursor: pointer; }
+  .chip:hover { border-color: var(--primary); color: var(--primary); }
+  .compose textarea.body-input { min-height: 200px; }
+  .wa-links { margin-top: 16px; display: none; }
+  .wa-link-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; background: var(--surface2); border-radius: 8px; margin-bottom: 6px; font-size: 14px; }
+  .btn-whatsapp { background: #25d366; color: #0b2e17; }
+  .btn-whatsapp:hover { background: #1ebe5a; }
+  .body-preview { max-width: 380px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); font-size: 13px; }
+  /* MESSAGE HISTORY */
+  .badge-sent { background: rgba(5,150,105,0.12); color: #047857; }
+  .badge-opened { background: rgba(37,211,102,0.15); color: #25d366; }
+  .badge-failed { background: rgba(220,38,38,0.1); color: #dc2626; }
+  .badge-invalid { background: rgba(217,119,6,0.12); color: #b45309; }
+  .channel-tag { font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .source-tag { display: inline-block; font-size: 11px; font-weight: 600; color: var(--text-muted); background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 1px 8px; margin-top: 4px; }
+  .followup-meta { font-size: 11px; color: var(--text-muted); margin-top: 6px; white-space: nowrap; }
+  .timeline { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .timeline-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
+  .timeline-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
+  .timeline-item:hover { border-color: var(--primary); }
+  .timeline-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+  .timeline-body { font-size: 13px; color: var(--text); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .msg-detail-body { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; color: var(--text); font-size: 14px; white-space: pre-wrap; word-break: break-word; max-height: 50vh; overflow-y: auto; }
+  .msg-detail-frame { width: 100%; height: 50vh; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+  select.status-select {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 5px 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="brand">Xperties Admin</div>
+      <div class="sub">Super Admin Control Panel</div>
+    </div>
+    <div id="login-error"></div>
+    <div id="login-info"></div>
+
+    <!-- Step 1: email -->
+    <div id="login-step-email">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="login-email" placeholder="admin@example.com" autocomplete="username" />
+      </div>
+      <button class="btn btn-primary btn-full" id="login-btn">Send Login Code</button>
+    </div>
+
+    <!-- Step 2: 6-digit code -->
+    <div id="login-step-otp" style="display:none">
+      <div class="form-group">
+        <label>6-digit code sent to <span id="login-otp-email" style="color:var(--text)"></span></label>
+        <input type="text" id="login-otp" class="otp-input" inputmode="numeric" autocomplete="one-time-code"
+               maxlength="6" placeholder="••••••" />
+      </div>
+      <button class="btn btn-primary btn-full" id="login-verify-btn">Verify &amp; Sign In</button>
+      <div class="login-links">
+        <button class="link-btn" id="login-change-email">← Change email</button>
+        <button class="link-btn" id="login-resend">Resend code</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard-page">
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="topbar-brand">
+        <span class="brand-name">Xperties Admin</span>
+        <span class="brand-sub">Super Admin Control Panel</span>
+      </div>
+      <div class="topbar-user">
+        <div class="admin-email-text">Signed in as <strong id="admin-email-display">—</strong></div>
+        <button class="btn btn-ghost btn-sm" id="logout-btn">Logout</button>
+      </div>
+    </div>
+    <nav class="topbar-nav" aria-label="Sections">
+        <button class="tab-btn active" data-tab="organizations">🏫 Organizations</button>
+        <button class="tab-btn" data-tab="contact-enquiries">📩 Contact Enquiries</button>
+        <button class="tab-btn" data-tab="otps">🔑 OTPs</button>
+        <button class="tab-btn" data-tab="templates">📄 Templates</button>
+        <button class="tab-btn" data-tab="features">⚙️ Features</button>
+        <button class="tab-btn" data-tab="database">🗄️ Database</button>
+        <button class="tab-btn" data-tab="logs">📜 Logs</button>
+        <button class="tab-btn" data-tab="messages">✉️ Send Message</button>
+        <button class="tab-btn" data-tab="message-history">📊 Message History</button>
+        <button class="tab-btn" data-tab="email-templates">📧 Email Templates</button>
+        <button class="tab-btn" data-tab="whatsapp-templates">📱 WhatsApp Templates</button>
+    </nav>
+  </header>
+
+  <div class="app-container">
+
+    <main class="main">
+    <div id="tab-organizations" class="tab-content active">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Organizations</div><div class="stat-value primary" id="stat-total">—</div></div>
+        <div class="stat-card"><div class="stat-label">Active</div><div class="stat-value success" id="stat-active">—</div></div>
+        <div class="stat-card"><div class="stat-label">Inactive</div><div class="stat-value danger" id="stat-inactive">—</div></div>
+        <div class="stat-card"><div class="stat-label">Total Students</div><div class="stat-value" id="stat-students">—</div></div>
+        <div class="stat-card"><div class="stat-label">Total Teachers</div><div class="stat-value" id="stat-teachers">—</div></div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Organizations</div>
+        <div class="search-box">
+          <input type="text" id="search-input" placeholder="Search by name, email, city..." />
+          <button class="btn btn-ghost btn-sm" id="refresh-btn">↻ Refresh</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Organization</th><th>Status</th>
+              <th>Students</th><th>Teachers</th>
+              <th>Subscription</th><th>Expiry</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="org-table-body">
+            <tr class="empty-row"><td colspan="8">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-contact-enquiries" class="tab-content">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Enquiries</div><div class="stat-value primary" id="ce-stat-total">—</div></div>
+        <div class="stat-card"><div class="stat-label">New</div><div class="stat-value" style="color:#006a61" id="ce-stat-new">—</div></div>
+        <div class="stat-card"><div class="stat-label">Responded</div><div class="stat-value success" id="ce-stat-responded">—</div></div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Enquiries</div>
+        <div class="search-box">
+          <input type="text" id="ce-search-input" placeholder="Search name, institute, city, email, phone..." />
+          <select class="status-select" id="ce-source-filter">
+            <option value="">All Sources</option>
+          </select>
+          <select class="status-select" id="ce-status-filter">
+            <option value="">All Statuses</option>
+            <option value="NEW">New</option>
+            <option value="READ">Read</option>
+            <option value="RESPONDED">Responded</option>
+            <option value="ARCHIVED">Archived</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" id="ce-refresh-btn">↻ Refresh</button>
+          <button class="btn btn-primary btn-sm" id="ce-add-btn">+ Add Enquiry</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Contact</th><th>Subject</th>
+              <th>Message</th><th>Status</th><th>Received</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ce-table-body">
+            <tr class="empty-row"><td colspan="7">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-otps" class="tab-content">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total OTPs</div><div class="stat-value primary" id="otp-stat-total">—</div></div>
+        <div class="stat-card"><div class="stat-label">Valid</div><div class="stat-value success" id="otp-stat-valid">—</div></div>
+        <div class="stat-card"><div class="stat-label">Used</div><div class="stat-value" id="otp-stat-used">—</div></div>
+        <div class="stat-card"><div class="stat-label">Expired</div><div class="stat-value danger" id="otp-stat-expired">—</div></div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">OTPs</div>
+        <div class="search-box">
+          <input type="text" id="otp-search-input" placeholder="Search by email, code, type..." />
+          <select class="status-select" id="otp-status-filter">
+            <option value="">All Statuses</option>
+            <option value="VALID">Valid</option>
+            <option value="USED">Used</option>
+            <option value="EXPIRED">Expired</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" id="otp-refresh-btn">↻ Refresh</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Email</th><th>Code</th>
+              <th>Type</th><th>Status</th><th>Created</th><th>Expires</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="otp-table-body">
+            <tr class="empty-row"><td colspan="8">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div id="tab-features" class="tab-content">
+      <div class="section-header">
+        <div class="section-title">Default features for all schools</div>
+        <div class="search-box">
+          <button class="btn btn-primary btn-sm" id="feature-defaults-save">Save defaults</button>
+        </div>
+      </div>
+      <p class="form-hint" style="margin-bottom:14px">
+        Applies to every school, including new ones. A school's own setting
+        (⋮ → Features &amp; student limit) wins over these defaults: e.g. turn
+        IBDP Planner off here and on for just one school.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Feature</th><th>Description</th><th>On by default</th></tr></thead>
+          <tbody id="feature-defaults-body"><tr class="empty-row"><td colspan="3">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-database" class="tab-content">
+      <div class="db-layout">
+        <aside class="db-sidebar">
+          <input type="text" id="db-table-filter" placeholder="Filter tables..." />
+          <div class="db-table-list" id="db-table-list"><div class="form-hint">Loading tables...</div></div>
+        </aside>
+        <section>
+          <textarea class="db-editor" id="db-editor" spellcheck="false"
+            placeholder="SELECT * FROM organizations LIMIT 50"></textarea>
+          <div class="db-toolbar">
+            <button class="btn btn-primary btn-sm" id="db-run-btn">▶ Run</button>
+            <button class="btn btn-ghost btn-sm" id="db-export-btn">⬇ Export Excel</button>
+            <select class="status-select" id="db-history" title="Recent queries"><option value="">Recent queries</option></select>
+            <span class="hint">Ctrl/⌘ + Enter to run · shows up to 500 rows · changes ask for confirmation</span>
+          </div>
+          <div class="db-status" id="db-status"></div>
+          <div class="table-wrap db-results" id="db-results" style="display:none"></div>
+        </section>
+      </div>
+    </div>
+
+    <div id="tab-messages" class="tab-content">
+      <div class="section-header"><div class="section-title">Send Email / WhatsApp</div></div>
+      <div class="compose">
+        <div class="channel-switch" id="msg-channel">
+          <button data-channel="EMAIL" class="active">✉ Email</button>
+          <button data-channel="WHATSAPP">💬 WhatsApp</button>
+        </div>
+        <div class="enquiry-banner" id="msg-enquiry-banner" style="display:none">
+          <span><span id="msg-banner-prefix">Replying to enquiry from</span> <strong id="msg-enquiry-name"></strong> — placeholders are filled from this <span id="msg-banner-kind">enquiry</span>.</span>
+          <button class="btn btn-ghost btn-sm" id="msg-enquiry-clear">Clear</button>
+        </div>
+        <div class="form-group">
+          <label>Template</label>
+          <select id="msg-template"></select>
+        </div>
+        <div class="form-group">
+          <label id="msg-to-label">To (email addresses)</label>
+          <input type="text" id="msg-to" placeholder="name@example.com, other@example.com" />
+          <div class="form-hint" id="msg-to-hint">Separate several with commas. Up to 50.</div>
+        </div>
+        <div class="form-group" id="msg-subject-group">
+          <label>Subject</label>
+          <input type="text" id="msg-subject" maxlength="255" placeholder="Re: Your enquiry about Ellifo" />
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea id="msg-body" class="body-input" placeholder="Hello {{name}},&#10;&#10;Thank you for contacting Ellifo..."></textarea>
+          <div class="chips" id="msg-chips"></div>
+          <div class="form-hint">Click a placeholder to insert it. With an enquiry selected they are filled from it; otherwise they stay empty (except {{email}}, {{date}} and {{demo_link}}, the Calendly booking page).</div>
+        </div>
+        <div class="modal-footer" style="justify-content:flex-start">
+          <button class="btn btn-primary" id="msg-send-btn">Send Email</button>
+          <button class="btn btn-ghost" id="msg-reset-btn">Clear</button>
+        </div>
+        <div class="form-hint" id="msg-from-hint" style="margin-top:10px"></div>
+        <div class="wa-links" id="msg-wa-links"></div>
+      </div>
+    </div>
+
+    <div id="tab-message-history" class="tab-content">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Messages</div><div class="stat-value primary" id="mh-stat-total">—</div></div>
+        <div class="stat-card"><div class="stat-label">Emails Sent</div><div class="stat-value success" id="mh-stat-email">—</div></div>
+        <div class="stat-card"><div class="stat-label">WhatsApp Opened</div><div class="stat-value" style="color:#25d366" id="mh-stat-wa">—</div></div>
+        <div class="stat-card"><div class="stat-label">Failed / Invalid</div><div class="stat-value danger" id="mh-stat-failed">—</div></div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Sent Emails &amp; WhatsApp Messages</div>
+        <div class="search-box">
+          <input type="text" id="mh-search-input" placeholder="Search recipient, subject, text..." />
+          <select class="status-select" id="mh-channel-filter">
+            <option value="">All Channels</option>
+            <option value="EMAIL">Email</option>
+            <option value="WHATSAPP">WhatsApp</option>
+          </select>
+          <select class="status-select" id="mh-status-filter">
+            <option value="">All Statuses</option>
+            <option value="SENT">Sent</option>
+            <option value="OPENED">WhatsApp opened</option>
+            <option value="FAILED">Failed</option>
+            <option value="INVALID">Invalid</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" id="mh-refresh-btn">↻ Refresh</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Sent</th><th>Channel</th><th>To</th>
+              <th>Message</th><th>Status</th><th>Sent By</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="mh-table-body">
+            <tr class="empty-row"><td colspan="8">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="form-hint" style="margin-top:10px">WhatsApp messages are sent from your own WhatsApp: "opened" means the chat was opened with the text ready, not that it was delivered.</div>
+    </div>
+
+    <div id="tab-email-templates" class="tab-content">
+      <div class="section-header">
+        <div class="section-title">Email Templates</div>
+        <div class="search-box">
+          <button class="btn btn-primary btn-sm" data-add-template="EMAIL">+ Add Email Template</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Subject</th><th>Message</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="mt-EMAIL-body"><tr class="empty-row"><td colspan="6">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-whatsapp-templates" class="tab-content">
+      <div class="section-header">
+        <div class="section-title">WhatsApp Templates</div>
+        <div class="search-box">
+          <button class="btn btn-primary btn-sm" data-add-template="WHATSAPP">+ Add WhatsApp Template</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Message</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="mt-WHATSAPP-body"><tr class="empty-row"><td colspan="5">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-logs" class="tab-content">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Shown</div><div class="stat-value primary" id="log-stat-total">—</div></div>
+        <div class="stat-card"><div class="stat-label">Errors</div><div class="stat-value danger" id="log-stat-error">—</div></div>
+        <div class="stat-card"><div class="stat-label">Warnings</div><div class="stat-value" style="color:var(--warning)" id="log-stat-warn">—</div></div>
+        <div class="stat-card"><div class="stat-label">File Size</div><div class="stat-value" id="log-stat-size">—</div></div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Server Logs</div>
+        <div class="search-box" style="flex-wrap:wrap">
+          <select class="status-select" id="log-file"></select>
+          <select class="status-select" id="log-level">
+            <option value="">All levels</option>
+            <option value="error">Errors</option>
+            <option value="warn">Warnings</option>
+            <option value="info">Info</option>
+            <option value="debug">Debug</option>
+          </select>
+          <select class="status-select" id="log-type">
+            <option value="">All entries</option>
+            <option value="request">API requests</option>
+            <option value="app">App messages</option>
+          </select>
+          <select class="status-select" id="log-org"><option value="">All schools</option></select>
+          <input type="text" id="log-email" placeholder="User email..." style="width:180px" />
+          <input type="text" id="log-search" placeholder="Search message, path..." />
+          <select class="status-select" id="log-limit">
+            <option value="200">Last 200</option>
+            <option value="500" selected>Last 500</option>
+            <option value="1000">Last 1000</option>
+            <option value="5000">Last 5000</option>
+          </select>
+          <label class="log-live"><input type="checkbox" id="log-live" /> Auto refresh</label>
+          <button class="btn btn-ghost btn-sm" id="log-refresh-btn">↻ Refresh</button>
+          <button class="btn btn-ghost btn-sm" id="log-download-btn">⬇ Download</button>
+        </div>
+      </div>
+      <div class="db-status" id="log-status"></div>
+      <div class="log-list" id="log-list"><div class="empty-row" style="padding:48px;text-align:center;color:var(--text-muted)">Loading...</div></div>
+    </div>
+
+    <div id="tab-templates" class="tab-content">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Templates</div><div class="stat-value primary" id="tpl-stat-total">—</div></div>
+        <div class="stat-card"><div class="stat-label">Global</div><div class="stat-value" style="color:#006a61" id="tpl-stat-global">—</div></div>
+        <div class="stat-card"><div class="stat-label">School Specific</div><div class="stat-value" style="color:var(--warning)" id="tpl-stat-school">—</div></div>
+        <div class="stat-card"><div class="stat-label">Inactive</div><div class="stat-value danger" id="tpl-stat-inactive">—</div></div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Document Templates</div>
+        <div class="search-box">
+          <input type="text" id="tpl-search-input" placeholder="Search by name, file, category..." />
+          <select class="status-select" id="tpl-type-filter">
+            <option value="">All Types</option>
+          </select>
+          <select class="status-select" id="tpl-scope-filter">
+            <option value="">All Schools</option>
+            <option value="global">Global only</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" id="tpl-refresh-btn">↻ Refresh</button>
+          <button class="btn btn-primary btn-sm" id="tpl-add-btn">+ Add Template</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Template</th><th>Type</th><th>Design File</th>
+              <th>Available To</th><th>Status</th><th>PDFs</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tpl-table-body">
+            <tr class="empty-row"><td colspan="8">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    </main>
+  </div>
+</div>
+
+<!-- Template Add / Edit Modal -->
+<div class="modal-overlay" id="tpl-modal">
+  <div class="modal modal-wide">
+    <div class="modal-title" id="tpl-modal-title">Add Template</div>
+    <div class="form-group">
+      <label>Display Name *</label>
+      <input type="text" id="tpl-display-name" placeholder="e.g. Bonafide Certificate – Classic" maxlength="255" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Document Type *</label>
+        <select id="tpl-type"></select>
+      </div>
+      <div class="form-group">
+        <label>Design File *</label>
+        <div class="field-input-row">
+          <select id="tpl-file"></select>
+          <button class="btn btn-ghost btn-sm" id="tpl-file-preview-btn" type="button">Preview</button>
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Category *</label>
+        <input type="text" id="tpl-category" placeholder="e.g. Certificates" maxlength="255" />
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="tpl-status">
+          <option value="ACTIVE">Active</option>
+          <option value="INACTIVE">Inactive (hidden from schools)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Available To</label>
+      <select id="tpl-organization"></select>
+      <div class="form-hint">Global templates are offered to every school.</div>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="tpl-description" placeholder="Shown to schools when they pick a template"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Thumbnail Image URL</label>
+        <input type="url" id="tpl-image-url" placeholder="https://..." />
+      </div>
+      <div class="form-group">
+        <label>Tags</label>
+        <input type="text" id="tpl-tags" placeholder="comma separated" />
+      </div>
+    </div>
+    <label class="check-row"><input type="checkbox" id="tpl-premium" /> Premium template</label>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="tpl-modal">Cancel</button>
+      <button class="btn btn-primary" id="tpl-submit-btn">Save Template</button>
+    </div>
+  </div>
+</div>
+
+<!-- Template Preview Modal -->
+<div class="modal-overlay" id="tpl-preview-modal">
+  <div class="modal modal-preview">
+    <div class="section-header" style="margin-bottom:12px">
+      <div class="modal-title" style="margin:0" id="tpl-preview-title">Preview</div>
+      <button class="btn btn-ghost btn-sm" data-close="tpl-preview-modal">Close</button>
+    </div>
+    <p class="form-hint" style="margin:0 0 10px">Design only — placeholders like {{student.name}} are filled in when a school generates the PDF.</p>
+    <iframe class="preview-frame" id="tpl-preview-frame" sandbox="" title="Template preview"></iframe>
+  </div>
+</div>
+
+<!-- Template Delete Modal -->
+<div class="modal-overlay" id="tpl-delete-modal">
+  <div class="modal">
+    <div class="modal-title" style="color:var(--danger)">Delete Template</div>
+    <p class="confirm-msg">
+      Schools will no longer be able to generate documents with this template.
+      PDFs already generated from it are kept.
+    </p>
+    <div class="confirm-org-name" id="tpl-delete-name"></div>
+    <p class="confirm-msg" id="tpl-delete-usage" style="margin-top:10px"></p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="tpl-delete-modal">Cancel</button>
+      <button class="btn btn-danger" id="tpl-delete-submit-btn">Delete Template</button>
+    </div>
+  </div>
+</div>
+
+<!-- DB Write Confirm Modal -->
+<div class="modal-overlay" id="db-confirm-modal">
+  <div class="modal modal-wide">
+    <div class="modal-title" style="color:var(--warning)">Change live database?</div>
+    <div class="db-query-box" id="db-confirm-sql"></div>
+    <div class="db-preview" id="db-confirm-preview">Checking how many rows this changes…</div>
+    <label class="check-row" id="db-confirm-nowhere-row" style="display:none; color:var(--danger); margin-bottom:10px">
+      <input type="checkbox" id="db-confirm-nowhere" /> I understand this query has no WHERE and changes every row
+    </label>
+    <p class="confirm-msg">This runs on the live database and cannot be undone. It is logged and emailed to the security alert address.</p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="db-confirm-modal">Cancel</button>
+      <button class="btn btn-danger" id="db-confirm-btn" disabled>Run on live database</button>
+    </div>
+  </div>
+</div>
+
+<!-- DB Row Edit Modal -->
+<div class="modal-overlay" id="db-row-modal">
+  <div class="modal modal-wide">
+    <div class="modal-title">Edit Row</div>
+    <div id="db-row-fields"></div>
+    <p class="form-hint">Only changed fields are saved. Key columns are read-only. The change is logged and emailed to the security alert address.</p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="db-row-modal">Cancel</button>
+      <button class="btn btn-primary" id="db-row-save-btn">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Message Template Modal -->
+<div class="modal-overlay" id="mt-modal">
+  <div class="modal modal-wide">
+    <div class="modal-title" id="mt-modal-title">Add Template</div>
+    <div class="form-group">
+      <label>Template Name *</label>
+      <input type="text" id="mt-name" maxlength="150" placeholder="e.g. Demo follow-up" />
+    </div>
+    <div class="form-group" id="mt-subject-group">
+      <label>Email Subject *</label>
+      <input type="text" id="mt-subject" maxlength="255" placeholder="Re: {{subject}}" />
+    </div>
+    <div class="form-group">
+      <label>Message *</label>
+      <textarea id="mt-body" class="body-input" style="min-height:200px"></textarea>
+      <div class="chips" id="mt-chips"></div>
+      <div class="form-hint" id="mt-body-hint"></div>
+    </div>
+    <label class="check-row"><input type="checkbox" id="mt-active" checked /> Active (shown in the template list when sending)</label>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="mt-modal">Cancel</button>
+      <button class="btn btn-primary" id="mt-save-btn">Save Template</button>
+    </div>
+  </div>
+</div>
+
+<!-- Enquiry Message Modal -->
+<div class="modal-overlay" id="ce-message-modal">
+  <div class="modal modal-wide">
+    <div class="modal-title">Enquiry Details</div>
+    <div id="ce-message-detail" style="color:var(--text-muted); font-size:14px; line-height:1.7;"></div>
+    <div class="timeline" id="ce-followups"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="ce-view-edit">Edit</button>
+      <button class="btn btn-primary" id="ce-view-email">Email</button>
+      <button class="btn btn-whatsapp" id="ce-view-wa">WhatsApp</button>
+      <button class="btn btn-ghost" data-close="ce-message-modal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Enquiry Modal -->
+<div class="modal-overlay" id="ce-edit-modal">
+  <div class="modal modal-wide">
+    <div class="modal-title" id="ce-edit-title">Add Enquiry</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Contact Name *</label>
+        <input type="text" id="ce-f-name" maxlength="150" placeholder="Principal / owner name" />
+      </div>
+      <div class="form-group">
+        <label>School / Institute</label>
+        <input type="text" id="ce-f-organization_name" maxlength="200" placeholder="e.g. Sunrise Public School" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="text" id="ce-f-phone" maxlength="20" placeholder="9876543210" />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="text" id="ce-f-email" maxlength="255" placeholder="info@school.com" />
+      </div>
+    </div>
+    <div class="form-hint" style="margin:-8px 0 14px">An email or a phone number is required.</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>City</label>
+        <input type="text" id="ce-f-city" maxlength="100" />
+      </div>
+      <div class="form-group">
+        <label>Source</label>
+        <select id="ce-f-source"></select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Address</label>
+      <textarea id="ce-f-address" style="min-height:56px"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Google Maps Link</label>
+      <input type="text" id="ce-f-maps_url" maxlength="500" placeholder="https://maps.app.goo.gl/..." />
+    </div>
+    <div class="form-group">
+      <label>Subject / Interest</label>
+      <input type="text" id="ce-f-subject" maxlength="255" placeholder="e.g. School ERP demo" />
+    </div>
+    <div class="form-group">
+      <label>Notes</label>
+      <textarea id="ce-f-message" placeholder="What you know about them, what was discussed..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Status</label>
+      <select id="ce-f-status">
+        <option value="NEW">NEW</option>
+        <option value="READ">READ</option>
+        <option value="RESPONDED">RESPONDED</option>
+        <option value="ARCHIVED">ARCHIVED</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="ce-edit-modal">Cancel</button>
+      <button class="btn btn-primary" id="ce-save-btn">Save Enquiry</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sent Message Modal -->
+<div class="modal-overlay" id="mh-modal">
+  <div class="modal modal-wide">
+    <div class="modal-title" id="mh-modal-title">Message</div>
+    <div id="mh-modal-meta" style="color:var(--text-muted); font-size:13px; line-height:1.8; margin-bottom:12px;"></div>
+    <div id="mh-modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="mh-modal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Extend Expiry Modal -->
+<div class="modal-overlay" id="expiry-modal">
+  <div class="modal">
+    <div class="modal-title">Extend / Set Expiry</div>
+    <div class="form-group">
+      <label>Organization</label>
+      <input type="text" id="expiry-org-name" readonly style="opacity:0.6;" />
+    </div>
+    <div class="form-group">
+      <label>Extend by days (from current expiry)</label>
+      <input type="number" id="expiry-days" placeholder="e.g. 30" min="1" />
+    </div>
+    <div class="or-divider">— OR —</div>
+    <div class="form-group">
+      <label>Set exact expiry date</label>
+      <input type="date" id="expiry-date" />
+    </div>
+    <div class="form-group">
+      <label>Subscription Status</label>
+      <select id="expiry-status">
+        <option value="ACTIVE">ACTIVE</option>
+        <option value="TRIAL">TRIAL</option>
+        <option value="EXPIRED">EXPIRED</option>
+        <option value="CANCELLED">CANCELLED</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="expiry-modal">Cancel</button>
+      <button class="btn btn-primary" id="expiry-submit-btn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Subscription Status Modal -->
+<div class="modal-overlay" id="sub-modal">
+  <div class="modal">
+    <div class="modal-title">Change Subscription Status</div>
+    <div class="form-group">
+      <label>Organization</label>
+      <input type="text" id="sub-org-name" readonly style="opacity:0.6;" />
+    </div>
+    <div class="form-group">
+      <label>Subscription Status</label>
+      <select id="sub-status">
+        <option value="ACTIVE">ACTIVE</option>
+        <option value="TRIAL">TRIAL</option>
+        <option value="EXPIRED">EXPIRED</option>
+        <option value="CANCELLED">CANCELLED</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="sub-modal">Cancel</button>
+      <button class="btn btn-primary" id="sub-submit-btn">Update Status</button>
+    </div>
+  </div>
+</div>
+
+<!-- School Features & Student Limit Modal -->
+<div class="modal-overlay" id="features-modal">
+  <div class="modal" style="width:620px">
+    <div class="modal-title">Features &amp; student limit</div>
+    <div class="form-group">
+      <label>Organization</label>
+      <input type="text" id="features-org-name" readonly style="opacity:0.6;" />
+    </div>
+    <div class="form-group">
+      <label>Student limit (active students)</label>
+      <input type="number" id="features-max-students" min="0" step="1" placeholder="Leave empty for unlimited" />
+      <div class="form-hint" id="features-student-count"></div>
+    </div>
+    <div class="form-group">
+      <label>Features</label>
+      <div class="form-hint" style="margin-bottom:8px">"Default" follows the Features tab (shown in brackets).</div>
+      <div style="max-height:46vh;overflow:auto">
+        <table>
+          <tbody id="features-modal-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="features-modal">Cancel</button>
+      <button class="btn btn-primary" id="features-submit-btn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset Role Permissions Modal -->
+<div class="modal-overlay" id="perm-modal">
+  <div class="modal">
+    <div class="modal-title">Set Default Permissions</div>
+    <div class="form-group">
+      <label>Organization</label>
+      <input type="text" id="perm-org-name" readonly style="opacity:0.6;" />
+    </div>
+    <div class="form-group">
+      <label>Role</label>
+      <select id="perm-role-select">
+        <option value="ADMIN">Admin</option>
+        <option value="CO_ORDINATOR">Co-ordinator</option>
+        <option value="TEACHER">Teacher</option>
+        <option value="STUDENT">Student</option>
+        <option value="PARENT">Parent</option>
+        <option value="DRIVER">Driver</option>
+      </select>
+    </div>
+    <p class="confirm-msg">
+      This will immediately reset permissions for <strong>every user with the
+      selected role</strong> in this school back to that role's default
+      permission set. This cannot be undone.
+    </p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="perm-modal">Cancel</button>
+      <button class="btn btn-primary" id="perm-submit-btn">Apply Default Permissions</button>
+    </div>
+  </div>
+</div>
+
+<!-- Organization row menu (one shared menu, placed next to the clicked ⋮) -->
+<div class="row-menu" id="org-row-menu">
+  <button data-menu="impersonate">🔑 Direct Login to School</button>
+  <button data-menu="usage">📊 School data &amp; usage</button>
+  <button data-menu="logs">📜 View logs</button>
+  <hr />
+  <button data-menu="toggle" id="org-menu-toggle">Deactivate</button>
+  <button data-menu="expiry">📅 Extend expiry</button>
+  <button data-menu="sub">💳 Plan</button>
+  <button data-menu="perm">🔐 Permissions</button>
+  <button data-menu="features">🧩 Features &amp; student limit</button>
+  <hr />
+  <button data-menu="delete" class="danger">🗑 Delete</button>
+</div>
+
+<!-- Impersonate / Direct School Login Modal -->
+<div class="modal-overlay" id="impersonate-modal">
+  <div class="modal modal-wide">
+    <div class="modal-title" id="imp-title">🔑 Direct School Login</div>
+    <div class="usage-sub" id="imp-sub" style="margin-bottom:16px;"></div>
+    <div id="imp-body">
+      <div class="form-group" style="margin-bottom:14px;">
+        <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Logged-in User Account</label>
+        <input type="text" id="imp-user-info" readonly style="width:100%; font-weight:600; padding:8px 12px; border-radius:6px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-primary);" />
+      </div>
+      <div class="form-group" style="margin-bottom:14px;">
+        <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">JWT Access Token</label>
+        <div style="display:flex; gap:8px;">
+          <textarea id="imp-token" readonly style="font-family:monospace; font-size:11px; height:65px; flex:1; resize:none; padding:8px; border-radius:6px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-primary);"></textarea>
+          <button class="btn btn-sm btn-primary" id="imp-copy-token-btn" style="align-self:flex-start;">Copy Token</button>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:14px;">
+        <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Refresh Token</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="imp-refresh-token" readonly style="font-family:monospace; font-size:11px; flex:1; padding:8px 12px; border-radius:6px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-primary);" />
+          <button class="btn btn-sm btn-ghost" id="imp-copy-refresh-btn">Copy Refresh Token</button>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:14px;">
+        <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Full Auth Session JSON</label>
+        <div style="display:flex; gap:8px;">
+          <textarea id="imp-json" readonly style="font-family:monospace; font-size:11px; height:85px; flex:1; resize:none; padding:8px; border-radius:6px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-primary);"></textarea>
+          <button class="btn btn-sm btn-ghost" id="imp-copy-json-btn" style="align-self:flex-start;">Copy JSON</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="impersonate-modal">Close</button>
+      <button class="btn btn-primary" id="imp-launch-btn">🚀 Open School Portal</button>
+    </div>
+  </div>
+</div>
+
+<!-- School Usage Modal -->
+<div class="modal-overlay" id="usage-modal">
+  <div class="modal modal-wide">
+    <div class="modal-title" id="usage-title">School data</div>
+    <div class="usage-sub" id="usage-sub"></div>
+    <div id="usage-body"><div style="padding:32px;text-align:center;color:var(--text-muted)">Loading...</div></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="usage-modal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal">
+    <div class="modal-title" style="color:var(--danger)">Delete Organization</div>
+    <p class="confirm-msg">
+      This will <strong>permanently delete</strong> the organization and
+      <strong>ALL its data</strong> including students, teachers, attendance,
+      fees, and more.<br/><br/>This action <strong>cannot be undone</strong>.
+    </p>
+    <div class="confirm-org-name" id="delete-org-name"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close="delete-modal">Cancel</button>
+      <button class="btn btn-danger" id="delete-submit-btn">Yes, Delete Everything</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="/super-admin/panel/panel.js?v=20"></script>
+</body>
+</html>

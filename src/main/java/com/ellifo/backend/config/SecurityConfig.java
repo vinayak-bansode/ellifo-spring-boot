@@ -40,6 +40,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/auth/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/templates/download/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/public/locations/**").permitAll()
+                        .requestMatchers("/public/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/signinwithgoogle").permitAll()
@@ -47,6 +48,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/auth/send-otp").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/verify-otp").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/reset-password").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/super-admin/login/request-otp").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/super-admin/login/verify-otp").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/super-admin/panel", "/super-admin/panel/",
+                                "/super-admin/panel/**").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()))
                 .build();

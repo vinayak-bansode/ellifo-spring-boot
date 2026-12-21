@@ -9,4 +9,7 @@ import java.util.Optional;
 public interface OtpRepository extends JpaRepository<Otp, Integer> {
     Optional<Otp> findFirstByEmailIgnoreCaseAndCodeAndOtpTypeAndUsedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
             String email, String code, String otpType, Instant now);
+
+    Optional<Otp> findFirstByCodeAndOtpTypeAndUsedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
+            String code, String otpType, Instant now);
 }

@@ -258,6 +258,33 @@ public class AuthService {
         return LoginResponse.tokens(accessToken, refreshToken);
     }
 
+    @Transactional
+    public LoginResponse impersonatedSession(User user) {
+        if (user == null || !user.isActive() || user.getOrganization() == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Impersonated account is unavailable");
+        }
+        user.setLastLogin(Instant.now());
+        Organization organization = user.getOrganization();
+        Map<String, Object> userData = new LinkedHashMap<>();
+        userData.put("id", user.getId());
+        userData.put("first_name", user.getFirstName());
+        userData.put("last_name", user.getLastName());
+        userData.put("email", user.getEmail());
+        userData.put("phone", user.getPhone());
+        userData.put("role", user.getRole());
+        userData.put("permissions", user.getPermissions());
+        userData.put("organization_id", organization.getId());
+        userData.put("is_active", user.isActive());
+        Map<String, Object> organizationData = new LinkedHashMap<>();
+        organizationData.put("id", organization.getId());
+        organizationData.put("name", organization.getName());
+        organizationData.put("slug", organization.getSlug());
+        organizationData.put("organization_type", organization.getOrganizationType());
+        organizationData.put("is_active", organization.isActive());
+        return new LoginResponse(true, null, jwtService.issue(user).accessToken(), createRefreshToken(user),
+                userData, organizationData, false, null);
+    }
+
     private String createRefreshToken(User user) {
         RefreshToken refreshToken = new RefreshToken();
         refreshToken.setUser(user);
