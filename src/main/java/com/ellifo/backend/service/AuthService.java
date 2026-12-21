@@ -46,9 +46,9 @@ public class AuthService {
     private final EmailComponent emailComponent;
 
     public AuthService(UserService userService, PasswordEncoder passwordEncoder, JwtService jwtService,
-                       UserRepository userRepository, OrganizationRepository organizationRepository,
-                       RefreshTokenRepository refreshTokenRepository, OtpRepository otpRepository,
-                       EmailComponent emailComponent) {
+            UserRepository userRepository, OrganizationRepository organizationRepository,
+            RefreshTokenRepository refreshTokenRepository, OtpRepository otpRepository,
+            EmailComponent emailComponent) {
         this.userService = userService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
@@ -84,7 +84,8 @@ public class AuthService {
         organization.setPostalCode(blankToNull(organizationInput.postalCode()));
         organization.setUdiseCode(blankToNull(organizationInput.udiseCode()));
         organization.setOrganizationType(blankToNull(organizationInput.organizationType()) == null
-                ? "SCHOOL" : organizationInput.organizationType().trim().toUpperCase());
+                ? "SCHOOL"
+                : organizationInput.organizationType().trim().toUpperCase());
         organization.setExtraData(organizationInput.extraData());
         organization.setTrial(true);
         organization.setSubscriptionStatus(SubscriptionStatus.TRIAL);
@@ -134,7 +135,7 @@ public class AuthService {
         organizationData.put("createdAt", organization.getCreatedAt());
         organizationData.put("updatedAt", organization.getUpdatedAt());
 
-        String token = jwtService.issue(user.getId()).accessToken();
+        String token = jwtService.issue(user).accessToken();
         String refreshToken = createRefreshToken(user);
         return new RegisterResponse(true, organizationData, "Registration successful", userData, token, refreshToken);
     }
@@ -145,7 +146,10 @@ public class AuthService {
 
     @Transactional
     public LoginResponse login(LoginRequest request) {
-        List<User> matches = userRepository.findAllByEmailIgnoreCase(request.email().trim());
+        String email = request.email().trim();
+        List<User> matches = request.organizationId() == null
+                ? userRepository.findAllByEmailIgnoreCase(email)
+                : userRepository.findAllByOrganization_IdAndEmailIgnoreCase(request.organizationId(), email);
         List<User> validUsers = matches.stream()
                 .filter(user -> request.password().getBytes(StandardCharsets.UTF_8).length <= 72
                         && passwordEncoder.matches(request.password(), user.getPassword()))
@@ -164,8 +168,8 @@ public class AuthService {
                         .retrieve().body(Map.class);
             } else if (request.idToken() != null && !request.idToken().isBlank()) {
                 profile = restClient.get().uri(uri -> uri
-                                .scheme("https").host("oauth2.googleapis.com").path("tokeninfo")
-                                .queryParam("id_token", request.idToken()).build())
+                        .scheme("https").host("oauth2.googleapis.com").path("tokeninfo")
+                        .queryParam("id_token", request.idToken()).build())
                         .retrieve().body(Map.class);
             } else {
                 return LoginResponse.failed("No Google token provided");
@@ -179,7 +183,10 @@ public class AuthService {
         if (email == null) {
             return LoginResponse.failed("Google account has no verified email");
         }
-        return completeLogin(userRepository.findAllByEmailIgnoreCase(email), request.organizationId());
+        List<User> matches = request.organizationId() == null
+                ? userRepository.findAllByEmailIgnoreCase(email)
+                : userRepository.findAllByOrganization_IdAndEmailIgnoreCase(request.organizationId(), email);
+        return completeLogin(matches, request.organizationId());
     }
 
     private LoginResponse completeLogin(List<User> users, Integer organizationId) {
@@ -198,10 +205,11 @@ public class AuthService {
             return LoginResponse.selection(organizations);
         }
 
-        User user = organizationId == null ? users.get(0) : users.stream()
-                .filter(candidate -> candidate.getOrganization() != null
-                        && organizationId.equals(candidate.getOrganization().getId()))
-                .findFirst().orElse(null);
+        User user = organizationId == null ? users.get(0)
+                : users.stream()
+                        .filter(candidate -> candidate.getOrganization() != null
+                                && organizationId.equals(candidate.getOrganization().getId()))
+                        .findFirst().orElse(null);
         if (user == null || !userService.canAccess(user)) {
             return LoginResponse.failed("Invalid email or password");
         }
@@ -229,7 +237,7 @@ public class AuthService {
             organizationData.put("organization_type", organization.getOrganizationType());
             organizationData.put("is_active", organization.isActive());
         }
-        String token = jwtService.issue(user.getId()).accessToken();
+        String token = jwtService.issue(user).accessToken();
         String refreshToken = createRefreshToken(user);
         return new LoginResponse(true, null, token, refreshToken, userData,
                 organizationData.isEmpty() ? null : organizationData, false, null);
@@ -245,7 +253,7 @@ public class AuthService {
         }
         User user = stored.getUser();
         stored.setRevoked(true);
-        String accessToken = jwtService.issue(user.getId()).accessToken();
+        String accessToken = jwtService.issue(user).accessToken();
         String refreshToken = createRefreshToken(user);
         return LoginResponse.tokens(accessToken, refreshToken);
     }
@@ -279,8 +287,7 @@ public class AuthService {
             emailComponent.send(email, "Password Reset OTP", "mail/forgot-password", Map.of(
                     "userName", user.getFirstName() + " " + user.getLastName(),
                     "otp", code,
-                    "schoolName", user.getOrganization() == null ? "School ERP" : user.getOrganization().getName()
-            ));
+                    "schoolName", user.getOrganization() == null ? "School ERP" : user.getOrganization().getName()));
         } catch (MessagingException exception) {
             throw new IllegalStateException("Failed to send password reset OTP", exception);
         }
@@ -302,15 +309,19 @@ public class AuthService {
         if (request.newPassword() == null || request.newPassword().length() < 6) {
             return Map.of("success", false, "message", "Password must be at least 6 characters");
         }
-        Otp otp = request.providedCode() == null ? null : otpRepository
-                .findFirstByEmailIgnoreCaseAndCodeAndOtpTypeAndUsedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
-                        request.email().trim(), request.providedCode().trim(), "PASSWORD_RESET", Instant.now())
-                .orElse(null);
-        if (otp == null) return Map.of("success", false, "message", "Invalid or expired OTP");
-        for (User user : userRepository.findAllByEmailIgnoreCase(request.email().trim())) {
-            user.setPassword(passwordEncoder.encode(request.newPassword()));
-            user.setMustChangePassword(false);
+        Otp otp = request.providedCode() == null ? null
+                : otpRepository
+                        .findFirstByEmailIgnoreCaseAndCodeAndOtpTypeAndUsedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
+                                request.email().trim(), request.providedCode().trim(), "PASSWORD_RESET", Instant.now())
+                        .orElse(null);
+        if (otp == null)
+            return Map.of("success", false, "message", "Invalid or expired OTP");
+        User user = otp.getUser();
+        if (user == null || !user.getEmail().equalsIgnoreCase(request.email().trim())) {
+            return Map.of("success", false, "message", "Invalid or expired OTP");
         }
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
+        user.setMustChangePassword(false);
         otp.setUsed(true);
         return Map.of("success", true, "message", "Password reset successfully");
     }

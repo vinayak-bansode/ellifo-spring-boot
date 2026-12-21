@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<!--
+  Shared Ellifo email shell. Every email body (messaging/auth/*, messaging/notification/*)
+  is rendered as a fragment and wrapped in this via TemplateService.renderEmail().
+  Variables: subject, bodyHtml, tagline, preheader, schoolName, allowReply, currentYear.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <meta name="supported-color-schemes" content="light">
+    <title>{{subject}}</title>
+
+    <style>
+        html, body {
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        body {
+            background-color: #ffffff;
+            font-family: Arial, Helvetica, sans-serif;
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+
+        table {
+            border-collapse: collapse;
+            border-spacing: 0;
+        }
+
+        .message-content {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 15px;
+            line-height: 1.85;
+            color: #414b55;
+            overflow-wrap: anywhere;
+            word-wrap: break-word;
+        }
+
+        .message-content p {
+            margin: 0 0 18px;
+        }
+
+        .message-content h1 {
+            font-size: 28px;
+            line-height: 1.35;
+            color: #173d3c;
+            margin: 0 0 20px;
+        }
+
+        .message-content h2 {
+            font-size: 22px;
+            line-height: 1.4;
+            color: #173d3c;
+            margin: 26px 0 12px;
+        }
+
+        .message-content a {
+            color: #108f85;
+            overflow-wrap: anywhere;
+        }
+
+        .message-content img {
+            max-width: 100% !important;
+            height: auto !important;
+        }
+
+        @media only screen and (max-width: 600px) {
+            .header-padding {
+                padding: 18px 20px !important;
+            }
+
+            .content-padding {
+                padding: 28px 20px !important;
+            }
+
+            .footer-padding {
+                padding: 22px 20px !important;
+            }
+
+            .desktop-tagline {
+                display: none !important;
+            }
+
+            .message-content {
+                font-size: 15px !important;
+                line-height: 1.8 !important;
+            }
+
+            .message-content h1 {
+                font-size: 25px !important;
+            }
+
+            .message-content h2 {
+                font-size: 21px !important;
+            }
+        }
+    </style>
+</head>
+
+<body style="margin:0;padding:0;width:100%;background:#ffffff;">
+
+    {{#if preheader}}
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#ffffff;font-size:1px;line-height:1px;">{{preheader}}</div>
+    {{/if}}
+
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
+           style="width:100%;margin:0;background:#ffffff;">
+        <tr>
+            <td style="padding:0;">
+
+                <!-- Brand header -->
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
+                       style="width:100%;background:#ffffff;">
+                    <tr>
+                        <td class="header-padding" style="padding:24px 32px;">
+
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                                <tr>
+                                    <td width="46" valign="middle">
+                                        <a href="https://ellifo.com" style="text-decoration:none;">
+                                            <img
+                                                src="https://ellifo.com/assets/logo_small.png"
+                                                width="42"
+                                                alt="Ellifo"
+                                                style="display:block;width:42px;max-width:42px;height:auto;border:0;"
+                                            >
+                                        </a>
+                                    </td>
+
+                                    <td valign="middle" style="padding-left:12px;">
+                                        <a href="https://ellifo.com"
+                                           style="font-size:23px;line-height:28px;font-weight:700;letter-spacing:-0.5px;color:#173d3c;text-decoration:none;">
+                                            Ellifo<span style="color:#1FC3B4;">.</span>
+                                        </a>
+                                        <div style="font-size:10px;line-height:16px;letter-spacing:1.4px;color:#82918f;">
+                                            SCHOOL ERP
+                                        </div>
+                                    </td>
+
+                                    <td class="desktop-tagline" align="right" valign="middle"
+                                        style="font-size:12px;line-height:20px;color:#7c8988;">
+                                        {{#if tagline}}{{tagline}}{{else}}School Management Platform{{/if}}
+                                    </td>
+                                </tr>
+                            </table>
+
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Brand accent (acts as the divider) -->
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
+                       style="width:100%;">
+                    <tr>
+                        <td width="80%" height="4"
+                            style="height:4px;background:#1FC3B4;font-size:0;line-height:0;">&nbsp;</td>
+                        <td width="20%" height="4"
+                            style="height:4px;background:#FFD54A;font-size:0;line-height:0;">&nbsp;</td>
+                    </tr>
+                </table>
+
+                <!-- Dynamic message -->
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
+                       style="width:100%;background:#ffffff;">
+                    <tr>
+                        <td class="content-padding" style="padding:36px 32px 42px;">
+
+                            <div class="message-content">
+                                {{{bodyHtml}}}
+                            </div>
+
+                            <!-- Sign-off -->
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
+                                   style="width:100%;margin-top:32px;">
+                                <tr>
+                                    <td style="border-top:1px solid #edf0f0;padding-top:22px;">
+                                        <p style="margin:0;font-size:14px;line-height:24px;color:#667875;">
+                                            Warm regards,
+                                        </p>
+                                        <p style="margin:3px 0 0;font-size:16px;line-height:25px;font-weight:bold;color:#173d3c;">
+                                            {{#if schoolName}}{{schoolName}}{{else}}Team Ellifo{{/if}}
+                                        </p>
+                                        {{#if schoolName}}
+                                        <p style="margin:2px 0 0;font-size:12px;line-height:20px;color:#82918f;">
+                                            via Ellifo School ERP
+                                        </p>
+                                        {{/if}}
+                                    </td>
+                                </tr>
+                            </table>
+
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Brand footer -->
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
+                       style="width:100%;background:#f4f9f8;border-top:1px solid #e5eeec;">
+                    <tr>
+                        <td class="footer-padding" style="padding:24px 32px;">
+
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                                <tr>
+                                    <td valign="middle">
+                                        <div style="font-size:19px;line-height:26px;font-weight:700;letter-spacing:-0.4px;color:#173d3c;">
+                                            Ellifo<span style="color:#1FC3B4;">.</span>
+                                        </div>
+                                        <div style="padding-top:4px;font-size:12px;line-height:19px;color:#748481;">
+                                            Smarter school management.
+                                        </div>
+                                    </td>
+
+                                    <td align="right" valign="middle">
+                                        <a href="https://ellifo.com"
+                                           style="font-size:13px;line-height:21px;font-weight:600;color:#108f85;text-decoration:none;">
+                                            ellifo.com &rarr;
+                                        </a>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
+                                   style="width:100%;margin-top:20px;">
+                                <tr>
+                                    <td height="1" style="height:1px;background:#dfe9e6;font-size:0;line-height:0;">
+                                        &nbsp;
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <p style="margin:14px 0 0;font-size:11px;line-height:18px;color:#84918e;">
+                                This email was sent by Ellifo School ERP{{#if schoolName}} on behalf of {{schoolName}}{{/if}}.{{#unless allowReply}} Please do not reply to this automated message.{{/unless}}
+                            </p>
+
+                            <p style="margin:4px 0 0;font-size:11px;line-height:18px;color:#84918e;">
+                                &copy; {{currentYear}} Ellifo. All rights reserved.
+                            </p>
+
+                        </td>
+                    </tr>
+                </table>
+
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>

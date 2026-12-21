@@ -1,200 +1,204 @@
 package com.ellifo.backend.controller;
 
-import com.ellifo.backend.component.PdfComponent;
-import com.ellifo.backend.entity.User;
 import com.ellifo.backend.dto.ApiResponseDto;
-import com.ellifo.backend.repository.StandardRepository;
-import com.ellifo.backend.repository.StudentStandardRepository;
-import com.ellifo.backend.repository.UserRepository;
-import com.ellifo.backend.service.StudentImportExportService;
-import com.github.jknack.handlebars.Handlebars;
-import com.github.jknack.handlebars.Template;
+import com.ellifo.backend.security.RequiresRole;
+import com.ellifo.backend.service.PdfGenerationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
-import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Base64;
-import java.nio.charset.StandardCharsets;
-import java.io.IOException;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
-import static org.springframework.http.HttpStatus.BAD_REQUEST;
-import static org.springframework.http.HttpStatus.NOT_FOUND;
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
+@RequiresRole({ "ADMIN", "CO_ORDINATOR", "TEACHER" })
+@RequestMapping("/pdf-generation")
 public class PdfGenerationController {
-    private final PdfComponent pdfComponent;
-    private final StudentImportExportService studentService;
-    private final StandardRepository standardRepository;
-    private final StudentStandardRepository studentStandardRepository;
-    private final UserRepository userRepository;
-    private final Handlebars handlebars = new Handlebars();
+    private static final MediaType PDF = MediaType.APPLICATION_PDF;
+    private static final MediaType XLSX = MediaType.parseMediaType(
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    private final PdfGenerationService pdfGenerationService;
 
-    @PostMapping("/pdf-generation/id-cards/bulk")
-    @Transactional(readOnly = true)
-    public ApiResponseDto<Map<String, Object>> generateClassIdCards(Authentication authentication,
-                                                                    @RequestBody Map<String, Object> request) {
-        User user = userRepository.findById(Integer.valueOf(authentication.getName())).orElseThrow();
-        Integer organizationId = user.getOrganization() == null ? null : user.getOrganization().getId();
-        Integer standardId = integer(request.get("standard_id"));
-        if (standardId == null) {
-            throw new ResponseStatusException(BAD_REQUEST, "standard_id is required");
-        }
-        var standard = standardRepository.findByIdAndOrganization_Id(standardId, organizationId)
-                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Standard not found"));
-        List<Map<String, Object>> students = studentService.studentsByStandard(
-                organizationId, standardId, null);
-        Integer selectedStudentId = integer(request.get("student_id"));
-        if (selectedStudentId != null) {
-            students = students.stream()
-                    .filter(student -> selectedStudentId.equals(integer(student.get("id"))))
-                    .toList();
-        }
-        if (students.isEmpty()) {
-            throw new ResponseStatusException(BAD_REQUEST, "No students found in this class");
-        }
-
-        String templateName = text(request.get("template_name"));
-        byte[] pdf = generatePdf(user, standard, students, templateName);
-        return pdfResponse(pdf, students.size());
+    @GetMapping("/organization/documents")
+    public ApiResponseDto<?> documents() {
+        return pdfGenerationService.documents();
     }
 
-    @PostMapping("/pdf-generation/generate-single-server")
-    @Transactional(readOnly = true)
-    public ApiResponseDto<Map<String, Object>> generateSingleIdCard(Authentication authentication,
-                                                                    @RequestBody Map<String, Object> request) {
-        User user = userRepository.findById(Integer.valueOf(authentication.getName())).orElseThrow();
-        Integer organizationId = user.getOrganization() == null ? null : user.getOrganization().getId();
-        Integer studentId = integer(request.get("studentId"));
-        String templateType = text(request.get("templateType"));
-        if (studentId == null || !"ID_CARD".equalsIgnoreCase(templateType)) {
-            throw new ResponseStatusException(BAD_REQUEST, "studentId and ID_CARD templateType are required");
-        }
-
-        var mapping = studentStandardRepository
-                .findAllByStudent_IdAndOrganization_IdOrderByIdDesc(studentId, organizationId)
-                .stream()
-                .findFirst()
-                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Student class not found"));
-        var standard = mapping.getStandard();
-        List<Map<String, Object>> students = studentService.studentsByStandard(
-                        organizationId, standard.getId(), mapping.getAcademicYear().getId()).stream()
-                .filter(student -> studentId.equals(integer(student.get("id"))))
-                .toList();
-        byte[] pdf = generatePdf(user, standard, students, text(request.get("templateName")));
-        return pdfResponse(pdf, students.size());
+    @GetMapping("/statistics")
+    public ApiResponseDto<?> statistics() {
+        return pdfGenerationService.statistics();
     }
 
-    private byte[] generatePdf(User user, com.ellifo.backend.entity.Standard standard,
-                               List<Map<String, Object>> students, String templateName) {
-        String html = renderCardsHtml(templateName, user, standard, students);
-        return pdfComponent.generate(html, Map.of());
+    @GetMapping("/type/{type}")
+    public ApiResponseDto<?> byType(@PathVariable String type) {
+        return pdfGenerationService.documentsByType(type);
     }
 
-    private ApiResponseDto<Map<String, Object>> pdfResponse(byte[] pdf, int cardCount) {
-        String dataUrl = "data:application/pdf;base64," + Base64.getEncoder().encodeToString(pdf);
-        Map<String, Object> result = new LinkedHashMap<>();
-        result.put("public_url", dataUrl);
-        result.put("file_path", dataUrl);
-        result.put("cards", cardCount);
-        return ApiResponseDto.success("Generated " + cardCount + " ID cards", result);
+    @GetMapping("/bulk/status/{bulkRequestId}")
+    public ApiResponseDto<?> bulkStatus(@PathVariable String bulkRequestId) {
+        return pdfGenerationService.bulkStatus(bulkRequestId);
     }
 
-    private String renderCardsHtml(String templateName, User user,
-                                   com.ellifo.backend.entity.Standard standard,
-                                   List<Map<String, Object>> students) {
-        String designName = templateName == null || templateName.isBlank()
-                ? "school_id_card" : templateName.substring(templateName.lastIndexOf('/') + 1);
-        designName = designName.replaceFirst("\\.html$", "");
-        if (!designName.matches("[A-Za-z0-9_-]+")) {
-            throw new ResponseStatusException(BAD_REQUEST, "Invalid ID card template name");
-        }
+    @GetMapping("/report-card/configs")
+    public ApiResponseDto<?> reportCardConfigs() {
+        return pdfGenerationService.reportCardConfigs();
+    }
 
-        String design;
+    @GetMapping("/report-card/config")
+    public ApiResponseDto<?> reportCardConfig(@RequestParam Integer templateId, @RequestParam Integer standardId) {
+        return pdfGenerationService.reportCardConfig(templateId, standardId);
+    }
+
+    @PutMapping("/report-card/config")
+    public ApiResponseDto<?> saveReportCardConfig(@RequestBody Map<String, Object> request) {
+        return pdfGenerationService.saveReportCardConfig(request);
+    }
+
+    @GetMapping("/report-card/students")
+    public ApiResponseDto<?> reportCardStudents(@RequestParam Integer templateId, @RequestParam Integer standardId) {
+        return pdfGenerationService.reportCardStudents(templateId, standardId);
+    }
+
+    @PostMapping("/report-card/publish")
+    public ApiResponseDto<?> publishReportCards(@RequestBody Map<String, Object> request) {
+        return pdfGenerationService.publishReportCards(request);
+    }
+
+    @PostMapping("/report-card/download-combined")
+    public ResponseEntity<byte[]> downloadCombinedReportCards(@RequestBody Map<String, Object> request) {
+        Integer templateId = integer(request.get("templateId")), standardId = integer(request.get("standardId"));
+        return file(pdfGenerationService.downloadCombinedReportCards(templateId, standardId), PDF,
+                "report_cards_class_" + standardId + ".pdf");
+    }
+
+    @PostMapping("/documents/download-combined")
+    public ResponseEntity<byte[]> downloadCombinedDocuments(@RequestBody Map<String, Object> request) {
+        String type = request.get("templateType") == null ? null : request.get("templateType").toString();
+        Integer templateId = integer(request.get("templateId"));
+        List<Integer> studentIds = request.get("studentIds") instanceof List<?> ids
+                ? ids.stream().map(this::integer).filter(java.util.Objects::nonNull).distinct().toList()
+                : List.of();
+        String filename = (type == null ? "documents" : type.toLowerCase(java.util.Locale.ROOT)) + "_class_"
+                + (request.get("standardId") == null ? "students" : request.get("standardId")) + ".pdf";
+        return file(pdfGenerationService.downloadCombinedStudentDocuments(type, templateId, studentIds), PDF, filename);
+    }
+
+    @PostMapping(value = "/bulk/generateTemplateWise", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponseDto<?> generateBulkTemplateWise(@RequestParam("file") MultipartFile file,
+            @RequestParam String templateName, @RequestParam String templateType, Authentication authentication) {
         try {
-            design = new String(new ClassPathResource("templates/id_card/" + designName + ".html")
-                    .getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        } catch (IOException exception) {
-            throw new ResponseStatusException(NOT_FOUND, "ID card template not found");
+            return pdfGenerationService.startTemplateWiseBulk(userId(authentication), file.getBytes(), templateName,
+                    templateType);
+        } catch (java.io.IOException exception) {
+            throw new ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "Could not read uploaded Excel file");
         }
-
-        StringBuilder styles = new StringBuilder();
-        Matcher styleMatcher = Pattern.compile("(?is)<style[^>]*>(.*?)</style>").matcher(design);
-        while (styleMatcher.find()) styles.append(styleMatcher.group(1)).append('\n');
-        Matcher bodyMatcher = Pattern.compile("(?is)<body[^>]*>(.*?)</body>").matcher(design);
-        if (!bodyMatcher.find()) {
-            throw new ResponseStatusException(BAD_REQUEST, "ID card template has no body");
-        }
-        String body = bodyMatcher.group(1);
-        Map<String, Object> school = schoolData(user);
-        Map<String, Object> report = new LinkedHashMap<>();
-        report.put("academicYear", standard.getAcademicYear() == null
-                ? "" : standard.getAcademicYear().getName());
-        Map<String, Object> signatures = new LinkedHashMap<>();
-        signatures.put("principal", user.getOrganization().getPrincipalSignatureUrl());
-        StringBuilder cards = new StringBuilder();
-        for (Map<String, Object> student : students) {
-            Map<String, Object> studentData = new LinkedHashMap<>(student);
-            studentData.put("name", join(student.get("first_name"), student.get("middle_name"),
-                    student.get("last_name")));
-            studentData.put("guardian_name", student.get("parent_name"));
-            Map<String, Object> context = new LinkedHashMap<>();
-            context.put("school", school);
-            context.put("student", studentData);
-            context.put("report", report);
-            context.put("signatures", signatures);
-            context.put("qrCodeDataUrl", "");
-            try {
-                Template compiled = handlebars.compileInline(body);
-                cards.append("<section class='id-card-page'>")
-                        .append(compiled.apply(context))
-                        .append("</section>");
-            } catch (IOException exception) {
-                throw new ResponseStatusException(BAD_REQUEST, "Could not render the selected ID card template");
-            }
-        }
-        return "<!doctype html><html><head><meta charset='utf-8'><style>" + styles +
-                "@page{size:A4;margin:10mm}.id-card-page{page-break-after:always;break-after:page}" +
-                ".id-card-page:last-child{page-break-after:auto;break-after:auto}</style></head><body>" +
-                cards + "</body></html>";
     }
 
-    private Map<String, Object> schoolData(User user) {
-        var organization = user.getOrganization();
-        Map<String, Object> school = new LinkedHashMap<>();
-        school.put("name", organization.getName());
-        school.put("address", organization.getAddress());
-        school.put("phone", organization.getPhone());
-        school.put("email", organization.getEmail());
-        school.put("logo", organization.getLogoUrl());
-        return school;
+    @PostMapping("/bulk/generate-by-provider")
+    public ApiResponseDto<?> generateBulkByProvider(Authentication authentication,
+            @RequestBody Map<String, Object> request) {
+        return pdfGenerationService.startProviderBulk(userId(authentication), request);
     }
 
-    private String join(Object first, Object middle, Object last) {
-        return List.of(text(first), text(middle), text(last)).stream()
-                .filter(value -> !value.isBlank()).collect(java.util.stream.Collectors.joining(" "));
+    @GetMapping("/report-card-excel/template")
+    public ResponseEntity<byte[]> downloadMarksSheet(@RequestParam Integer standardId) {
+        return file(pdfGenerationService.downloadMarksSheet(standardId), XLSX, "marks_class_" + standardId + ".xlsx");
     }
 
-    private String text(Object value) {
-        return value == null ? "" : value.toString();
+    @PostMapping(value = "/bulk/generate-from-excel", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponseDto<?> generateBulkFromExcel(@RequestParam("file") MultipartFile file,
+            @RequestParam Integer templateId, @RequestParam String templateType,
+            @RequestParam Integer standardId, @RequestParam(required = false) String staff,
+            Authentication authentication) {
+        try {
+            Map<String, Object> staffMap = staff == null || staff.isBlank() ? Map.of()
+                    : new com.fasterxml.jackson.databind.ObjectMapper().readValue(staff,
+                            new com.fasterxml.jackson.core.type.TypeReference<>() {
+                            });
+            return pdfGenerationService.startReportCardExcelBulk(userId(authentication), file.getBytes(), templateId,
+                    templateType, standardId, staffMap);
+        } catch (java.io.IOException exception) {
+            throw new ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "Could not read uploaded report card sheet or staff data");
+        }
+    }
+
+    @PostMapping("/generate-single")
+    public ApiResponseDto<Map<String, Object>> generateSingle(@RequestBody Map<String, Object> request) {
+        return pdfGenerationService.generateTemplate(request);
+    }
+
+    @PostMapping("/generate-single-server")
+    public ApiResponseDto<Map<String, Object>> generateSingleServer(Authentication authentication,
+            @RequestBody Map<String, Object> request) {
+        return pdfGenerationService.generateSingleIdCard(userId(authentication), request);
+    }
+
+    @PostMapping("/id-cards/bulk")
+    public ApiResponseDto<Map<String, Object>> generateClassIdCards(Authentication authentication,
+            @RequestBody Map<String, Object> request) {
+        return pdfGenerationService.generateClassIdCards(userId(authentication), request);
+    }
+
+    @PostMapping("/downloadsingleFile")
+    public ResponseEntity<byte[]> downloadSingle(@RequestBody Map<String, Object> request) {
+        return file(pdfGenerationService.downloadSingle(request), PDF, "document.pdf");
+    }
+
+    @PostMapping("/downloadBulkFile")
+    public ResponseEntity<byte[]> downloadBulk(@RequestBody Map<String, Object> request) {
+        return file(pdfGenerationService.downloadBulk(request), MediaType.APPLICATION_OCTET_STREAM, "documents.zip");
+    }
+
+    @RequestMapping(value = "/toggle-lock", method = { RequestMethod.POST, RequestMethod.PUT })
+    public ApiResponseDto<?> toggleLock(@RequestBody Map<String, Object> request) {
+        return pdfGenerationService.toggleLock(request);
+    }
+
+    @PutMapping("/{id}/lock")
+    public ApiResponseDto<?> lockById(@PathVariable Integer id,
+            @RequestBody(required = false) Map<String, Object> body) {
+        Map<String, Object> request = body == null ? new java.util.LinkedHashMap<>()
+                : new java.util.LinkedHashMap<>(body);
+        request.put("id", id);
+        return pdfGenerationService.toggleLock(request);
+    }
+
+    @RequestMapping(value = "/bulk-delete", method = { RequestMethod.POST, RequestMethod.DELETE })
+    public ApiResponseDto<?> deleteBulk(@RequestBody Map<String, Object> request) {
+        return pdfGenerationService.deleteBulk(request);
+    }
+
+    @DeleteMapping("/{id}")
+    public ApiResponseDto<?> delete(@PathVariable Integer id) {
+        return pdfGenerationService.deleteDocument(id);
+    }
+
+    private Integer userId(Authentication authentication) {
+        return Integer.valueOf(authentication.getName());
+    }
+
+    private ResponseEntity<byte[]> file(byte[] bytes, MediaType type, String filename) {
+        return ResponseEntity.ok().contentType(type)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                .body(bytes);
     }
 
     private Integer integer(Object value) {
-        if (value instanceof Number number) return number.intValue();
+        if (value instanceof Number number)
+            return number.intValue();
         try {
             return value == null ? null : Integer.valueOf(value.toString());
         } catch (NumberFormatException exception) {
             return null;
         }
     }
+
 }

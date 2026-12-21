@@ -1,0 +1,28 @@
+<p style="margin:0 0 6px;">
+    <span style="display:inline-block;background:#e6f8f6;color:#108f85;font-size:11px;line-height:18px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;padding:2px 10px;border-radius:10px;">{{category}}</span>
+</p>
+<h1 style="margin-bottom:4px;">{{title}}</h1>
+<p style="font-size:13px;color:#82918f;">{{currentDate}}</p>
+
+<p>Dear {{recipientName}},</p>
+<p>{{summary}}</p>
+
+{{#if bodyHtml}}
+<div style="margin:0 0 18px;">{{{bodyHtml}}}</div>
+{{/if}}
+
+{{#if details.length}}
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
+       style="width:100%;margin:6px 0 18px;border:1px solid #e5eeec;">
+    {{#each details}}
+    <tr>
+        <td valign="top" style="padding:9px 14px;width:34%;font-size:14px;line-height:21px;color:#748481;border-bottom:1px solid #edf0f0;">{{label}}</td>
+        <td valign="top" style="padding:9px 14px;font-size:14px;line-height:21px;color:#173d3c;border-bottom:1px solid #edf0f0;">{{value}}</td>
+    </tr>
+    {{/each}}
+</table>
+{{/if}}
+
+{{#if schoolEmail}}
+<p style="font-size:13px;color:#748481;">Questions? Contact {{schoolName}} at <a href="mailto:{{schoolEmail}}">{{schoolEmail}}</a>.</p>
+{{/if}}

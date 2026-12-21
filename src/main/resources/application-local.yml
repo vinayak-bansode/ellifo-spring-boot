@@ -19,7 +19,9 @@ spring:
 
 app:
   jwt:
-    secret: ${JWT_SECRET}
+    # Stable local-only key so restarting the dev server does not invalidate sessions.
+    # Production uses application-prod.yml and must provide JWT_SECRET via the environment.
+    secret: ${JWT_SECRET:ellifo-local-only-secret-do-not-use-outside-dev-2026}
     issuer: ${JWT_ISSUER:ellifo-backend}
     audience: ${JWT_AUDIENCE:ellifo-api}
     expiry-seconds: ${JWT_EXPIRY_SECONDS:900}

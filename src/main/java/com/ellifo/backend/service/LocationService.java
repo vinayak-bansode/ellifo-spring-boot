@@ -42,7 +42,8 @@ public class LocationService {
         ClassPathResource cached = new ClassPathResource("location_cache/" + filename);
         if (cached.exists()) {
             try (var input = cached.getInputStream()) {
-                return objectMapper.readValue(input, new TypeReference<>() { });
+                return objectMapper.readValue(input, new TypeReference<>() {
+                });
             } catch (IOException exception) {
                 throw new IllegalStateException("Could not read cached location data", exception);
             }
@@ -58,7 +59,8 @@ public class LocationService {
                 .header("X-CSCAPI-KEY", cscApiKey)
                 .header("Accept", "application/json")
                 .retrieve()
-                .body(new org.springframework.core.ParameterizedTypeReference<>() { });
+                .body(new org.springframework.core.ParameterizedTypeReference<>() {
+                });
     }
 
     private String normalizeCode(String code) {

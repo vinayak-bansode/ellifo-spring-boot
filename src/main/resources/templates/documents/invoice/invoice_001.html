@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+ <title>Invoice</title>
+ <style>
+   body {
+     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+     margin: 0;
+     padding: 20px;
+     color: #333;
+     background-color: #f9f9f9;
+   }
+   .invoice-box {
+     max-width: 800px;
+     margin: auto;
+     background: #fff;
+     padding: 30px;
+     border: 1px solid #eee;
+     box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+     line-height: 24px;
+     font-size: 16px;
+   }
+   .invoice-box table {
+     width: 100%;
+     line-height: inherit;
+     text-align: left;
+     border-collapse: collapse;
+   }
+   .invoice-box table td {
+     padding: 8px;
+     vertical-align: top;
+   }
+   .invoice-box table tr.heading td {
+     background: #eee;
+     font-weight: bold;
+   }
+   .invoice-box table tr.item td {
+     border-bottom: 1px solid #eee;
+   }
+   .invoice-box table tr.total td:last-child {
+     font-weight: bold;
+     border-top: 2px solid #eee;
+   }
+   .top-section {
+     display: flex;
+     justify-content: space-between;
+   }
+   .company-details {
+     text-align: right;
+   }
+   .company-details h2 {
+     margin: 0;
+   }
+   .notes {
+     margin-top: 30px;
+     font-size: 14px;
+   }
+ </style>
+</head>
+<body>
+ <div class="invoice-box">
+   <div class="top-section">
+     <div>
+       <h2>INVOICE</h2>
+       <p><strong>Invoice #: </strong>INV-1001<br>
+       <strong>Date: </strong>Aug 19, 2025<br>
+       <strong>Due: </strong>Aug 26, 2025</p>
+     </div>
+     <div class="company-details">
+       <h2>Acme Corp.</h2>
+       <p>123 Business St.<br>
+       Metropolis, NY 10001<br>
+       Email: billing@acme.com<br>
+       Phone: (123) 456-7890</p>
+     </div>
+   </div>
+
+   <hr>
+
+   <p><strong>Billed To:</strong><br>
+   John Doe<br>
+   789 Customer Rd.<br>
+   Springfield, IL 62704<br>
+   Email: john.doe@email.com</p>
+
+   <table>
+     <tr class="heading">
+       <td>Description</td>
+       <td>Qty</td>
+       <td>Unit Price</td>
+       <td>Total</td>
+     </tr>
+
+     <tr class="item">
+       <td>Website Design</td>
+       <td>1</td>
+       <td>$1,000.00</td>
+       <td>$1,000.00</td>
+     </tr>
+     <tr class="item">
+       <td>Hosting (12 months)</td>
+       <td>1</td>
+       <td>$240.00</td>
+       <td>$240.00</td>
+     </tr>
+     <tr class="item">
+       <td>Maintenance (12 months)</td>
+       <td>1</td>
+       <td>$300.00</td>
+       <td>$300.00</td>
+     </tr>
+
+     <tr class="total">
+       <td colspan="3" style="text-align: right;">Subtotal:</td>
+       <td>$1,540.00</td>
+     </tr>
+     <tr class="total">
+       <td colspan="3" style="text-align: right;">Tax (10%):</td>
+       <td>$154.00</td>
+     </tr>
+     <tr class="total">
+       <td colspan="3" style="text-align: right;">Total:</td>
+       <td>$1,694.00</td>
+     </tr>
+   </table>
+
+   <div class="notes">
+     <strong>Notes:</strong>
+     <p>Thank you for your business! Please make the payment by the due date mentioned above. Late payments may be subject to a late fee.</p>
+   </div>
+ </div>
+</body>
+</html>

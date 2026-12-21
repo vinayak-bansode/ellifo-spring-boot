@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Class Report - {{school.schoolName}}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: white;
+        }
+
+        .page {
+            background: white;
+            margin: auto;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+        }
+
+        .header-bg {
+            background-color: #a3d8f4;
+            height: 170px;
+            width: 100%;
+            position: absolute;
+            top: 0;
+            z-index: 1;
+        }
+
+        .sun {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 100px;
+            height: 100px;
+            z-index: 2;
+        }
+
+        .rainbow {
+            position: absolute;
+            top: 100px;
+            left: -20px;
+            width: 250px;
+            z-index: 2;
+        }
+
+        .kite {
+            position: absolute;
+            top: 26px;
+            right: 34px;
+            width: 84px;
+            height: 115px;
+            z-index: 2;
+        }
+
+        /* Content Styles */
+        .content {
+            position: relative;
+            z-index: 10;
+            margin-top: 40px;
+            padding: 0 50px;
+        }
+
+        .title-section {
+            text-align: center;
+            color: #5d6d97;
+        }
+
+        .title-section h1 {
+            font-size: 52px;
+            margin: 0;
+            font-family: 'Arial Black', sans-serif;
+        }
+
+        .title-section h2 {
+            font-size: 24px;
+            font-weight: normal;
+            margin-top: -10px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px 20px;
+            margin-top: 36px;
+            background: white;
+            padding: 14px 20px;
+            border-radius: 10px;
+        }
+
+        .info-item {
+            font-size: 16px;
+            color: #5d6d97;
+            border-bottom: 2px solid #5d6d97;
+            padding: 8px 0 5px;
+            display: flex;
+        }
+
+        .info-item span,
+        .info-item div {
+            font-family: inherit;
+            font-size: inherit;
+            color: inherit;
+            font-weight: bold;
+            font-style: normal;
+            white-space: nowrap;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            font-family: inherit;
+            font-size: 15px;
+            color: #5d6d97;
+            font-weight: bold;
+            font-style: normal;
+        }
+
+        /* Keep dynamic values aligned with the header text styling. */
+        th {
+            background-color: #a3d8f4;
+            padding: 10px 12px;
+            border: 2px solid #9a8cbb;
+            text-align: left;
+        }
+
+        td {
+            padding: 9px 12px;
+            border: 2px solid #9a8cbb;
+            vertical-align: top;
+        }
+
+        .subject-col {
+            width: 30%;
+        }
+
+        .footer-section {
+            margin-top: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .grading-system {
+            width: 42%;
+        }
+
+        .grading-system h3 {
+            color: #5d6d97;
+            border-bottom: 2px solid #a3d8f4;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .grading-system p {
+            font-size: 10px;
+            color: #777;
+            line-height: 1.4;
+            margin: 2px 0;
+        }
+
+        .term-boxes {
+            width: 34%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .term-box {
+            background-color: #a3d8f4;
+            padding: 8px 10px;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* Scan-to-verify QR, between the grading system and the term boxes */
+        .rc-qr {
+            flex: 0 0 auto;
+            text-align: center;
+            font-size: 9px;
+            color: #555;
+            line-height: 1.2;
+        }
+
+        .rc-qr img {
+            display: block;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 2px;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+            }
+
+            .container {
+                page-break-inside: avoid;
+            }
+        }
+        .generated-date { text-align: right; margin-top: 8px; font-size: 9px; color: #555; }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+        <div class="header-bg"></div>
+
+        <!-- Drawn inline: the PDF renderer cannot load images from sites that block hotlinking -->
+        <svg class="sun" viewBox="0 0 120 120" aria-label="sun">
+            <g stroke="#FDB813" stroke-width="7" stroke-linecap="round">
+                <line x1="60" y1="6" x2="60" y2="22" />
+                <line x1="60" y1="98" x2="60" y2="114" />
+                <line x1="6" y1="60" x2="22" y2="60" />
+                <line x1="98" y1="60" x2="114" y2="60" />
+                <line x1="22" y1="22" x2="33" y2="33" />
+                <line x1="87" y1="87" x2="98" y2="98" />
+                <line x1="22" y1="98" x2="33" y2="87" />
+                <line x1="87" y1="33" x2="98" y2="22" />
+            </g>
+            <circle cx="60" cy="60" r="31" fill="#FFD43B" stroke="#FDB813" stroke-width="4" />
+            <circle cx="49" cy="55" r="4" fill="#5D4037" />
+            <circle cx="71" cy="55" r="4" fill="#5D4037" />
+            <circle cx="42" cy="67" r="5" fill="#FF9AA2" opacity="0.8" />
+            <circle cx="78" cy="67" r="5" fill="#FF9AA2" opacity="0.8" />
+            <path d="M48 69 Q60 80 72 69" fill="none" stroke="#5D4037" stroke-width="3.5" stroke-linecap="round" />
+        </svg>
+        <svg class="kite" viewBox="0 0 110 150" aria-label="kite">
+            <path d="M55 4 L100 50 L55 108 L10 50 Z" fill="#FF8C42" stroke="#E8630A" stroke-width="3" stroke-linejoin="round" />
+            <path d="M55 4 L55 108 M10 50 L100 50" stroke="#E8630A" stroke-width="2.5" />
+            <path d="M55 4 L100 50 L55 50 Z" fill="#FFB27A" />
+            <path d="M10 50 L55 108 L55 50 Z" fill="#FFB27A" />
+            <path d="M55 108 Q42 122 58 128 T52 146" fill="none" stroke="#5D6D97" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M50 118 l-8 -4 l2 8 Z M58 128 l8 -5 l-1 9 Z M53 139 l-8 -3 l3 8 Z" fill="#FFD43B" stroke="#E8630A" stroke-width="1" />
+        </svg>
+
+        <div class="content">
+            <div class="title-section">
+                <h1>Class Report</h1>
+                <h2>{{school.name}}</h2>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item"><span>Student Name:</span>
+                    <div>{{student.name}}</div>
+                </div>
+                <div class="info-item"><span>Level and Section:</span>
+                    <div>{{student.classSection}}</div>
+                </div>
+                <div class="info-item"><span>School Year:</span>
+                    <div>{{report.academicYear}}</div>
+                </div>
+                <div class="info-item"><span>Teacher's Name:</span>
+                    <div>{{signatures.classTeacher}}</div>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>We're Learning</th>
+                        <th>Class Grade</th>
+                        <th>Things to Improve</th>
+                        <th>Comments</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {{#each subjects}}
+                    <tr>
+                        <td class="subject-col">{{name}}</td>
+                        <td>{{grade}}</td>
+                        <td>{{improve}}</td>
+                        <td>{{comment}}</td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+
+            <div class="footer-section">
+                <div class="grading-system">
+                    <h3>Our Grading System</h3>
+                    <p>O = Outstanding! Student did an excellent job.</p>
+                    <p>VG = Very Good! Student did a great job.</p>
+                    <p>G = Good! Student did a good job.</p>
+                    <p>S = Satisfactory. Student met goals.</p>
+                    <p>F = Fair. Student can improve on a few things.</p>
+                    <p>MR = Meeting Required. Parent/guardian requested to meet.</p>
+                </div>
+                {{#if qrCodeDataUrl}}
+                <div class="rc-qr">
+                    <img src="{{qrCodeDataUrl}}" alt="Scan to verify">
+                    Scan to verify
+                </div>
+                {{/if}}
+                <div class="term-boxes">
+                    <div class="term-box">Preschool Term 1</div>
+                    <div class="term-box">Preschool Term 2</div>
+                    <div class="term-box">Preschool Term 3</div>
+                    <div class="term-box">Preschool Term 4</div>
+                </div>
+            </div>
+        </div>
+        <div class="generated-date">Generated on {{report.generatedDate}}</div>
+    </div>
+</body>
+
+</html>
+
+<!-- {
+  "title": "Preschool Report",
+  "provider": "REPORT_CARD/preschool",
+  "config": {
+    "classTeacher": {
+      "type": "teacher",
+      "label": "Class Teacher",
+      "required": true
+    },
+    "principal": {
+      "type": "teacher",
+      "label": "Principal",
+      "required": true
+    },
+    "attendance": {
+      "type": "attendance",
+      "label": "Attendance",
+      "required": true
+    }
+    "skills":{
+      "StandardSkills" : {
+       "type":"skill",
+        "label": "activities",
+        "multiple": true,
+        "required": false
+      }
+    }
+  }
+} -->

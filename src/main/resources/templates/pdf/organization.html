@@ -1,22 +1,47 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
+  <head>
+    <meta charset="UTF-8" />
     <title>Organization Details</title>
     <style>
-        @page { size: A4; margin: 20mm; }
-        body { font-family: Arial, sans-serif; color: #24304a; }
-        h1 { font-size: 22px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+      @page {
+        size: A4;
+        margin: 20mm;
+      }
+      body {
+        font-family: Arial, sans-serif;
+        color: #24304a;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 10px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <h1 th:text="${name}">Organization</h1>
     <table>
-        <tr><th>Email</th><td th:text="${email}">Email</td></tr>
-        <tr><th>City</th><td th:text="${city}">City</td></tr>
-        <tr><th>Organization type</th><td th:text="${organizationType}">SCHOOL</td></tr>
+      <tr>
+        <th>Email</th>
+        <td th:text="${email}">Email</td>
+      </tr>
+      <tr>
+        <th>City</th>
+        <td th:text="${city}">City</td>
+      </tr>
+      <tr>
+        <th>Organization type</th>
+        <td th:text="${organizationType}">SCHOOL</td>
+      </tr>
     </table>
-</body>
+  </body>
 </html>

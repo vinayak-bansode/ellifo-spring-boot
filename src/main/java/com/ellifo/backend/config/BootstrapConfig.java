@@ -15,17 +15,20 @@ import java.util.Locale;
 public class BootstrapConfig {
     @Bean
     ApplicationRunner bootstrapUser(UserRepository repository, PasswordEncoder encoder,
-                                    @Value("${app.bootstrap.email}") String email,
-                                    @Value("${app.bootstrap.password}") String password) {
+            @Value("${app.bootstrap.email}") String email,
+            @Value("${app.bootstrap.password}") String password) {
         return args -> {
-            if (email.isBlank() && password.isBlank()) return;
+            if (email.isBlank() && password.isBlank())
+                return;
             if (email.isBlank() || password.length() < 12
                     || password.getBytes(StandardCharsets.UTF_8).length > 72) {
-                throw new IllegalArgumentException("Set BOOTSTRAP_EMAIL and a password of 12+ characters (max 72 UTF-8 bytes)");
+                throw new IllegalArgumentException(
+                        "Set BOOTSTRAP_EMAIL and a password of 12+ characters (max 72 UTF-8 bytes)");
             }
 
             String normalized = email.trim().toLowerCase(Locale.ROOT);
-            if (!repository.findAllByEmailIgnoreCase(normalized).isEmpty()) return;
+            if (!repository.findAllByEmailIgnoreCase(normalized).isEmpty())
+                return;
 
             User user = new User();
             user.setFirstName("Initial");

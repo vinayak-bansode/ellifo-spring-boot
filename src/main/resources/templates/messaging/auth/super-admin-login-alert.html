@@ -1,0 +1,17 @@
+<h1>{{heading}}</h1>
+<p style="border-left:3px solid {{color}};padding-left:12px;">{{summary}}</p>
+
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
+       style="width:100%;margin:6px 0 22px;border:1px solid #e5eeec;">
+    {{#each details}}
+    <tr>
+        <td valign="top" style="padding:9px 14px;width:32%;font-size:13px;line-height:20px;color:#748481;border-bottom:1px solid #edf0f0;">{{this.label}}</td>
+        <td valign="top" style="padding:9px 14px;font-size:13px;line-height:20px;color:#173d3c;border-bottom:1px solid #edf0f0;word-break:break-all;">{{this.value}}</td>
+    </tr>
+    {{/each}}
+</table>
+
+<p style="font-size:13px;line-height:21px;color:#8a6d1f;background:#fff8e1;border-left:3px solid #FFD54A;padding:10px 14px;">
+    <strong>Not expected?</strong> Remove the email from <code>SUPER_ADMIN_EMAILS</code> and change
+    <code>SUPER_ADMIN_SECRET</code> on the server, then restart the backend. Changing the secret signs out every super admin session at once.
+</p>

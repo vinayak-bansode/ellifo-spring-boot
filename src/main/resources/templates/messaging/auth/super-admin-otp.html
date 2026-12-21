@@ -1,0 +1,17 @@
+<h1>Super Admin sign-in code</h1>
+<p>Use this code to sign in to the Ellifo Super Admin panel:</p>
+
+<div style="margin:6px 0 22px;padding:20px;text-align:center;background:#f4f9f8;border:1px dashed #1FC3B4;">
+    <div style="font-size:34px;line-height:40px;font-weight:bold;letter-spacing:10px;color:#173d3c;font-family:'Courier New',Courier,monospace;">{{otp}}</div>
+    <div style="margin-top:8px;font-size:13px;line-height:20px;color:#748481;">Valid for {{validMinutes}} minutes &bull; Single-use code</div>
+</div>
+
+<p style="font-size:13px;line-height:21px;color:#748481;">
+    Requested at {{requestedAt}}<br>
+    IP address: {{ip}}{{#if country}} ({{country}}){{/if}}<br>
+    Device: {{device}}
+</p>
+
+<p style="font-size:13px;line-height:21px;color:#8a6d1f;background:#fff8e1;border-left:3px solid #FFD54A;padding:10px 14px;">
+    If you did not try to sign in, someone may know this email is a super admin account. Never share this code.
+</p>

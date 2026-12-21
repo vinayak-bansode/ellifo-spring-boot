@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface AcademicYearRepository extends JpaRepository<AcademicYear, Integer> {
+
     List<AcademicYear> findAllByOrganization_Id(Integer organizationId);
+
     Optional<AcademicYear> findByIdAndOrganization_Id(Integer id, Integer organizationId);
 }

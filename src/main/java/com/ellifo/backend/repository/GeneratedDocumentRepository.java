@@ -1,0 +1,22 @@
+package com.ellifo.backend.repository;
+
+import com.ellifo.backend.entity.GeneratedDocument;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+import java.util.Optional;
+
+public interface GeneratedDocumentRepository extends JpaRepository<GeneratedDocument, Integer> {
+    List<GeneratedDocument> findAllByOrganizationIdOrderByCreatedAtDesc(Integer organizationId);
+    List<GeneratedDocument> findAllByOrganizationIdAndTemplateTypeOrderByCreatedAtDesc(Integer organizationId, String templateType);
+    List<GeneratedDocument> findAllByOrganizationIdAndTemplateId(Integer organizationId, Integer templateId);
+    List<GeneratedDocument> findAllByOrganizationIdAndBulkRequestIdOrderByCreatedAt(Integer organizationId, String bulkRequestId);
+    Optional<GeneratedDocument> findByIdAndOrganizationId(Integer id, Integer organizationId);
+    List<GeneratedDocument> findAllByOrganizationIdAndAcademicYearIdAndTemplateId(Integer organizationId, Integer academicYearId, Integer templateId);
+    List<GeneratedDocument> findAllByOrganizationIdAndTemplateIdAndTemplateType(Integer organizationId, Integer templateId, String templateType);
+    long countByOrganizationId(Integer organizationId);
+    long countByOrganizationIdAndStatus(Integer organizationId, String status);
+    long countByOrganizationIdAndStatusIn(Integer organizationId, List<String> statuses);
+    long countByOrganizationIdAndIdAndPublishedTrue(Integer organizationId, Integer id);
+    int deleteByOrganizationIdAndIdInAndPublishedFalse(Integer organizationId, List<Integer> ids);
+    int deleteByOrganizationIdAndTemplateId(Integer organizationId, Integer templateId);
+}

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f9fafb;
+            color: #111;
+        }
+
+        .header {
+            background: #111827;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .header p {
+            margin: 4px 0 0;
+            font-size: 13px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table th,
+        table td {
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            font-size: 13px;
+        }
+
+        table th {
+            background: #f3f4f6;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        .totals {
+            margin-top: 20px;
+            text-align: right;
+        }
+
+        .totals div {
+            margin: 4px 0;
+        }
+
+        .grand {
+            font-size: 16px;
+            font-weight: bold;
+            color: #111827;
+        }
+
+        .footer {
+            background: #f3f4f6;
+            padding: 10px 20px;
+            font-size: 12px;
+            color: #555;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>${company.name}</h1>
+            <p>GSTIN: ${company.gstin} || PAN: ${company.pan}</p>
+        </div>
+        <div class="content">
+            <div class="row">
+                <div><strong>Invoice No:</strong> ${invoice.no}<br><strong>Date:</strong> ${invoice.date}</div>
+                <div><strong>Due Date:</strong> ${invoice.dueDate}</div>
+            </div>
+            <div class="row">
+                <div><strong>Bill To:</strong><br>${billTo.name}<br>${billTo.address}</div>
+                <div><strong>Ship To:</strong><br>${shipTo.name}<br>${shipTo.address}</div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Description</th>
+                        <th>HSN</th>
+                        <th>Qty</th>
+                        <th>Rate</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${items.map((item, index) => `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${item.description}</td>
+                        <td>${item.hsn}</td>
+                        <td>${item.qty}</td>
+                        <td>₹${item.rate.toLocaleString()}</td>
+                        <td>₹${item.total.toLocaleString()}</td>
+                    </tr>
+                    `).join("")}
+                </tbody>
+            </table>
+            <div class="totals">
+                <div>Subtotal: ₹${totals.subtotal.toLocaleString()}</div>
+                <div>${totals.taxName} (${totals.taxRate}%): ₹${totals.taxAmount.toLocaleString()}</div>
+                <div class="grand">Grand Total: ₹${totals.grand.toLocaleString()}</div>
+            </div>
+        </div>
+        <div class="footer">Thank you for your business!</div>
+    </div>
+</body>
+
+</html>

@@ -34,11 +34,11 @@ public class PdfComponent {
 
         // Each invocation owns its Playwright objects; no cross-thread browser sharing.
         try (Playwright playwright = Playwright.create();
-             Browser browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(true));
-             BrowserContext browserContext = browser.newContext(new Browser.NewContextOptions()
-                     .setJavaScriptEnabled(false)
-                     .setOffline(true)
-                     .setServiceWorkers(ServiceWorkerPolicy.BLOCK))) {
+                Browser browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(true));
+                BrowserContext browserContext = browser.newContext(new Browser.NewContextOptions()
+                        .setJavaScriptEnabled(false)
+                        .setOffline(true)
+                        .setServiceWorkers(ServiceWorkerPolicy.BLOCK))) {
             browserContext.route("**/*", Route::abort);
             Page page = browserContext.newPage();
             page.setDefaultTimeout(15000);

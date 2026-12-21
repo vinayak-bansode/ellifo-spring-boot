@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Tax Invoice {{invoiceNumber}}</title>
+
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            background: #fff;
+        }
+
+        .invoice-container {
+            max-width: 8.5in;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid #1a237e;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .company h1 {
+            color: #1a237e;
+            margin: 0;
+        }
+
+        .company p,
+        .details p {
+            margin: 3px 0;
+            font-size: 11px;
+        }
+
+        .details {
+            text-align: right;
+        }
+
+        .tax-invoice {
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+            margin: 15px 0;
+            color: #1a237e;
+        }
+
+        .info-box {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 11px;
+        }
+
+        .box {
+            width: 48%;
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 3px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        th {
+            background: #1a237e;
+            color: #fff;
+            padding: 8px;
+            border: 1px solid #1a237e;
+        }
+
+        td {
+            padding: 8px;
+            border: 1px solid #ddd;
+        }
+
+        td.right {
+            text-align: right;
+        }
+
+        td.center {
+            text-align: center;
+        }
+
+        .summary {
+            margin-top: 15px;
+            width: 40%;
+            float: right;
+            font-size: 11px;
+        }
+
+        .summary div {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .summary .total {
+            background: #1a237e;
+            color: #fff;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            font-size: 10px;
+            color: #777;
+            clear: both;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="invoice-container">
+
+        <!-- Header -->
+        <div class="header">
+            <div class="company">
+                <h1>{{seller.name}}</h1>
+                <p>{{seller.address}}</p>
+                <p>GSTIN: {{seller.gstin}}</p>
+                <p>Email: {{seller.email}}</p>
+                <p>Phone: {{seller.phone}}</p>
+            </div>
+
+            <div class="details">
+                <p><strong>Invoice No:</strong> {{invoiceNumber}}</p>
+                <p><strong>Invoice Date:</strong> {{invoiceDate}}</p>
+                <p><strong>Due Date:</strong> {{dueDate}}</p>
+                <p><strong>Status:</strong> {{status}}</p>
+            </div>
+        </div>
+
+        <!-- TAX INVOICE LABEL -->
+        <div class="tax-invoice">TAX INVOICE</div>
+
+        <!-- Buyer / Supply Info -->
+        <div class="info-box">
+            <div class="box">
+                <strong>BILL TO</strong>
+                <p>{{buyer.name}}</p>
+                <p>{{buyer.address}}</p>
+                {{#if buyer.gstin}}
+                <p>GSTIN: {{buyer.gstin}}</p>
+                {{/if}}
+                <p>Email: {{buyer.email}}</p>
+            </div>
+
+            <div class="box">
+                <strong>SUPPLY DETAILS</strong>
+                <p>Place of Supply: {{placeOfSupply}}</p>
+                <p>State Code: {{stateCode}}</p>
+            </div>
+        </div>
+
+        <!-- Items -->
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Description</th>
+                    <th>HSN / SAC</th>
+                    <th>Qty</th>
+                    <th>Rate</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each items}}
+                <tr>
+                    <td class="center">{{@index}}</td>
+                    <td>{{description}}</td>
+                    <td class="center">{{hsn}}</td>
+                    <td class="center">{{quantity}}</td>
+                    <td class="right">₹{{rate}}</td>
+                    <td class="right">₹{{amount}}</td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+
+        <!-- Summary -->
+        <div class="summary">
+            <div>
+                <span>Subtotal</span>
+                <span>₹{{subtotal}}</span>
+            </div>
+
+            {{#if cgst}}
+            <div>
+                <span>CGST ({{cgstRate}}%)</span>
+                <span>₹{{cgst}}</span>
+            </div>
+            {{/if}}
+
+            {{#if sgst}}
+            <div>
+                <span>SGST ({{sgstRate}}%)</span>
+                <span>₹{{sgst}}</span>
+            </div>
+            {{/if}}
+
+            {{#if igst}}
+            <div>
+                <span>IGST ({{igstRate}}%)</span>
+                <span>₹{{igst}}</span>
+            </div>
+            {{/if}}
+
+            <div class="total">
+                <span>Total</span>
+                <span>₹{{total}}</span>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Thank you for your business</p>
+            <p>Generated on {{generatedDate}}</p>
+        </div>
+
+    </div>
+    <div style="margin:16px auto 0;padding-top:10px;border-top:1px dashed #999;display:flex;align-items:center;justify-content:center;gap:10px;max-width:600px;font-family:Arial,sans-serif;">
+        {{#if qrCodeDataUrl}}
+        <img src="{{qrCodeDataUrl}}" alt="Scan to verify" style="width:56px;height:56px;" />
+        <div style="font-size:10px;color:#555;line-height:1.4;">
+            <div><strong>Scan to verify this document</strong></div>
+        </div>
+        {{/if}}
+    </div>
+</body>
+
+</html>

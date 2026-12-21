@@ -1,0 +1,30 @@
+<p style="margin:0 0 6px;">
+    <span style="display:inline-block;background:#e6f8f6;color:#108f85;font-size:11px;line-height:18px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;padding:2px 10px;border-radius:10px;">Announcement</span>
+    {{#if action}}
+    <span style="display:inline-block;background:#fff8e1;color:#8a6d1f;font-size:11px;line-height:18px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;padding:2px 10px;border-radius:10px;">{{action}}</span>
+    {{/if}}
+</p>
+<h1 style="margin-bottom:4px;font-size:20px;color:#173d3c;">{{#if eventTitle}}{{eventTitle}}{{else if subject}}{{subject}}{{else}}Announcement{{/if}}</h1>
+
+{{#if sentBy}}
+<p style="font-size:13px;color:#61737f;margin:4px 0 14px;">Sent by: <strong>{{sentBy}}</strong></p>
+{{/if}}
+
+<p style="margin-top:12px;">Dear {{recipientName}},</p>
+
+<div style="margin:12px 0 18px;font-size:14px;line-height:1.6;color:#2c3e50;">{{{bodyHtml}}}</div>
+
+{{#if attachments}}
+<div style="margin:18px 0;padding:12px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;">
+    <p style="margin:0 0 8px;font-size:13px;font-weight:bold;color:#334155;">📎 Attachments:</p>
+    <ul style="margin:0;padding-left:20px;font-size:13px;color:#006a61;">
+        {{#each attachments}}
+        <li style="margin-bottom:4px;">
+            <a href="{{#if this.url}}{{this.url}}{{else}}{{this}}{{/if}}" target="_blank" style="color:#006a61;text-decoration:underline;">
+                {{#if this.name}}{{this.name}}{{else if this.filename}}{{this.filename}}{{else}}Download Attachment{{/if}}
+            </a>
+        </li>
+        {{/each}}
+    </ul>
+</div>
+{{/if}}

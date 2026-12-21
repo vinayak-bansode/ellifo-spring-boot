@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: 'Helvetica', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .report-card {
+            max-width: 800px;
+            margin: auto;
+            border: 1px solid #b2c2cf;
+        }
+
+        header {
+            background-color: #b2c2cf;
+            text-align: center;
+            padding: 20px;
+            color: #4a5e6d;
+            position: relative;
+        }
+
+        header .rc-qr {
+            position: absolute;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            background: #fff;
+            padding: 4px 4px 2px;
+            border-radius: 4px;
+        }
+
+        header .rc-qr img {
+            width: 60px;
+            height: 60px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+            letter-spacing: 2px;
+        }
+
+        .school-name {
+            margin-top: 5px;
+            font-size: 18px;
+        }
+
+        .student-info {
+            padding: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: 15px;
+        }
+
+        .info-row span {
+            width: 80px;
+            font-weight: bold;
+        }
+
+        .info-row .line {
+            flex-grow: 1;
+            border-bottom: 1px solid #4a5e6d;
+            margin-left: 10px;
+            padding-left: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #5b768a;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: normal;
+        }
+
+        th:first-child {
+            text-align: left;
+            padding-left: 20px;
+        }
+
+        td {
+            border: 1px solid #d1dbe3;
+            padding: 8px 20px;
+            height: 25px;
+        }
+
+        td:first-child {
+            font-weight: bold;
+            width: 30%;
+        }
+
+        .grading-scale {
+            background-color: #f0f4f7;
+            padding: 10px 20px;
+            font-size: 12px;
+            border-top: 1px solid #d1dbe3;
+        }
+
+        .comment-section {
+            padding: 10px 20px;
+            background-color: #f0f4f7;
+        }
+
+        .comment-box {
+            height: 60px;
+            border-top: 1px solid #d1dbe3;
+        }
+        /* Scan-to-verify QR, inside the card */
+        .rc-qr {
+            flex: 0 0 auto;
+            text-align: center;
+            font-family: Arial, sans-serif;
+            font-size: 9px;
+            color: #555;
+            line-height: 1.2;
+        }
+
+        .rc-qr img {
+            display: block;
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 2px;
+        }
+        .generated-date { text-align: right; margin-top: 8px; font-size: 9px; color: #555; }
+    </style>
+</head>
+
+<body>
+    <div class="report-card">
+        <header>
+            <h1>REPORT CARD</h1>
+            <p class="school-name">{{school.name}}</p>
+            {{#if qrCodeDataUrl}}
+            <div class="rc-qr">
+                <img src="{{qrCodeDataUrl}}" alt="Scan to verify">
+                Scan to verify
+            </div>
+            {{/if}}
+        </header>
+
+        <section class="student-info">
+            <div class="info-row"><span>Student:</span>
+                <div class="line">{{student.name}}</div>
+            </div>
+            <div class="info-row"><span>Level:</span>
+                <div class="line">{{student.classSection}}</div>
+            </div>
+            <div class="info-row"><span>Class:</span>
+                <div class="line">{{student.classSection}}</div>
+            </div>
+        </section>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject:</th>
+                    <th>1st Quarter</th>
+                    <th>2nd Quarter</th>
+                    <th>3rd Quarter</th>
+                    <th>4th Quarter</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each subjects}}
+                <tr>
+                    <td>{{name}}</td>
+                    <td>{{q1}}</td>
+                    <td>{{q2}}</td>
+                    <td>{{q3}}</td>
+                    <td>{{q4}}</td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+
+        <footer>
+            <div class="grading-scale">
+                <strong>GRADING SCALE:</strong>
+                A = 90%-100% | B = 80%-89% | C = 70%-79% | D = 60%-69% | F = 0%-59%
+            </div>
+            <div class="comment-section">
+                <p>Comment:</p>
+                <div class="comment-box">{{student.remarks}}</div>
+            </div>
+        </footer>
+        <div class="generated-date">Generated on {{report.generatedDate}}</div>
+    </div>
+</body>
+
+</html>

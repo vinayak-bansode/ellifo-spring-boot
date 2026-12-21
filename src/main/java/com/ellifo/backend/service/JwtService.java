@@ -1,6 +1,7 @@
 package com.ellifo.backend.service;
 
 import com.ellifo.backend.dto.LoginResponse;
+import com.ellifo.backend.entity.User;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
@@ -17,9 +18,9 @@ public class JwtService {
     private final long expirySeconds;
 
     public JwtService(JwtEncoder encoder,
-                      @Value("${app.jwt.issuer}") String issuer,
-                      @Value("${app.jwt.audience}") String audience,
-                      @Value("${app.jwt.expiry-seconds}") long expirySeconds) {
+            @Value("${app.jwt.issuer}") String issuer,
+            @Value("${app.jwt.audience}") String audience,
+            @Value("${app.jwt.expiry-seconds}") long expirySeconds) {
         if (expirySeconds <= 0 || expirySeconds > 86400) {
             throw new IllegalArgumentException("JWT_EXPIRY_SECONDS must be between 1 and 86400");
         }
@@ -29,12 +30,16 @@ public class JwtService {
         this.expirySeconds = expirySeconds;
     }
 
-    public LoginResponse issue(Integer userId) {
+    public LoginResponse issue(User user) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(issuer)
                 .audience(List.of(audience))
-                .subject(userId.toString())
+                .subject(user.getId().toString())
+                .claim("role", user.getRole())
+                .claim("permissions", user.getPermissions() == null ? List.of() : user.getPermissions())
+                .claim("active", user.isActive())
+                .claim("organization_id", user.getOrganization() == null ? null : user.getOrganization().getId())
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(expirySeconds))
                 .build();

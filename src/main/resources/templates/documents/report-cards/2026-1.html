@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{report.title}} - {{school.name}}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+            color: black;
+        }
+
+        .page {
+            background: white;
+            max-width: 800px;
+            margin: auto;
+            padding: 40px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Header Table */
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid black;
+            margin-bottom: 30px;
+        }
+
+        .header-table td {
+            border: 1px solid black;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .logo-cell {
+            width: 20%;
+            color: #b0b0b0;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .school-name {
+            color: #cc0000;
+            font-size: 26px;
+            font-weight: bold;
+            padding: 15px 0 !important;
+        }
+
+        .school-address,
+        .school-contact {
+            color: #cc0000;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* Term Box */
+        .term-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .term-box {
+            background-color: #e2e2e2;
+            display: inline-block;
+            padding: 10px 40px;
+            font-weight: bold;
+            line-height: 1.6;
+        }
+
+        /* Student Info Section */
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .info-field {
+            display: flex;
+            align-items: baseline;
+        }
+
+        .info-value {
+            border-bottom: 1.5px solid black;
+            padding: 0 10px;
+            margin-left: 10px;
+            text-align: center;
+            font-weight: normal;
+        }
+
+        /* Marks Table */
+        .marks-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            border: 2px solid black;
+        }
+
+        .marks-table th,
+        .marks-table td {
+            border: 1px solid black;
+            padding: 8px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .marks-table th {
+            font-weight: bold;
+        }
+
+        .marks-table td:nth-child(2) {
+            text-align: left;
+            font-weight: bold;
+            padding-left: 15px;
+        }
+
+        .marks-table tr:last-child th {
+            border-top: 2px solid black;
+        }
+
+        /* Summary Section */
+        .summary-row {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 40px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* Grading System Table */
+        .grading-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .grading-table {
+            width: 72%;
+            border-collapse: collapse;
+            border: 1px solid black;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .grading-table th,
+        .grading-table td {
+            border: 1px solid black;
+            padding: 6px;
+        }
+
+        /* Signatures */
+        .signatures {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 50px;
+        }
+
+        .signature-block {
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+            width: 200px;
+        }
+
+        .sig-name {
+            height: 20px;
+            margin-bottom: 5px;
+        }
+
+        .sig-box {
+            border: 1.5px solid black;
+            height: 60px;
+            width: 100%;
+            margin-bottom: 5px;
+            /* Added to perfectly center the image */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* New rule for the signature image */
+        .sig-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        @media print {
+            body {
+                background-color: white;
+                padding: 0;
+            }
+
+            .page {
+                box-shadow: none;
+                margin: 0;
+                padding: 20px;
+                max-width: 100%;
+            }
+
+            /* Forces exact background colors when printing to PDF */
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+        /* Scan-to-verify QR, inside the card */
+        .rc-qr {
+            flex: 0 0 auto;
+            text-align: center;
+            font-family: Arial, sans-serif;
+            font-size: 9px;
+            color: #555;
+            line-height: 1.2;
+        }
+
+        .rc-qr img {
+            display: block;
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 2px;
+        }
+        .generated-date { text-align: right; margin-top: 8px; font-size: 9px; color: #555; }
+    </style>
+</head>
+
+<body>
+
+    <div class="page">
+
+        <!-- Header -->
+        <table class="header-table">
+            <tr>
+                <td rowspan="3" class="logo-cell">
+                    {{{school.logoHtml}}}
+                </td>
+                <td class="school-name">{{school.name}}</td>
+            </tr>
+            <tr>
+                <td class="school-address">{{school.address}}</td>
+            </tr>
+            <tr>
+                <td class="school-contact">Phone: {{school.phone}} &nbsp;&nbsp;&nbsp;&nbsp; Email: {{school.email}}</td>
+            </tr>
+        </table>
+
+        <!-- Term Info -->
+        <div class="term-container">
+            <div class="term-box">
+                {{report.termName}}<br>
+                Academic Year {{report.academicYear}}
+            </div>
+        </div>
+
+        <!-- Student Details -->
+        <div class="info-row">
+            <div class="info-field">
+                <span>Roll No:</span>
+                <span class="info-value" style="min-width: 60px;">{{student.rollNo}}</span>
+            </div>
+            <div class="info-field">
+                <span>Class & Div:</span>
+                <span class="info-value" style="min-width: 100px;">{{student.classDiv}}</span>
+            </div>
+            <div class="info-field">
+                <span>Attendance:</span>
+                <span class="info-value" style="min-width: 80px;">{{student.attendance}}</span>
+            </div>
+        </div>
+
+        <div class="info-row" style="justify-content: flex-start; gap: 80px;">
+            <div class="info-field">
+                <span>Student Name:</span>
+                <span class="info-value" style="min-width: 250px; text-align: left;">{{student.name}}</span>
+            </div>
+            <div class="info-field">
+                <span>GR No:</span>
+                <span class="info-value" style="min-width: 120px;">{{student.registration_number}}</span>
+            </div>
+        </div>
+
+        <!-- Marks Table -->
+        <table class="marks-table">
+            <thead>
+                <tr>
+                    <th style="width: 5%;"></th>
+                    <th style="width: 35%; text-align: center;">Subject</th>
+                    <th style="width: 15%;">Total<br>Marks</th>
+                    <th style="width: 15%;">Marks<br>Obtained</th>
+                    <th style="width: 15%;">Subject<br>Grade</th>
+                    <th style="width: 15%;">Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- DYNAMIC SUBJECTS LOOP -->
+                {{#each subjects}}
+                <tr>
+                    <td>{{this.serialNo}}</td>
+                    <td>{{this.name}}</td>
+                    <td>{{this.totalMarks}}</td>
+                    <td>{{this.obtainedMarks}}</td>
+                    <td>{{this.grade}}</td>
+                    <td>{{this.remarks}}</td>
+                </tr>
+                {{/each}}
+
+                <!-- DYNAMIC TOTALS -->
+                <tr>
+                    <th colspan="2" style="text-align: right; padding-right: 20px;">Total</th>
+                    <th>{{total.maxMarks}}</th>
+                    <th>{{total.obtainedMarks}}</th>
+                    <th>{{overall.grade}}</th>
+                    <th></th>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Summary -->
+        <div class="summary-row">
+            <div class="info-field">
+                <span>Rank:</span>
+                <span class="info-value" style="min-width: 50px;">{{overall.rank}}</span>
+            </div>
+            <div class="info-field">
+                <span>Grade:</span>
+                <span class="info-value" style="min-width: 50px;">{{overall.grade}}</span>
+            </div>
+            <div class="info-field">
+                <span>Overall Percentage:</span>
+                <span class="info-value" style="min-width: 80px;">{{overall.percentage}} %</span>
+            </div>
+        </div>
+
+        <!-- Grading System -->
+        <div class="grading-container">
+            <table class="grading-table">
+                <thead>
+                    <tr>
+                        <th colspan="7">Grading System</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>46 - 50</td>
+                        <td>41 - 45</td>
+                        <td>36 - 40</td>
+                        <td>31 - 35</td>
+                        <td>26 - 30</td>
+                        <td>18 - 25</td>
+                        <td>0 - 17</td>
+                    </tr>
+                    <tr>
+                        <td>O</td>
+                        <td>A+</td>
+                        <td>A</td>
+                        <td>B+</td>
+                        <td>B</td>
+                        <td>C</td>
+                        <td>Fail</td>
+                    </tr>
+                </tbody>
+            </table>
+            {{#if qrCodeDataUrl}}
+            <div class="rc-qr">
+                <img src="{{qrCodeDataUrl}}" alt="Scan to verify">
+                Scan to verify
+            </div>
+            {{/if}}
+        </div>
+
+        <!-- Signatures -->
+        <div class="signatures">
+            <div class="signature-block">
+                <div class="sig-name">{{signatures.classTeacher}}</div>
+                <div class="sig-box">
+                    {{#if signatures.classTeacherUrl}}
+                    <img src="{{signatures.classTeacherUrl}}" alt="Class Teacher Signature">
+                    {{/if}}
+                </div>
+                <div>Class Teacher</div>
+            </div>
+            <div class="signature-block">
+                <div class="sig-name">{{signatures.principal}}</div>
+                <div class="sig-box">
+                    {{#if signatures.principalUrl}}
+                    <img src="{{signatures.principalUrl}}" alt="Principal Signature">
+                    {{/if}}
+                </div>
+                <div>Principal</div>
+            </div>
+            <div class="signature-block">
+                <div class="sig-name"></div>
+                <div class="sig-box">
+                </div>
+                <div>Parents</div>
+            </div>
+        </div>
+        <div class="generated-date">Generated on {{report.generatedDate}}</div>
+
+    </div>
+</body>
+
+</html>
+
+<!-- {
+  "title": "Standard Progress Report (2026-1)",
+  "provider": "REPORT_CARD/2026-1",
+  "config": {
+    "exams": {
+      "exams": {
+        "type": "exam",
+        "label": "Select All Exams to Include",
+        "multiple": true,
+        "required": true
+      }
+    },
+    "classTeacher": {
+      "type": "teacher",
+      "label": "Class Teacher",
+      "required": true
+    },
+    "principal": {
+      "type": "teacher",
+      "label": "Principal",
+      "required": true
+    },
+    "attendance": {
+      "type": "attendance",
+      "label": "Attendance",
+      "required": true
+    }
+  }
+} -->

@@ -37,7 +37,8 @@ public class AuthController {
 
     @PostMapping("/refresh-token")
     public ResponseEntity<LoginResponse> refreshToken(@Valid @RequestBody RefreshRequest request) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(authService.refresh(request.refreshToken()));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(authService.refresh(request.refreshToken()));
     }
 
     @PostMapping("/send-otp")

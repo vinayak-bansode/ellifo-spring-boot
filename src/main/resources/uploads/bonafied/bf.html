@@ -1,0 +1,227 @@
+<!-- {
+  "school_logo": "https://your-domain.com/logo.png",
+  "student_photo": "https://your-domain.com/students/1234.jpg",
+  "first_name": "Rahul",
+  "middle_name": "Kumar",
+  "last_name": "Sharma",
+  "session_start_year": "2022",
+  "session_end_year": "2025",
+  "class_name": "10th",
+  "section": "A",
+  "date_of_birth": "15-08-2010",
+  "dob_words": "Fifteenth August Two Thousand Ten",
+  "dob_day": "15",
+  "dob_month": "August",
+  "dob_year": "2010",
+  "category": "Hindu",
+  "sub_caste": "General",
+  "registration_number": "REG202400123",
+  "aadhar_number": "1234 5678 9012",
+  "address": "123, Main Road",
+  "city": "Pune",
+  "state": "Maharashtra",
+  "country": "India",
+  "postal_code": "411001",
+  "issue_date": "25-03-2025"
+} -->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bonafide Certificate Template</title>
+    <style>
+        body {
+            background-color: #f4f4f4;
+            font-family: 'Times New Roman', Times, serif;
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+            margin: 0;
+        }
+
+        .certificate-border {
+            background-color: #fff;
+            width: 750px;
+            padding: 30px;
+            border: 3px solid #000;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            min-height: 550px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 42px;
+            margin: 0;
+            font-weight: normal;
+        }
+
+        .photo-box {
+            width: 110px;
+            height: 130px;
+            border: 1.5px solid #000;
+            margin-left: 10px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .school-logo {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+        }
+
+        .certify-text {
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        .content {
+            line-height: 2.2;
+            font-size: 17px;
+        }
+
+        .line-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            margin-bottom: 10px;
+        }
+
+        .dotted-line {
+            flex-grow: 1;
+            border-bottom: 1.5px dotted #000;
+            margin: 0 5px;
+            min-width: 50px;
+            height: 1.2em;
+            padding-left: 5px;
+        }
+
+        .w-long {
+            flex-grow: 10;
+        }
+
+        .w-short {
+            width: 80px;
+            flex-grow: 0;
+        }
+
+        .footer {
+            margin-top: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .meta-info p {
+            margin: 5px 0;
+        }
+
+        .signature-area {
+            text-align: center;
+            width: 250px;
+        }
+
+        .sig-label {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+
+        .sig-sub {
+            font-size: 12px;
+        }
+
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+            }
+
+            .certificate-border {
+                border: 3px solid #000;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="certificate-border">
+        <div class="header">
+            <div>
+                <img src="{{school_logo}}" alt="School Logo" class="school-logo">
+            </div>
+            <h1>Bonafide Certificate</h1>
+            <div class="photo-box" style="background-image: url('{{student_photo}}');"></div>
+        </div>
+
+        <p class="certify-text">This is to certify that</p>
+
+        <div class="content">
+            <div class="line-group">
+                Name: <div class="dotted-line w-long">{{first_name}} {{middle_name}} {{last_name}}</div>
+            </div>
+
+            <div class="line-group">
+                is/was a bonafide student of this institution during the year
+                <div class="dotted-line">{{session_start_year}}</div> to
+                <div class="dotted-line">{{session_end_year}}</div>
+            </div>
+
+            <div class="line-group">
+                in the Class <div class="dotted-line">{{class_name}} {{section}}</div>
+            </div>
+
+            <div class="line-group">
+                Date of Birth: <div class="dotted-line">{{date_of_birth}}</div> in words: <div class="dotted-line">
+                    {{dob_words}}</div>
+            </div>
+
+            <div class="line-group">
+                Day: <div class="dotted-line w-short">{{dob_day}}</div> Month: <div class="dotted-line w-short">
+                    {{dob_month}}</div> Year: <div class="dotted-line w-short">{{dob_year}}</div>
+            </div>
+
+            <div class="line-group">
+                Caste: <div class="dotted-line">{{category}}</div> Sub Caste: <div class="dotted-line">{{sub_caste}}
+                </div>
+            </div>
+
+            <div class="line-group">
+                G.R. No.: <div class="dotted-line">{{registration_number}}</div> Aadhaar No.: <div class="dotted-line">
+                    {{aadhar_number}}</div>
+            </div>
+
+            <div class="line-group">
+                Address: <div class="dotted-line w-long">{{address}}, {{city}}, {{state}}, {{country}} - {{postal_code}}
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="meta-info">
+                <p>Place: {{city}}</p>
+                <p>Date: {{issue_date}}</p>
+            </div>
+            <div class="signature-area">
+                <div class="sig-label">Signature</div>
+                <div class="sig-sub">Head of the Institution with Seal</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

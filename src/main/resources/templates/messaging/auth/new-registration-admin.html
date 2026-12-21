@@ -1,0 +1,18 @@
+<h1>New school registered</h1>
+<p>A new school has just registered on Ellifo School ERP.</p>
+
+<h2>School details</h2>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
+       style="width:100%;margin:0 0 22px;border:1px solid #e5eeec;">
+    {{#each schoolRows}}
+    <tr><td style="padding:9px 14px;width:32%;font-size:14px;color:#748481;border-bottom:1px solid #edf0f0;text-transform:capitalize;">{{label}}</td><td style="padding:9px 14px;font-size:14px;color:#173d3c;border-bottom:1px solid #edf0f0;{{#if @first}}font-weight:bold;{{/if}}">{{value}}</td></tr>
+    {{/each}}
+</table>
+
+<h2>Registered by</h2>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
+       style="width:100%;margin:0 0 22px;border:1px solid #e5eeec;">
+    {{#each adminRows}}
+    <tr><td style="padding:9px 14px;width:32%;font-size:14px;color:#748481;border-bottom:1px solid #edf0f0;">{{label}}</td><td style="padding:9px 14px;font-size:14px;color:#173d3c;border-bottom:1px solid #edf0f0;{{#if @first}}font-weight:bold;{{/if}}">{{value}}</td></tr>
+    {{/each}}
+</table>

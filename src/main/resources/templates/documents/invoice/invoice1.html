@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Invoice</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', 'Tahoma', 'Geneva', 'Verdana', 'sans-serif';
+            margin: 0;
+            padding: 0;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .invoice-box {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 30px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 700;
+            color: #0a84ff;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table th,
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        table th {
+            background: #f0f4f8;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        .totals {
+            margin-top: 20px;
+            text-align: right;
+        }
+
+        .totals div {
+            margin: 6px 0;
+        }
+
+        .grand {
+            font-size: 18px;
+            font-weight: bold;
+            color: #0a84ff;
+        }
+
+        .footer {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #777;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="invoice-box">
+        <div class="top">
+            <div class="logo">${company.name || "Your Company"}</div>
+            <div>
+                <h2>Invoice</h2>
+                <p>No: ${invoice.no}<br>Date: ${invoice.date}</p>
+            </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between;">
+            <div><strong>Bill To:</strong><br>${billTo.name}<br>${billTo.address}</div>
+            <div><strong>Ship To:</strong><br>${shipTo.name}<br>${shipTo.address}</div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Description</th>
+                    <th>Qty</th>
+                    <th>Rate</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${items.map((item, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${item.description}</td>
+                    <td>${item.qty}</td>
+                    <td>₹${item.rate.toLocaleString()}</td>
+                    <td>₹${item.total.toLocaleString()}</td>
+                </tr>
+                `).join("")}
+            </tbody>
+        </table>
+
+        <div class="totals">
+            <div>Subtotal: ₹${totals.subtotal.toLocaleString()}</div>
+            <div>GST (${totals.gstRate}%): ₹${totals.gstAmount.toLocaleString()}</div>
+            <div class="grand">Grand Total: ₹${totals.grand.toLocaleString()}</div>
+        </div>
+
+        <div class="footer">This invoice is computer generated and does not require a signature.</div>
+    </div>
+</body>
+
+</html>

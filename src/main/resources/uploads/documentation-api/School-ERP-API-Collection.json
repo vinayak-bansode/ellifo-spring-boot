@@ -1,0 +1,2554 @@
+{
+  "info": {
+    "name": "School ERP API Collection",
+    "description": "Complete API collection for School ERP System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "organizationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "studentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "standardId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "subjectId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "attendanceId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "templateId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "academicYearId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "migrationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bulkRequestId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "health"]
+            }
+          }
+        },
+        {
+          "name": "Register Organization & Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user\": {\n        \"first_name\": \"Admin\",\n        \"last_name\": \"User\",\n        \"email\": \"admin@school.com\",\n        \"password\": \"Admin@123\",\n        \"phone\": \"9876543210\",\n        \"user_type\": \"SCHOOL\"\n    },\n    \"organization\": {\n        \"name\": \"Springfield High School\",\n        \"email\": \"school@springfield.com\",\n        \"phone\": \"9876543210\",\n        \"website\": \"https://springfield.edu\",\n        \"address\": \"123 Education Street\",\n        \"city\": \"Mumbai\",\n        \"state\": \"Maharashtra\",\n        \"country\": \"India\",\n        \"postal_code\": \"400001\",\n        \"organization_type\": \"SCHOOL\",\n        \"gst_number\": \"27AAACA1234R1Z8\",\n        \"pan_number\": \"AAACA1234R\"\n    }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"admin@school.com\",\n    \"password\": \"Admin@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": [
+            {
+              "name": "Set Token",
+              "originalRequest": {},
+              "status": "OK",
+              "code": 200,
+              "postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n    \"success\": true,\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n    \"refreshToken\": \"abc123...\",\n    \"user\": {},\n    \"organization\": {}\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if(response.success && response.token) {",
+                  "    pm.collectionVariables.set(\"token\", response.token);",
+                  "    pm.collectionVariables.set(\"refreshToken\", response.refreshToken);",
+                  "    pm.collectionVariables.set(\"organizationId\", response.user.organization_id);",
+                  "    pm.collectionVariables.set(\"userId\", response.user.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh-token",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "refresh-token"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Organization Management",
+      "item": [
+        {
+          "name": "Get Organization Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/organizations/",
+              "host": ["{{baseUrl}}"],
+              "path": ["organizations", ""]
+            }
+          }
+        },
+        {
+          "name": "Update Organization",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"id\": \"{{organizationId}}\",\n    \"name\": \"Springfield High School\",\n    \"phone\": \"9876543210\",\n    \"website\": \"https://springfield.edu\",\n    \"address\": \"123 Education Street, Andheri East\",\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"country\": \"India\",\n    \"postal_code\": \"400001\",\n    \"description\": \"Premier educational institution\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/organizations/update",
+              "host": ["{{baseUrl}}"],
+              "path": ["organizations", "update"]
+            }
+          }
+        },
+        {
+          "name": "Get All Organizations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/organizations/alllist",
+              "host": ["{{baseUrl}}"],
+              "path": ["organizations", "alllist"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Academic Year Management",
+      "item": [
+        {
+          "name": "Get Current Academic Year",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/academic-years/current/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["academic-years", "current", "me"]
+            }
+          }
+        },
+        {
+          "name": "Get All Academic Years",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/academic-years",
+              "host": ["{{baseUrl}}"],
+              "path": ["academic-years"]
+            }
+          }
+        },
+        {
+          "name": "Create Academic Year",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"2025-2026\",\n    \"start_date\": \"2025-04-01\",\n    \"end_date\": \"2026-03-31\",\n    \"is_current\": true,\n    \"status\": \"Active\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/academic-years",
+              "host": ["{{baseUrl}}"],
+              "path": ["academic-years"]
+            }
+          },
+          "response": [
+            {
+              "name": "Set Academic Year ID",
+              "originalRequest": {},
+              "status": "OK",
+              "code": 200,
+              "postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if(response.success && response.data && response.data.id) {",
+                  "    pm.collectionVariables.set(\"academicYearId\", response.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Set Current Academic Year",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/academic-years/{{academicYearId}}/set-current",
+              "host": ["{{baseUrl}}"],
+              "path": ["academic-years", "{{academicYearId}}", "set-current"]
+            }
+          }
+        },
+        {
+          "name": "Clone Next Academic Year",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/academic-years/{{academicYearId}}/clone-next",
+              "host": ["{{baseUrl}}"],
+              "path": ["academic-years", "{{academicYearId}}", "clone-next"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. User Management",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            }
+          }
+        },
+        {
+          "name": "Create Teacher User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"first_name\": \"Rajesh\",\n    \"last_name\": \"Kumar\",\n    \"email\": \"teacher1@springfield.com\",\n    \"phone\": \"9876543211\",\n    \"role\": \"TEACHER\",\n    \"user_type\": \"SCHOOL\",\n    \"organization_id\": \"{{organizationId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            }
+          }
+        },
+        {
+          "name": "Create Coordinator User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"first_name\": \"Meera\",\n    \"last_name\": \"Sharma\",\n    \"email\": \"coordinator@springfield.com\",\n    \"phone\": \"9876543212\",\n    \"role\": \"CO_ORDINATOR\",\n    \"user_type\": \"SCHOOL\",\n    \"organization_id\": \"{{organizationId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            }
+          }
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update User Permissions",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"id\": \"{{userId}}\",\n    \"permissions\": [\"ADD_STUDENT\", \"VIEW_STUDENT\", \"EDIT_STUDENT\", \"ADD_ATTENDANCE\", \"VIEW_ATTENDANCE\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/permissions",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "permissions"]
+            }
+          }
+        },
+        {
+          "name": "Update Role Permissions",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"role\": \"TEACHER\",\n    \"permissions\": [\"VIEW_STUDENT\", \"ADD_ATTENDANCE\", \"VIEW_ATTENDANCE\", \"VIEW_SUBJECT\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/permissions",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "permissions"]
+            }
+          }
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/delete?id={{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "delete"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{userId}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Standards Management",
+      "item": [
+        {
+          "name": "Get All Standards",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/standards",
+              "host": ["{{baseUrl}}"],
+              "path": ["standards"]
+            }
+          }
+        },
+        {
+          "name": "Create Standard - Class 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"class_name\": \"1\",\n    \"section\": \"A\",\n    \"stream\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/standards",
+              "host": ["{{baseUrl}}"],
+              "path": ["standards"]
+            }
+          },
+          "response": [
+            {
+              "name": "Set Standard ID",
+              "originalRequest": {},
+              "status": "OK",
+              "code": 200,
+              "postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if(response.success && response.data && response.data.id && !pm.collectionVariables.get(\"standardId\")) {",
+                  "    pm.collectionVariables.set(\"standardId\", response.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Standard - Class 1 Section B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"class_name\": \"1\",\n    \"section\": \"B\",\n    \"stream\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/standards",
+              "host": ["{{baseUrl}}"],
+              "path": ["standards"]
+            }
+          }
+        },
+        {
+          "name": "Create Standard - Class 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"class_name\": \"2\",\n    \"section\": \"A\",\n    \"stream\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/standards",
+              "host": ["{{baseUrl}}"],
+              "path": ["standards"]
+            }
+          }
+        },
+        {
+          "name": "Create Standard - Class 10",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"class_name\": \"10\",\n    \"section\": \"A\",\n    \"stream\": \"Science\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/standards",
+              "host": ["{{baseUrl}}"],
+              "path": ["standards"]
+            }
+          }
+        },
+        {
+          "name": "Create Standard - Class 10 Commerce",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"class_name\": \"10\",\n    \"section\": \"B\",\n    \"stream\": \"Commerce\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/standards",
+              "host": ["{{baseUrl}}"],
+              "path": ["standards"]
+            }
+          }
+        },
+        {
+          "name": "Update Standard",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"class_name\": \"1\",\n    \"section\": \"A\",\n    \"stream\": \"General\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/standards/{{standardId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["standards", "{{standardId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Standard",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/standards/{{standardId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["standards", "{{standardId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Subjects Management",
+      "item": [
+        {
+          "name": "Get All Subjects",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/subjects",
+              "host": ["{{baseUrl}}"],
+              "path": ["subjects"]
+            }
+          }
+        },
+        {
+          "name": "Create Subject - Mathematics",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Mathematics\",\n    \"code\": \"MATH101\",\n    \"standard_id\": \"{{standardId}}\",\n    \"academic_year_id\": \"{{academicYearId}}\",\n    \"description\": \"Basic Mathematics\",\n    \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/subjects",
+              "host": ["{{baseUrl}}"],
+              "path": ["subjects"]
+            }
+          },
+          "response": [
+            {
+              "name": "Set Subject ID",
+              "originalRequest": {},
+              "status": "OK",
+              "code": 200,
+              "postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if(response.success && response.data && response.data.id) {",
+                  "    pm.collectionVariables.set(\"subjectId\", response.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Subject - Science",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Science\",\n    \"code\": \"SCI101\",\n    \"standard_id\": \"{{standardId}}\",\n    \"academic_year_id\": \"{{academicYearId}}\",\n    \"description\": \"General Science\",\n    \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/subjects",
+              "host": ["{{baseUrl}}"],
+              "path": ["subjects"]
+            }
+          }
+        },
+        {
+          "name": "Create Subject - English",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"English\",\n    \"code\": \"ENG101\",\n    \"standard_id\": \"{{standardId}}\",\n    \"academic_year_id\": \"{{academicYearId}}\",\n    \"description\": \"English Language & Literature\",\n    \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/subjects",
+              "host": ["{{baseUrl}}"],
+              "path": ["subjects"]
+            }
+          }
+        },
+        {
+          "name": "Get Subjects by Standard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/subjects/{{standardId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["subjects", "{{standardId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Subject",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Advanced Mathematics\",\n    \"code\": \"MATH201\",\n    \"description\": \"Advanced Mathematics with Calculus\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/subjects/{{subjectId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["subjects", "{{subjectId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Students Management",
+      "item": [
+        {
+          "name": "Download Student Excel Template",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/getStudentExcelTemplate",
+              "host": ["{{baseUrl}}"],
+              "path": ["students", "getStudentExcelTemplate"]
+            }
+          }
+        },
+        {
+          "name": "Create Single Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"first_name\": \"Rahul\",\n    \"last_name\": \"Sharma\",\n    \"email\": \"rahul.sharma@example.com\",\n    \"phone\": \"9876543210\",\n    \"date_of_birth\": \"2010-05-15\",\n    \"gender\": \"MALE\",\n    \"address\": \"123 Student Lane\",\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"country\": \"India\",\n    \"postal_code\": \"400001\",\n    \"parent_name\": \"Rajesh Sharma\",\n    \"parent_phone\": \"9876543211\",\n    \"class_name\": \"1\",\n    \"section\": \"A\",\n    \"admission_date\": \"2024-06-01\",\n    \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/students",
+              "host": ["{{baseUrl}}"],
+              "path": ["students"]
+            }
+          },
+          "response": [
+            {
+              "name": "Set Student ID",
+              "originalRequest": {},
+              "status": "OK",
+              "code": 200,
+              "postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if(response.success && response.data && response.data.id) {",
+                  "    pm.collectionVariables.set(\"studentId\", response.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Another Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"first_name\": \"Priya\",\n    \"last_name\": \"Patel\",\n    \"email\": \"priya.patel@example.com\",\n    \"phone\": \"9876543212\",\n    \"date_of_birth\": \"2010-08-20\",\n    \"gender\": \"FEMALE\",\n    \"address\": \"456 Student Colony\",\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"country\": \"India\",\n    \"postal_code\": \"400001\",\n    \"parent_name\": \"Suresh Patel\",\n    \"parent_phone\": \"9876543213\",\n    \"class_name\": \"1\",\n    \"section\": \"A\",\n    \"admission_date\": \"2024-06-01\",\n    \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/students",
+              "host": ["{{baseUrl}}"],
+              "path": ["students"]
+            }
+          }
+        },
+        {
+          "name": "Create Student for Class 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"first_name\": \"Amit\",\n    \"last_name\": \"Verma\",\n    \"email\": \"amit.verma@example.com\",\n    \"phone\": \"9876543214\",\n    \"date_of_birth\": \"2009-03-10\",\n    \"gender\": \"MALE\",\n    \"address\": \"789 School Road\",\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"country\": \"India\",\n    \"postal_code\": \"400001\",\n    \"parent_name\": \"Ramesh Verma\",\n    \"parent_phone\": \"9876543215\",\n    \"class_name\": \"2\",\n    \"section\": \"A\",\n    \"admission_date\": \"2024-06-01\",\n    \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/students",
+              "host": ["{{baseUrl}}"],
+              "path": ["students"]
+            }
+          }
+        },
+        {
+          "name": "Get All Students",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students",
+              "host": ["{{baseUrl}}"],
+              "path": ["students"]
+            }
+          }
+        },
+        {
+          "name": "Get Students by Organization",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/organization/all",
+              "host": ["{{baseUrl}}"],
+              "path": ["students", "organization", "all"]
+            }
+          }
+        },
+        {
+          "name": "Get Students by Class",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"standard_id\": \"{{standardId}}\",\n    \"academic_year_id\": \"{{academicYearId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/students/getStudentByClassid",
+              "host": ["{{baseUrl}}"],
+              "path": ["students", "getStudentByClassid"]
+            }
+          }
+        },
+        {
+          "name": "Get Student by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/{{studentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["students", "{{studentId}}"]
+            }
+          }
+        },
+        {
+          "name": "Search Students",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/organization/search?query=Rahul",
+              "host": ["{{baseUrl}}"],
+              "path": ["students", "organization", "search"],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "Rahul"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Active Students Count",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/organization/count/active",
+              "host": ["{{baseUrl}}"],
+              "path": ["students", "organization", "count", "active"]
+            }
+          }
+        },
+        {
+          "name": "Update Student",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"phone\": \"9999999999\",\n    \"parent_phone\": \"8888888888\",\n    \"remarks\": \"Excellent student\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/students/{{studentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["students", "{{studentId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Student by Email",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/email/rahul.sharma@example.com",
+              "host": ["{{baseUrl}}"],
+              "path": ["students", "email", "rahul.sharma@example.com"]
+            }
+          }
+        },
+        {
+          "name": "Delete Student",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/{{studentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["students", "{{studentId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Teacher Assignments",
+      "item": [
+        {
+          "name": "Get All Teacher Assignments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/teacher-standard-subjects",
+              "host": ["{{baseUrl}}"],
+              "path": ["teacher-standard-subjects"]
+            }
+          }
+        },
+        {
+          "name": "Assign Class Teacher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": \"{{userId}}\",\n    \"type\": \"CLASS_TEACHER\",\n    \"standard_id\": \"{{standardId}}\",\n    \"academic_year_id\": \"{{academicYearId}}\",\n    \"class_teacher\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/teacher-standard-subjects",
+              "host": ["{{baseUrl}}"],
+              "path": ["teacher-standard-subjects"]
+            }
+          }
+        },
+        {
+          "name": "Assign Subject Teacher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": \"{{userId}}\",\n    \"type\": \"SUBJECT_TEACHER\",\n    \"standard_id\": \"{{standardId}}\",\n    \"subject_id\": \"{{subjectId}}\",\n    \"academic_year_id\": \"{{academicYearId}}\",\n    \"class_teacher\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/teacher-standard-subjects",
+              "host": ["{{baseUrl}}"],
+              "path": ["teacher-standard-subjects"]
+            }
+          }
+        },
+        {
+          "name": "Get Assignment by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/teacher-standard-subjects/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["teacher-standard-subjects", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Assignment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"class_teacher\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/teacher-standard-subjects/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["teacher-standard-subjects", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Assignment",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/teacher-standard-subjects/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["teacher-standard-subjects", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Attendance Management",
+      "item": [
+        {
+          "name": "Mark Bulk Attendance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"attendance_date\": \"2026-06-09\",\n    \"standard_id\": \"{{standardId}}\",\n    \"academic_year_id\": \"{{academicYearId}}\",\n    \"records\": [\n        {\n            \"student_id\": \"{{studentId}}\",\n            \"is_present\": true,\n            \"reason\": null\n        }\n    ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/attendance/bulk-mark",
+              "host": ["{{baseUrl}}"],
+              "path": ["attendance", "bulk-mark"]
+            }
+          },
+          "response": [
+            {
+              "name": "Set Attendance ID",
+              "originalRequest": {},
+              "status": "OK",
+              "code": 200,
+              "postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if(response.success && response.data && response.data[0] && response.data[0].id) {",
+                  "    pm.collectionVariables.set(\"attendanceId\", response.data[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Attendance by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/{{attendanceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["attendance", "{{attendanceId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Student Attendance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/student/{{studentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["attendance", "student", "{{studentId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Class Attendance by Date",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/class/1?date=2026-06-09",
+              "host": ["{{baseUrl}}"],
+              "path": ["attendance", "class", "1"],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-06-09"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Student Attendance by Date Range",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"startDate\": \"2026-06-01\",\n    \"endDate\": \"2026-06-30\",\n    \"standard_id\": \"{{standardId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/attendance/getAttendanceByClassIdandDate",
+              "host": ["{{baseUrl}}"],
+              "path": ["attendance", "getAttendanceByClassIdandDate"]
+            }
+          }
+        },
+        {
+          "name": "Get Student Attendance Report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/report/student/{{studentId}}?organizationId={{organizationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["attendance", "report", "student", "{{studentId}}"],
+              "query": [
+                {
+                  "key": "organizationId",
+                  "value": "{{organizationId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Class Attendance Report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/report/class/1?date=2026-06-09",
+              "host": ["{{baseUrl}}"],
+              "path": ["attendance", "report", "class", "1"],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-06-09"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Attendance",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"is_present\": false,\n    \"reason\": \"Fever\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/attendance/{{attendanceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["attendance", "{{attendanceId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Attendance",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/{{attendanceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["attendance", "{{attendanceId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Document Templates",
+      "item": [
+        {
+          "name": "Get All Templates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/templates",
+              "host": ["{{baseUrl}}"],
+              "path": ["templates"]
+            }
+          }
+        },
+        {
+          "name": "Create Template",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"Report Card Template\",\n    \"description\": \"Standard Report Card Format\",\n    \"type\": \"REPORT_CARD\",\n    \"category\": \"Academic\",\n    \"is_premium\": false,\n    \"tags\": [\"report\", \"academic\"],\n    \"schema_data\": {\n        \"fields\": [\"student_name\", \"roll_number\", \"marks\", \"percentage\", \"grade\"]\n    }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/templates",
+              "host": ["{{baseUrl}}"],
+              "path": ["templates"]
+            }
+          },
+          "response": [
+            {
+              "name": "Set Template ID",
+              "originalRequest": {},
+              "status": "OK",
+              "code": 200,
+              "postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if(response.success && response.data && response.data.id) {",
+                  "    pm.collectionVariables.set(\"templateId\", response.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Templates by Type",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/templates/type/REPORT_CARD",
+              "host": ["{{baseUrl}}"],
+              "path": ["templates", "type", "REPORT_CARD"]
+            }
+          }
+        },
+        {
+          "name": "Get Template by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/templates/{{templateId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["templates", "{{templateId}}"]
+            }
+          }
+        },
+        {
+          "name": "Toggle Favorite",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/templates/{{templateId}}/favorite",
+              "host": ["{{baseUrl}}"],
+              "path": ["templates", "{{templateId}}", "favorite"]
+            }
+          }
+        },
+        {
+          "name": "Update Template",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"Updated Report Card Template\",\n    \"description\": \"Updated format with additional fields\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/templates/{{templateId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["templates", "{{templateId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Template",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/templates/{{templateId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["templates", "{{templateId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Academic Planner",
+      "item": [
+        {
+          "name": "Get All Events",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/academic-planner?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["academic-planner"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"type\": \"Event\",\n    \"title\": \"Annual Sports Day\",\n    \"body\": \"Annual sports competition for all students\",\n    \"start_date\": \"2026-12-15T09:00:00Z\",\n    \"end_date\": \"2026-12-15T17:00:00Z\",\n    \"location\": \"School Ground\",\n    \"priority\": \"High\",\n    \"status\": \"Published\",\n    \"color_code\": \"#FF5722\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/academic-planner",
+              "host": ["{{baseUrl}}"],
+              "path": ["academic-planner"]
+            }
+          }
+        },
+        {
+          "name": "Create Holiday",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"type\": \"Holiday\",\n    \"title\": \"Independence Day\",\n    \"body\": \"National holiday\",\n    \"start_date\": \"2026-08-15T00:00:00Z\",\n    \"end_date\": \"2026-08-15T00:00:00Z\",\n    \"priority\": \"Medium\",\n    \"status\": \"Published\",\n    \"color_code\": \"#4CAF50\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/academic-planner",
+              "host": ["{{baseUrl}}"],
+              "path": ["academic-planner"]
+            }
+          }
+        },
+        {
+          "name": "Create Announcement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"type\": \"Announcement\",\n    \"title\": \"Parent-Teacher Meeting\",\n    \"body\": \"PTM scheduled for next week\",\n    \"start_date\": \"2026-06-20T10:00:00Z\",\n    \"end_date\": \"2026-06-20T15:00:00Z\",\n    \"location\": \"School Auditorium\",\n    \"priority\": \"High\",\n    \"status\": \"Published\",\n    \"target_audience\": [\"PARENT\", \"TEACHER\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/academic-planner",
+              "host": ["{{baseUrl}}"],
+              "path": ["academic-planner"]
+            }
+          }
+        },
+        {
+          "name": "Get Upcoming Events",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/academic-planner/events/upcoming?days=30",
+              "host": ["{{baseUrl}}"],
+              "path": ["academic-planner", "events", "upcoming"],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "30"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Calendar View",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/academic-planner/calendar/view?year=2026&month=6",
+              "host": ["{{baseUrl}}"],
+              "path": ["academic-planner", "calendar", "view"],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "month",
+                  "value": "6"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Holidays",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/academic-planner/holidays/list?year=2026&month=6",
+              "host": ["{{baseUrl}}"],
+              "path": ["academic-planner", "holidays", "list"],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "month",
+                  "value": "6"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Event by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/academic-planner/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["academic-planner", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Event Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"status\": \"Archived\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/academic-planner/1/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["academic-planner", "1", "status"]
+            }
+          }
+        },
+        {
+          "name": "Update Event",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"Annual Sports Day 2026\",\n    \"location\": \"Main Ground\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/academic-planner/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["academic-planner", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Events",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"ids\": [1, 2]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/academic-planner/delete",
+              "host": ["{{baseUrl}}"],
+              "path": ["academic-planner", "delete"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Data Migration",
+      "item": [
+        {
+          "name": "Get Promotion Rules",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/migration/promotion-rules",
+              "host": ["{{baseUrl}}"],
+              "path": ["migration", "promotion-rules"]
+            }
+          }
+        },
+        {
+          "name": "Update Promotion Rules",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"rules\": [\n        {\n            \"standard_id\": 1,\n            \"next_standard_id\": 2\n        },\n        {\n            \"standard_id\": 2,\n            \"next_standard_id\": 3\n        },\n        {\n            \"standard_id\": 9,\n            \"next_standard_id\": 10\n        },\n        {\n            \"standard_id\": 10,\n            \"next_standard_id\": null,\n            \"graduation\": true\n        }\n    ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/migration/promotion-rules",
+              "host": ["{{baseUrl}}"],
+              "path": ["migration", "promotion-rules"]
+            }
+          }
+        },
+        {
+          "name": "Student Mappings - Dry Run",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"source_academic_year_id\": 1,\n    \"target_academic_year_id\": 2,\n    \"retain_student_ids\": [],\n    \"exclude_student_ids\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/migration/student-mappings/dry-run",
+              "host": ["{{baseUrl}}"],
+              "path": ["migration", "student-mappings", "dry-run"]
+            }
+          }
+        },
+        {
+          "name": "Execute Student Mappings Migration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"source_academic_year_id\": 1,\n    \"target_academic_year_id\": 2,\n    \"retain_student_ids\": [],\n    \"exclude_student_ids\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/migration/student-mappings",
+              "host": ["{{baseUrl}}"],
+              "path": ["migration", "student-mappings"]
+            }
+          },
+          "response": [
+            {
+              "name": "Set Migration ID",
+              "originalRequest": {},
+              "status": "OK",
+              "code": 200,
+              "postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if(response.success && response.data && response.data.id) {",
+                  "    pm.collectionVariables.set(\"migrationId\", response.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Teacher Assignments - Dry Run",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"source_academic_year_id\": 1,\n    \"target_academic_year_id\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/migration/teacher-assignments/dry-run",
+              "host": ["{{baseUrl}}"],
+              "path": ["migration", "teacher-assignments", "dry-run"]
+            }
+          }
+        },
+        {
+          "name": "Execute Teacher Assignments Migration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"source_academic_year_id\": 1,\n    \"target_academic_year_id\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/migration/teacher-assignments",
+              "host": ["{{baseUrl}}"],
+              "path": ["migration", "teacher-assignments"]
+            }
+          }
+        },
+        {
+          "name": "Subjects - Dry Run",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"source_academic_year_id\": 1,\n    \"target_academic_year_id\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/migration/subjects/dry-run",
+              "host": ["{{baseUrl}}"],
+              "path": ["migration", "subjects", "dry-run"]
+            }
+          }
+        },
+        {
+          "name": "Execute Subjects Migration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"source_academic_year_id\": 1,\n    \"target_academic_year_id\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/migration/subjects",
+              "host": ["{{baseUrl}}"],
+              "path": ["migration", "subjects"]
+            }
+          }
+        },
+        {
+          "name": "Execute Full Year Migration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"source_academic_year_id\": 1,\n    \"target_academic_year_id\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/migration/full-year",
+              "host": ["{{baseUrl}}"],
+              "path": ["migration", "full-year"]
+            }
+          }
+        },
+        {
+          "name": "Get Migration History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/migration/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["migration", "history"]
+            }
+          }
+        },
+        {
+          "name": "Get Migration Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/migration/{{migrationId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["migration", "{{migrationId}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "Get Migration Report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/migration/{{migrationId}}/report",
+              "host": ["{{baseUrl}}"],
+              "path": ["migration", "{{migrationId}}", "report"]
+            }
+          }
+        },
+        {
+          "name": "Rollback Migration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/migration/{{migrationId}}/rollback",
+              "host": ["{{baseUrl}}"],
+              "path": ["migration", "{{migrationId}}", "rollback"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. Bulk PDF Generation",
+      "item": [
+        {
+          "name": "Generate Bulk PDFs (Async)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "/path/to/your/excel/file.xlsx"
+                },
+                {
+                  "key": "templateName",
+                  "value": "report-card",
+                  "type": "text"
+                },
+                {
+                  "key": "templateType",
+                  "value": "REPORT_CARD",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pdf-generation/bulk/generateTemplateWise",
+              "host": ["{{baseUrl}}"],
+              "path": ["pdf-generation", "bulk", "generateTemplateWise"]
+            }
+          },
+          "response": [
+            {
+              "name": "Set Bulk Request ID",
+              "originalRequest": {},
+              "status": "OK",
+              "code": 200,
+              "postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if(response.success && response.data && response.data.bulkRequestId) {",
+                  "    pm.collectionVariables.set(\"bulkRequestId\", response.data.bulkRequestId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Bulk PDF Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pdf-generation/bulk/status/{{bulkRequestId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["pdf-generation", "bulk", "status", "{{bulkRequestId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Bulk PDF Generations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pdf-generation/bulk",
+              "host": ["{{baseUrl}}"],
+              "path": ["pdf-generation", "bulk"]
+            }
+          }
+        },
+        {
+          "name": "Generate Single PDF",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"templateName\": \"report-card\",\n    \"templateType\": \"REPORT_CARD\",\n    \"filename\": \"student_report_card.pdf\",\n    \"data\": {\n        \"student_name\": \"Rahul Sharma\",\n        \"roll_number\": \"101\",\n        \"class\": \"1\",\n        \"section\": \"A\",\n        \"academic_year\": \"2025-2026\",\n        \"subjects\": [\n            {\"name\": \"Mathematics\", \"marks\": 85, \"grade\": \"A\"},\n            {\"name\": \"Science\", \"marks\": 78, \"grade\": \"B+\"},\n            {\"name\": \"English\", \"marks\": 92, \"grade\": \"A+\"}\n        ],\n        \"total_marks\": 255,\n        \"percentage\": 85,\n        \"result\": \"Pass\"\n    }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pdf-generation/generate-single",
+              "host": ["{{baseUrl}}"],
+              "path": ["pdf-generation", "generate-single"]
+            }
+          }
+        },
+        {
+          "name": "Get PDF Generations by User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pdf-generation/user/documents",
+              "host": ["{{baseUrl}}"],
+              "path": ["pdf-generation", "user", "documents"]
+            }
+          }
+        },
+        {
+          "name": "Get PDF Generations by Organization",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pdf-generation/organization/documents",
+              "host": ["{{baseUrl}}"],
+              "path": ["pdf-generation", "organization", "documents"]
+            }
+          }
+        },
+        {
+          "name": "Get PDF Statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pdf-generation/statistics",
+              "host": ["{{baseUrl}}"],
+              "path": ["pdf-generation", "statistics"]
+            }
+          }
+        },
+        {
+          "name": "Get PDFs by Template Type",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pdf-generation/type/REPORT_CARD",
+              "host": ["{{baseUrl}}"],
+              "path": ["pdf-generation", "type", "REPORT_CARD"]
+            }
+          }
+        },
+        {
+          "name": "Search PDF Generations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pdf-generation/search?query=report",
+              "host": ["{{baseUrl}}"],
+              "path": ["pdf-generation", "search"],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "report"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete PDF Generation",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pdf-generation/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["pdf-generation", "1"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

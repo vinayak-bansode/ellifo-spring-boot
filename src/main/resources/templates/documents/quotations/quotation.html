@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Quotation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f9fafb;
+            color: #111;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 2px solid #111;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            text-transform: uppercase;
+        }
+
+        .quotation-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .quotation-info div {
+            font-size: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table th,
+        table td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            font-size: 13px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        table th {
+            background: #f3f4f6;
+        }
+
+        .right {
+            text-align: right;
+        }
+
+        .totals {
+            margin-top: 20px;
+            border-top: 2px solid #111;
+            padding-top: 10px;
+            text-align: right;
+            font-size: 14px;
+        }
+
+        .totals div {
+            margin: 6px 0;
+        }
+
+        .grand {
+            font-size: 18px;
+            font-weight: bold;
+            color: #0a84ff;
+        }
+
+        .terms {
+            padding: 20px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 12px;
+            font-size: 12px;
+            color: #666;
+            background: #f3f4f6;
+        }
+
+        img {
+            max-width: 60px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>${company.name} Quotation</h1>
+        </div>
+
+        <div class="quotation-info">
+            <div>
+                <p><strong>Quotation For :</strong> ${customer.name}</p>
+                <p><strong>Address :</strong> ${customer.address}</p>
+                <p><strong>Contact Person :</strong> ${customer.contactPerson}</p>
+                <p><strong>Contact No :</strong> ${customer.contactNo}</p>
+                <p><strong>GST No :</strong> ${customer.gstNo || "-"}</p>
+                <p><strong>State :</strong> ${customer.state}</p>
+            </div>
+            <div>
+                <p><strong>Quotation No :</strong> ${quotation.no}</p>
+                <p><strong>Date :</strong> ${quotation.date}</p>
+                <p><strong>Place of Supply :</strong> ${quotation.place}</p>
+                <p><strong>Valid Till :</strong> ${quotation.validTill}</p>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Picture</th>
+                    <th>Model</th>
+                    <th>Description</th>
+                    <th>Communication</th>
+                    <th>Price/Unit</th>
+                    <th>Quantity</th>
+                    <th>Total Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${items.map(item => `
+                <tr>
+                    <td>${item.picture ? `<img src="${item.picture}" />` : "No image"}</td>
+                    <td>${item.model}</td>
+                    <td>${item.description}</td>
+                    <td>${item.communication || "-"}</td>
+                    <td class="right">₹${item.price.toLocaleString()}</td>
+                    <td class="right">${item.quantity}</td>
+                    <td class="right">₹${item.total.toLocaleString()}</td>
+                </tr>
+                `).join("")}
+            </tbody>
+        </table>
+
+        <div class="totals">
+            <div>Taxable Amount: ₹${totals.taxable.toLocaleString()}</div>
+            ${totals.taxes.map(t => `<div>${t.label}: ₹${t.amount.toLocaleString()}</div>`).join("")}
+            <div class="grand">Grand Total: ₹${totals.grand.toLocaleString()}</div>
+        </div>
+
+        <div class="terms">
+            <h3>Terms</h3>
+            ${terms.map(t => `<p><strong>${t.title}:</strong> ${t.text}</p>`).join("")}
+        </div>
+
+        <div class="footer">
+            Thank you for giving us the opportunity to serve you!
+        </div>
+    </div>
+</body>
+
+</html>
