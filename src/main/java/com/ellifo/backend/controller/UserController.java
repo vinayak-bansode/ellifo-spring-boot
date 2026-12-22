@@ -31,7 +31,7 @@ public class UserController extends OrganizationScopedController {
     this.signatureStorageService = signatureStorageService;
   }
 
-  @GetMapping
+  @GetMapping({"", "/"})
   public ApiResponseDto<?> list(Authentication authentication) {
     return userService.listByOrganization(organizationId(authentication));
   }
@@ -46,7 +46,7 @@ public class UserController extends OrganizationScopedController {
     return userService.getByEmail(email, organizationId(authentication));
   }
 
-  @PostMapping
+  @PostMapping({"", "/"})
   @RequiresAnyPermission({"ADD_USER", "EDIT_USER", "ADD_TEACHER", "EDIT_TEACHER"})
   public ApiResponseDto<?> create(
       Authentication authentication, @RequestBody Map<String, Object> request) {
