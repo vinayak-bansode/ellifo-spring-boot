@@ -19,7 +19,7 @@ public class MessageTemplate {
   @Column(name = "organization_id", nullable = false)
   private Integer organizationId;
 
-  @Column(nullable = false, length = 20)
+  @Column(nullable = false, columnDefinition = "ENUM('EMAIL','WHATSAPP')")
   private String channel;
 
   @Column(nullable = false, length = 150)

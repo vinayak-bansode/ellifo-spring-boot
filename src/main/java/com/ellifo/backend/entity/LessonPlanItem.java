@@ -22,7 +22,7 @@ public class LessonPlanItem {
   @Column(name = "lesson_plan_id", nullable = false)
   private Integer lessonPlanId;
 
-  @Column(name = "source_type", nullable = false, length = 20)
+  @Column(name = "source_type", nullable = false, columnDefinition = "ENUM('SYLLABUS','CUSTOM')")
   private String sourceType = "CUSTOM";
 
   @Column(name = "syllabus_mapping_id")
@@ -61,7 +61,10 @@ public class LessonPlanItem {
   @Column(name = "teacher_notes", columnDefinition = "TEXT")
   private String teacherNotes;
 
-  @Column(name = "coverage_status", nullable = false, length = 30)
+  @Column(
+      name = "coverage_status",
+      nullable = false,
+      columnDefinition = "ENUM('NOT_STARTED','IN_PROGRESS','PARTIALLY_COVERED','FULLY_COVERED')")
   private String coverageStatus = "NOT_STARTED";
 
   @Column(name = "covered_minutes")

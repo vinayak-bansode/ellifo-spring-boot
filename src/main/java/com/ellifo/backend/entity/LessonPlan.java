@@ -61,7 +61,7 @@ public class LessonPlan {
   @Column(name = "planned_duration_minutes")
   private Integer plannedDurationMinutes;
 
-  @Column(nullable = false, length = 20)
+  @Column(nullable = false, columnDefinition = "ENUM('DRAFT','PUBLISHED','COMPLETED')")
   private String status = "DRAFT";
 
   @Column(name = "published_at")

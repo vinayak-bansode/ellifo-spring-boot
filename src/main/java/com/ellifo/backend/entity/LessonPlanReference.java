@@ -25,7 +25,11 @@ public class LessonPlanReference {
   @Column(name = "lesson_plan_item_id")
   private Integer lessonPlanItemId;
 
-  @Column(name = "reference_type", nullable = false, length = 30)
+  @Column(
+      name = "reference_type",
+      nullable = false,
+      columnDefinition =
+          "ENUM('SYLLABUS_ITEM','BOOK','TEXTBOOK','EXTERNAL_URL','DOCUMENT','OTHER')")
   private String referenceType = "OTHER";
 
   @Column(nullable = false, length = 255)
@@ -58,7 +62,7 @@ public class LessonPlanReference {
   @Column(name = "sort_order", nullable = false)
   private Integer sortOrder = 0;
 
-  @Column(nullable = false, length = 20)
+  @Column(nullable = false, columnDefinition = "ENUM('EVERYONE','TEACHER_ONLY')")
   private String visibility = "EVERYONE";
 
   @Column(name = "created_by")

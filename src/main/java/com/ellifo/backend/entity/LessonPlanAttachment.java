@@ -25,7 +25,10 @@ public class LessonPlanAttachment {
   @Column(name = "lesson_plan_item_id")
   private Integer lessonPlanItemId;
 
-  @Column(name = "attachment_type", nullable = false, length = 30)
+  @Column(
+      name = "attachment_type",
+      nullable = false,
+      columnDefinition = "ENUM('RICH_TEXT','YOUTUBE','VIDEO_LINK','LINK','ATTACHMENT')")
   private String attachmentType = "ATTACHMENT";
 
   @Column(nullable = false, length = 40)
@@ -61,7 +64,7 @@ public class LessonPlanAttachment {
   @Column(name = "sort_order", nullable = false)
   private Integer sortOrder = 0;
 
-  @Column(nullable = false, length = 20)
+  @Column(nullable = false, columnDefinition = "ENUM('EVERYONE','TEACHER_ONLY')")
   private String visibility = "EVERYONE";
 
   @Column(name = "created_by")

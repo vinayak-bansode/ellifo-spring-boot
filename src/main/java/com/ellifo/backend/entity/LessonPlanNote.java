@@ -28,7 +28,7 @@ public class LessonPlanNote {
   @Column(nullable = false, columnDefinition = "TEXT")
   private String content;
 
-  @Column(nullable = false, length = 20)
+  @Column(nullable = false, columnDefinition = "ENUM('TEACHER_ONLY','STUDENT_PARENT')")
   private String visibility = "TEACHER_ONLY";
 
   @Column(name = "created_by")
