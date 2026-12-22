@@ -143,10 +143,11 @@ public class FeeService {
     m.put("fee_name", f.getFeeStructure().getFeeName());
     m.put("academic_year_id", f.getAcademicYear().getId());
     m.put("installment_name", f.getInstallmentName());
-    m.put("total_amount", f.getTotalAmount());
-    m.put("custom_amount", f.getCustomAmount());
-    m.put("paid_amount", f.getPaidAmount());
-    m.put("balance_amount", f.getBalanceAmount());
+    m.put("total_amount", f.getTotalAmount().toPlainString());
+    m.put(
+        "custom_amount", f.getCustomAmount() == null ? null : f.getCustomAmount().toPlainString());
+    m.put("paid_amount", f.getPaidAmount().toPlainString());
+    m.put("balance_amount", f.getBalanceAmount().toPlainString());
     m.put("start_date", f.getStartDate());
     m.put("due_date", f.getDueDate());
     m.put("status", f.getStatus().name());
@@ -159,7 +160,7 @@ public class FeeService {
     m.put("id", p.getId());
     m.put("student_fee_id", p.getStudentFee().getId());
     m.put("student_id", p.getStudentFee().getStudent().getId());
-    m.put("amount", p.getAmount());
+    m.put("amount", p.getAmount().toPlainString());
     m.put("payment_date", p.getPaymentDate());
     m.put("payment_mode", p.getPaymentMode().name());
     m.put("receipt_number", p.getReceiptNumber());
