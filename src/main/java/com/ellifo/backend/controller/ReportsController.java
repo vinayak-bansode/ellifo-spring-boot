@@ -11,6 +11,7 @@ import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.http.*;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -88,6 +89,7 @@ public class ReportsController {
 
   @GetMapping("/download/{reportKey}")
   @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
+  @Transactional(readOnly = true)
   public ResponseEntity<byte[]> download(
       @PathVariable String reportKey, @RequestParam Map<String, String> q) throws Exception {
     Map<String, Object> meta =

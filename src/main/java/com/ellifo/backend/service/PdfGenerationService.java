@@ -57,6 +57,7 @@ public class PdfGenerationService {
   private final SubjectRepository subjectRepository;
   private final DocTemplateRepository docTemplateRepository;
   private final DocumentTemplateResourceService templateResources;
+  private final ReportDataProviderService reportDataProviderService;
   private final Handlebars handlebars = new Handlebars();
 
   @Transactional(readOnly = true)
@@ -97,9 +98,16 @@ public class PdfGenerationService {
     Integer organizationId = user.getOrganization() == null ? null : user.getOrganization().getId();
     Integer studentId = integer(request.get("studentId"));
     String templateType = text(request.get("templateType"));
-    if (studentId == null || !"ID_CARD".equalsIgnoreCase(templateType)) {
-      throw new ResponseStatusException(
-          BAD_REQUEST, "studentId and ID_CARD templateType are required");
+    Integer templateId = integer(request.get("templateId"));
+    Integer standardId = integer(firstValue(request, "standardId", "standard_id"));
+    if (studentId == null) throw new ResponseStatusException(BAD_REQUEST, "studentId is required");
+
+    if ("REPORT_CARD".equalsIgnoreCase(templateType)) {
+      return generateSingleReportCard(
+          userId, organizationId, studentId, standardId, templateId, request);
+    }
+    if (!"ID_CARD".equalsIgnoreCase(templateType)) {
+      throw new ResponseStatusException(BAD_REQUEST, "Unsupported templateType");
     }
 
     var mapping =
@@ -117,6 +125,97 @@ public class PdfGenerationService {
             .toList();
     byte[] pdf = generatePdf(user, standard, students, text(request.get("templateName")));
     return pdfResponse(pdf, students.size());
+  }
+
+  private ApiResponseDto<Map<String, Object>> generateSingleReportCard(
+      Integer userId,
+      Integer organizationId,
+      Integer studentId,
+      Integer standardId,
+      Integer templateId,
+      Map<String, Object> request) {
+    if (templateId == null || standardId == null)
+      throw new ResponseStatusException(BAD_REQUEST, "templateId and standardId are required");
+    Integer yearId = organizationService.currentAcademicYearId(organizationId);
+    var template =
+        docTemplateRepository
+            .findById(templateId)
+            .filter(t -> t.getOrganizationId() == null || organizationId.equals(t.getOrganizationId()))
+            .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Template not found"));
+    ReportCardConfiguration saved =
+        reportCardConfigurationRepository
+            .findByOrganizationIdAndAcademicYearIdAndTemplateIdAndStandardId(
+                organizationId, yearId, templateId, standardId)
+            .orElseThrow(
+                () ->
+                    new ResponseStatusException(
+                        org.springframework.http.HttpStatus.CONFLICT,
+                        "Save the report card configuration before generating reports"));
+    List<GeneratedDocument> existing =
+        generatedDocumentRepository
+            .findAllByOrganizationIdAndAcademicYearIdAndTemplateId(
+                organizationId, yearId, templateId)
+            .stream()
+            .filter(d -> "REPORT_CARD".equals(d.getTemplateType()))
+            .filter(d -> Objects.equals(d.getReferenceId(), studentId))
+            .filter(
+                d ->
+                    Objects.equals(
+                        integer(objectMap(d.getRequestPayload()).get("standardId")),
+                        standardId))
+            .toList();
+    if (existing.stream().anyMatch(d -> Boolean.TRUE.equals(d.getPublished())))
+      throw new ResponseStatusException(
+          org.springframework.http.HttpStatus.CONFLICT,
+          "Unpublish this student report before regenerating it");
+
+    Map<String, Object> config = new LinkedHashMap<>(saved.getConfigData() == null ? Map.of() : saved.getConfigData());
+    Map<String, Object> submittedConfig = objectMap(request.get("config"));
+    config.putAll(submittedConfig);
+    config.putAll(request);
+    config.put("standardId", standardId);
+    String templateKey =
+        resolveProviderTemplate(
+            firstValue(request, "templateName", "template_name"),
+            template.getTitle(),
+            template.getDisplayName(),
+            "REPORT_CARD");
+    Map<String, Object> data =
+        reportDataProviderService.generate(templateKey, config, studentId, organizationId, yearId);
+    try {
+      String source = templateResources.readHtml(templateKey);
+      byte[] pdf = pdfComponent.generate(handlebars.compileInline(source).apply(data), Map.of());
+      String filename = UUID.randomUUID() + ".pdf";
+      java.nio.file.Path root = java.nio.file.Path.of("uploads").toAbsolutePath().normalize();
+      java.nio.file.Files.createDirectories(root);
+      java.nio.file.Path destination = root.resolve(filename).normalize();
+      java.nio.file.Files.write(destination, pdf);
+      GeneratedDocument document = existing.stream().findFirst().orElseGet(GeneratedDocument::new);
+      Instant now = Instant.now();
+      document.setOrganizationId(organizationId);
+      document.setAcademicYearId(yearId);
+      document.setTemplateId(templateId);
+      document.setTemplateType("REPORT_CARD");
+      document.setReferenceId(studentId);
+      document.setFilename(text(request.get("filename")) == null ? filename : text(request.get("filename")));
+      document.setFilePath("/uploads/" + filename);
+      document.setPublicUrl("/uploads/" + filename);
+      document.setFileSize(Integer.toString(pdf.length));
+      document.setStatus("COMPLETED");
+      document.setGeneratedBy(userId);
+      document.setDataJson(data);
+      document.setRequestPayload(new LinkedHashMap<>(request));
+      document.setLocked(true);
+      document.setPublished(false);
+      document.setBulk(false);
+      if (document.getCreatedAt() == null) document.setCreatedAt(now);
+      document.setUpdatedAt(now);
+      Map<String, Object> response = mapDocument(generatedDocumentRepository.save(document));
+      return ApiResponseDto.success("Single report card PDF generated successfully", response);
+    } catch (IOException exception) {
+      throw new ResponseStatusException(
+          org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR, "Could not render report card PDF");
+    }
   }
 
   @Transactional(readOnly = true)
@@ -336,10 +435,7 @@ public class PdfGenerationService {
                 d ->
                     "REPORT_CARD".equals(d.getTemplateType())
                         && Objects.equals(
-                            integer(
-                                d.getRequestPayload() == null
-                                    ? null
-                                    : d.getRequestPayload().get("standardId")),
+                            integer(objectMap(d.getRequestPayload()).get("standardId")),
                             standardId))
             .sorted(
                 java.util.Comparator.comparing(
@@ -390,10 +486,7 @@ public class PdfGenerationService {
                 d ->
                     "REPORT_CARD".equals(d.getTemplateType())
                         && Objects.equals(
-                            integer(
-                                d.getRequestPayload() == null
-                                    ? null
-                                    : d.getRequestPayload().get("standardId")),
+                            integer(objectMap(d.getRequestPayload()).get("standardId")),
                             standardId))
             .filter(d -> studentId == null || Objects.equals(d.getReferenceId(), studentId))
             .toList();
@@ -438,10 +531,7 @@ public class PdfGenerationService {
             .filter(
                 d ->
                     Objects.equals(
-                        integer(
-                            d.getRequestPayload() == null
-                                ? null
-                                : d.getRequestPayload().get("standardId")),
+                        integer(objectMap(d.getRequestPayload()).get("standardId")),
                         standardId))
             .sorted(
                 java.util.Comparator.comparing(
@@ -734,10 +824,24 @@ public class PdfGenerationService {
   }
 
   private Map<String, Object> objectMap(Object value) {
+    value = jsonObject(value);
     if (!(value instanceof Map<?, ?> map)) return Map.of();
     Map<String, Object> result = new LinkedHashMap<>();
     map.forEach((k, v) -> result.put(String.valueOf(k), v));
     return result;
+  }
+
+  private Object jsonObject(Object value) {
+    if (value instanceof com.fasterxml.jackson.databind.JsonNode node) {
+      if (node.isTextual()) return jsonObject(node.textValue());
+      return new com.fasterxml.jackson.databind.ObjectMapper().convertValue(node, Object.class);
+    }
+    if (!(value instanceof String json)) return value;
+    try {
+      return new com.fasterxml.jackson.databind.ObjectMapper().readValue(json, Object.class);
+    } catch (com.fasterxml.jackson.core.JsonProcessingException ignored) {
+      return value;
+    }
   }
 
   @Transactional(readOnly = true)
@@ -1214,8 +1318,8 @@ public class PdfGenerationService {
     row.put("id", document.getId());
     row.put("organization_id", document.getOrganizationId());
     row.put("academic_year_id", document.getAcademicYearId());
-    row.put("pdf_options", document.getPdfOptions());
-    row.put("request_payload", document.getRequestPayload());
+    row.put("pdf_options", jsonObject(document.getPdfOptions()));
+    row.put("request_payload", jsonObject(document.getRequestPayload()));
     row.put("template_id", document.getTemplateId());
     row.put("template_type", document.getTemplateType());
     row.put("filename", document.getFilename());
@@ -1225,8 +1329,8 @@ public class PdfGenerationService {
     row.put("status", document.getStatus());
     row.put("error_message", document.getErrorMessage());
     row.put("generated_by", document.getGeneratedBy());
-    row.put("data_json", document.getDataJson());
-    row.put("metadata", document.getMetadata());
+    row.put("data_json", jsonObject(document.getDataJson()));
+    row.put("metadata", jsonObject(document.getMetadata()));
     row.put("is_bulk", document.getBulk());
     row.put("is_locked", document.getLocked());
     row.put("is_published", document.getPublished());

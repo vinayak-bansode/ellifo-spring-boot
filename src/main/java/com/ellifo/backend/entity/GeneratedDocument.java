@@ -1,6 +1,8 @@
 package com.ellifo.backend.entity;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.Map;
 import lombok.Getter;
@@ -15,6 +17,7 @@ import org.hibernate.type.SqlTypes;
 @Entity
 @Table(name = "generated_documents")
 public class GeneratedDocument {
+  private static final ObjectMapper JSON_MAPPER = new ObjectMapper().findAndRegisterModules();
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Integer id;
@@ -27,11 +30,11 @@ public class GeneratedDocument {
 
   @JdbcTypeCode(SqlTypes.JSON)
   @Column(name = "pdf_options", columnDefinition = "json")
-  private Map<String, Object> pdfOptions;
+  private JsonNode pdfOptions;
 
   @JdbcTypeCode(SqlTypes.JSON)
   @Column(name = "request_payload", columnDefinition = "json")
-  private Map<String, Object> requestPayload;
+  private JsonNode requestPayload;
 
   @Column(name = "template_id")
   private Integer templateId;
@@ -62,11 +65,25 @@ public class GeneratedDocument {
 
   @JdbcTypeCode(SqlTypes.JSON)
   @Column(name = "data_json", columnDefinition = "json")
-  private Map<String, Object> dataJson;
+  private JsonNode dataJson;
 
   @JdbcTypeCode(SqlTypes.JSON)
   @Column(columnDefinition = "json")
-  private Map<String, Object> metadata;
+  private JsonNode metadata;
+
+  public void setRequestPayload(Object value) {
+    this.requestPayload = toJsonNode(value);
+  }
+
+  public void setDataJson(Object value) {
+    this.dataJson = toJsonNode(value);
+  }
+
+  private JsonNode toJsonNode(Object value) {
+    if (value == null) return null;
+    if (value instanceof JsonNode node) return node;
+    return JSON_MAPPER.valueToTree(value);
+  }
 
   @Column(name = "is_bulk")
   private Boolean bulk = false;
