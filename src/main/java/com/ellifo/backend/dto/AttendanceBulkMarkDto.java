@@ -8,14 +8,14 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
 public record AttendanceBulkMarkDto(
-        @NotNull @JsonProperty("standard_id") Integer standardId,
-        @JsonProperty("subject_id") Integer subjectId,
-        @NotNull LocalDate attendanceDate,
-        @NotEmpty List<@Valid AttendanceMarkItemDto> attendanceRecords) {
+                @NotNull @JsonProperty("standard_id") Integer standardId,
+                @JsonProperty("subject_id") Integer subjectId,
+                @NotNull LocalDate attendanceDate,
+                @NotEmpty List<@Valid AttendanceMarkItemDto> attendanceRecords) {
 
-    public record AttendanceMarkItemDto(
-            @NotNull @JsonProperty("student_id") Integer studentId,
-            @NotNull @JsonProperty("is_present") Boolean present,
-            String reason) {
-    }
+        public record AttendanceMarkItemDto(
+                        @NotNull @JsonProperty("student_id") Integer studentId,
+                        @NotNull @JsonProperty("is_present") Boolean present,
+                        String reason) {
+        }
 }

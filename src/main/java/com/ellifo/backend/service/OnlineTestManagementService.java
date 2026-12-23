@@ -42,8 +42,6 @@ public class OnlineTestManagementService {
     String title = java.util.Objects.toString(body.getTitle(), null);
     List<OnlineTestQuestionRequestDto> qs = questionPayload(body.getQuestions());
     validateQuestions(qs);
-    if (subjects.findByIdAndOrganization_Id(subject, org).isEmpty())
-      throw new IllegalArgumentException("Subject not found");
     OnlineTest t = new OnlineTest();
     t.setOrganizationId(org);
     t.setAcademicYearId(year);

@@ -360,9 +360,6 @@ public class SyllabusManagementService {
     int standard = b.getStandardId();
     String name = b.getCourseName();
     int year = b.getAcademicYearId();
-    standards
-        .findByIdAndOrganization_Id(standard, current.organizationId())
-        .orElseThrow(() -> new IllegalArgumentException("Standard not found"));
     SyllabusClassCourse c = new SyllabusClassCourse();
     c.setOrganizationId(current.organizationId());
     c.setAcademicYearId(year);

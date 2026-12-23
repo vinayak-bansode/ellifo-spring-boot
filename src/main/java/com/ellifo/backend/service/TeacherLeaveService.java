@@ -14,6 +14,9 @@ import com.ellifo.backend.constants.TeacherLeaveType;
 import com.ellifo.backend.entity.TeacherLeave;
 import com.ellifo.backend.repository.AcademicYearRepository;
 import com.ellifo.backend.repository.TeacherLeaveRepository;
+import com.ellifo.backend.entity.Organization;
+import com.ellifo.backend.entity.AcademicYear;
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.JoinType;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -40,10 +43,9 @@ public class TeacherLeaveService {
 
   private final TeacherLeaveRepository leaveRepository;
   private final AcademicYearRepository academicYearRepository;
-  private final AcademicYearService academicYearService;
-  private final OrganizationService organizationService;
   private final CurrentUserService currentUserService;
   private final UserService userService;
+  private final EntityManager entityManager;
 
   @Transactional(readOnly = true)
   public ApiResponseDto<List<TeacherLeaveResponseDto>> list(TeacherLeaveFilterDto filters, Integer yearId, boolean allYears) {
@@ -65,8 +67,7 @@ public class TeacherLeaveService {
     Specification<TeacherLeave> specification = organizationIs(organizationId);
     if (teacherId != null) specification = specification.and(teacherIs(teacherId));
     specification = filterByStatus(specification, filters.status());
-    specification = filterByAcademicYear(specification, parseInteger(filters.academicYearId()), yearId, allYears,
-        organizationId);
+    specification = filterByAcademicYear(specification, yearId, allYears);
     specification = filterByDateRange(specification, filters.startDate(), filters.endDate());
     String search = java.util.Objects.toString(filters.search(), null);
     if (search != null) specification = specification.and(matches(search.toLowerCase(Locale.ROOT)));
@@ -85,16 +86,9 @@ public class TeacherLeaveService {
 
   private Specification<TeacherLeave> filterByAcademicYear(
       Specification<TeacherLeave> specification,
-      Integer requestedYearId,
       Integer currentYearId,
-      boolean allYears,
-      Integer organizationId) {
+      boolean allYears) {
     if (allYears) return specification;
-    if (requestedYearId != null
-        && (currentYearId == null
-            || academicYearService.findInOrganization(currentYearId, organizationId).isEmpty())) {
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Academic year not found");
-    }
     return currentYearId == null ? specification : specification.and(yearIs(currentYearId));
   }
 
@@ -146,12 +140,7 @@ public class TeacherLeaveService {
             : parseInteger(teacherIdValue);
     Specification<TeacherLeave> specification = organizationIs(organizationId);
     if (teacherId != null) specification = specification.and(teacherIs(teacherId));
-    if (!allYears && yearId != null) {
-      if (academicYearService.findInOrganization(yearId, organizationId).isEmpty()) {
-        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Academic year not found");
-      }
-      specification = specification.and(yearIs(yearId));
-    }
+    if (!allYears && yearId != null) specification = specification.and(yearIs(yearId));
     List<TeacherLeave> leaves = leaveRepository.findAll(specification);
     long pending = leaves.stream().filter(l -> l.getStatus() == TeacherLeaveStatus.PENDING).count();
     long approved = leaves.stream().filter(l -> l.getStatus() == TeacherLeaveStatus.APPROVED).count();
@@ -228,12 +217,7 @@ public class TeacherLeaveService {
   /** Uses the supplied year or finds the school year containing the leave start date. */
   private Integer resolveLeaveAcademicYear(
       Integer requestedYearId, LocalDate startDate, Integer organizationId) {
-    if (requestedYearId != null) {
-      if (academicYearService.findInOrganization(requestedYearId, organizationId).isEmpty()) {
-        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Academic year not found");
-      }
-      return requestedYearId;
-    }
+    if (requestedYearId != null) return requestedYearId;
     return academicYearRepository.findAllByOrganization_Id(organizationId).stream()
         .filter(year -> !startDate.isBefore(year.getStartDate()) && !startDate.isAfter(year.getEndDate()))
         .sorted(java.util.Comparator.comparing(com.ellifo.backend.entity.AcademicYear::isCurrent)
@@ -256,21 +240,12 @@ public class TeacherLeaveService {
       boolean halfDay,
       TeacherLeavePeriod period) {
     TeacherLeave leave = new TeacherLeave();
-    leave.setOrganization(
-        organizationService
-            .findActive(organizationId)
-            .orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found")));
+    leave.setOrganization(entityManager.getReference(Organization.class, organizationId));
     leave.setTeacher(teacher);
     leave.setAcademicYear(
         yearId == null
             ? null
-            : academicYearService
-                .findInOrganization(yearId, organizationId)
-                .orElseThrow(
-                    () ->
-                        new ResponseStatusException(
-                            HttpStatus.NOT_FOUND, "Academic year not found")));
+            : entityManager.getReference(AcademicYear.class, yearId));
     leave.setLeaveType(input.getLeaveType());
     leave.setStartDate(start);
     leave.setEndDate(end);

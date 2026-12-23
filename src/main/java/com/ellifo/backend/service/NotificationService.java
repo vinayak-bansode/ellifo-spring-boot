@@ -9,6 +9,7 @@ import com.ellifo.backend.entity.Notification;
 import com.ellifo.backend.constants.NotificationTargetType;
 import com.ellifo.backend.constants.NotificationType;
 import com.ellifo.backend.repository.*;
+import jakarta.persistence.EntityManager;
 import com.ellifo.backend.security.RequiresPermission;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
@@ -24,13 +25,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class NotificationService {
   private final NotificationRepository repository;
   private final CurrentUserService current;
-  private final OrganizationRepository organizations;
   private final UserRepository users;
+  private final EntityManager entityManager;
 
   @Transactional
   public ApiResponseDto<?> send(NotificationSendRequestDto request) {
     Notification n = new Notification();
-    n.setOrganization(organizations.findById(current.organizationId()).orElseThrow());
+    n.setOrganization(entityManager.getReference(com.ellifo.backend.entity.Organization.class, current.organizationId()));
     n.setTitle(request.title());
     n.setBody(request.body());
     n.setType(request.type().value());

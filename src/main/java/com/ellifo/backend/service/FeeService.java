@@ -6,6 +6,7 @@ import com.ellifo.backend.dto.ApiResponseDto;
 import com.ellifo.backend.dto.*;
 import com.ellifo.backend.entity.*;
 import com.ellifo.backend.repository.*;
+import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.time.*;
 import java.util.*;
@@ -19,7 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class FeeService {
   private final CurrentUserService current;
-  private final OrganizationRepository organizations;
+  private final EntityManager entityManager;
   private final StudentRepository students;
   private final AcademicYearRepository years;
   private final FeeStructureRepository structures;
@@ -151,8 +152,7 @@ public class FeeService {
   @Transactional
   public ApiResponseDto<?> createStructure(FeeStructureRequestDto b) {
     FeeStructure f = new FeeStructure();
-    f.setOrganization(
-        organizations.findById(currentOrganizationId()).orElseThrow(() -> notFoundException("Organization not found")));
+    f.setOrganization(entityManager.getReference(Organization.class, currentOrganizationId()));
     f.setFeeName(b.getFeeName());
     f.setAmount(b.getAmount());
     f.setRule(b.getRule());

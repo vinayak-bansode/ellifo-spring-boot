@@ -12,6 +12,8 @@ import com.ellifo.backend.dto.PdfGenerationStatisticsResponseDto;
 import com.ellifo.backend.dto.ReportCardConfigurationResponseDto;
 import com.ellifo.backend.dto.GeneratedDocumentResponseDto;
 import com.ellifo.backend.dto.PdfBulkStatusResponseDto;
+import com.ellifo.backend.dto.DocumentLockResponseDto;
+import com.ellifo.backend.dto.DeleteCountResponseDto;
 import com.ellifo.backend.entity.GeneratedDocument;
 import com.ellifo.backend.entity.ReportCardConfiguration;
 import com.ellifo.backend.entity.User;
@@ -307,7 +309,7 @@ public class PdfGenerationService {
   }
 
   @Transactional
-  public ApiResponseDto<Map<String, Object>> toggleLock(com.ellifo.backend.dto.DocumentLockRequestDto input) {
+  public ApiResponseDto<DocumentLockResponseDto> toggleLock(com.ellifo.backend.dto.DocumentLockRequestDto input) {
     Integer orgId = currentUserService.organizationId();
     Boolean locked = input.locked();
     if (locked == null)
@@ -325,12 +327,7 @@ public class PdfGenerationService {
       documents = generatedDocumentRepository.findAllByOrganizationIdAndBulkRequestIdOrderByCreatedAt(
           orgId, bulkId);
     else if (idsRaw != null && !idsRaw.isEmpty()) {
-      List<Integer> values = idsRaw;
-      if (values.isEmpty())
-        throw new ResponseStatusException(BAD_REQUEST, "ids must contain document ids");
-      documents = generatedDocumentRepository.findAllByOrganizationIdOrderByCreatedAtDesc(orgId).stream()
-          .filter(d -> values.contains(d.getId()))
-          .toList();
+      documents = generatedDocumentRepository.findAllByOrganizationIdAndIdIn(orgId, idsRaw);
     } else
       throw new ResponseStatusException(BAD_REQUEST, "id, ids, or bulkRequestId is required");
     documents.forEach(
@@ -341,7 +338,7 @@ public class PdfGenerationService {
     generatedDocumentRepository.saveAll(documents);
     int updated = documents.size();
     return ApiResponseDto.success(
-        "Document lock status updated", Map.of("is_locked", locked, "updated_count", updated));
+        "Document lock status updated", new DocumentLockResponseDto(locked, updated));
   }
 
   @Transactional
@@ -358,7 +355,7 @@ public class PdfGenerationService {
   }
 
   @Transactional
-  public ApiResponseDto<Map<String, Object>> deleteBulk(com.ellifo.backend.dto.BulkDocumentDeleteRequestDto input) {
+  public ApiResponseDto<DeleteCountResponseDto> deleteBulk(com.ellifo.backend.dto.BulkDocumentDeleteRequestDto input) {
     List<Integer> values = input.ids();
     if (values == null || values.isEmpty())
       throw new ResponseStatusException(BAD_REQUEST, "ids must be a non-empty array");
@@ -368,7 +365,7 @@ public class PdfGenerationService {
     int deleted = generatedDocumentRepository.deleteByOrganizationIdAndIdInAndPublishedFalse(
         currentUserService.organizationId(), ids);
     return ApiResponseDto.success(
-        "PDF generation records deleted", Map.of("deleted_count", deleted));
+        "PDF generation records deleted", new DeleteCountResponseDto(deleted));
   }
 
   @Transactional(readOnly = true)

@@ -9,10 +9,8 @@ import com.ellifo.backend.constants.SkillType;
 import com.ellifo.backend.entity.Skill;
 import com.ellifo.backend.repository.SkillRepository;
 import com.ellifo.backend.repository.SkillResultRepository;
-import com.ellifo.backend.repository.StandardRepository;
 import com.ellifo.backend.repository.StudentRepository;
 import com.ellifo.backend.repository.StudentStandardRepository;
-import com.ellifo.backend.repository.SubjectRepository;
 import com.ellifo.backend.repository.TeacherStandardSubjectRepository;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -33,8 +31,6 @@ import org.springframework.web.server.ResponseStatusException;
 public class SkillService {
   private final SkillRepository skills;
   private final SkillResultRepository results;
-  private final StandardRepository standards;
-  private final SubjectRepository subjects;
   private final StudentRepository students;
   private final StudentStandardRepository enrollments;
   private final TeacherStandardSubjectRepository teacherAssignments;
@@ -49,7 +45,6 @@ public class SkillService {
     validateTypeAndLevel(type, level);
     Integer standardId = body.getStandardId();
     Integer subjectId = body.getSubjectId();
-    validateScope(organizationId, level.name(), standardId, subjectId);
 
     Skill skill = new Skill();
     skill.setOrganizationId(organizationId);
@@ -149,7 +144,6 @@ public class SkillService {
         body.getStandardId() != null ? body.getStandardId() : skill.getStandardId();
     Integer subjectId =
         body.getSubjectId() != null ? body.getSubjectId() : skill.getSubjectId();
-    validateScope(organizationId, level.name(), standardId, subjectId);
 
     if (body.getName() != null)
       skill.setName(body.getName());
@@ -185,23 +179,6 @@ public class SkillService {
     return skills
         .findByIdAndOrganizationIdAndDeletedAtIsNull(id, current.organizationId())
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Skill not found"));
-  }
-
-  private void validateScope(
-      Integer organizationId, String level, Integer standardId, Integer subjectId) {
-    if ("School".equals(level)) return;
-    if (standardId == null
-        || standards.findByIdAndOrganization_Id(standardId, organizationId).isEmpty()) {
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "A valid standard_id is required for this skill level");
-    }
-    if ("Subject".equals(level)) {
-      if (subjectId == null
-          || subjects.findByIdAndOrganization_Id(subjectId, organizationId).isEmpty()) {
-        throw new ResponseStatusException(
-            HttpStatus.BAD_REQUEST, "A valid subject_id is required for subject-level skills");
-      }
-    }
   }
 
   private List<Integer> learnerStandardIds(Integer organizationId, Integer academicYearId) {

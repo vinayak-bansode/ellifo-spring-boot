@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface GeneratedDocumentRepository extends JpaRepository<GeneratedDocument, Integer> {
   List<GeneratedDocument> findAllByOrganizationIdOrderByCreatedAtDesc(Integer organizationId);
+  List<GeneratedDocument> findAllByOrganizationIdAndIdIn(Integer organizationId, List<Integer> ids);
 
   List<GeneratedDocument> findAllByOrganizationIdAndTemplateTypeOrderByCreatedAtDesc(
       Integer organizationId, String templateType);

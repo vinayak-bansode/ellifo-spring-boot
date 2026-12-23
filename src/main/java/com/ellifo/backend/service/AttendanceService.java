@@ -24,6 +24,7 @@ import com.ellifo.backend.repository.StandardRepository;
 import com.ellifo.backend.repository.StudentRepository;
 import com.ellifo.backend.repository.StudentStandardRepository;
 import com.ellifo.backend.repository.SubjectAttendanceRepository;
+import jakarta.persistence.EntityManager;
 import com.ellifo.backend.security.RequiresPermission;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -48,8 +49,7 @@ public class AttendanceService {
   private final StudentRepository studentRepository;
   private final StandardRepository standardRepository;
   private final CurrentUserService currentUserService;
-  private final OrganizationService organizationService;
-  private final AcademicYearService academicYearService;
+  private final EntityManager entityManager;
   private final StandardService standardService;
   private final SubjectService subjectService;
   private final UserService userService;
@@ -61,8 +61,7 @@ public class AttendanceService {
       StudentRepository studentRepository,
       StandardRepository standardRepository,
       CurrentUserService currentUserService,
-      OrganizationService organizationService,
-      AcademicYearService academicYearService,
+      EntityManager entityManager,
       StandardService standardService,
       SubjectService subjectService,
       UserService userService) {
@@ -72,8 +71,7 @@ public class AttendanceService {
     this.studentRepository = studentRepository;
     this.standardRepository = standardRepository;
     this.currentUserService = currentUserService;
-    this.organizationService = organizationService;
-    this.academicYearService = academicYearService;
+    this.entityManager = entityManager;
     this.standardService = standardService;
     this.subjectService = subjectService;
     this.userService = userService;
@@ -320,14 +318,8 @@ public class AttendanceService {
     Map<Integer, Student> enrolledStudents = enrolledStudents(standardId, organizationId, yearId);
     Map<Integer, Attendance> existing = existingAttendance(
         organizationId, standardId, yearId, attendanceDate);
-    var organization = organizationService
-        .findActive(organizationId)
-        .orElseThrow(
-            () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found"));
-    var academicYear = academicYearService
-        .findInOrganization(yearId, organizationId)
-        .orElseThrow(
-            () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Academic year not found"));
+    Organization organization = entityManager.getReference(Organization.class, organizationId);
+    AcademicYear academicYear = entityManager.getReference(AcademicYear.class, yearId);
     List<Attendance> toSave = prepareAttendanceRecords(
         request, enrolledStudents, existing, organization, standard, academicYear, attendanceDate);
     List<Attendance> saved = attendanceRepository.saveAll(toSave);
@@ -656,14 +648,8 @@ public class AttendanceService {
     int slot = 1;
     Map<Integer, SubjectAttendance> existing = existingSubjectAttendance(
         organizationId, standardId, subjectId, yearId, attendanceDate, slot);
-    var organization = organizationService
-        .findActive(organizationId)
-        .orElseThrow(
-            () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found"));
-    var academicYear = academicYearService
-        .findInOrganization(yearId, organizationId)
-        .orElseThrow(
-            () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Academic year not found"));
+    Organization organization = entityManager.getReference(Organization.class, organizationId);
+    AcademicYear academicYear = entityManager.getReference(AcademicYear.class, yearId);
 
     List<SubjectAttendance> toSave = prepareSubjectAttendanceRecords(
         request, enrolledStudents, existing, organization, standard, subject, academicYear,

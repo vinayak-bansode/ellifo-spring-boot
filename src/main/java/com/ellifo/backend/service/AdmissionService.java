@@ -4,6 +4,7 @@ import com.ellifo.backend.dto.*;
 import com.ellifo.backend.constants.AdmissionStatus;
 import com.ellifo.backend.entity.*;
 import com.ellifo.backend.repository.*;
+import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
@@ -19,9 +20,9 @@ import org.springframework.web.server.ResponseStatusException;
 public class AdmissionService {
   private final AdmissionRepository admissions;
   private final StudentRepository students;
-  private final OrganizationRepository organizations;
   private final OrganizationConfigurationRepository configs;
   private final CurrentUserService current;
+  private final EntityManager entityManager;
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> list(AdmissionListQueryDto query) {
@@ -85,7 +86,7 @@ public class AdmissionService {
       throw new ResponseStatusException(
           HttpStatus.CONFLICT, "Approve the admission before converting it");
     Student s = new Student();
-    s.setOrganization(organizations.findById(current.organizationId()).orElseThrow());
+    s.setOrganization(entityManager.getReference(Organization.class, current.organizationId()));
     s.setFirstName(a.getFirstName());
     s.setLastName(a.getLastName());
     s.setPhone(a.getPhone());
@@ -122,7 +123,7 @@ public class AdmissionService {
         .orElseGet(
             () -> {
               OrganizationConfiguration x = new OrganizationConfiguration();
-              x.setOrganization(organizations.findById(current.organizationId()).orElseThrow());
+              x.setOrganization(entityManager.getReference(Organization.class, current.organizationId()));
               x.setConfigType("ADMISSION_FORM");
               x.setActive(true);
               x.setCreatedBy(current.userId());

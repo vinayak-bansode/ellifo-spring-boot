@@ -20,6 +20,8 @@ import com.ellifo.backend.entity.StudentStandard;
 import com.ellifo.backend.repository.StandardRepository;
 import com.ellifo.backend.repository.StudentRepository;
 import com.ellifo.backend.repository.StudentStandardRepository;
+import com.ellifo.backend.entity.Organization;
+import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -42,8 +44,7 @@ public class StudentService {
   private final StudentImportExportService importExportService;
   private final StudentStandardRepository studentStandardRepository;
   private final StandardRepository standardRepository;
-  private final OrganizationService organizationService;
-  private final AcademicYearService academicYearService;
+  private final EntityManager entityManager;
   private final OrganizationAssetStorageService assetStorageService;
   private final CurrentUserService currentUserService;
 
@@ -176,11 +177,7 @@ public class StudentService {
   public ApiResponseDto<StudentResponseDto> create(
       Integer organizationId, StudentRequestDto input) {
     Student student = new Student();
-    student.setOrganization(
-        organizationService
-            .findActive(organizationId)
-            .orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found")));
+    student.setOrganization(entityManager.getReference(Organization.class, organizationId));
     applyFields(student, input);
     if (student.getAdmissionDate() == null) student.setAdmissionDate(LocalDate.now());
     student.setStatus(student.getStatus() == null ? "ACTIVE" : student.getStatus());
@@ -248,8 +245,7 @@ public class StudentService {
     StudentStandard mapping = new StudentStandard();
     mapping.setStudent(student);
     mapping.setStandard(target);
-    mapping.setAcademicYear(
-        academicYearService.findInOrganization(yearId, organizationId).orElseThrow());
+    mapping.setAcademicYear(entityManager.getReference(AcademicYear.class, yearId));
     mapping.setOrganization(student.getOrganization());
     mapping.setCreatedAt(Instant.now());
     mapping.setUpdatedAt(Instant.now());
@@ -274,14 +270,14 @@ public class StudentService {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No active academic year found");
     Standard target = standardRepository.findByIdAndOrganization_Id(newStandardId, organizationId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Target standard not found"));
-    AcademicYear year = academicYearService.findInOrganization(yearId, organizationId).orElseThrow();
     Map<Integer, Student> studentsById = studentRepository.findAllByOrganization_IdAndIdIn(organizationId, uniqueIds)
         .stream().collect(java.util.stream.Collectors.toMap(Student::getId, student -> student));
     Map<Integer, StudentStandard> currentByStudent = studentStandardRepository
         .findAllByStudent_IdInAndOrganization_IdAndAcademicYear_Id(uniqueIds, organizationId, yearId)
         .stream().collect(java.util.stream.Collectors.toMap(row -> row.getStudent().getId(), row -> row, (a, b) -> a));
     BulkClassMovePlan plan = planBulkClassMove(
-        uniqueIds, studentsById, currentByStudent, target, newStandardId, year, yearId);
+        uniqueIds, studentsById, currentByStudent, target, newStandardId,
+        entityManager.getReference(AcademicYear.class, yearId), yearId);
     return persistBulkClassMove(plan);
   }
 

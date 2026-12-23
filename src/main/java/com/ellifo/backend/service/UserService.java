@@ -18,6 +18,7 @@ import com.ellifo.backend.entity.User;
 import com.ellifo.backend.repository.OrganizationConfigurationRepository;
 import com.ellifo.backend.repository.OrganizationRepository;
 import com.ellifo.backend.repository.UserRepository;
+import jakarta.persistence.EntityManager;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -79,6 +80,7 @@ public class UserService {
   private final OrganizationConfigurationRepository configurationRepository;
   private final RolePermissionDefaults rolePermissionDefaults;
   private final OrganizationRepository organizationRepository;
+  private final EntityManager entityManager;
 
   @Transactional
   public User getOrCreateHiddenSuperAdmin(Integer organizationId) {
@@ -165,12 +167,7 @@ public class UserService {
           HttpStatus.CONFLICT, "Email is already used in this organization");
     }
     if (id == null) {
-      user.setOrganization(
-          organizationService
-              .findActive(organizationId)
-              .orElseThrow(
-                  () ->
-                      new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found")));
+      user.setOrganization(entityManager.getReference(Organization.class, organizationId));
       String password = java.util.Objects.toString(input.getPassword(), null);
       user.setPassword(
           passwordEncoder.encode(password == null ? UUID.randomUUID().toString() : password));
@@ -363,13 +360,7 @@ public class UserService {
             .orElseGet(
                 () -> {
                   OrganizationConfiguration created = new OrganizationConfiguration();
-                  created.setOrganization(
-                      organizationService
-                          .findActive(organizationId)
-                          .orElseThrow(
-                              () ->
-                                  new ResponseStatusException(
-                                      HttpStatus.NOT_FOUND, "Organization not found")));
+                  created.setOrganization(entityManager.getReference(Organization.class, organizationId));
                   created.setConfigType("ROLE_DEFAULT_PERMISSIONS");
                   created.setConfigData(new LinkedHashMap<>());
                   created.setActive(true);

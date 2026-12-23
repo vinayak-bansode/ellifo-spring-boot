@@ -13,6 +13,9 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.List;
+import java.util.function.IntFunction;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
@@ -25,20 +28,51 @@ public abstract class AbstractReportDataProvider {
   protected final OrganizationRepository organizationRepository;
   protected final UserRepository userRepository;
   protected final AttendanceRepository attendanceRepository;
+  private final ThreadLocal<BatchContext> batchContext = new ThreadLocal<>();
+
+  /** Runs this template's per-student shaping with common organization data loaded once. */
+  public List<Map<String, Object>> prepareBatch(
+      String templateName,
+      Map<String, Object> config,
+      List<Integer> studentIds,
+      Integer organizationId,
+      Integer yearId,
+      IntFunction<Map<String, Object>> studentDataPreparer) {
+    Integer standardId = parseInteger(firstConfiguredValue(
+        config, "standardId", "standard_id", "classId", "class_id"));
+    Map<Integer, Map<String, Object>> students = studentService
+        .studentsByStandard(organizationId, standardId, yearId).stream()
+        .filter(student -> student.get("id") instanceof Number)
+        .collect(Collectors.toMap(student -> ((Number) student.get("id")).intValue(),
+            student -> student, (first, ignored) -> first));
+    Map<String, Object> schoolData = school(organizationId);
+    Map<String, Object> signatureData = signatures(config, organizationId);
+    Map<Integer, String> attendanceByStudent = batchAttendance(config, organizationId, studentIds);
+    batchContext.set(new BatchContext(students, schoolData, signatureData, attendanceByStudent));
+    try {
+      return studentIds.stream().map(studentDataPreparer::apply).toList();
+    } finally {
+      batchContext.remove();
+    }
+  }
 
   @Transactional(readOnly = true)
   protected Map<String, Object> prepareCommon(
       Map<String, Object> config, Integer studentId, Integer organizationId, Integer yearId) {
     Integer standardId = parseInteger(firstConfiguredValue(config, "standardId", "standard_id", "classId", "class_id"));
-    Map<String, Object> student = studentService.studentsByStandard(organizationId, standardId, yearId)
-        .stream()
-        .filter(row -> studentId.equals(parseInteger(row.get("id"))))
-        .findFirst()
-        .orElseThrow(() -> new ResponseStatusException(
-            HttpStatus.NOT_FOUND, "Student not found in the selected class/year"));
+    BatchContext shared = batchContext.get();
+    Map<String, Object> student = shared == null
+        ? studentService.studentsByStandard(organizationId, standardId, yearId).stream()
+            .filter(row -> studentId.equals(parseInteger(row.get("id"))))
+            .findFirst()
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Student not found in the selected class/year"))
+        : shared.students().get(studentId);
+    if (student == null)
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found in the selected class/year");
 
     Map<String, Object> output = new LinkedHashMap<>(config);
-    output.put("school", school(organizationId));
+    output.put("school", shared == null ? school(organizationId) : shared.school());
     Map<String, Object> studentData = new LinkedHashMap<>(student);
     studentData.put("name", joinReportFields(student.get("first_name"), student.get("middle_name"), student.get("last_name")));
     studentData.put("rollNo", student.get("roll_number"));
@@ -50,11 +84,15 @@ public abstract class AbstractReportDataProvider {
     LocalDate to = parseDate(firstConfiguredValue(config, "toDate", "endDate"));
     String attendance = String.valueOf(student.getOrDefault("attendance_percentage", "N/A"));
     if (from != null && to != null) {
-      var rows = attendanceRepository.findAllByOrganization_IdAndStudent_IdAndAttendanceDateBetween(
-          organizationId, studentId, from, to);
-      if (!rows.isEmpty()) {
-        long present = rows.stream().filter(Attendance::isPresent).count();
-        attendance = present + "/" + rows.size();
+      if (shared == null) {
+        var rows = attendanceRepository.findAllByOrganization_IdAndStudent_IdAndAttendanceDateBetween(
+            organizationId, studentId, from, to);
+        if (!rows.isEmpty()) {
+          long present = rows.stream().filter(Attendance::isPresent).count();
+          attendance = present + "/" + rows.size();
+        }
+      } else if (shared.attendance().containsKey(studentId)) {
+        attendance = shared.attendance().get(studentId);
       }
     }
     studentData.put("attendance", attendance);
@@ -65,9 +103,30 @@ public abstract class AbstractReportDataProvider {
     report.put("generatedDate", LocalDate.now().format(
         DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH)));
     output.put("report", report);
-    output.put("signatures", signatures(config, organizationId));
+    output.put("signatures", shared == null ? signatures(config, organizationId) : shared.signatures());
     return output;
   }
+
+  private Map<Integer, String> batchAttendance(
+      Map<String, Object> config, Integer organizationId, List<Integer> studentIds) {
+    LocalDate from = parseDate(firstConfiguredValue(config, "fromDate", "startDate"));
+    LocalDate to = parseDate(firstConfiguredValue(config, "toDate", "endDate"));
+    if (from == null || to == null || studentIds.isEmpty()) return Map.of();
+    Map<Integer, List<Attendance>> byStudent = attendanceRepository
+        .findAllByOrganization_IdAndStudent_IdInAndAttendanceDateBetween(
+            organizationId, studentIds, from, to)
+        .stream().collect(Collectors.groupingBy(row -> row.getStudent().getId()));
+    return byStudent.entrySet().stream().collect(Collectors.toMap(
+        Map.Entry::getKey,
+        entry -> entry.getValue().stream().filter(Attendance::isPresent).count()
+            + "/" + entry.getValue().size()));
+  }
+
+  private record BatchContext(
+      Map<Integer, Map<String, Object>> students,
+      Map<String, Object> school,
+      Map<String, Object> signatures,
+      Map<Integer, String> attendance) {}
 
   private Map<String, Object> school(Integer organizationId) {
     Organization organization = organizationRepository.findById(organizationId).orElseThrow();

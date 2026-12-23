@@ -5,6 +5,7 @@ import com.ellifo.backend.constants.EnquiryStatus;
 import com.ellifo.backend.dto.*;
 import com.ellifo.backend.entity.*;
 import com.ellifo.backend.repository.*;
+import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
@@ -20,9 +21,9 @@ import org.springframework.web.server.ResponseStatusException;
 public class EnquiryService {
   private final EnquiryRepository enquiries;
   private final AdmissionRepository admissions;
-  private final OrganizationRepository organizations;
   private final OrganizationConfigurationRepository configs;
   private final CurrentUserService current;
+  private final EntityManager entityManager;
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> list(EnquiryListQueryDto query) {
@@ -115,7 +116,7 @@ public class EnquiryService {
             .orElseGet(
                 () -> {
                   OrganizationConfiguration x = new OrganizationConfiguration();
-                  x.setOrganization(organizations.findById(current.organizationId()).orElseThrow());
+                  x.setOrganization(entityManager.getReference(Organization.class, current.organizationId()));
                   x.setConfigType(type);
                   x.setActive(true);
                   x.setCreatedBy(current.userId());

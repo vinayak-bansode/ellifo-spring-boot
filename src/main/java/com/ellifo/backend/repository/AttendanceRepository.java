@@ -53,6 +53,10 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Integer>
     List<Attendance> findAllByOrganization_IdAndStudent_IdAndAttendanceDateBetween(
             Integer organizationId, Integer studentId, LocalDate startDate, LocalDate endDate);
 
+  @EntityGraph(attributePaths = "student")
+  List<Attendance> findAllByOrganization_IdAndStudent_IdInAndAttendanceDateBetween(
+      Integer organizationId, Collection<Integer> studentIds, LocalDate startDate, LocalDate endDate);
+
     long deleteAllByOrganization_IdAndStandard_IdAndAcademicYear_IdAndAttendanceDate(
             Integer organizationId, Integer standardId, Integer academicYearId, LocalDate attendanceDate);
 }

@@ -78,12 +78,6 @@ public class HomeworkService {
     Integer y = b.getAcademicYearId();
     Integer standard = b.getStandardId(), subject = b.getSubjectId();
     String title = b.getTitle();
-    if (years.findByIdAndOrganization_Id(y, currentOrganizationId()).isEmpty()
-        || standards.findByIdAndOrganization_Id(standard, currentOrganizationId()).isEmpty()
-        || subjects.findByIdAndOrganization_Id(subject, currentOrganizationId()).isEmpty())
-      throw new ResponseStatusException(
-          HttpStatus.NOT_FOUND,
-          "Academic year, standard, or subject not found in this organization");
     Homework h = new Homework();
     h.setOrganizationId(currentOrganizationId());
     h.setAcademicYearId(y);

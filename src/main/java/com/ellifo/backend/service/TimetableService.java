@@ -142,8 +142,6 @@ public class TimetableService {
         throw new ResponseStatusException(
             HttpStatus.FORBIDDEN, "Parents can only view their children's timetables");
     }
-    if (studentRepository.findByIdAndOrganization_Id(studentId, org).isEmpty())
-      throw notFound("Student not found");
     var standardId = studentStandardRepository
         .findByStudent_IdAndOrganization_IdAndAcademicYear_Id(studentId, org, year)
         .map(s -> List.of(s.getStandard().getId()))

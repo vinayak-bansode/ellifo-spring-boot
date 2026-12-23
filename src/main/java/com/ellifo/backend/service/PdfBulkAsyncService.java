@@ -147,24 +147,12 @@ public class PdfBulkAsyncService {
       Integer academicYearId,
       Integer templateId,
       String bulkRequestId) {
-    List<Map<String, Object>> records = new ArrayList<>();
-    for (Integer studentId : studentIds) {
-      try {
-        records.add(
-            reportDataProviderService.generate(
-                templateName, config, studentId, organizationId, academicYearId));
-      } catch (Exception exception) {
-        log.error(
-            "Report data preparation failed for student {} in bulk request {}",
-            studentId,
-            bulkRequestId,
-            exception);
-        Map<String, Object> failed = new LinkedHashMap<>();
-        failed.put("studentId", studentId);
-        failed.put("__providerError", exception.getMessage());
-        records.add(failed);
-      }
-    }
+    List<Map<String, Object>> records = reportDataProviderService.generateBatch(
+        templateName, config, studentIds, organizationId, academicYearId);
+    records.stream().filter(record -> record.get("__providerError") != null)
+        .forEach(record -> log.error(
+            "Report data preparation failed for student {} in bulk request {}: {}",
+            record.get("studentId"), bulkRequestId, record.get("__providerError")));
     Map<String, Object> requestPayload = new LinkedHashMap<>(config);
     requestPayload.put("standardId", config.get("standardId"));
     processRecords(
