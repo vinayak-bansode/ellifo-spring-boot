@@ -1,6 +1,8 @@
 package com.ellifo.backend.service;
 
 import com.ellifo.backend.component.EmailComponent;
+import com.ellifo.backend.dto.SuperAdminOtpRequestedResponseDto;
+import com.ellifo.backend.dto.SuperAdminOtpVerifiedResponseDto;
 import com.ellifo.backend.entity.Otp;
 import com.ellifo.backend.repository.OtpRepository;
 import jakarta.mail.MessagingException;
@@ -8,7 +10,6 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -35,7 +36,7 @@ public class SuperAdminAuthService {
   private String loginSecret;
 
   @Transactional
-  public Map<String, Object> requestOtp(String rawEmail) {
+  public SuperAdminOtpRequestedResponseDto requestOtp(String rawEmail) {
     requireConfigured();
     String email = normalize(rawEmail);
     if (!allowedEmails().contains(email)) {
@@ -57,11 +58,11 @@ public class SuperAdminAuthService {
       throw new ResponseStatusException(
           HttpStatus.INTERNAL_SERVER_ERROR, "Could not send login code");
     }
-    return Map.of("success", true, "message", "A login code was sent to your email");
+    return new SuperAdminOtpRequestedResponseDto(true, "A login code was sent to your email");
   }
 
   @Transactional
-  public Map<String, Object> verifyOtp(String rawEmail, String code) {
+  public SuperAdminOtpVerifiedResponseDto verifyOtp(String rawEmail, String code) {
     requireConfigured();
     String email = normalize(rawEmail);
     if (!allowedEmails().contains(email)) {
@@ -77,11 +78,8 @@ public class SuperAdminAuthService {
                         HttpStatus.UNAUTHORIZED, "Invalid or expired login code"));
     otp.setUsed(true);
 
-    Map<String, Object> result = new LinkedHashMap<>();
-    result.put("success", true);
-    result.put("email", email);
-    result.put("token", jwtService.issueSuperAdminAccessToken(email));
-    return result;
+    return new SuperAdminOtpVerifiedResponseDto(
+        true, email, jwtService.issueSuperAdminAccessToken(email));
   }
 
   private Set<String> allowedEmails() {

@@ -1,6 +1,15 @@
 package com.ellifo.backend.service;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.TransportAssignmentsQueryDto;
+import com.ellifo.backend.dto.TransportTripsQueryDto;
+import com.ellifo.backend.dto.TransportPathPreviewRequestDto;
+import com.ellifo.backend.dto.TransportVehicleRequestDto;
+import com.ellifo.backend.dto.TransportRouteRequestDto;
+import com.ellifo.backend.dto.TransportAssignmentRequestDto;
+import com.ellifo.backend.dto.TransportTripStartRequestDto;
+import com.ellifo.backend.dto.TransportLocationRequestDto;
+import com.ellifo.backend.dto.TransportStudentTripRequestDto;
 import com.ellifo.backend.entity.*;
 import com.ellifo.backend.repository.*;
 import com.ellifo.backend.security.PermissionEvaluator;
@@ -34,8 +43,8 @@ public class TransportManagementService {
   @Value("${app.transport.google-maps-api-key:}")
   private String mapsApiKey;
 
-  public ApiResponseDto<?> geocode(Map<String, String> q) {
-    String text = q.getOrDefault("q", "").trim();
+  public ApiResponseDto<?> geocode(String q) {
+    String text = Objects.requireNonNullElse(q, "").trim();
     if (text.isEmpty()) return ApiResponseDto.success(List.of());
     String uri =
         UriComponentsBuilder.fromUriString("https://nominatim.openstreetmap.org/search")
@@ -55,15 +64,15 @@ public class TransportManagementService {
     return ApiResponseDto.success(raw == null ? List.of() : raw);
   }
 
-  public ApiResponseDto<?> placeDetails(Map<String, String> q) {
-    if (q.get("place_id") == null || q.get("place_id").isBlank())
+  public ApiResponseDto<?> placeDetails(String placeId) {
+    if (placeId == null || placeId.isBlank())
       throw new IllegalArgumentException("place_id is required");
     if (mapsApiKey == null || mapsApiKey.isBlank())
       throw new IllegalArgumentException("Place details need Google Maps on the server");
     Map<?, ?> out =
         RestClient.create()
             .get()
-            .uri("https://places.googleapis.com/v1/places/" + q.get("place_id"))
+            .uri("https://places.googleapis.com/v1/places/" + placeId)
             .header("X-Goog-Api-Key", mapsApiKey)
             .header("X-Goog-FieldMask", "id,displayName,formattedAddress,location")
             .retrieve()
@@ -71,13 +80,20 @@ public class TransportManagementService {
     return ApiResponseDto.success(out);
   }
 
-  public ApiResponseDto<?> previewPath(Map<String, Object> b) {
-    List<?> points = b.get("points") instanceof List<?> p ? p : List.of();
+  public ApiResponseDto<?> previewPath(TransportPathPreviewRequestDto b) {
+    List<double[]> clean = validPathCoordinates(b.getPoints());
+    if (clean.size() < 2) return straightPathResponse(clean);
+    Map<?, ?> route = requestRoadRoute(clean);
+    return roadRouteResponse(route);
+  }
+
+  /** Keeps only parseable coordinates that fall within latitude and longitude bounds. */
+  private List<double[]> validPathCoordinates(List<?> points) {
     List<double[]> clean = new ArrayList<>();
-    for (Object o : points)
-      if (o instanceof Map<?, ?> p) {
-        Object la = p.containsKey("latitude") ? p.get("latitude") : p.get("lat"),
-            lo = p.containsKey("longitude") ? p.get("longitude") : p.get("lng");
+    for (Object o : points == null ? List.of() : points)
+      if (o instanceof com.ellifo.backend.dto.TransportPointRequestDto p) {
+        Object la = p.getLatitude() == null ? p.getLat() : p.getLatitude(),
+            lo = p.getLongitude() == null ? p.getLng() : p.getLongitude();
         try {
           double lat = Double.parseDouble(String.valueOf(la)),
               lng = Double.parseDouble(String.valueOf(lo));
@@ -86,34 +102,37 @@ public class TransportManagementService {
         } catch (Exception ignored) {
         }
       }
-    if (clean.size() < 2)
-      return ApiResponseDto.success(
-          Map.of(
-              "geometry",
-              clean.stream().map(x -> List.of(x[0], x[1])).toList(),
-              "distance_m",
-              0,
-              "duration_s",
-              0,
-              "legs",
-              List.of(),
-              "source",
-              "none"));
+    return clean;
+  }
+
+  /** Returns the supplied points unchanged when routing is unavailable for fewer than two points. */
+  private ApiResponseDto<?> straightPathResponse(List<double[]> clean) {
+    return ApiResponseDto.success(Map.of(
+        "geometry", clean.stream().map(point -> List.of(point[0], point[1])).toList(),
+        "distance_m", 0,
+        "duration_s", 0,
+        "legs", List.of(),
+        "source", "none"));
+  }
+
+  /** Requests a driving route for the validated coordinates from OSRM. */
+  private Map<?, ?> requestRoadRoute(List<double[]> clean) {
     String coords =
         clean.stream()
             .map(p -> p[1] + "," + p[0])
             .collect(java.util.stream.Collectors.joining(";"));
-    Map<?, ?> body =
-        RestClient.create()
-            .get()
-            .uri(
-                "https://router.project-osrm.org/route/v1/driving/"
-                    + coords
-                    + "?overview=full&geometries=geojson&steps=false")
-            .header("User-Agent", "Ellifo-School-ERP/1.0")
-            .retrieve()
-            .body(Map.class);
-    Map<?, ?> route = (Map<?, ?>) ((List<?>) body.get("routes")).get(0);
+    Map<?, ?> body = RestClient.create()
+        .get()
+        .uri("https://router.project-osrm.org/route/v1/driving/"
+            + coords + "?overview=full&geometries=geojson&steps=false")
+        .header("User-Agent", "Ellifo-School-ERP/1.0")
+        .retrieve()
+        .body(Map.class);
+    return (Map<?, ?>) ((List<?>) body.get("routes")).get(0);
+  }
+
+  /** Converts the OSRM route payload into the API geometry, distance, duration, and leg values. */
+  private ApiResponseDto<?> roadRouteResponse(Map<?, ?> route) {
     Map<?, ?> geom = (Map<?, ?>) route.get("geometry");
     List<List<Double>> path =
         ((List<?>) geom.get("coordinates"))
@@ -165,26 +184,16 @@ public class TransportManagementService {
   }
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<?> vehicles(Map<String, String> q) {
-    String search = q.getOrDefault("search", "").toLowerCase();
+  public ApiResponseDto<?> vehicles(String query, Boolean active) {
     List<Map<String, Object>> out =
-        vehicles.findAllByOrganizationId(current.organizationId()).stream()
-            .filter(
-                v ->
-                    !q.containsKey("is_active")
-                        || Boolean.toString(v.isActive()).equalsIgnoreCase(q.get("is_active")))
-            .filter(
-                v ->
-                    (v.getVehicleNumber() + " " + Objects.toString(v.getName(), ""))
-                        .toLowerCase()
-                        .contains(search))
+        vehicles.findFilteredByOrganization(current.organizationId(), query, active).stream()
             .map(this::vehicleView)
             .toList();
     return ApiResponseDto.success(out);
   }
 
   @Transactional
-  public ApiResponseDto<?> saveVehicle(Integer id, Map<String, Object> b) {
+  public ApiResponseDto<?> saveVehicle(Integer id, TransportVehicleRequestDto b) {
     Vehicle v =
         id == null
             ? new Vehicle()
@@ -192,16 +201,16 @@ public class TransportManagementService {
                 .findByIdAndOrganizationId(id, current.organizationId())
                 .orElseThrow(() -> new IllegalArgumentException("Vehicle not found"));
     v.setOrganizationId(current.organizationId());
-    if (b.get("vehicle_number") != null) v.setVehicleNumber(str(b.get("vehicle_number")));
+    if (b.getVehicleNumber() != null) v.setVehicleNumber(b.getVehicleNumber());
     if (v.getVehicleNumber() == null || v.getVehicleNumber().isBlank())
       throw new IllegalArgumentException("Vehicle number is required");
-    if (b.containsKey("name")) v.setName(str(b.get("name")));
-    if (b.get("vehicle_type") != null) v.setVehicleType(str(b.get("vehicle_type")));
-    if (b.get("capacity") != null) v.setCapacity(num(b.get("capacity")));
-    if (b.containsKey("driver_id")) v.setDriverId(num(b.get("driver_id")));
-    if (b.containsKey("helper_name")) v.setHelperName(str(b.get("helper_name")));
-    if (b.containsKey("helper_phone")) v.setHelperPhone(str(b.get("helper_phone")));
-    if (b.containsKey("is_active")) v.setActive(bool(b.get("is_active")));
+    if (b.getName() != null) v.setName(java.util.Objects.toString(b.getName(), null));
+    if (b.getVehicleType() != null) v.setVehicleType(java.util.Objects.toString(b.getVehicleType(), null));
+    if (b.getCapacity() != null) v.setCapacity(b.getCapacity());
+    if (b.getDriverId() != null) v.setDriverId(b.getDriverId());
+    if (b.getHelperName() != null) v.setHelperName(java.util.Objects.toString(b.getHelperName(), null));
+    if (b.getHelperPhone() != null) v.setHelperPhone(java.util.Objects.toString(b.getHelperPhone(), null));
+    if (b.getActive() != null) v.setActive(b.getActive());
     vehicles.save(v);
     return ApiResponseDto.success(id == null ? "Vehicle added" : "Vehicle updated", vehicleView(v));
   }
@@ -218,19 +227,9 @@ public class TransportManagementService {
   }
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<?> routes(Map<String, String> q) {
-    String search = q.getOrDefault("search", "").toLowerCase();
+  public ApiResponseDto<?> routes(String query, Boolean active) {
     return ApiResponseDto.success(
-        routes.findAllByOrganizationId(current.organizationId()).stream()
-            .filter(
-                r ->
-                    !q.containsKey("is_active")
-                        || Boolean.toString(r.isActive()).equalsIgnoreCase(q.get("is_active")))
-            .filter(
-                r ->
-                    (r.getName() + " " + Objects.toString(r.getCode(), ""))
-                        .toLowerCase()
-                        .contains(search))
+        routes.findFilteredByOrganization(current.organizationId(), query, active).stream()
             .map(r -> routeView(r, true))
             .toList());
   }
@@ -241,37 +240,39 @@ public class TransportManagementService {
   }
 
   @Transactional
-  public ApiResponseDto<?> saveRoute(Integer id, Map<String, Object> b) {
+  public ApiResponseDto<?> saveRoute(Integer id, TransportRouteRequestDto b) {
     TransportRoute r = id == null ? new TransportRoute() : routeEntity(id);
     r.setOrganizationId(current.organizationId());
-    if (b.get("name") != null) r.setName(str(b.get("name")));
+    if (b.getName() != null) r.setName(java.util.Objects.toString(b.getName(), null));
     if (r.getName() == null || r.getName().isBlank())
       throw new IllegalArgumentException("Route name is required");
-    if (b.containsKey("code")) r.setCode(str(b.get("code")));
-    if (b.containsKey("description")) r.setDescription(str(b.get("description")));
-    if (b.containsKey("vehicle_id")) r.setVehicleId(num(b.get("vehicle_id")));
-    if (b.containsKey("driver_id")) r.setDriverId(num(b.get("driver_id")));
-    if (b.containsKey("is_active")) r.setActive(bool(b.get("is_active")));
+    if (b.getCode() != null) r.setCode(java.util.Objects.toString(b.getCode(), null));
+    if (b.getDescription() != null) r.setDescription(java.util.Objects.toString(b.getDescription(), null));
+    if (b.getVehicleId() != null) r.setVehicleId(b.getVehicleId());
+    if (b.getDriverId() != null) r.setDriverId(b.getDriverId());
+    if (b.getActive() != null) r.setActive(b.getActive());
     routes.save(r);
-    if (b.get("stops") instanceof List<?> list) {
+    if (b.getStops() != null) {
       routeStops.deleteAll(
           routeStops.findAllByOrganizationIdAndRouteIdOrderBySequence(
               current.organizationId(), r.getId()));
-      for (int i = 0; i < list.size(); i++) {
-        if (!(list.get(i) instanceof Map<?, ?> x)) continue;
+      List<RouteStop> newStops = new ArrayList<>();
+      for (int i = 0; i < b.getStops().size(); i++) {
+        var x = b.getStops().get(i);
         RouteStop s = new RouteStop();
         s.setOrganizationId(current.organizationId());
         s.setRouteId(r.getId());
-        s.setName(str(x.get("name")));
-        s.setLandmark(str(x.get("landmark")));
-        s.setLatitude(decimal(x.get("latitude")));
-        s.setLongitude(decimal(x.get("longitude")));
-        s.setSequence(x.get("sequence") == null ? i : num(x.get("sequence")));
-        s.setSchool(bool(x.get("is_school")));
-        s.setPickupTime(str(x.get("pickup_time")));
-        s.setDropTime(str(x.get("drop_time")));
-        routeStops.save(s);
+        s.setName(java.util.Objects.toString(x.getName(), null));
+        s.setLandmark(java.util.Objects.toString(x.getLandmark(), null));
+        s.setLatitude(x.getLatitude());
+        s.setLongitude(x.getLongitude());
+        s.setSequence(x.getSequence() == null ? i : x.getSequence());
+        s.setSchool(Boolean.TRUE.equals(x.getSchool()));
+        s.setPickupTime(java.util.Objects.toString(x.getPickupTime(), null));
+        s.setDropTime(java.util.Objects.toString(x.getDropTime(), null));
+        newStops.add(s);
       }
+      if (!newStops.isEmpty()) routeStops.saveAll(newStops);
     }
     return ApiResponseDto.success(
         id == null ? "Route created" : "Route updated", routeView(r, true));
@@ -286,48 +287,37 @@ public class TransportManagementService {
   }
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<?> assignments(Map<String, String> q) {
+  public ApiResponseDto<?> assignments(TransportAssignmentsQueryDto q) {
     int org = current.organizationId(),
-        page = bounded(q.get("page"), 1, 1, 100000),
-        limit = bounded(q.get("limit"), 50, 1, 500);
-    String search = q.getOrDefault("search", "").toLowerCase(Locale.ROOT);
-    List<Map<String, Object>> all =
-        assignments.findAllByOrganizationId(org).stream()
-            .filter(StudentTransport::isActive)
-            .filter(
-                a ->
-                    q.get("route_id") == null
-                        || Objects.equals(a.getRouteId(), num(q.get("route_id"))))
-            .filter(
-                a ->
-                    q.get("stop_id") == null
-                        || Objects.equals(a.getStopId(), num(q.get("stop_id"))))
-            .filter(
-                a -> {
-                  Student s =
-                      students.findByIdAndOrganization_Id(a.getStudentId(), org).orElse(null);
-                  return s != null
-                      && (search.isBlank()
-                          || (s.getFirstName()
-                                  + " "
-                                  + s.getLastName()
-                                  + " "
-                                  + Objects.toString(s.getAdmissionNumber(), "")
-                                  + " "
-                                  + Objects.toString(s.getRollNumber(), ""))
-                              .toLowerCase(Locale.ROOT)
-                              .contains(search));
-                })
-            .sorted(
-                Comparator.comparing(
-                    a ->
-                        students
-                            .findByIdAndOrganization_Id(a.getStudentId(), org)
-                            .map(Student::getFirstName)
-                            .orElse(""),
-                    String.CASE_INSENSITIVE_ORDER))
-            .map(this::assignmentView)
-            .toList();
+        page = bounded(q.getPage(), 1, 1, 100000),
+        limit = bounded(q.getLimit(), 50, 1, 500);
+    String search = Objects.requireNonNullElse(q.getSearch(), "").toLowerCase(Locale.ROOT);
+    List<StudentTransport> assignmentRows = assignments.findAllByOrganizationId(org).stream()
+        .filter(StudentTransport::isActive)
+        .filter(a -> q.getRouteId() == null || Objects.equals(a.getRouteId(), q.getRouteId()))
+        .filter(a -> q.getStopId() == null || Objects.equals(a.getStopId(), q.getStopId()))
+        .toList();
+    List<Integer> studentIds = assignmentRows.stream().map(StudentTransport::getStudentId).distinct().toList();
+    Map<Integer, Student> studentById = students.findAllByOrganization_IdAndIdIn(org, studentIds).stream()
+        .collect(java.util.stream.Collectors.toMap(Student::getId, s -> s));
+    List<Integer> routeIds = assignmentRows.stream().map(StudentTransport::getRouteId).distinct().toList();
+    Map<Integer, TransportRoute> routeById = routes.findAllByOrganizationIdAndIdIn(org, routeIds).stream()
+        .collect(java.util.stream.Collectors.toMap(TransportRoute::getId, r -> r));
+    Map<String, RouteStop> stopByRouteAndId = routeStops.findAllByOrganizationIdAndRouteIdInOrderBySequence(org, routeIds)
+        .stream().collect(java.util.stream.Collectors.toMap(
+            s -> s.getRouteId() + ":" + s.getId(), s -> s, (left, right) -> left));
+    List<Map<String, Object>> all = assignmentRows.stream()
+        .filter(a -> studentById.containsKey(a.getStudentId()))
+        .filter(a -> {
+          Student s = studentById.get(a.getStudentId());
+          return search.isBlank() || (s.getFirstName() + " " + s.getLastName() + " "
+              + Objects.toString(s.getAdmissionNumber(), "") + " "
+              + Objects.toString(s.getRollNumber(), "")).toLowerCase(Locale.ROOT).contains(search);
+        })
+        .sorted(Comparator.comparing(a -> studentById.get(a.getStudentId()).getFirstName(), String.CASE_INSENSITIVE_ORDER))
+        .map(a -> assignmentView(a, studentById.get(a.getStudentId()), routeById.get(a.getRouteId()),
+            stopByRouteAndId.get(a.getRouteId() + ":" + a.getStopId())))
+        .toList();
     int total = all.size(),
         from = Math.min((page - 1) * limit, total),
         to = Math.min(from + limit, total);
@@ -346,33 +336,42 @@ public class TransportManagementService {
   }
 
   @Transactional
-  public ApiResponseDto<?> assign(Map<String, Object> b) {
-    Object raw = b.get("student_ids");
-    List<?> ids =
-        raw instanceof List<?> list
-            ? list
-            : b.get("student_id") == null ? List.of() : List.of(b.get("student_id"));
-    int route = num(b.get("route_id")), stop = num(b.get("stop_id"));
-    routeEntity(route);
+  public ApiResponseDto<?> assign(TransportAssignmentRequestDto b) {
+    List<Integer> ids = b.getStudentIds() != null ? b.getStudentIds()
+        : b.getStudentId() == null ? List.of() : List.of(b.getStudentId());
+    if (b.getRouteId() == null || b.getStopId() == null)
+      throw new IllegalArgumentException("route_id and stop_id are required");
+    int route = b.getRouteId(), stop = b.getStopId();
+    TransportRoute routeEntity = routeEntity(route);
+    RouteStop selectedStop = routeStops.findById(stop)
+        .filter(row -> row.getOrganizationId().equals(current.organizationId())
+            && row.getRouteId().equals(route))
+        .orElseThrow(() -> new IllegalArgumentException("Route stop not found"));
+    List<Integer> studentIds = ids.stream().filter(Objects::nonNull).distinct().toList();
+    List<Student> existingStudents = students.findAllByOrganization_IdAndIdIn(current.organizationId(), studentIds);
+    if (existingStudents.size() != studentIds.size())
+      throw new IllegalArgumentException("Student not found");
+    Map<Integer, StudentTransport> existingByStudent = assignments
+        .findAllByOrganizationIdAndStudentIdIn(current.organizationId(), studentIds).stream()
+        .collect(java.util.stream.Collectors.toMap(StudentTransport::getStudentId, a -> a, (a, b2) -> a));
     List<Map<String, Object>> saved = new ArrayList<>();
-    for (Object x : ids) {
-      int sid = num(x);
-      students
-          .findByIdAndOrganization_Id(sid, current.organizationId())
-          .orElseThrow(() -> new IllegalArgumentException("Student not found"));
-      StudentTransport a =
-          assignments
-              .findByStudentIdAndOrganizationId(sid, current.organizationId())
-              .orElseGet(StudentTransport::new);
+    List<StudentTransport> changed = new ArrayList<>();
+    for (Integer sid : studentIds) {
+      StudentTransport a = existingByStudent.getOrDefault(sid, new StudentTransport());
       a.setOrganizationId(current.organizationId());
       a.setStudentId(sid);
       a.setRouteId(route);
       a.setStopId(stop);
-      a.setTripType(str(b.getOrDefault("trip_type", "BOTH")));
+      a.setTripType(Objects.requireNonNullElse(java.util.Objects.toString(b.getTripType(), null), "BOTH"));
       a.setActive(true);
-      assignments.save(a);
-      saved.add(assignmentView(a));
+      changed.add(a);
     }
+    assignments.saveAll(changed);
+    Map<Integer, Student> studentById = existingStudents.stream()
+        .collect(java.util.stream.Collectors.toMap(Student::getId, student -> student));
+    saved.addAll(changed.stream()
+        .map(row -> assignmentView(row, studentById.get(row.getStudentId()), routeEntity, selectedStop))
+        .toList());
     return ApiResponseDto.success("Students assigned", saved);
   }
 
@@ -389,123 +388,97 @@ public class TransportManagementService {
   }
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<?> searchStudents(Map<String, String> q) {
-    String search = q.getOrDefault("search", "").toLowerCase(Locale.ROOT);
-    int limit = bounded(q.get("limit"), 50, 1, 200), org = current.organizationId();
-    return ApiResponseDto.success(
-        students.findAllByOrganization_IdAndStatusIgnoreCase(org, "ACTIVE").stream()
-            .filter(
-                s ->
-                    (s.getFirstName()
-                            + " "
-                            + s.getLastName()
-                            + " "
-                            + Objects.toString(s.getAdmissionNumber(), "")
-                            + " "
-                            + Objects.toString(s.getRollNumber(), "")
-                            + " "
-                            + Objects.toString(s.getClassName(), ""))
-                        .toLowerCase(Locale.ROOT)
-                        .contains(search))
-            .filter(
-                s ->
-                    !"true".equalsIgnoreCase(q.get("unassigned"))
-                        || assignments
-                            .findByStudentIdAndOrganizationId(s.getId(), org)
-                            .filter(StudentTransport::isActive)
-                            .isEmpty())
-            .limit(limit)
-            .map(
-                s -> {
-                  Map<String, Object> row = studentView(s);
-                  assignments
-                      .findByStudentIdAndOrganizationId(s.getId(), org)
-                      .filter(StudentTransport::isActive)
-                      .ifPresent(
-                          a -> {
-                            RouteStop stop =
-                                routeStops
-                                    .findAllByOrganizationIdAndRouteIdOrderBySequence(
-                                        org, a.getRouteId())
-                                    .stream()
-                                    .filter(x -> x.getId().equals(a.getStopId()))
-                                    .findFirst()
-                                    .orElse(null);
-                            Map<String, Object> info = new LinkedHashMap<>();
-                            info.put("id", a.getId());
-                            info.put("route_id", a.getRouteId());
-                            info.put(
-                                "route_name",
-                                routes
-                                    .findByIdAndOrganizationId(a.getRouteId(), org)
-                                    .map(TransportRoute::getName)
-                                    .orElse(null));
-                            info.put("stop_id", a.getStopId());
-                            info.put("stop_name", stop == null ? null : stop.getName());
-                            info.put("trip_type", a.getTripType());
-                            row.put("assignment", info);
-                          });
-                  return row;
-                })
-            .toList());
+  public ApiResponseDto<?> searchStudents(String query, int requestedLimit, boolean unassigned) {
+    String search = Objects.requireNonNullElse(query, "").toLowerCase(Locale.ROOT);
+    int limit = bounded(requestedLimit, 50, 1, 200), org = current.organizationId();
+    List<Student> candidates = students.findAllByOrganization_IdAndStatusIgnoreCase(org, "ACTIVE");
+    Map<Integer, StudentTransport> assignmentByStudent = activeAssignmentsByStudent(org, candidates);
+    Map<Integer, TransportRoute> routeById = routesForAssignments(org, assignmentByStudent);
+    Map<String, RouteStop> stopByRouteAndId = stopsForAssignments(org, assignmentByStudent);
+    List<Map<String, Object>> result = candidates.stream()
+        .filter(student -> matchesTransportStudentSearch(student, search))
+        .filter(student -> !unassigned || !assignmentByStudent.containsKey(student.getId()))
+        .limit(limit)
+        .map(student -> transportSearchStudentView(student, assignmentByStudent, routeById, stopByRouteAndId))
+        .toList();
+    return ApiResponseDto.success(result);
+  }
+
+  private Map<Integer, StudentTransport> activeAssignmentsByStudent(Integer organizationId, List<Student> candidates) {
+    List<Integer> studentIds = candidates.stream().map(Student::getId).toList();
+    return assignments.findAllByOrganizationIdAndStudentIdIn(organizationId, studentIds).stream()
+        .filter(StudentTransport::isActive)
+        .collect(java.util.stream.Collectors.toMap(StudentTransport::getStudentId, assignment -> assignment, (first, ignored) -> first));
+  }
+
+  private Map<Integer, TransportRoute> routesForAssignments(
+      Integer organizationId, Map<Integer, StudentTransport> assignmentsByStudent) {
+    List<Integer> routeIds = assignmentsByStudent.values().stream()
+        .map(StudentTransport::getRouteId).distinct().toList();
+    return routes.findAllByOrganizationIdAndIdIn(organizationId, routeIds).stream()
+        .collect(java.util.stream.Collectors.toMap(TransportRoute::getId, route -> route));
+  }
+
+  private Map<String, RouteStop> stopsForAssignments(
+      Integer organizationId, Map<Integer, StudentTransport> assignmentsByStudent) {
+    List<Integer> routeIds = assignmentsByStudent.values().stream()
+        .map(StudentTransport::getRouteId).distinct().toList();
+    return routeStops.findAllByOrganizationIdAndRouteIdInOrderBySequence(organizationId, routeIds)
+        .stream().collect(java.util.stream.Collectors.toMap(
+            stop -> stop.getRouteId() + ":" + stop.getId(), stop -> stop, (first, ignored) -> first));
+  }
+
+  private boolean matchesTransportStudentSearch(Student student, String search) {
+    String searchable = student.getFirstName() + " " + student.getLastName() + " "
+        + Objects.toString(student.getAdmissionNumber(), "") + " "
+        + Objects.toString(student.getRollNumber(), "") + " "
+        + Objects.toString(student.getClassName(), "");
+    return searchable.toLowerCase(Locale.ROOT).contains(search);
+  }
+
+  private Map<String, Object> transportSearchStudentView(
+      Student student,
+      Map<Integer, StudentTransport> assignmentsByStudent,
+      Map<Integer, TransportRoute> routeById,
+      Map<String, RouteStop> stopByRouteAndId) {
+    Map<String, Object> row = studentView(student);
+    StudentTransport assignment = assignmentsByStudent.get(student.getId());
+    if (assignment != null) {
+      RouteStop stop = stopByRouteAndId.get(assignment.getRouteId() + ":" + assignment.getStopId());
+      Map<String, Object> info = new LinkedHashMap<>();
+      info.put("id", assignment.getId());
+      info.put("route_id", assignment.getRouteId());
+      info.put("route_name", routeById.containsKey(assignment.getRouteId())
+          ? routeById.get(assignment.getRouteId()).getName() : null);
+      info.put("stop_id", assignment.getStopId());
+      info.put("stop_name", stop == null ? null : stop.getName());
+      info.put("trip_type", assignment.getTripType());
+      row.put("assignment", info);
+    }
+    return row;
   }
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<?> trips(Map<String, String> q) {
-    int org = current.organizationId(),
-        page = bounded(q.get("page"), 1, 1, 100000),
-        limit = bounded(q.get("limit"), 20, 1, 100);
-    LocalDate from =
-        q.get("date") != null
-            ? LocalDate.parse(q.get("date"))
-            : q.get("from") != null ? LocalDate.parse(q.get("from")) : null;
-    LocalDate to =
-        q.get("date") != null
-            ? LocalDate.parse(q.get("date"))
-            : q.get("to") != null ? LocalDate.parse(q.get("to")) : null;
-    List<TransportTrip> all =
-        trips.findAll().stream()
-            .filter(t -> Objects.equals(t.getOrganizationId(), org))
-            .filter(t -> from == null || !t.getTripDate().isBefore(from))
-            .filter(t -> to == null || !t.getTripDate().isAfter(to))
-            .filter(
-                t ->
-                    q.get("status") == null
-                        || "ALL".equalsIgnoreCase(q.get("status"))
-                        || q.get("status").equalsIgnoreCase(t.getStatus()))
-            .filter(
-                t ->
-                    q.get("route_id") == null
-                        || Objects.equals(t.getRouteId(), num(q.get("route_id"))))
-            .filter(
-                t ->
-                    q.get("trip_type") == null
-                        || "ALL".equalsIgnoreCase(q.get("trip_type"))
-                        || q.get("trip_type").equalsIgnoreCase(t.getTripType()))
-            .filter(t -> staffCanView() || Objects.equals(t.getDriverId(), current.userId()))
-            .sorted(
-                Comparator.comparing(TransportTrip::getTripDate)
-                    .reversed()
-                    .thenComparing(
-                        TransportTrip::getStartedAt,
-                        Comparator.nullsLast(Comparator.reverseOrder())))
-            .toList();
-    int total = all.size(),
-        start = Math.min((page - 1) * limit, total),
-        end = Math.min(start + limit, total);
+  public ApiResponseDto<?> trips(TransportTripsQueryDto q) {
+    int pageNumber = q.getPage(), limit = q.getLimit();
+    LocalDate from = q.getDate() == null ? q.getFrom() : q.getDate();
+    LocalDate to = q.getDate() == null ? q.getTo() : q.getDate();
+    var all = trips.findFilteredByOrganization(current.organizationId(), from, to, q.getStatus(),
+        q.getRouteId(), q.getTripType(), !staffCanView(), current.userId(),
+        org.springframework.data.domain.PageRequest.of(pageNumber - 1, limit));
     return ApiResponseDto.success(
-            all.subList(start, end).stream().map(t -> tripView(t, true)).toList())
+            all.getContent().stream().map(t -> tripView(t, true)).toList())
         .withExtra(
             "pagination",
             Map.of(
                 "total",
-                total,
+                all.getTotalElements(),
                 "page",
-                page,
+                pageNumber,
                 "limit",
                 limit,
                 "totalPages",
-                (int) Math.ceil((double) total / limit)));
+                all.getTotalPages()));
   }
 
   private int bounded(String raw, int fallback, int min, int max) {
@@ -516,9 +489,14 @@ public class TransportManagementService {
     }
   }
 
+  private int bounded(Integer value, int fallback, int min, int max) {
+    return value == null ? fallback : Math.max(min, Math.min(max, value));
+  }
+
   @Transactional
-  public ApiResponseDto<?> startTrip(Map<String, Object> b) {
-    int rid = num(b.get("route_id"));
+  public ApiResponseDto<?> startTrip(TransportTripStartRequestDto b) {
+    if (b.getRouteId() == null) throw new IllegalArgumentException("route_id is required");
+    int rid = b.getRouteId();
     TransportRoute r = routeEntity(rid);
     if (!staffCanView() && !Objects.equals(r.getDriverId(), current.userId()))
       throw new org.springframework.security.access.AccessDeniedException("Access denied");
@@ -527,7 +505,7 @@ public class TransportManagementService {
     t.setRouteId(rid);
     t.setVehicleId(r.getVehicleId());
     t.setDriverId(r.getDriverId());
-    t.setTripType(str(b.getOrDefault("trip_type", "PICKUP")));
+    t.setTripType(Objects.requireNonNullElse(java.util.Objects.toString(b.getTripType(), null), "PICKUP"));
     t.setTripDate(LocalDate.now());
     t.setStartedAt(Instant.now());
     t.setStartedBy(current.userId());
@@ -535,21 +513,27 @@ public class TransportManagementService {
     trips.save(t);
     List<RouteStop> stops =
         routeStops.findAllByOrganizationIdAndRouteIdOrderBySequence(current.organizationId(), rid);
+    List<TripStop> newStops = new ArrayList<>();
     for (RouteStop s : stops) {
       TripStop ts = new TripStop();
       ts.setTripId(t.getId());
       ts.setStopId(s.getId());
       ts.setSequence(s.getSequence());
-      tripStops.save(ts);
+      newStops.add(ts);
     }
-    for (StudentTransport a : assignments.findAllByOrganizationId(current.organizationId()))
+    if (!newStops.isEmpty()) tripStops.saveAll(newStops);
+    List<StudentTransport> routeAssignments = assignments.findAllByOrganizationId(current.organizationId()).stream()
+        .filter(StudentTransport::isActive).filter(a -> a.getRouteId().equals(rid)).toList();
+    List<TripStudent> newStudents = new ArrayList<>();
+    for (StudentTransport a : routeAssignments)
       if (a.isActive() && a.getRouteId().equals(rid)) {
         TripStudent ts = new TripStudent();
         ts.setTripId(t.getId());
         ts.setStudentId(a.getStudentId());
         ts.setStopId(a.getStopId());
-        tripStudents.save(ts);
+        newStudents.add(ts);
       }
+    if (!newStudents.isEmpty()) tripStudents.saveAll(newStudents);
     return ApiResponseDto.success("Trip started", tripView(t, true));
   }
 
@@ -562,15 +546,15 @@ public class TransportManagementService {
   }
 
   @Transactional
-  public ApiResponseDto<?> location(Integer id, Map<String, Object> b) {
+  public ApiResponseDto<?> location(Integer id, TransportLocationRequestDto b) {
     TransportTrip t = operableTrip(id);
     TripLocation l = new TripLocation();
     l.setTripId(id);
-    l.setLatitude(decimal(b.get("latitude")));
-    l.setLongitude(decimal(b.get("longitude")));
-    l.setSpeed(floatNum(b.get("speed")));
-    l.setHeading(floatNum(b.get("heading")));
-    l.setAccuracy(floatNum(b.get("accuracy")));
+    l.setLatitude(b.getLatitude());
+    l.setLongitude(b.getLongitude());
+    l.setSpeed(b.getSpeed());
+    l.setHeading(b.getHeading());
+    l.setAccuracy(b.getAccuracy());
     l.setRecordedAt(Instant.now());
     locations.save(l);
     t.setCurrentLatitude(l.getLatitude());
@@ -612,14 +596,14 @@ public class TransportManagementService {
   }
 
   @Transactional
-  public ApiResponseDto<?> markStudent(Integer id, Integer studentId, Map<String, Object> b) {
+  public ApiResponseDto<?> markStudent(Integer id, Integer studentId, TransportStudentTripRequestDto b) {
     operableTrip(id);
     TripStudent s =
         tripStudents.findAllForOrganization(id, current.organizationId()).stream()
             .filter(x -> x.getStudentId().equals(studentId))
             .findFirst()
             .orElseThrow(() -> new IllegalArgumentException("Trip student not found"));
-    String status = str(b.get("status")).toUpperCase(Locale.ROOT);
+    String status = java.util.Objects.toString(b.getStatus(), null).toUpperCase(Locale.ROOT);
     s.setStatus(status);
     if (status.contains("BOARD")) s.setBoardedAt(Instant.now());
     if (status.contains("DROP")) s.setDroppedAt(Instant.now());
@@ -642,86 +626,96 @@ public class TransportManagementService {
     if (!Set.of("STUDENT", "PARENT").contains(current.role()))
       throw new org.springframework.security.access.AccessDeniedException(
           "Only students and parents have this view");
-    List<Student> kids =
-        "STUDENT".equals(current.role())
-            ? students
-                .findFirstByOrganization_IdAndEmailIgnoreCase(
-                    current.organizationId(), u.getEmail())
-                .map(List::of)
-                .orElse(List.of())
-            : students.findAllByOrganization_IdAndParentEmailIgnoreCase(
-                current.organizationId(), u.getEmail());
-    List<StudentTransport> all = assignments.findAllByOrganizationId(current.organizationId());
+    Integer organizationId = current.organizationId();
+    List<Student> kids = familyStudents(u, organizationId);
+    Map<Integer, StudentTransport> assignmentsByStudent = activeAssignmentsByStudent(kids, organizationId);
+    List<Integer> routeIds = assignmentsByStudent.values().stream()
+        .map(StudentTransport::getRouteId).distinct().toList();
+    Map<Integer, TransportRoute> routesById = routes.findAllByOrganizationIdAndIdIn(
+            organizationId, routeIds).stream()
+        .collect(java.util.stream.Collectors.toMap(TransportRoute::getId, route -> route));
+    Map<Integer, RouteStop> stopsById = routeStops
+        .findAllByOrganizationIdAndRouteIdInOrderBySequence(organizationId, routeIds).stream()
+        .collect(java.util.stream.Collectors.toMap(RouteStop::getId, stop -> stop));
+    Map<Integer, Vehicle> vehiclesById = vehicles.findAllByOrganizationId(organizationId).stream()
+        .collect(java.util.stream.Collectors.toMap(Vehicle::getId, vehicle -> vehicle));
+    Map<Integer, User> driversById = users.findAllByOrganization_Id(organizationId).stream()
+        .collect(java.util.stream.Collectors.toMap(User::getId, driver -> driver));
+    Map<Integer, List<TransportTrip>> todaysTripsByRoute = trips
+        .findAllByOrganizationIdAndTripDate(organizationId, LocalDate.now()).stream()
+        .filter(trip -> routeIds.contains(trip.getRouteId()))
+        .collect(java.util.stream.Collectors.groupingBy(TransportTrip::getRouteId));
     List<Map<String, Object>> children = new ArrayList<>();
     for (Student st : kids) {
-      StudentTransport a =
-          all.stream()
-              .filter(x -> x.getStudentId().equals(st.getId()) && x.isActive())
-              .findFirst()
-              .orElse(null);
-      Map<String, Object> child = new LinkedHashMap<>();
-      child.put("student", studentView(st));
-      child.put("assigned", a != null);
-      if (a != null) {
-        TransportRoute route =
-            routes.findByIdAndOrganizationId(a.getRouteId(), current.organizationId()).orElse(null);
-        RouteStop stop =
-            routeStops
-                .findAllByOrganizationIdAndRouteIdOrderBySequence(
-                    current.organizationId(), a.getRouteId())
-                .stream()
-                .filter(x -> x.getId().equals(a.getStopId()))
-                .findFirst()
-                .orElse(null);
-        child.put("trip_type", a.getTripType());
-        child.put("route", route == null ? null : routeView(route, true));
-        child.put("stop", stop == null ? null : stopView(stop));
-        child.put(
-            "vehicle",
-            route == null || route.getVehicleId() == null
-                ? null
-                : vehicles
-                    .findByIdAndOrganizationId(route.getVehicleId(), current.organizationId())
-                    .map(this::vehicleView)
-                    .orElse(null));
-        child.put(
-            "driver",
-            route == null || route.getDriverId() == null
-                ? null
-                : users
-                    .findByIdAndOrganization_Id(route.getDriverId(), current.organizationId())
-                    .map(this::userView)
-                    .orElse(null));
-        List<TransportTrip> todays =
-            trips
-                .findAllByOrganizationIdAndTripDate(current.organizationId(), LocalDate.now())
-                .stream()
-                .filter(t -> t.getRouteId().equals(a.getRouteId()))
-                .toList();
-        TransportTrip live =
-            todays.stream()
-                .filter(t -> "IN_PROGRESS".equals(t.getStatus()))
-                .findFirst()
-                .orElse(null);
-        child.put("live_trip", live == null ? null : tripView(live, false));
-        child.put(
-            "today_trips",
-            todays.stream()
-                .map(
-                    t -> {
-                      Map<String, Object> m = new LinkedHashMap<>();
-                      m.put("id", t.getId());
-                      m.put("trip_type", t.getTripType());
-                      m.put("status", t.getStatus());
-                      m.put("started_at", t.getStartedAt());
-                      m.put("ended_at", t.getEndedAt());
-                      return m;
-                    })
-                .toList());
-      }
-      children.add(child);
+      children.add(familyChild(
+          st, assignmentsByStudent.get(st.getId()), routesById, stopsById,
+          vehiclesById, driversById, todaysTripsByRoute));
     }
     return ApiResponseDto.success(Map.of("children", children));
+  }
+
+  /** Finds the student or parent-linked children represented by the authenticated account. */
+  private List<Student> familyStudents(User user, Integer organizationId) {
+    return "STUDENT".equals(current.role())
+        ? students.findFirstByOrganization_IdAndEmailIgnoreCase(organizationId, user.getEmail())
+            .map(List::of)
+            .orElse(List.of())
+        : students.findAllByOrganization_IdAndParentEmailIgnoreCase(organizationId, user.getEmail());
+  }
+
+  /** Loads active transport assignments once and indexes them by student ID. */
+  private Map<Integer, StudentTransport> activeAssignmentsByStudent(
+      List<Student> children, Integer organizationId) {
+    Set<Integer> childIds = children.stream().map(Student::getId).collect(java.util.stream.Collectors.toSet());
+    Map<Integer, StudentTransport> byStudent = new HashMap<>();
+    for (StudentTransport assignment : assignments.findAllByOrganizationId(organizationId)) {
+      if (assignment.isActive() && childIds.contains(assignment.getStudentId())) {
+        byStudent.putIfAbsent(assignment.getStudentId(), assignment);
+      }
+    }
+    return byStudent;
+  }
+
+  /** Builds one family child row from the already loaded route, stop, driver, vehicle, and trip data. */
+  private Map<String, Object> familyChild(
+      Student student,
+      StudentTransport assignment,
+      Map<Integer, TransportRoute> routesById,
+      Map<Integer, RouteStop> stopsById,
+      Map<Integer, Vehicle> vehiclesById,
+      Map<Integer, User> driversById,
+      Map<Integer, List<TransportTrip>> todaysTripsByRoute) {
+    Map<String, Object> child = new LinkedHashMap<>();
+    child.put("student", studentView(student));
+    child.put("assigned", assignment != null);
+    if (assignment == null) return child;
+    TransportRoute route = routesById.get(assignment.getRouteId());
+    RouteStop stop = stopsById.get(assignment.getStopId());
+    Vehicle vehicle = route == null ? null : vehiclesById.get(route.getVehicleId());
+    User driver = route == null ? null : driversById.get(route.getDriverId());
+    child.put("trip_type", assignment.getTripType());
+    child.put("route", route == null ? null : routeView(route, true));
+    child.put("stop", stop == null ? null : stopView(stop));
+    child.put("vehicle", vehicle == null ? null : vehicleView(vehicle));
+    child.put("driver", driver == null ? null : userView(driver));
+    List<TransportTrip> todays = todaysTripsByRoute.getOrDefault(assignment.getRouteId(), List.of());
+    TransportTrip live = todays.stream()
+        .filter(trip -> "IN_PROGRESS".equals(trip.getStatus()))
+        .findFirst()
+        .orElse(null);
+    child.put("live_trip", live == null ? null : tripView(live, false));
+    child.put("today_trips", todays.stream().map(this::todayTripView).toList());
+    return child;
+  }
+
+  private Map<String, Object> todayTripView(TransportTrip trip) {
+    Map<String, Object> row = new LinkedHashMap<>();
+    row.put("id", trip.getId());
+    row.put("trip_type", trip.getTripType());
+    row.put("status", trip.getStatus());
+    row.put("started_at", trip.getStartedAt());
+    row.put("ended_at", trip.getEndedAt());
+    return row;
   }
 
   public ApiResponseDto<?> driverToday() {
@@ -827,6 +821,11 @@ public class TransportManagementService {
             .filter(x -> x.getId().equals(a.getStopId()))
             .findFirst()
             .orElse(null);
+    return assignmentView(a, st, route, stop);
+  }
+
+  private Map<String, Object> assignmentView(
+      StudentTransport a, Student st, TransportRoute route, RouteStop stop) {
     Map<String, Object> m = new LinkedHashMap<>();
     m.put("id", a.getId());
     m.put("student_id", a.getStudentId());
@@ -903,80 +902,99 @@ public class TransportManagementService {
     List<TripStop> ts = tripStops.findAllForOrganization(t.getId(), t.getOrganizationId());
     List<TripStudent> riders =
         tripStudents.findAllForOrganization(t.getId(), t.getOrganizationId());
-    m.put("id", t.getId());
-    m.put("organization_id", t.getOrganizationId());
-    m.put("route_id", t.getRouteId());
-    m.put("route_name", route.getName());
-    m.put("route_code", route.getCode());
-    m.put("vehicle_id", t.getVehicleId());
-    m.put("driver_id", t.getDriverId());
-    m.put("trip_type", t.getTripType());
-    m.put("trip_date", t.getTripDate());
-    m.put("status", t.getStatus());
-    m.put("started_at", t.getStartedAt());
-    m.put("ended_at", t.getEndedAt());
-    m.put("distance_travelled_m", t.getDistanceTravelledMeters());
-    m.put("current_latitude", t.getCurrentLatitude());
-    m.put("current_longitude", t.getCurrentLongitude());
-    m.put("last_location_at", t.getLastLocationAt());
-    m.put("route", routeView(route, true));
-    if (t.getVehicleId() != null)
-      vehicles
-          .findByIdAndOrganizationId(t.getVehicleId(), t.getOrganizationId())
-          .ifPresent(v -> m.put("vehicle", vehicleView(v)));
-    if (t.getDriverId() != null)
-      users
-          .findByIdAndOrganization_Id(t.getDriverId(), t.getOrganizationId())
-          .ifPresent(u -> m.put("driver", userView(u)));
-    List<Map<String, Object>> stopRows =
-        ts.stream()
-            .map(
-                x -> {
-                  Map<String, Object> row = new LinkedHashMap<>();
-                  row.put("id", x.getId());
-                  row.put("stop_id", x.getStopId());
-                  row.put("sequence", x.getSequence());
-                  row.put("status", x.getStatus());
-                  row.put("arrived_at", x.getArrivedAt());
-                  row.put("departed_at", x.getDepartedAt());
-                  return row;
-                })
-            .toList();
-    m.put("stops", stopRows);
-    List<Map<String, Object>> studentRows =
-        riders.stream()
-            .map(
-                x -> {
-                  Map<String, Object> row = new LinkedHashMap<>();
-                  row.put("id", x.getId());
-                  row.put("student_id", x.getStudentId());
-                  row.put("stop_id", x.getStopId());
-                  row.put("status", x.getStatus());
-                  row.put("boarded_at", x.getBoardedAt());
-                  row.put("dropped_at", x.getDroppedAt());
-                  return row;
-                })
-            .toList();
-    m.put("students", studentRows);
-    long done =
-        ts.stream().filter(x -> Set.of("DEPARTED", "SKIPPED").contains(x.getStatus())).count();
-    m.put("progress", Map.of("done", done, "total", ts.size()));
-    m.put("stops_total", ts.size());
-    m.put("stops_done", done);
-    m.put("students_total", riders.size());
-    m.put("students_boarded", riders.stream().filter(x -> x.getBoardedAt() != null).count());
-    m.put("students_absent", riders.stream().filter(x -> "ABSENT".equals(x.getStatus())).count());
-    m.put("path_geometry", route.getPathGeometry());
-    if (trail)
-      m.put(
-          "trail",
-          locations.findAllForOrganization(t.getId(), t.getOrganizationId()).stream()
-              .map(l -> List.of(l.getLatitude().doubleValue(), l.getLongitude().doubleValue()))
-              .toList());
+    addTripFields(m, t, route);
+    addTripParticipants(m, t, route, ts, riders);
+    if (trail) m.put("trail", tripTrail(t));
     return m;
   }
 
-  private Integer num(Object o) {
+  private void addTripFields(
+      Map<String, Object> response, TransportTrip trip, TransportRoute route) {
+    response.put("id", trip.getId());
+    response.put("organization_id", trip.getOrganizationId());
+    response.put("route_id", trip.getRouteId());
+    response.put("route_name", route.getName());
+    response.put("route_code", route.getCode());
+    response.put("vehicle_id", trip.getVehicleId());
+    response.put("driver_id", trip.getDriverId());
+    response.put("trip_type", trip.getTripType());
+    response.put("trip_date", trip.getTripDate());
+    response.put("status", trip.getStatus());
+    response.put("started_at", trip.getStartedAt());
+    response.put("ended_at", trip.getEndedAt());
+    response.put("distance_travelled_m", trip.getDistanceTravelledMeters());
+    response.put("current_latitude", trip.getCurrentLatitude());
+    response.put("current_longitude", trip.getCurrentLongitude());
+    response.put("last_location_at", trip.getLastLocationAt());
+    response.put("route", routeView(route, true));
+    if (trip.getVehicleId() != null)
+      vehicles
+          .findByIdAndOrganizationId(trip.getVehicleId(), trip.getOrganizationId())
+          .ifPresent(vehicle -> response.put("vehicle", vehicleView(vehicle)));
+    if (trip.getDriverId() != null)
+      users
+          .findByIdAndOrganization_Id(trip.getDriverId(), trip.getOrganizationId())
+          .ifPresent(user -> response.put("driver", userView(user)));
+  }
+
+  private void addTripParticipants(
+      Map<String, Object> response,
+      TransportTrip trip,
+      TransportRoute route,
+      List<TripStop> stops,
+      List<TripStudent> riders) {
+    response.put("stops", tripStopRows(stops));
+    response.put("students", tripStudentRows(riders));
+    long completedStops =
+        stops.stream().filter(stop -> Set.of("DEPARTED", "SKIPPED").contains(stop.getStatus())).count();
+    response.put("progress", Map.of("done", completedStops, "total", stops.size()));
+    response.put("stops_total", stops.size());
+    response.put("stops_done", completedStops);
+    response.put("students_total", riders.size());
+    response.put("students_boarded", riders.stream().filter(rider -> rider.getBoardedAt() != null).count());
+    response.put("students_absent", riders.stream().filter(rider -> "ABSENT".equals(rider.getStatus())).count());
+    response.put("path_geometry", route.getPathGeometry());
+  }
+
+  private List<Map<String, Object>> tripStopRows(List<TripStop> stops) {
+    return stops.stream()
+        .map(
+            stop -> {
+              Map<String, Object> row = new LinkedHashMap<>();
+              row.put("id", stop.getId());
+              row.put("stop_id", stop.getStopId());
+              row.put("sequence", stop.getSequence());
+              row.put("status", stop.getStatus());
+              row.put("arrived_at", stop.getArrivedAt());
+              row.put("departed_at", stop.getDepartedAt());
+              return row;
+            })
+        .toList();
+  }
+
+  private List<Map<String, Object>> tripStudentRows(List<TripStudent> riders) {
+    return riders.stream()
+        .map(
+            rider -> {
+              Map<String, Object> row = new LinkedHashMap<>();
+              row.put("id", rider.getId());
+              row.put("student_id", rider.getStudentId());
+              row.put("stop_id", rider.getStopId());
+              row.put("status", rider.getStatus());
+              row.put("boarded_at", rider.getBoardedAt());
+              row.put("dropped_at", rider.getDroppedAt());
+              return row;
+            })
+        .toList();
+  }
+
+  private List<List<Double>> tripTrail(TransportTrip trip) {
+    return locations.findAllForOrganization(trip.getId(), trip.getOrganizationId()).stream()
+        .map(location -> List.of(location.getLatitude().doubleValue(), location.getLongitude().doubleValue()))
+        .toList();
+  }
+
+  private Integer parseNumber(Object o) {
     try {
       return o == null ? null : Integer.valueOf(String.valueOf(o));
     } catch (Exception e) {
@@ -984,9 +1002,6 @@ public class TransportManagementService {
     }
   }
 
-  private String str(Object o) {
-    return o == null ? null : String.valueOf(o);
-  }
 
   private boolean bool(Object o) {
     return Boolean.TRUE.equals(o)
@@ -994,7 +1009,7 @@ public class TransportManagementService {
         || "1".equals(String.valueOf(o));
   }
 
-  private BigDecimal decimal(Object o) {
+  private BigDecimal parseDecimal(Object o) {
     try {
       return o == null ? null : new BigDecimal(String.valueOf(o));
     } catch (Exception e) {

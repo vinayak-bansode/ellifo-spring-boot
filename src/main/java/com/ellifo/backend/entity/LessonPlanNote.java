@@ -1,5 +1,7 @@
 package com.ellifo.backend.entity;
 
+import com.ellifo.backend.constants.LessonPlanNoteVisibility;
+
 import jakarta.persistence.*;
 import java.time.Instant;
 import lombok.Getter;
@@ -28,8 +30,9 @@ public class LessonPlanNote {
   @Column(nullable = false, columnDefinition = "TEXT")
   private String content;
 
-  @Column(nullable = false, columnDefinition = "ENUM('TEACHER_ONLY','STUDENT_PARENT')")
-  private String visibility = "TEACHER_ONLY";
+  @Column(nullable = false)
+  @Enumerated(EnumType.STRING)
+  private LessonPlanNoteVisibility visibility = LessonPlanNoteVisibility.TEACHER_ONLY;
 
   @Column(name = "created_by")
   private Integer createdBy;

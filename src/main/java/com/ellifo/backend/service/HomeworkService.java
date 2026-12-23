@@ -1,8 +1,18 @@
 package com.ellifo.backend.service;
 
+import static com.ellifo.backend.exception.ApiErrors.*;
+
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.constants.HomeworkStatus;
+import com.ellifo.backend.constants.HomeworkSubmissionStatus;
+import com.ellifo.backend.constants.HomeworkSubmissionType;
+import com.ellifo.backend.dto.HomeworkRequestDto;
+import com.ellifo.backend.dto.HomeworkGradeRequestDto;
+import com.ellifo.backend.dto.HomeworkDueDateRequestDto;
+import com.ellifo.backend.dto.DriveConfigurationRequestDto;
 import com.ellifo.backend.entity.*;
 import com.ellifo.backend.repository.*;
+import jakarta.persistence.EntityManager;
 import java.nio.file.*;
 import java.time.*;
 import java.util.*;
@@ -21,7 +31,6 @@ public class HomeworkService {
   private final HomeworkSubmissionRepository submissions;
   private final NotificationRepository notifications;
   private final CurrentUserService current;
-  private final OrganizationService organizations;
   private final AcademicYearRepository years;
   private final StudentRepository students;
   private final StudentStandardRepository enrollments;
@@ -30,6 +39,7 @@ public class HomeworkService {
   private final SubjectRepository subjects;
   private final OrganizationRepository orgs;
   private final OrganizationConfigurationRepository configs;
+  private final EntityManager entityManager;
 
   @org.springframework.beans.factory.annotation.Value("${GOOGLE_CLIENT_ID:}")
   private String googleClientId;
@@ -37,22 +47,15 @@ public class HomeworkService {
   @org.springframework.beans.factory.annotation.Value("${GOOGLE_CLIENT_SECRET:}")
   private String googleClientSecret;
 
-  private Integer org() {
+  private Integer currentOrganizationId() {
     return current.organizationId();
   }
 
-  private ResponseStatusException bad(String x) {
-    return new ResponseStatusException(HttpStatus.BAD_REQUEST, x);
-  }
 
-  private Homework require(Integer id) {
+  private Homework requireHomework(Integer id) {
     return homeworks
-        .findByIdAndOrganizationId(id, org())
+        .findByIdAndOrganizationId(id, currentOrganizationId())
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Homework not found"));
-  }
-
-  private Integer year() {
-    return organizations.currentAcademicYearId(org());
   }
 
   public String role() {
@@ -61,85 +64,78 @@ public class HomeworkService {
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> list(Integer standard) {
-    Integer y = year();
+    Integer y = current.academicYearId();
     if (y == null) return ApiResponseDto.success(List.of());
     Set<Integer> visible = familyStandards(y);
-    var data =
-        homeworks.findAllByOrganizationIdAndAcademicYearId(org(), y).stream()
-            .filter(h -> standard == null || h.getStandardId().equals(standard))
-            .filter(h -> visible == null || visible.contains(h.getStandardId()))
-            .filter(h -> visible == null || !"DRAFT".equals(h.getStatus()))
-            .map(this::map)
-            .toList();
+    if (visible != null && visible.isEmpty()) return ApiResponseDto.success(List.of());
+    var data = homeworks.findVisibleForYear(currentOrganizationId(), y, standard, visible != null,
+        visible == null ? List.of(-1) : List.copyOf(visible)).stream().map(this::toHomeworkResponse).toList();
     return ApiResponseDto.success(data);
   }
 
   @Transactional
-  public ApiResponseDto<?> create(Map<String, Object> b) {
-    Integer y = integer(b.get("academic_year_id"));
-    if (y == null) y = year();
-    Integer standard = integer(b.get("standard_id")), subject = integer(b.get("subject_id"));
-    String title = str(b.get("title"));
-    if (y == null || standard == null || subject == null || title == null)
-      throw bad("Academic year, standard, subject, and title are required");
-    if (years.findByIdAndOrganization_Id(y, org()).isEmpty()
-        || standards.findByIdAndOrganization_Id(standard, org()).isEmpty()
-        || subjects.findByIdAndOrganization_Id(subject, org()).isEmpty())
+  public ApiResponseDto<?> create(HomeworkRequestDto b) {
+    Integer y = b.getAcademicYearId();
+    Integer standard = b.getStandardId(), subject = b.getSubjectId();
+    String title = b.getTitle();
+    if (years.findByIdAndOrganization_Id(y, currentOrganizationId()).isEmpty()
+        || standards.findByIdAndOrganization_Id(standard, currentOrganizationId()).isEmpty()
+        || subjects.findByIdAndOrganization_Id(subject, currentOrganizationId()).isEmpty())
       throw new ResponseStatusException(
           HttpStatus.NOT_FOUND,
           "Academic year, standard, or subject not found in this organization");
     Homework h = new Homework();
-    h.setOrganizationId(org());
+    h.setOrganizationId(currentOrganizationId());
     h.setAcademicYearId(y);
     h.setStandardId(standard);
     h.setSubjectId(subject);
     h.setTeacherId(current.userId());
     h.setTitle(title);
-    h.setDescription(str(b.get("description")));
-    h.setDueDate(datetime(b.get("due_date")));
-    h.setTotalMarks(integer(b.get("total_marks")) == null ? 100 : integer(b.get("total_marks")));
-    h.setSubmissionType(
-        Objects.requireNonNullElse(str(b.get("submission_type")), "HARD_SUBMISSION"));
-    h.setStatus(Objects.requireNonNullElse(str(b.get("status")), "PUBLISHED"));
-    return ApiResponseDto.success("Homework created successfully", map(homeworks.save(h)));
+    h.setDescription(java.util.Objects.toString(b.getDescription(), null));
+    h.setDueDate(datetime(b.getDueDate()));
+    h.setTotalMarks(b.getTotalMarks() == null ? 100 : b.getTotalMarks());
+    h.setSubmissionType(b.getSubmissionType() == null
+        ? HomeworkSubmissionType.HARD_SUBMISSION : b.getSubmissionType());
+    h.setStatus(b.getStatus() == null ? HomeworkStatus.PUBLISHED : b.getStatus());
+    return ApiResponseDto.success("Homework created successfully", toHomeworkResponse(homeworks.save(h)));
   }
 
   @Transactional
-  public ApiResponseDto<?> update(Integer id, Map<String, Object> b) {
-    Homework h = require(id);
-    if (b.containsKey("title")) h.setTitle(str(b.get("title")));
-    if (b.containsKey("description")) h.setDescription(str(b.get("description")));
-    if (b.containsKey("due_date")) h.setDueDate(datetime(b.get("due_date")));
-    if (b.containsKey("total_marks")) h.setTotalMarks(integer(b.get("total_marks")));
-    if (b.containsKey("submission_type")) h.setSubmissionType(str(b.get("submission_type")));
-    if (b.containsKey("status")) h.setStatus(str(b.get("status")));
-    return ApiResponseDto.success("Homework updated successfully", map(homeworks.save(h)));
+  public ApiResponseDto<?> update(Integer id, HomeworkRequestDto b) {
+    Homework h = requireHomework(id);
+    if (b.getTitle() != null) h.setTitle(java.util.Objects.toString(b.getTitle(), null));
+    if (b.getDescription() != null) h.setDescription(java.util.Objects.toString(b.getDescription(), null));
+    if (b.getDueDate() != null) h.setDueDate(datetime(b.getDueDate()));
+    if (b.getTotalMarks() != null) h.setTotalMarks(b.getTotalMarks());
+    if (b.getSubmissionType() != null) h.setSubmissionType(b.getSubmissionType());
+    if (b.getStatus() != null) h.setStatus(b.getStatus());
+    return ApiResponseDto.success("Homework updated successfully", toHomeworkResponse(homeworks.save(h)));
   }
 
   @Transactional
   public ApiResponseDto<?> delete(Integer id) {
-    Homework h = require(id);
+    Homework h = requireHomework(id);
     submissions.deleteAll(submissions.findAllByHomeworkId(id));
     homeworks.delete(h);
-    return ApiResponseDto.success("Homework deleted successfully", Map.of("id", id));
+    return ApiResponseDto.success("Homework deleted successfully", new com.ellifo.backend.dto.IdResponseDto(id));
   }
 
   @Transactional
-  public ApiResponseDto<?> dueDate(Integer id, Map<String, Object> b) {
-    Homework h = require(id);
-    h.setDueDate(datetime(b.get("due_date")));
-    return ApiResponseDto.success("Due date updated successfully", map(homeworks.save(h)));
+  public ApiResponseDto<?> dueDate(Integer id, HomeworkDueDateRequestDto b) {
+    Homework h = requireHomework(id);
+    h.setDueDate(datetime(b.getDueDate()));
+    return ApiResponseDto.success("Due date updated successfully", toHomeworkResponse(homeworks.save(h)));
   }
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> submissions(Integer id) {
-    Homework h = require(id);
+    Homework h = requireHomework(id);
     List<Map<String, Object>> rows =
         submissions.findAllByHomeworkId(id).stream().map(this::submissionMap).toList();
     long expected =
         enrollments
             .findAllByStandard_IdAndOrganization_IdAndAcademicYear_Id(
-                h.getStandardId(), org(), h.getAcademicYearId())
+                h.getStandardId(), currentOrganizationId(), h.getAcademicYearId())
             .size();
     Map<String, Object> stats =
         Map.of(
@@ -156,7 +152,7 @@ public class HomeworkService {
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> mySubmission(Integer homeworkId) {
-    Homework h = require(homeworkId);
+    Homework h = requireHomework(homeworkId);
     Integer sid = currentStudentId();
     if (!enrolled(h, sid))
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Homework not found");
@@ -169,26 +165,26 @@ public class HomeworkService {
   }
 
   @Transactional
-  public ApiResponseDto<?> grade(Map<String, Object> b) {
-    Integer submissionId = integer(b.get("submission_id"));
+  public ApiResponseDto<?> grade(HomeworkGradeRequestDto b) {
+    Integer submissionId = b.getSubmissionId();
     HomeworkSubmission s =
         submissions
             .findById(submissionId)
             .orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Submission not found"));
-    Homework h = require(s.getHomeworkId());
-    if (!Objects.equals(h.getOrganizationId(), org()))
+    Homework h = requireHomework(s.getHomeworkId());
+    if (!Objects.equals(h.getOrganizationId(), currentOrganizationId()))
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Submission not found");
-    s.setMarksObtained(new java.math.BigDecimal(String.valueOf(b.get("marks_obtained"))));
-    s.setFeedback(str(b.get("feedback")));
-    s.setStatus(Objects.requireNonNullElse(str(b.get("status")), "APPROVED"));
+    s.setMarksObtained(b.getMarksObtained());
+    s.setFeedback(java.util.Objects.toString(b.getFeedback(), null));
+    s.setStatus(b.getStatus() == null ? HomeworkSubmissionStatus.APPROVED : b.getStatus());
     return ApiResponseDto.success(
         "Submission graded successfully", submissionMap(submissions.save(s)));
   }
 
   @Transactional
   public ApiResponseDto<?> handIn(Integer id) {
-    Homework h = require(id);
+    Homework h = requireHomework(id);
     Integer sid = currentStudentId();
     if (!enrolled(h, sid))
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Homework not found");
@@ -202,14 +198,14 @@ public class HomeworkService {
                   n.setStudentId(sid);
                   return n;
                 });
-    s.setStatus("SUBMITTED");
+    s.setStatus(HomeworkSubmissionStatus.SUBMITTED);
     return ApiResponseDto.success(
         "Homework marked as handed in", submissionMap(submissions.save(s)));
   }
 
   @Transactional
   public ApiResponseDto<?> upload(Integer id, List<MultipartFile> files) {
-    Homework h = require(id);
+    Homework h = requireHomework(id);
     Integer sid = currentStudentId();
     if (!enrolled(h, sid))
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Homework not found");
@@ -227,7 +223,7 @@ public class HomeworkService {
         Path.of(
                 "uploads",
                 "homework",
-                String.valueOf(org()),
+                String.valueOf(currentOrganizationId()),
                 String.valueOf(id),
                 String.valueOf(sid))
             .toAbsolutePath()
@@ -236,41 +232,41 @@ public class HomeworkService {
         new ArrayList<>(s.getFileDetails() == null ? List.of() : s.getFileDetails());
     try {
       Files.createDirectories(root);
-      for (MultipartFile file : files) {
-        if (file.getSize() > 10L * 1024 * 1024) throw bad("Each file must be no larger than 10 MB");
-        String token = UUID.randomUUID().toString(),
-            name =
-                Path.of(Objects.requireNonNullElse(file.getOriginalFilename(), "upload.bin"))
-                    .getFileName()
-                    .toString();
-        Path dest = root.resolve(token + "-" + name).normalize();
-        if (!dest.startsWith(root)) throw bad("Invalid filename");
-        file.transferTo(dest);
-        saved.add(
-            Map.of(
-                "fileId",
-                token,
-                "fileName",
-                name,
-                "path",
-                dest.toString(),
-                "webViewLink",
-                "/api/homework/files/" + token));
-      }
+      for (MultipartFile file : files) saved.add(storeSubmissionFile(root, file));
     } catch (java.io.IOException e) {
       throw new ResponseStatusException(
           HttpStatus.INTERNAL_SERVER_ERROR, "Could not store submission files");
     }
     s.setFileDetails(saved);
-    s.setStatus("SUBMITTED");
+    s.setStatus(HomeworkSubmissionStatus.SUBMITTED);
     return ApiResponseDto.success(
         "Homework submitted successfully", submissionMap(submissions.save(s)));
+  }
+
+  /** Stores one submission file beneath the student's scoped homework directory. */
+  private Map<String, Object> storeSubmissionFile(Path root, MultipartFile file)
+      throws java.io.IOException {
+    if (file.getSize() > 10L * 1024 * 1024) {
+      throw badRequestException("Each file must be no larger than 10 MB");
+    }
+    String token = UUID.randomUUID().toString();
+    String name = Path.of(Objects.requireNonNullElse(file.getOriginalFilename(), "upload.bin"))
+        .getFileName()
+        .toString();
+    Path destination = root.resolve(token + "-" + name).normalize();
+    if (!destination.startsWith(root)) throw badRequestException("Invalid filename");
+    file.transferTo(destination);
+    return Map.of(
+        "fileId", token,
+        "fileName", name,
+        "path", destination.toString(),
+        "webViewLink", "/api/homework/files/" + token);
   }
 
   @Transactional(readOnly = true)
   public ResponseEntityResource file(String id) {
     List<Integer> scopedIds =
-        homeworks.findAllByOrganizationId(org()).stream().map(Homework::getId).toList();
+        homeworks.findAllByOrganizationId(currentOrganizationId()).stream().map(Homework::getId).toList();
     for (HomeworkSubmission s : submissions.findAllByHomeworkIdIn(scopedIds)) {
       if (s.getFileDetails() == null) continue;
       for (Map<String, Object> f : s.getFileDetails())
@@ -286,11 +282,12 @@ public class HomeworkService {
 
   @Transactional
   public ApiResponseDto<?> reminder(Integer id) {
-    Homework h = require(id);
+    Homework h = requireHomework(id);
     var enrolled =
         enrollments.findAllByStandard_IdAndOrganization_IdAndAcademicYear_Id(
-            h.getStandardId(), org(), h.getAcademicYearId());
+            h.getStandardId(), currentOrganizationId(), h.getAcademicYearId());
     Set<Integer> recipientIds = new HashSet<>();
+    Set<String> recipientEmails = new HashSet<>();
     for (StudentStandard enrollment : enrolled) {
       Student s = enrollment.getStudent();
       for (String email :
@@ -299,14 +296,15 @@ public class HomeworkService {
               Objects.toString(s.getParentEmail(), ""),
               Objects.toString(s.getFatherEmail(), ""),
               Objects.toString(s.getMotherEmail(), "")))
-        if (!email.isBlank())
-          users
-              .findAllByOrganization_IdAndEmailIgnoreCase(org(), email)
-              .forEach(u -> recipientIds.add(u.getId()));
+        if (!email.isBlank()) recipientEmails.add(email.trim());
     }
+    users.findAllByOrganization_IdAndEmailIgnoreCaseIn(currentOrganizationId(), recipientEmails).stream()
+        .map(User::getId).forEach(recipientIds::add);
+    Organization organization = entityManager.getReference(Organization.class, currentOrganizationId());
+    List<Notification> pendingNotifications = new ArrayList<>();
     for (Integer userId : recipientIds) {
       Notification n = new Notification();
-      n.setOrganization(orgs.findById(org()).orElseThrow());
+      n.setOrganization(organization);
       n.setTitle("Homework reminder: " + h.getTitle());
       n.setBody("Reminder: homework is due " + h.getDueDate().toLocalDate() + ".");
       n.setType("homework");
@@ -317,22 +315,32 @@ public class HomeworkService {
       n.setExtraData(
           Map.of("homework_id", id, "title", h.getTitle(), "due_date", h.getDueDate().toString()));
       n.setSentBy(current.userId());
-      notifications.save(n);
+      pendingNotifications.add(n);
     }
+    notifications.saveAll(pendingNotifications);
     return ApiResponseDto.success(
         "Homework reminders queued",
         Map.of("homework_id", id, "recipients", recipientIds.size(), "sent", recipientIds.size()));
   }
 
   @Transactional
-  public ApiResponseDto<?> configureDrive(Map<String, Object> b) {
-    String code = str(b.get("authCode")), redirect = str(b.get("redirectUri"));
-    if (code == null) throw bad("Missing authorization code");
+  public ApiResponseDto<?> configureDrive(DriveConfigurationRequestDto b) {
     if (googleClientId.isBlank() || googleClientSecret.isBlank())
       throw new ResponseStatusException(
           HttpStatus.SERVICE_UNAVAILABLE,
           "Google Drive OAuth credentials are not configured on the server");
-    if (redirect == null) throw bad("Google OAuth redirect URI is required");
+    Map<?, ?> tokens = exchangeDriveAuthorization(b.getAuthCode(), b.getRedirectUri());
+    String refresh = tokens == null ? null : String.valueOf(tokens.get("refresh_token"));
+    String access = tokens == null ? null : String.valueOf(tokens.get("access_token"));
+    if (refresh == null || refresh.isBlank() || "null".equals(refresh))
+      throw badRequestException("Google did not return a refresh token; authorize again and grant offline access");
+    saveDriveConfiguration(access, refresh);
+    return ApiResponseDto.success(
+        "Google Drive configured successfully", Map.of("configured", true));
+  }
+
+  /** Exchanges the short-lived Google OAuth code while preserving the existing client error response. */
+  private Map<?, ?> exchangeDriveAuthorization(String code, String redirect) {
     org.springframework.util.MultiValueMap<String, String> form =
         new org.springframework.util.LinkedMultiValueMap<>();
     form.add("code", code);
@@ -340,10 +348,8 @@ public class HomeworkService {
     form.add("client_secret", googleClientSecret);
     form.add("redirect_uri", redirect);
     form.add("grant_type", "authorization_code");
-    Map<?, ?> tokens;
     try {
-      tokens =
-          org.springframework.web.client.RestClient.create()
+      return org.springframework.web.client.RestClient.create()
               .post()
               .uri("https://oauth2.googleapis.com/token")
               .contentType(org.springframework.http.MediaType.APPLICATION_FORM_URLENCODED)
@@ -354,18 +360,18 @@ public class HomeworkService {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "Google Drive authorization code could not be exchanged");
     }
-    String refresh = tokens == null ? null : String.valueOf(tokens.get("refresh_token")),
-        access = tokens == null ? null : String.valueOf(tokens.get("access_token"));
-    if (refresh == null || refresh.isBlank() || "null".equals(refresh))
-      throw bad("Google did not return a refresh token; authorize again and grant offline access");
+  }
+
+  /** Upserts the encrypted organization configuration values returned by Google. */
+  private void saveDriveConfiguration(String access, String refresh) {
     Map<String, Object> data = new LinkedHashMap<>();
     var c =
         configs
-            .findByOrganization_IdAndConfigType(org(), "GOOGLE_DRIVE")
+            .findByOrganization_IdAndConfigType(currentOrganizationId(), "GOOGLE_DRIVE")
             .orElseGet(
                 () -> {
                   OrganizationConfiguration x = new OrganizationConfiguration();
-                  x.setOrganization(orgs.findById(org()).orElseThrow());
+                  x.setOrganization(entityManager.getReference(Organization.class, currentOrganizationId()));
                   x.setConfigType("GOOGLE_DRIVE");
                   x.setActive(true);
                   x.setCreatedBy(current.userId());
@@ -380,14 +386,12 @@ public class HomeworkService {
     c.setUpdatedBy(current.userId());
     c.setUpdatedAt(Instant.now());
     configs.save(c);
-    return ApiResponseDto.success(
-        "Google Drive configured successfully", Map.of("configured", true));
   }
 
   private Integer currentStudentId() {
     User u = current.requireUser(current.userId());
     return students
-        .findFirstByOrganization_IdAndEmailIgnoreCase(org(), u.getEmail())
+        .findFirstByOrganization_IdAndEmailIgnoreCase(currentOrganizationId(), u.getEmail())
         .map(Student::getId)
         .orElseThrow(
             () -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Student account not linked"));
@@ -395,7 +399,7 @@ public class HomeworkService {
 
   private boolean enrolled(Homework h, Integer student) {
     return enrollments
-        .findByStudent_IdAndOrganization_IdAndAcademicYear_Id(student, org(), h.getAcademicYearId())
+        .findByStudent_IdAndOrganization_IdAndAcademicYear_Id(student, currentOrganizationId(), h.getAcademicYearId())
         .map(x -> x.getStandard().getId().equals(h.getStandardId()))
         .orElse(false);
   }
@@ -404,23 +408,30 @@ public class HomeworkService {
     String role = current.role();
     if (!List.of("STUDENT", "PARENT").contains(role)) return null;
     User u = current.requireUser(current.userId());
-    Set<Integer> ids = new HashSet<>();
-    for (Student s : students.findAllByOrganization_Id(org()))
-      if ("STUDENT".equals(role)
-          ? same(s.getEmail(), u.getEmail())
-          : same(s.getParentEmail(), u.getEmail())
-              || same(s.getFatherEmail(), u.getEmail())
-              || same(s.getMotherEmail(), u.getEmail())
-              || phone(s.getParentPhone(), u.getPhone())
-              || phone(s.getFatherPhone(), u.getPhone())
-              || phone(s.getMotherPhone(), u.getPhone()))
-        enrollments
-            .findByStudent_IdAndOrganization_IdAndAcademicYear_Id(s.getId(), org(), year)
-            .ifPresent(x -> ids.add(x.getStandard().getId()));
-    return ids;
+    List<Integer> childIds =
+        students.findAllByOrganization_Id(currentOrganizationId()).stream()
+            .filter(
+                student ->
+                    "STUDENT".equals(role)
+                        ? same(student.getEmail(), u.getEmail())
+                        : same(student.getParentEmail(), u.getEmail())
+                            || same(student.getFatherEmail(), u.getEmail())
+                            || same(student.getMotherEmail(), u.getEmail())
+                            || phone(student.getParentPhone(), u.getPhone())
+                            || phone(student.getFatherPhone(), u.getPhone())
+                            || phone(student.getMotherPhone(), u.getPhone()))
+            .map(Student::getId)
+            .toList();
+    if (childIds.isEmpty()) return Set.of();
+    return enrollments
+        .findAllByStudent_IdInAndOrganization_IdAndAcademicYear_Id(
+            childIds, currentOrganizationId(), year)
+        .stream()
+        .map(enrollment -> enrollment.getStandard().getId())
+        .collect(java.util.stream.Collectors.toSet());
   }
 
-  private Map<String, Object> map(Homework h) {
+  private Map<String, Object> toHomeworkResponse(Homework h) {
     Map<String, Object> m = new LinkedHashMap<>();
     m.put("id", h.getId());
     m.put("organization_id", h.getOrganizationId());
@@ -439,18 +450,18 @@ public class HomeworkService {
         "class_size",
         enrollments
             .findAllByStandard_IdAndOrganization_IdAndAcademicYear_Id(
-                h.getStandardId(), org(), h.getAcademicYearId())
+                h.getStandardId(), currentOrganizationId(), h.getAcademicYearId())
             .size());
     m.put(
         "standard_name",
         standards
-            .findByIdAndOrganization_Id(h.getStandardId(), org())
+            .findByIdAndOrganization_Id(h.getStandardId(), currentOrganizationId())
             .map(Standard::getClassName)
             .orElse(null));
     m.put(
         "subject_name",
         subjects
-            .findByIdAndOrganization_Id(h.getSubjectId(), org())
+            .findByIdAndOrganization_Id(h.getSubjectId(), currentOrganizationId())
             .map(Subject::getName)
             .orElse(null));
     return m;
@@ -469,11 +480,8 @@ public class HomeworkService {
     return m;
   }
 
-  private String str(Object x) {
-    return x == null || String.valueOf(x).isBlank() ? null : String.valueOf(x).trim();
-  }
 
-  private Integer integer(Object x) {
+  private Integer parseInteger(Object x) {
     try {
       return x == null ? null : Integer.valueOf(String.valueOf(x));
     } catch (Exception e) {
@@ -488,7 +496,7 @@ public class HomeworkService {
       try {
         return LocalDate.parse(String.valueOf(x).substring(0, 10)).atTime(23, 59);
       } catch (Exception z) {
-        throw bad("Invalid due_date");
+        throw badRequestException("Invalid due_date");
       }
     }
   }

@@ -1,5 +1,7 @@
 package com.ellifo.backend.entity;
 
+import com.ellifo.backend.constants.LessonPlanStatus;
+
 import jakarta.persistence.*;
 import java.time.*;
 import lombok.Getter;
@@ -61,8 +63,9 @@ public class LessonPlan {
   @Column(name = "planned_duration_minutes")
   private Integer plannedDurationMinutes;
 
-  @Column(nullable = false, columnDefinition = "ENUM('DRAFT','PUBLISHED','COMPLETED')")
-  private String status = "DRAFT";
+  @Column(nullable = false)
+  @Enumerated(EnumType.STRING)
+  private LessonPlanStatus status = LessonPlanStatus.DRAFT;
 
   @Column(name = "published_at")
   private Instant publishedAt;

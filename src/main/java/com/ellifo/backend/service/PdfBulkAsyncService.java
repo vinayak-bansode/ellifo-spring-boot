@@ -1,5 +1,6 @@
 package com.ellifo.backend.service;
 
+import com.ellifo.backend.constants.GeneratedDocumentStatus;
 import com.ellifo.backend.component.PdfComponent;
 import com.ellifo.backend.entity.GeneratedDocument;
 import com.ellifo.backend.repository.GeneratedDocumentRepository;
@@ -10,9 +11,12 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+/** Runs bulk PDF work outside the request thread and records failures per document. */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PdfBulkAsyncService {
@@ -54,6 +58,25 @@ public class PdfBulkAsyncService {
       String bulkRequestId,
       Integer templateId,
       Map<String, Object> requestPayload) {
+    List<GeneratedDocument> documents = generatedDocumentRepository.saveAll(
+        processingDocuments(records, templateType, userId, organizationId, academicYearId,
+            templateId, bulkRequestId, requestPayload));
+    for (int index = 0; index < documents.size(); index++) {
+      renderAndStoreDocument(documents.get(index), records.get(index), templateName, bulkRequestId);
+    }
+    generatedDocumentRepository.saveAll(documents);
+  }
+
+  /** Creates the pending database rows before any asynchronous PDF rendering begins. */
+  private List<GeneratedDocument> processingDocuments(
+      List<Map<String, Object>> records,
+      String templateType,
+      Integer userId,
+      Integer organizationId,
+      Integer academicYearId,
+      Integer templateId,
+      String bulkRequestId,
+      Map<String, Object> requestPayload) {
     List<GeneratedDocument> documents = new ArrayList<>();
     for (Map<String, Object> record : records) {
       Integer referenceId = referenceId(record);
@@ -61,12 +84,9 @@ public class PdfBulkAsyncService {
       document.setOrganizationId(organizationId);
       document.setAcademicYearId(academicYearId);
       document.setTemplateType(templateType);
-      document.setFilename(
-          templateType.toLowerCase(Locale.ROOT)
-              + "_"
-              + (referenceId == null ? UUID.randomUUID() : referenceId)
-              + ".pdf");
-      document.setStatus("PROCESSING");
+      document.setFilename(templateType.toLowerCase(Locale.ROOT) + "_"
+          + (referenceId == null ? UUID.randomUUID() : referenceId) + ".pdf");
+      document.setStatus(GeneratedDocumentStatus.PROCESSING);
       document.setBulk(true);
       document.setLocked(true);
       document.setPublished(false);
@@ -80,33 +100,40 @@ public class PdfBulkAsyncService {
       document.setUpdatedAt(Instant.now());
       documents.add(document);
     }
-    documents = generatedDocumentRepository.saveAll(documents);
-    for (int index = 0; index < documents.size(); index++) {
-      GeneratedDocument document = documents.get(index);
-      Map<String, Object> record = records.get(index);
-      try {
-        if (record.get("__providerError") != null)
-          throw new IllegalArgumentException(record.get("__providerError").toString());
-        byte[] pdf = render(templateName, record);
-        String filename = UUID.randomUUID() + ".pdf";
-        Path uploadRoot = Path.of("uploads").toAbsolutePath().normalize();
-        Files.createDirectories(uploadRoot);
-        Path destination = uploadRoot.resolve(filename).normalize();
-        if (!destination.startsWith(uploadRoot))
-          throw new IllegalArgumentException("Invalid output path");
-        Files.write(destination, pdf);
-        document.setFilePath("/uploads/" + filename);
-        document.setPublicUrl("/uploads/" + filename);
-        document.setFileSize(Integer.toString(pdf.length));
-        document.setStatus("COMPLETED");
-        document.setUpdatedAt(Instant.now());
-      } catch (Exception exception) {
-        document.setStatus("FAILED");
-        document.setErrorMessage(exception.getMessage());
-        document.setUpdatedAt(Instant.now());
+    return documents;
+  }
+
+  /** Renders one template record, persists its file, then stores a completed or failed status. */
+  private void renderAndStoreDocument(
+      GeneratedDocument document,
+      Map<String, Object> record,
+      String templateName,
+      String bulkRequestId) {
+    try {
+      if (record.get("__providerError") != null) {
+        throw new IllegalArgumentException(record.get("__providerError").toString());
       }
-      generatedDocumentRepository.save(document);
+      byte[] pdf = render(templateName, record);
+      String filename = UUID.randomUUID() + ".pdf";
+      Path uploadRoot = Path.of("uploads").toAbsolutePath().normalize();
+      Files.createDirectories(uploadRoot);
+      Path destination = uploadRoot.resolve(filename).normalize();
+      if (!destination.startsWith(uploadRoot)) throw new IllegalArgumentException("Invalid output path");
+      Files.write(destination, pdf);
+      document.setFilePath("/uploads/" + filename);
+      document.setPublicUrl("/uploads/" + filename);
+      document.setFileSize(Integer.toString(pdf.length));
+      document.setStatus(GeneratedDocumentStatus.COMPLETED);
+    } catch (Exception exception) {
+      log.error(
+          "Bulk PDF generation failed for request {} and document {}",
+          bulkRequestId,
+          document.getId(),
+          exception);
+      document.setStatus(GeneratedDocumentStatus.FAILED);
+      document.setErrorMessage(exception.getMessage());
     }
+    document.setUpdatedAt(Instant.now());
   }
 
   @Async
@@ -127,6 +154,11 @@ public class PdfBulkAsyncService {
             reportDataProviderService.generate(
                 templateName, config, studentId, organizationId, academicYearId));
       } catch (Exception exception) {
+        log.error(
+            "Report data preparation failed for student {} in bulk request {}",
+            studentId,
+            bulkRequestId,
+            exception);
         Map<String, Object> failed = new LinkedHashMap<>();
         failed.put("studentId", studentId);
         failed.put("__providerError", exception.getMessage());
@@ -148,11 +180,11 @@ public class PdfBulkAsyncService {
   }
 
   private Integer referenceId(Map<String, Object> record) {
-    Integer value = integer(record.get("studentId"));
+    Integer value = parseInteger(record.get("studentId"));
     if (value == null && record.get("student") instanceof Map<?, ?> student)
-      value = integer(student.get("id"));
+      value = parseInteger(student.get("id"));
     if (value == null && record.get("student") instanceof Map<?, ?> student)
-      value = integer(student.get("studentId"));
+      value = parseInteger(student.get("studentId"));
     return value;
   }
 
@@ -162,7 +194,7 @@ public class PdfBulkAsyncService {
     return pdfComponent.generate(compiled.apply(record), Map.of());
   }
 
-  private Integer integer(Object value) {
+  private Integer parseInteger(Object value) {
     if (value instanceof Number n) return n.intValue();
     try {
       return value == null ? null : Integer.valueOf(value.toString());

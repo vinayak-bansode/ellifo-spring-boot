@@ -1,5 +1,9 @@
 package com.ellifo.backend.entity;
 
+import com.ellifo.backend.constants.HomeworkStatus;
+
+import com.ellifo.backend.constants.HomeworkSubmissionType;
+
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -46,15 +50,16 @@ public class Homework {
 
   @Column(
       name = "submission_type",
-      nullable = false,
-      columnDefinition = "ENUM('SOFT_SUBMISSION','HARD_SUBMISSION')")
-  private String submissionType = "HARD_SUBMISSION";
+      nullable = false)
+  @Enumerated(EnumType.STRING)
+  private HomeworkSubmissionType submissionType = HomeworkSubmissionType.HARD_SUBMISSION;
 
   @Column(name = "drive_folder_id")
   private String driveFolderId;
 
-  @Column(nullable = false, columnDefinition = "ENUM('DRAFT','PUBLISHED','CLOSED')")
-  private String status = "PUBLISHED";
+  @Column(nullable = false)
+  @Enumerated(EnumType.STRING)
+  private HomeworkStatus status = HomeworkStatus.PUBLISHED;
 
   @Column(name = "created_at")
   private Instant createdAt;

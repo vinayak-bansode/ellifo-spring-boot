@@ -5,11 +5,16 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface ExamResultRepository extends JpaRepository<ExamResult, Integer> {
   List<ExamResult> findAllByExamId(Integer examId);
+
+  @Modifying
+  @Query("delete from ExamResult result where result.examId = :examId")
+  int deleteAllByExamId(@Param("examId") Integer examId);
 
   Optional<ExamResult> findByIdAndExamId(Integer id, Integer examId);
 

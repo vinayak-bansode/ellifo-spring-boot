@@ -2,11 +2,14 @@ package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
 import com.ellifo.backend.dto.TeacherLeaveFilterDto;
+import com.ellifo.backend.dto.TeacherLeaveRequestDto;
+import com.ellifo.backend.dto.TeacherLeaveStatusRequestDto;
+import com.ellifo.backend.dto.TeacherLeaveResponseDto;
 import com.ellifo.backend.security.RequiresAnyPermission;
 import com.ellifo.backend.security.RequiresPermission;
 import com.ellifo.backend.security.RequiresRole;
 import com.ellifo.backend.service.TeacherLeaveService;
-import java.util.Map;
+import com.ellifo.backend.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -26,11 +29,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/teacher-leaves")
 public class TeacherLeaveController {
   private final TeacherLeaveService teacherLeaveService;
+  private final CurrentUserService currentUserService;
 
   @GetMapping
   @RequiresPermission("VIEW_TEACHER_LEAVE")
-  public ApiResponseDto<?> list(@ModelAttribute TeacherLeaveFilterDto filters) {
-    return teacherLeaveService.list(filters);
+  public ApiResponseDto<?> list(@jakarta.validation.Valid @ModelAttribute TeacherLeaveFilterDto filters) {
+    boolean allYears = "all".equalsIgnoreCase(filters.academicYearId());
+    Integer yearId = allYears ? null : filters.academicYearId() == null
+        ? currentUserService.academicYearId() : Integer.valueOf(filters.academicYearId());
+    return teacherLeaveService.list(filters, yearId, allYears);
   }
 
   @GetMapping("/summary")
@@ -38,7 +45,10 @@ public class TeacherLeaveController {
   public ApiResponseDto<?> summary(
       @RequestParam(required = false) String teacher_id,
       @RequestParam(required = false) String academic_year_id) {
-    return teacherLeaveService.summary(teacher_id, academic_year_id);
+    boolean allYears = "all".equalsIgnoreCase(academic_year_id);
+    Integer yearId = allYears ? null : academic_year_id == null
+        ? currentUserService.academicYearId() : Integer.valueOf(academic_year_id);
+    return teacherLeaveService.summary(teacher_id, yearId, allYears);
   }
 
   @GetMapping("/{id}")
@@ -48,15 +58,15 @@ public class TeacherLeaveController {
 
   @PostMapping
   @RequiresPermission("APPLY_TEACHER_LEAVE")
-  public ResponseEntity<ApiResponseDto<Map<String, Object>>> apply(
-      @RequestBody Map<String, Object> request) {
-    return ResponseEntity.status(201).body(teacherLeaveService.apply(request));
+  public ResponseEntity<ApiResponseDto<TeacherLeaveResponseDto>> submitLeaveApplication(
+      @jakarta.validation.Valid @RequestBody TeacherLeaveRequestDto request) {
+    return ResponseEntity.status(201).body(teacherLeaveService.submitLeaveApplication(request));
   }
 
   @PutMapping("/{id}/status")
   @RequiresAnyPermission({"APPROVE_TEACHER_LEAVE", "MANAGE_TEACHER_LEAVE", "EDIT_TEACHER"})
   public ApiResponseDto<?> updateStatus(
-      @PathVariable Integer id, @RequestBody Map<String, Object> request) {
+      @PathVariable Integer id, @jakarta.validation.Valid @RequestBody TeacherLeaveStatusRequestDto request) {
     return teacherLeaveService.updateStatus(id, request);
   }
 

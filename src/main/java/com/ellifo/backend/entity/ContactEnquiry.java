@@ -1,6 +1,10 @@
 package com.ellifo.backend.entity;
 
+import com.ellifo.backend.constants.ContactEnquiryStatus;
+
 import jakarta.persistence.Column;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -63,8 +67,9 @@ public class ContactEnquiry {
   @Column(name = "created_by", length = 255)
   private String createdBy;
 
-  @Column(columnDefinition = "ENUM('NEW','READ','RESPONDED','ARCHIVED')")
-  private String status = "NEW";
+  @Column
+  @Enumerated(EnumType.STRING)
+  private ContactEnquiryStatus status = ContactEnquiryStatus.NEW;
 
   @Column(name = "created_at")
   private Instant createdAt;

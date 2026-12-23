@@ -1,5 +1,7 @@
 package com.ellifo.backend.entity;
 
+import com.ellifo.backend.constants.GeneratedDocumentStatus;
+
 import jakarta.persistence.*;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -15,7 +17,12 @@ import org.hibernate.type.SqlTypes;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "generated_documents")
+@Table(
+    name = "generated_documents",
+    indexes = {
+      @Index(name = "idx_generated_document_org_created", columnList = "organization_id, created_at"),
+      @Index(name = "idx_generated_document_org_bulk", columnList = "organization_id, bulk_request_id")
+    })
 public class GeneratedDocument {
   private static final ObjectMapper JSON_MAPPER = new ObjectMapper().findAndRegisterModules();
   @Id
@@ -54,8 +61,9 @@ public class GeneratedDocument {
   @Column(name = "file_size")
   private String fileSize;
 
-  @Column(columnDefinition = "ENUM('PENDING','PROCESSING','COMPLETED','FAILED')")
-  private String status = "COMPLETED";
+  @Column
+  @Enumerated(EnumType.STRING)
+  private GeneratedDocumentStatus status = GeneratedDocumentStatus.COMPLETED;
 
   @Column(name = "error_message", columnDefinition = "TEXT")
   private String errorMessage;

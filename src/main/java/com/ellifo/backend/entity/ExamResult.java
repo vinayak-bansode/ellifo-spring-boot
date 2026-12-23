@@ -1,6 +1,10 @@
 package com.ellifo.backend.entity;
 
+import com.ellifo.backend.constants.ExamResultGrade;
+
 import jakarta.persistence.Column;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -46,8 +50,9 @@ public class ExamResult {
   @Column(precision = 5, scale = 2)
   private BigDecimal percentile;
 
-  @Column(columnDefinition = "ENUM('A','B','C','D','F')")
-  private String grade;
+  @Column
+  @Enumerated(EnumType.STRING)
+  private ExamResultGrade grade;
 
   @Column(name = "is_absent", nullable = false)
   private boolean absent;

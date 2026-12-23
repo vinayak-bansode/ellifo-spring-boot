@@ -1,8 +1,8 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.StandardRequestDto;
 import com.ellifo.backend.service.StandardService;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -19,13 +19,13 @@ public class StandardController {
   }
 
   @PostMapping
-  public ApiResponseDto<?> create(Authentication auth, @RequestBody Map<String, Object> request) {
+  public ApiResponseDto<?> create(Authentication auth, @jakarta.validation.Valid @RequestBody StandardRequestDto request) {
     return standardService.createForUser(Integer.valueOf(auth.getName()), request);
   }
 
   @PutMapping("/{id}")
   public ApiResponseDto<?> update(
-      Authentication auth, @PathVariable Integer id, @RequestBody Map<String, Object> request) {
+      Authentication auth, @PathVariable Integer id, @jakarta.validation.Valid @RequestBody StandardRequestDto request) {
     return standardService.updateForUser(Integer.valueOf(auth.getName()), id, request);
   }
 

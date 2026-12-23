@@ -1,6 +1,8 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.OrganizationConfigurationListQueryDto;
+import com.ellifo.backend.dto.OrganizationConfigurationRequestDto;
 import com.ellifo.backend.security.RequiresPermission;
 import com.ellifo.backend.service.OrganizationConfigurationService;
 import java.util.Map;
@@ -14,32 +16,32 @@ public class OrganizationConfigurationController {
   private final OrganizationConfigurationService service;
 
   @GetMapping
-  public ApiResponseDto<?> list(@RequestParam Map<String, String> q) {
+  public ApiResponseDto<?> list(@jakarta.validation.Valid @ModelAttribute OrganizationConfigurationListQueryDto q) {
     return service.list(q);
   }
 
   @PostMapping
   @RequiresPermission("MANAGE_ORG_CONFIG")
-  public ApiResponseDto<?> create(@RequestBody Map<String, Object> body) {
+  public ApiResponseDto<?> create(@org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody OrganizationConfigurationRequestDto body) {
     return service.create(body);
   }
 
   @PatchMapping("/activate")
   @RequiresPermission("MANAGE_ORG_CONFIG")
-  public ApiResponseDto<?> activateBody(@RequestBody Map<String, Object> body) {
-    return service.setActive(body.get("id"), true);
+  public ApiResponseDto<?> activateBody(@jakarta.validation.Valid @RequestBody OrganizationConfigurationRequestDto body) {
+    return service.setActive(body.getId(), true);
   }
 
   @PatchMapping("/deactivate")
   @RequiresPermission("MANAGE_ORG_CONFIG")
-  public ApiResponseDto<?> deactivateBody(@RequestBody Map<String, Object> body) {
-    return service.setActive(body.get("id"), false);
+  public ApiResponseDto<?> deactivateBody(@jakarta.validation.Valid @RequestBody OrganizationConfigurationRequestDto body) {
+    return service.setActive(body.getId(), false);
   }
 
   @PostMapping("/type/{configType}")
   @RequiresPermission("MANAGE_ORG_CONFIG")
   public ApiResponseDto<?> upsert(
-      @PathVariable String configType, @RequestBody Map<String, Object> body) {
+      @PathVariable String configType, @org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Upsert.class) @RequestBody OrganizationConfigurationRequestDto body) {
     return service.upsert(configType, body);
   }
 
@@ -56,7 +58,7 @@ public class OrganizationConfigurationController {
 
   @PutMapping("/{id}")
   @RequiresPermission("MANAGE_ORG_CONFIG")
-  public ApiResponseDto<?> update(@PathVariable Integer id, @RequestBody Map<String, Object> body) {
+  public ApiResponseDto<?> update(@PathVariable Integer id, @jakarta.validation.Valid @RequestBody OrganizationConfigurationRequestDto body) {
     return service.update(id, body);
   }
 

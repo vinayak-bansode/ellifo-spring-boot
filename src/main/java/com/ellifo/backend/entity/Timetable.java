@@ -1,5 +1,9 @@
 package com.ellifo.backend.entity;
 
+import com.ellifo.backend.constants.TimetablePeriodType;
+
+import com.ellifo.backend.constants.TimetableDay;
+
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -43,10 +47,9 @@ public class Timetable {
 
   @Column(
       name = "day_of_week",
-      nullable = false,
-      columnDefinition =
-          "ENUM('MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY')")
-  private String dayOfWeek;
+      nullable = false)
+  @Enumerated(EnumType.STRING)
+  private TimetableDay dayOfWeek;
 
   @Column(name = "start_time", nullable = false)
   private LocalTime startTime;
@@ -57,8 +60,9 @@ public class Timetable {
   @Column(name = "period_name", length = 100)
   private String periodName;
 
-  @Column(nullable = false, columnDefinition = "ENUM('LECTURE','LAB','BREAK','ACTIVITY','OTHER')")
-  private String type = "LECTURE";
+  @Column(nullable = false)
+  @Enumerated(EnumType.STRING)
+  private TimetablePeriodType type = TimetablePeriodType.LECTURE;
 
   @Column(name = "room_info", length = 255)
   private String roomInfo;

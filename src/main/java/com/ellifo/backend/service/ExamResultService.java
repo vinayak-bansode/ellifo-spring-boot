@@ -3,6 +3,7 @@ package com.ellifo.backend.service;
 import com.ellifo.backend.dto.ApiResponseDto;
 import com.ellifo.backend.dto.BulkExamResultsRequestDto;
 import com.ellifo.backend.dto.ExamResultRequestDto;
+import com.ellifo.backend.constants.ExamResultGrade;
 import com.ellifo.backend.entity.Exam;
 import com.ellifo.backend.entity.ExamResult;
 import com.ellifo.backend.entity.Student;
@@ -45,7 +46,7 @@ public class ExamResultService {
   @Transactional(readOnly = true)
   public ApiResponseDto<?> byExam(Integer id) {
     findExam(id);
-    return ApiResponseDto.success(results.findAllByExamId(id).stream().map(this::map).toList());
+    return ApiResponseDto.success(results.findAllByExamId(id).stream().map(this::toExamResultResponse).toList());
   }
 
   @Transactional(readOnly = true)
@@ -58,7 +59,7 @@ public class ExamResultService {
     var data =
         results.findAllByExamIdIn(examIds).stream()
             .filter(result -> result.getStudentId().equals(id))
-            .map(this::map)
+            .map(this::toExamResultResponse)
             .toList();
     return ApiResponseDto.success(data);
   }
@@ -68,7 +69,7 @@ public class ExamResultService {
     var examIds =
         exams.findAllByOrganizationId(organizationId()).stream().map(Exam::getId).toList();
     return ApiResponseDto.success(
-        results.findAllByExamIdIn(examIds).stream().map(this::map).toList());
+        results.findAllByExamIdIn(examIds).stream().map(this::toExamResultResponse).toList());
   }
 
   @Transactional(readOnly = true)
@@ -79,12 +80,12 @@ public class ExamResultService {
             .orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Exam result not found"));
     findExam(result.getExamId());
-    return ApiResponseDto.success(map(result));
+    return ApiResponseDto.success(toExamResultResponse(result));
   }
 
   @Transactional
   public ApiResponseDto<?> create(ExamResultRequestDto dto) {
-    return ApiResponseDto.success(save(dto, null));
+    return ApiResponseDto.success(saveExamResult(dto, null));
   }
 
   @Transactional
@@ -95,70 +96,89 @@ public class ExamResultService {
             .orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Exam result not found"));
     findExam(old.getExamId());
-    return ApiResponseDto.success(save(dto, old));
+    return ApiResponseDto.success(saveExamResult(dto, old));
   }
 
-  private Map<String, Object> save(ExamResultRequestDto dto, ExamResult result) {
+  private Map<String, Object> saveExamResult(ExamResultRequestDto dto, ExamResult result) {
     Exam exam = findExam(dto.exam_id());
     Student student =
         students
             .findByIdAndOrganization_Id(dto.student_id(), organizationId())
             .orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found"));
+    assertStudentInExamClass(student, exam);
+    ExamResult target = result == null ? findStudentExamResult(exam, student) : result;
+    MarksEntry marksEntry = validatedMarks(dto, exam);
+    updateExamResult(target, dto, exam, student, marksEntry);
+    ExamResult saved = results.save(target);
+    recalculate(exam);
+    return toExamResultResponse(saved);
+  }
 
-    boolean enrolledInExamClass =
-        enrollments
-            .findByStudent_IdAndOrganization_IdAndAcademicYear_Id(
-                student.getId(), organizationId(), exam.getAcademicYearId())
-            .map(enrollment -> enrollment.getStandard().getId().equals(exam.getStandardId()))
-            .orElse(false);
-    if (!enrolledInExamClass) {
+  /** Confirms the student belongs to the class and academic year attached to the exam. */
+  private void assertStudentInExamClass(Student student, Exam exam) {
+    boolean enrolled = enrollments
+        .findByStudent_IdAndOrganization_IdAndAcademicYear_Id(
+            student.getId(), organizationId(), exam.getAcademicYearId())
+        .map(enrollment -> enrollment.getStandard().getId().equals(exam.getStandardId()))
+        .orElse(false);
+    if (!enrolled) {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "Student is not enrolled in this exam class");
     }
+  }
 
-    if (result == null) {
-      result =
-          results.findAllByExamId(exam.getId()).stream()
-              .filter(existing -> existing.getStudentId().equals(student.getId()))
-              .findFirst()
-              .orElseGet(ExamResult::new);
-    }
+  /** Finds an existing exam result for this student or creates an empty result object. */
+  private ExamResult findStudentExamResult(Exam exam, Student student) {
+    return results.findAllByExamId(exam.getId()).stream()
+        .filter(existing -> existing.getStudentId().equals(student.getId()))
+        .findFirst()
+        .orElseGet(ExamResult::new);
+  }
 
-    BigDecimal maxMarks = dto.max_marks() == null ? exam.getMaxMarks() : dto.max_marks();
-    BigDecimal marks = Boolean.TRUE.equals(dto.is_absent()) ? BigDecimal.ZERO : dto.marks();
-    if (maxMarks == null || maxMarks.signum() <= 0) {
+  /** Validates the maximum and obtained marks before applying the result. */
+  private MarksEntry validatedMarks(ExamResultRequestDto dto, Exam exam) {
+    BigDecimal maximum = dto.max_marks() == null ? exam.getMaxMarks() : dto.max_marks();
+    BigDecimal obtained = Boolean.TRUE.equals(dto.is_absent()) ? BigDecimal.ZERO : dto.marks();
+    if (maximum == null || maximum.signum() <= 0) {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "Maximum marks must be greater than zero");
     }
-    if (marks == null || marks.signum() < 0 || marks.compareTo(maxMarks) > 0) {
+    if (obtained == null || obtained.signum() < 0 || obtained.compareTo(maximum) > 0) {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "Marks must be between zero and maximum marks");
     }
+    return new MarksEntry(maximum, obtained);
+  }
 
+  /** Applies validated mark values and derives percentage, grade, and audit fields. */
+  private void updateExamResult(
+      ExamResult result,
+      ExamResultRequestDto dto,
+      Exam exam,
+      Student student,
+      MarksEntry marks) {
     result.setExamId(exam.getId());
     result.setStudentId(student.getId());
-    result.setMarks(marks);
-    result.setMaxMarks(maxMarks);
+    result.setMarks(marks.obtained());
+    result.setMaxMarks(marks.maximum());
     result.setAbsent(Boolean.TRUE.equals(dto.is_absent()));
     result.setComment(dto.comment());
-    result.setPercentage(result.isAbsent() ? BigDecimal.ZERO : percentage(marks, maxMarks));
+    result.setPercentage(result.isAbsent()
+        ? BigDecimal.ZERO
+        : percentage(marks.obtained(), marks.maximum()));
     result.setGrade(grade(result.getPercentage()));
     result.setUpdatedBy(current.userId());
-    if (result.getId() == null) {
-      result.setCreatedBy(current.userId());
-    }
-
-    ExamResult saved = results.save(result);
-    recalculate(exam);
-    return map(saved);
+    if (result.getId() == null) result.setCreatedBy(current.userId());
   }
+
+  private record MarksEntry(BigDecimal maximum, BigDecimal obtained) {}
 
   @Transactional
   public ApiResponseDto<?> bulk(BulkExamResultsRequestDto request) {
     List<Map<String, Object>> data = new ArrayList<>();
     for (ExamResultRequestDto dto : request.results()) {
-      data.add(save(dto, null));
+      data.add(saveExamResult(dto, null));
     }
     return ApiResponseDto.success("Exam results saved successfully", data);
   }
@@ -232,7 +252,7 @@ public class ExamResultService {
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Exam result not found"));
     findExam(result.getExamId());
     results.delete(result);
-    return ApiResponseDto.success("Exam result deleted successfully", Map.of("id", id));
+    return ApiResponseDto.success("Exam result deleted successfully", new com.ellifo.backend.dto.IdResponseDto(id));
   }
 
   @Transactional(readOnly = true)
@@ -260,7 +280,7 @@ public class ExamResultService {
     return ApiResponseDto.success(data);
   }
 
-  private Map<String, Object> map(ExamResult result) {
+  private Map<String, Object> toExamResultResponse(ExamResult result) {
     Student student =
         students.findByIdAndOrganization_Id(result.getStudentId(), organizationId()).orElse(null);
     Exam exam = exams.findByIdAndOrganizationId(result.getExamId(), organizationId()).orElse(null);
@@ -300,11 +320,11 @@ public class ExamResultService {
     return marks.multiply(new BigDecimal("100")).divide(maxMarks, 2, RoundingMode.HALF_UP);
   }
 
-  private String grade(BigDecimal percentage) {
-    if (percentage.compareTo(new BigDecimal("90")) >= 0) return "A";
-    if (percentage.compareTo(new BigDecimal("75")) >= 0) return "B";
-    if (percentage.compareTo(new BigDecimal("60")) >= 0) return "C";
-    if (percentage.compareTo(new BigDecimal("40")) >= 0) return "D";
-    return "F";
+  private ExamResultGrade grade(BigDecimal percentage) {
+    if (percentage.compareTo(new BigDecimal("90")) >= 0) return ExamResultGrade.A;
+    if (percentage.compareTo(new BigDecimal("75")) >= 0) return ExamResultGrade.B;
+    if (percentage.compareTo(new BigDecimal("60")) >= 0) return ExamResultGrade.C;
+    if (percentage.compareTo(new BigDecimal("40")) >= 0) return ExamResultGrade.D;
+    return ExamResultGrade.F;
   }
 }

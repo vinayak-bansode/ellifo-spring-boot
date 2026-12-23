@@ -2,28 +2,29 @@ package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
 import com.ellifo.backend.dto.LoginResponse;
+import com.ellifo.backend.dto.LoginCodeRequestDto;
+import com.ellifo.backend.dto.ContactEnquiryRequestDto;
+import com.ellifo.backend.dto.OnlineTestStartRequestDto;
+import com.ellifo.backend.dto.OnlineTestSubmissionRequestDto;
 import com.ellifo.backend.dto.PublicFormSubmissionDto;
-import com.ellifo.backend.entity.Otp;
-import com.ellifo.backend.repository.OtpRepository;
 import com.ellifo.backend.service.AuthService;
 import com.ellifo.backend.service.PublicOnlineTestService;
 import com.ellifo.backend.service.PublicPortalService;
-import java.time.Instant;
+import com.ellifo.backend.service.PublicDocumentVerificationService;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/public")
 @RequiredArgsConstructor
 public class PublicController {
   private final PublicPortalService service;
-  private final OtpRepository otpRepository;
   private final AuthService authService;
   private final PublicOnlineTestService onlineTests;
+  private final PublicDocumentVerificationService verificationService;
 
   @GetMapping("/tenant/resolve")
   public ApiResponseDto<?> resolveTenant(@RequestParam String slug) {
@@ -31,24 +32,17 @@ public class PublicController {
   }
 
   @PostMapping("/direct-login")
-  public LoginResponse directLogin(@RequestBody Map<String, Object> request) {
-    String code = request.get("code") == null ? "" : request.get("code").toString().trim();
-    Otp loginCode =
-        otpRepository
-            .findFirstByCodeAndOtpTypeAndUsedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
-                code, "DIRECT_LOGIN", Instant.now())
-            .orElseThrow(
-                () ->
-                    new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED,
-                        "Login link is invalid or has expired. Open it again from the admin"
-                            + " panel."));
-    loginCode.setUsed(true);
-    return authService.impersonatedSession(loginCode.getUser());
+  public LoginResponse directLogin(@jakarta.validation.Valid @RequestBody LoginCodeRequestDto request) {
+    return authService.exchangeDirectLoginCode(request.code());
+  }
+
+  @GetMapping(value = "/verify/{token}", produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResponseDto<?> verify(@PathVariable String token) {
+    return ApiResponseDto.success(verificationService.verify(token));
   }
 
   @PostMapping("/contact")
-  public ApiResponseDto<?> contact(@RequestBody Map<String, Object> request) {
+  public ApiResponseDto<?> contact(@jakarta.validation.Valid @RequestBody ContactEnquiryRequestDto request) {
     return service.submitContact(request);
   }
 
@@ -61,17 +55,17 @@ public class PublicController {
   @PostMapping("/online-test/{publicToken}/start")
   public ApiResponseDto<?> startOnlineTest(
       @PathVariable String publicToken,
-      @RequestBody(required = false) Map<String, Object> request,
+      @jakarta.validation.Valid @RequestBody(required = false) OnlineTestStartRequestDto request,
       Authentication authentication) {
-    return onlineTests.start(publicToken, request == null ? Map.of() : request, authentication);
+    return onlineTests.start(publicToken, request, authentication);
   }
 
   @PostMapping("/online-test/{publicToken}/attempt/{attemptId}/submit")
   public ApiResponseDto<?> submitOnlineTest(
       @PathVariable String publicToken,
       @PathVariable Integer attemptId,
-      @RequestBody(required = false) Map<String, Object> request) {
-    return onlineTests.submit(publicToken, attemptId, request == null ? Map.of() : request);
+      @jakarta.validation.Valid @RequestBody(required = false) OnlineTestSubmissionRequestDto request) {
+    return onlineTests.submit(publicToken, attemptId, request);
   }
 
   @GetMapping("/enquiry/{publicToken}")
@@ -81,7 +75,7 @@ public class PublicController {
 
   @PostMapping("/enquiry/{publicToken}")
   public ApiResponseDto<?> submitEnquiry(
-      @PathVariable String publicToken, @RequestBody PublicFormSubmissionDto body) {
+      @PathVariable String publicToken, @jakarta.validation.Valid @RequestBody PublicFormSubmissionDto body) {
     return service.submitEnquiry(publicToken, body);
   }
 
@@ -92,7 +86,7 @@ public class PublicController {
 
   @PostMapping("/admission/{publicToken}")
   public ApiResponseDto<?> submitAdmission(
-      @PathVariable String publicToken, @RequestBody PublicFormSubmissionDto body) {
+      @PathVariable String publicToken, @jakarta.validation.Valid @RequestBody PublicFormSubmissionDto body) {
     return service.submitAdmission(publicToken, body);
   }
 }

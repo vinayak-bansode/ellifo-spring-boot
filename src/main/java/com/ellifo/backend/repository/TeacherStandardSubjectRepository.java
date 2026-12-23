@@ -34,6 +34,24 @@ public interface TeacherStandardSubjectRepository
   List<TeacherStandardSubject> findAllByOrganization_Id(
       @Param("organizationId") Integer organizationId);
 
+  List<TeacherStandardSubject> findAllByOrganization_IdAndAcademicYear_Id(
+      Integer organizationId, Integer academicYearId);
+
+  @Query(
+      "select a from TeacherStandardSubject a left join fetch a.user left join fetch a.organization"
+          + " left join fetch a.standard left join fetch a.subject left join fetch a.academicYear"
+          + " where a.organization.id=:org and a.user.id=:userId and upper(a.type)=upper(:type)"
+          + " and ((:standardId is null and a.standard is null) or a.standard.id=:standardId)"
+          + " and ((:subjectId is null and a.subject is null) or a.subject.id=:subjectId)"
+          + " and ((:yearId is null and a.academicYear is null) or a.academicYear.id=:yearId)")
+  java.util.Optional<TeacherStandardSubject> findMatchingAssignment(
+      @Param("org") Integer organizationId,
+      @Param("userId") Integer userId,
+      @Param("type") String type,
+      @Param("standardId") Integer standardId,
+      @Param("subjectId") Integer subjectId,
+      @Param("yearId") Integer academicYearId);
+
   boolean existsByOrganization_IdAndUser_IdAndStandard_IdAndClassTeacherTrue(
       Integer organizationId, Integer userId, Integer standardId);
 

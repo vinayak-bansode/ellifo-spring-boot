@@ -1,7 +1,11 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.StudyMaterialListQueryDto;
+import com.ellifo.backend.dto.StudyMaterialRequestDto;
+import com.ellifo.backend.dto.ValidationGroups;
 import com.ellifo.backend.security.RequiresAnyPermission;
+import com.ellifo.backend.service.CurrentUserService;
 import com.ellifo.backend.service.StudyMaterialService;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -14,10 +18,13 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 public class StudyMaterialController {
   private final StudyMaterialService service;
+  private final CurrentUserService currentUserService;
 
   @GetMapping
-  public ApiResponseDto<?> list(@RequestParam Map<String, String> q) {
-    return service.list(q);
+  public ApiResponseDto<?> list(@jakarta.validation.Valid @ModelAttribute StudyMaterialListQueryDto query) {
+    if (query.getAcademicYearId() == null)
+      query.setAcademicYearId(currentUserService.academicYearId());
+    return service.list(query);
   }
 
   @GetMapping("/{id}")
@@ -34,13 +41,13 @@ public class StudyMaterialController {
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   @RequiresAnyPermission({"ADD_STUDY_MATERIAL", "EDIT_STUDY_MATERIAL"})
-  public ApiResponseDto<?> create(@RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> create(@org.springframework.validation.annotation.Validated(ValidationGroups.Create.class) @RequestBody StudyMaterialRequestDto b) {
     return service.create(b);
   }
 
   @PutMapping("/{id}")
   @RequiresAnyPermission({"EDIT_STUDY_MATERIAL", "ADD_STUDY_MATERIAL"})
-  public ApiResponseDto<?> update(@PathVariable Integer id, @RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> update(@PathVariable Integer id, @jakarta.validation.Valid @RequestBody StudyMaterialRequestDto b) {
     return service.update(id, b);
   }
 

@@ -1,5 +1,9 @@
 package com.ellifo.backend.entity;
 
+import com.ellifo.backend.constants.LessonPlanCoverageStatus;
+
+import com.ellifo.backend.constants.LessonPlanSourceType;
+
 import jakarta.persistence.*;
 import java.time.Instant;
 import lombok.Getter;
@@ -22,8 +26,9 @@ public class LessonPlanItem {
   @Column(name = "lesson_plan_id", nullable = false)
   private Integer lessonPlanId;
 
-  @Column(name = "source_type", nullable = false, columnDefinition = "ENUM('SYLLABUS','CUSTOM')")
-  private String sourceType = "CUSTOM";
+  @Column(name = "source_type", nullable = false)
+  @Enumerated(EnumType.STRING)
+  private LessonPlanSourceType sourceType = LessonPlanSourceType.CUSTOM;
 
   @Column(name = "syllabus_mapping_id")
   private Integer syllabusMappingId;
@@ -63,9 +68,9 @@ public class LessonPlanItem {
 
   @Column(
       name = "coverage_status",
-      nullable = false,
-      columnDefinition = "ENUM('NOT_STARTED','IN_PROGRESS','PARTIALLY_COVERED','FULLY_COVERED')")
-  private String coverageStatus = "NOT_STARTED";
+      nullable = false)
+  @Enumerated(EnumType.STRING)
+  private LessonPlanCoverageStatus coverageStatus = LessonPlanCoverageStatus.NOT_STARTED;
 
   @Column(name = "covered_minutes")
   private Integer coveredMinutes;

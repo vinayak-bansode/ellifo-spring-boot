@@ -1,8 +1,10 @@
 package com.ellifo.backend.service;
 
 import com.ellifo.backend.entity.Standard;
+import com.ellifo.backend.entity.Organization;
 import com.ellifo.backend.entity.Student;
 import com.ellifo.backend.entity.StudentStandard;
+import com.ellifo.backend.dto.StudentStandardListItemDto;
 import com.ellifo.backend.repository.StandardRepository;
 import com.ellifo.backend.repository.StudentRepository;
 import com.ellifo.backend.repository.StudentStandardRepository;
@@ -16,9 +18,11 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DataFormatter;
@@ -167,6 +171,20 @@ public class StudentImportExportService {
     }
     if (rows.isEmpty())
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "rows cannot be empty");
+    try (var workbook = new XSSFWorkbook();
+        var output = new ByteArrayOutputStream()) {
+      List<String> orderedHeaders = mappedStudentHeaders(rows);
+      writeMappedStudentRows(workbook.createSheet("Students"), rows, orderedHeaders);
+      workbook.write(output);
+      return importForCurrentOrganization(standardId, mappedWorkbookFile(output.toByteArray()));
+    } catch (IOException exception) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Could not process mapped student rows");
+    }
+  }
+
+  /** Collects spreadsheet columns in their first-seen order across all row objects. */
+  private List<String> mappedStudentHeaders(List<?> rows) {
     LinkedHashSet<String> headers = new LinkedHashSet<>();
     for (Object value : rows) {
       if (!(value instanceof Map<?, ?> row)) {
@@ -174,62 +192,42 @@ public class StudentImportExportService {
       }
       row.keySet().forEach(key -> headers.add(String.valueOf(key)));
     }
-    try (var workbook = new XSSFWorkbook();
-        var output = new ByteArrayOutputStream()) {
-      var sheet = workbook.createSheet("Students");
-      var header = sheet.createRow(0);
-      List<String> orderedHeaders = new ArrayList<>(headers);
-      for (int index = 0; index < orderedHeaders.size(); index++)
-        header.createCell(index).setCellValue(orderedHeaders.get(index));
-      for (int rowIndex = 0; rowIndex < rows.size(); rowIndex++) {
-        Map<?, ?> values = (Map<?, ?>) rows.get(rowIndex);
-        Row row = sheet.createRow(rowIndex + 1);
-        for (int column = 0; column < orderedHeaders.size(); column++) {
-          Object value = values.get(orderedHeaders.get(column));
-          row.createCell(column).setCellValue(value == null ? "" : String.valueOf(value));
-        }
-      }
-      workbook.write(output);
-      byte[] bytes = output.toByteArray();
-      MultipartFile file =
-          new MultipartFile() {
-            public String getName() {
-              return "file";
-            }
+    return new ArrayList<>(headers);
+  }
 
-            public String getOriginalFilename() {
-              return "mapped_students.xlsx";
-            }
-
-            public String getContentType() {
-              return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-            }
-
-            public boolean isEmpty() {
-              return bytes.length == 0;
-            }
-
-            public long getSize() {
-              return bytes.length;
-            }
-
-            public byte[] getBytes() {
-              return bytes.clone();
-            }
-
-            public java.io.InputStream getInputStream() {
-              return new ByteArrayInputStream(bytes);
-            }
-
-            public void transferTo(File destination) throws IOException {
-              java.nio.file.Files.write(destination.toPath(), bytes);
-            }
-          };
-      return importForCurrentOrganization(standardId, file);
-    } catch (IOException exception) {
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "Could not process mapped student rows");
+  /** Writes mapped row values using the collected column order. */
+  private void writeMappedStudentRows(
+      org.apache.poi.ss.usermodel.Sheet sheet, List<?> rows, List<String> orderedHeaders) {
+    Row header = sheet.createRow(0);
+    for (int index = 0; index < orderedHeaders.size(); index++) {
+      header.createCell(index).setCellValue(orderedHeaders.get(index));
     }
+    for (int rowIndex = 0; rowIndex < rows.size(); rowIndex++) {
+      Map<?, ?> values = (Map<?, ?>) rows.get(rowIndex);
+      Row row = sheet.createRow(rowIndex + 1);
+      for (int column = 0; column < orderedHeaders.size(); column++) {
+        Object value = values.get(orderedHeaders.get(column));
+        row.createCell(column).setCellValue(value == null ? "" : String.valueOf(value));
+      }
+    }
+  }
+
+  /** Adapts the generated workbook bytes to the MultipartFile interface used by the importer. */
+  private MultipartFile mappedWorkbookFile(byte[] bytes) {
+    return new MultipartFile() {
+      public String getName() { return "file"; }
+      public String getOriginalFilename() { return "mapped_students.xlsx"; }
+      public String getContentType() {
+        return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+      }
+      public boolean isEmpty() { return bytes.length == 0; }
+      public long getSize() { return bytes.length; }
+      public byte[] getBytes() { return bytes.clone(); }
+      public java.io.InputStream getInputStream() { return new ByteArrayInputStream(bytes); }
+      public void transferTo(File destination) throws IOException {
+        java.nio.file.Files.write(destination.toPath(), bytes);
+      }
+    };
   }
 
   private final OrganizationService organizationService;
@@ -296,7 +294,7 @@ public class StudentImportExportService {
   }
 
   @Transactional(readOnly = true)
-  public List<Map<String, Object>> studentsByStandard(
+  public List<StudentStandardListItemDto> studentRecordsByStandard(
       Integer organizationId, Integer standardId, Integer academicYearId) {
     Standard standard = findStandard(organizationId, standardId);
     Integer yearId =
@@ -310,37 +308,51 @@ public class StudentImportExportService {
         .stream()
         .map(StudentStandard::getStudent)
         .map(
-            student -> {
-              Map<String, Object> data = new LinkedHashMap<>();
-              data.put("id", student.getId());
-              data.put("first_name", student.getFirstName());
-              data.put("middle_name", student.getMiddleName());
-              data.put("last_name", student.getLastName());
-              data.put("email", student.getEmail());
-              data.put("phone", student.getPhone());
-              data.put("roll_number", student.getRollNumber());
-              data.put("registration_number", student.getRegistrationNumber());
-              data.put("admission_number", student.getAdmissionNumber());
-              data.put("blood_group", student.getBloodGroup());
-              data.put("gender", student.getGender());
-              data.put("address", student.getAddress());
-              data.put("parent_name", student.getParentName());
-              data.put("father_name", student.getParentName());
-              data.put("mother_name", "");
-              data.put(
-                  "photo_url",
-                  student.getPhotoUrl() == null
-                      ? student.getProfileImage()
-                      : student.getPhotoUrl());
-              data.put("class_name", standard.getClassName());
-              data.put("section", standard.getSection());
-              data.put("stream", standard.getStream());
-              data.put("date_of_birth", student.getDateOfBirth());
-              data.put("admission_date", student.getAdmissionDate());
-              data.put("status", student.getStatus());
-              return data;
-            })
+            student -> new StudentStandardListItemDto(
+                student.getId(), student.getFirstName(), student.getMiddleName(),
+                student.getLastName(), student.getEmail(), student.getPhone(),
+                student.getRollNumber(), student.getRegistrationNumber(), student.getAdmissionNumber(),
+                student.getBloodGroup(), student.getGender(), student.getAddress(),
+                student.getParentName(), student.getParentName(), "",
+                student.getPhotoUrl() == null ? student.getProfileImage() : student.getPhotoUrl(),
+                standard.getClassName(), standard.getSection(), standard.getStream(),
+                student.getDateOfBirth(), student.getAdmissionDate(), student.getStatus()))
         .toList();
+  }
+
+  /** Converts fixed roster DTOs to flexible template data for report and ID-card providers. */
+  public List<Map<String, Object>> studentsByStandard(
+      Integer organizationId, Integer standardId, Integer academicYearId) {
+    return studentRecordsByStandard(organizationId, standardId, academicYearId).stream()
+        .map(this::studentTemplateData)
+        .toList();
+  }
+
+  private Map<String, Object> studentTemplateData(StudentStandardListItemDto student) {
+    Map<String, Object> data = new LinkedHashMap<>();
+    data.put("id", student.id());
+    data.put("first_name", student.firstName());
+    data.put("middle_name", student.middleName());
+    data.put("last_name", student.lastName());
+    data.put("email", student.email());
+    data.put("phone", student.phone());
+    data.put("roll_number", student.rollNumber());
+    data.put("registration_number", student.registrationNumber());
+    data.put("admission_number", student.admissionNumber());
+    data.put("blood_group", student.bloodGroup());
+    data.put("gender", student.gender());
+    data.put("address", student.address());
+    data.put("parent_name", student.parentName());
+    data.put("father_name", student.fatherName());
+    data.put("mother_name", student.motherName());
+    data.put("photo_url", student.photoUrl());
+    data.put("class_name", student.className());
+    data.put("section", student.section());
+    data.put("stream", student.stream());
+    data.put("date_of_birth", student.dateOfBirth());
+    data.put("admission_date", student.admissionDate());
+    data.put("status", student.status());
+    return data;
   }
 
   @Transactional
@@ -353,128 +365,19 @@ public class StudentImportExportService {
     if (standard.getAcademicYear() == null) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Standard has no academic year");
     }
-
+    Organization organization = organizationService.findActive(organizationId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found"));
     List<Map<String, Object>> errors = new ArrayList<>();
     List<Map<String, Object>> duplicates = new ArrayList<>();
-    List<Map<String, Object>> created = new ArrayList<>();
-    int totalRows = 0;
+    List<Student> pendingStudents = new ArrayList<>();
+    Set<String> knownEmails = knownStudentEmails(organizationId);
+    int totalRows = readStudentImportRows(
+        file, organization, standard, knownEmails, pendingStudents, duplicates, errors);
 
-    try (var workbook = new XSSFWorkbook(file.getInputStream())) {
-      var sheet = workbook.getNumberOfSheets() == 0 ? null : workbook.getSheetAt(0);
-      if (sheet == null || sheet.getPhysicalNumberOfRows() < 2) {
-        throw new ResponseStatusException(
-            HttpStatus.BAD_REQUEST, "The spreadsheet has no student rows");
-      }
-
-      DataFormatter formatter = new DataFormatter(Locale.ROOT);
-      Row headerRow = sheet.getRow(sheet.getFirstRowNum());
-      Map<String, Integer> indexes = new LinkedHashMap<>();
-      for (Cell cell : headerRow) {
-        indexes.put(
-            formatter.formatCellValue(cell).trim().toLowerCase(Locale.ROOT), cell.getColumnIndex());
-      }
-
-      for (int rowNumber = headerRow.getRowNum() + 1;
-          rowNumber <= sheet.getLastRowNum();
-          rowNumber++) {
-        Row row = sheet.getRow(rowNumber);
-        if (row == null || isBlank(row, formatter)) continue;
-        totalRows++;
-        try {
-          String firstName = cell(row, indexes, "first_name", formatter);
-          String lastName = cell(row, indexes, "last_name", formatter);
-          String phone = cell(row, indexes, "phone", formatter);
-          if (firstName == null || lastName == null || phone == null) {
-            throw new IllegalArgumentException("first_name, last_name and phone are required");
-          }
-
-          String email = cell(row, indexes, "email", formatter);
-          if (email != null
-              && studentRepository
-                  .findFirstByOrganization_IdAndEmailIgnoreCase(organizationId, email)
-                  .isPresent()) {
-            duplicates.add(
-                Map.of("row", rowNumber + 1, "email", email, "name", firstName + " " + lastName));
-            continue;
-          }
-
-          Student student = new Student();
-          student.setOrganization(
-              organizationService
-                  .findActive(organizationId)
-                  .orElseThrow(
-                      () ->
-                          new ResponseStatusException(
-                              HttpStatus.NOT_FOUND, "Organization not found")));
-          student.setFirstName(firstName);
-          student.setMiddleName(cell(row, indexes, "middle_name", formatter));
-          student.setLastName(lastName);
-          student.setEmail(email);
-          student.setPhone(phone);
-          student.setAlternatePhone(cell(row, indexes, "alternate_phone", formatter));
-          student.setDateOfBirth(date(row, indexes, "date_of_birth", formatter));
-          student.setGender(cell(row, indexes, "gender", formatter));
-          student.setBloodGroup(cell(row, indexes, "blood_group", formatter));
-          student.setAadharNumber(cell(row, indexes, "aadhar_number", formatter));
-          student.setAddress(cell(row, indexes, "address", formatter));
-          student.setCity(cell(row, indexes, "city", formatter));
-          student.setState(cell(row, indexes, "state", formatter));
-          student.setPostalCode(cell(row, indexes, "postal_code", formatter));
-          student.setCountry(cell(row, indexes, "country", formatter));
-          student.setParentName(cell(row, indexes, "parent_name", formatter));
-          student.setParentPhone(cell(row, indexes, "parent_phone", formatter));
-          student.setParentEmail(cell(row, indexes, "parent_email", formatter));
-          student.setParentOccupation(cell(row, indexes, "parent_occupation", formatter));
-          student.setRollNumber(cell(row, indexes, "roll_number", formatter));
-          student.setRegistrationNumber(cell(row, indexes, "registration_number", formatter));
-          student.setClassName(standard.getClassName());
-          student.setSection(standard.getSection());
-          student.setStream(standard.getStream());
-          student.setAdmissionDate(
-              date(row, indexes, "admission_date", formatter) == null
-                  ? LocalDate.now()
-                  : date(row, indexes, "admission_date", formatter));
-          student.setAdmissionNumber(cell(row, indexes, "admission_number", formatter));
-          student.setEnrollmentId(cell(row, indexes, "enrollment_id", formatter));
-          student.setRemarks(cell(row, indexes, "remarks", formatter));
-          student.setStatus(
-              cell(row, indexes, "status", formatter) == null
-                  ? "ACTIVE"
-                  : cell(row, indexes, "status", formatter).toUpperCase(Locale.ROOT));
-          student.setCreatedAt(Instant.now());
-          student.setUpdatedAt(Instant.now());
-          student = studentRepository.save(student);
-
-          StudentStandard mapping = new StudentStandard();
-          mapping.setStudent(student);
-          mapping.setStandard(standard);
-          mapping.setAcademicYear(standard.getAcademicYear());
-          mapping.setOrganization(student.getOrganization());
-          mapping.setCreatedAt(Instant.now());
-          mapping.setUpdatedAt(Instant.now());
-          studentStandardRepository.save(mapping);
-
-          created.add(
-              Map.of(
-                  "id",
-                  student.getId(),
-                  "name",
-                  firstName + " " + lastName,
-                  "roll_number",
-                  student.getRollNumber() == null ? "" : student.getRollNumber()));
-        } catch (RuntimeException exception) {
-          errors.add(
-              Map.of(
-                  "row",
-                  rowNumber + 1,
-                  "error",
-                  exception.getMessage() == null ? "Invalid student row" : exception.getMessage()));
-        }
-      }
-    } catch (IOException exception) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Could not read the Excel file");
-    }
-
+    List<Student> savedStudents = studentRepository.saveAll(
+        pendingStudents);
+    saveStudentStandardMappings(savedStudents, standard, organization);
+    List<Map<String, Object>> created = savedStudents.stream().map(this::createdStudentSummary).toList();
     Map<String, Object> data = new LinkedHashMap<>();
     data.put("total_rows", totalRows);
     data.put("created_count", created.size());
@@ -486,6 +389,176 @@ public class StudentImportExportService {
     data.put("warnings", List.of());
     data.put("skipped_duplicates", duplicates);
     return data;
+  }
+
+  /** Parses spreadsheet rows while keeping row-level validation errors in the import result. */
+  private int readStudentImportRows(
+      MultipartFile file,
+      Organization organization,
+      Standard standard,
+      Set<String> knownEmails,
+      List<Student> pendingStudents,
+      List<Map<String, Object>> duplicates,
+      List<Map<String, Object>> errors) {
+    int totalRows = 0;
+    try (var workbook = new XSSFWorkbook(file.getInputStream())) {
+      var sheet = workbook.getNumberOfSheets() == 0 ? null : workbook.getSheetAt(0);
+      if (sheet == null || sheet.getPhysicalNumberOfRows() < 2) {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST, "The spreadsheet has no student rows");
+      }
+      DataFormatter formatter = new DataFormatter(Locale.ROOT);
+      Row headerRow = sheet.getRow(sheet.getFirstRowNum());
+      Map<String, Integer> indexes = studentImportColumnIndexes(headerRow, formatter);
+      for (int rowNumber = headerRow.getRowNum() + 1;
+          rowNumber <= sheet.getLastRowNum();
+          rowNumber++) {
+        Row row = sheet.getRow(rowNumber);
+        if (row == null || isBlank(row, formatter)) continue;
+        totalRows++;
+        prepareStudentImportRow(
+            row,
+            rowNumber + 1,
+            indexes,
+            formatter,
+            organization,
+            standard,
+            knownEmails,
+            pendingStudents,
+            duplicates,
+            errors);
+      }
+      return totalRows;
+    } catch (IOException exception) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Could not read the Excel file", exception);
+    }
+  }
+
+  /** Reads the spreadsheet header into lowercase column names for row parsing. */
+  private Map<String, Integer> studentImportColumnIndexes(Row headerRow, DataFormatter formatter) {
+    Map<String, Integer> indexes = new LinkedHashMap<>();
+    for (Cell cell : headerRow) {
+      indexes.put(formatter.formatCellValue(cell).trim().toLowerCase(Locale.ROOT), cell.getColumnIndex());
+    }
+    return indexes;
+  }
+
+  /** Loads existing organization emails once and tracks duplicates within the current file too. */
+  private Set<String> knownStudentEmails(Integer organizationId) {
+    Set<String> emails = new HashSet<>();
+    for (Student student : studentRepository.findAllByOrganization_Id(organizationId)) {
+      if (student.getEmail() != null) emails.add(student.getEmail().toLowerCase(Locale.ROOT));
+    }
+    return emails;
+  }
+
+  /** Validates and converts one spreadsheet row, recording row errors without stopping the import. */
+  private void prepareStudentImportRow(
+      Row row,
+      int spreadsheetRowNumber,
+      Map<String, Integer> indexes,
+      DataFormatter formatter,
+      Organization organization,
+      Standard standard,
+      Set<String> knownEmails,
+      List<Student> pendingStudents,
+      List<Map<String, Object>> duplicates,
+      List<Map<String, Object>> errors) {
+    try {
+      String firstName = cell(row, indexes, "first_name", formatter);
+      String lastName = cell(row, indexes, "last_name", formatter);
+      String phone = cell(row, indexes, "phone", formatter);
+      if (firstName == null || lastName == null || phone == null) {
+        throw new IllegalArgumentException("first_name, last_name and phone are required");
+      }
+      String email = cell(row, indexes, "email", formatter);
+      if (email != null && knownEmails.contains(email.toLowerCase(Locale.ROOT))) {
+        duplicates.add(Map.of("row", spreadsheetRowNumber, "email", email,
+            "name", firstName + " " + lastName));
+        return;
+      }
+      Student student = createStudentFromImportRow(
+          row, indexes, formatter, organization, standard, firstName, lastName, phone, email);
+      pendingStudents.add(student);
+      if (email != null) knownEmails.add(email.toLowerCase(Locale.ROOT));
+    } catch (RuntimeException exception) {
+      errors.add(Map.of(
+          "row", spreadsheetRowNumber,
+          "error", exception.getMessage() == null ? "Invalid student row" : exception.getMessage()));
+    }
+  }
+
+  /** Maps a validated row to a student entity without database access. */
+  private Student createStudentFromImportRow(
+      Row row,
+      Map<String, Integer> indexes,
+      DataFormatter formatter,
+      Organization organization,
+      Standard standard,
+      String firstName,
+      String lastName,
+      String phone,
+      String email) {
+    Student student = new Student();
+    student.setOrganization(organization);
+    student.setFirstName(firstName);
+    student.setMiddleName(cell(row, indexes, "middle_name", formatter));
+    student.setLastName(lastName);
+    student.setEmail(email);
+    student.setPhone(phone);
+    student.setAlternatePhone(cell(row, indexes, "alternate_phone", formatter));
+    student.setDateOfBirth(parseDate(row, indexes, "date_of_birth", formatter));
+    student.setGender(cell(row, indexes, "gender", formatter));
+    student.setBloodGroup(cell(row, indexes, "blood_group", formatter));
+    student.setAadharNumber(cell(row, indexes, "aadhar_number", formatter));
+    student.setAddress(cell(row, indexes, "address", formatter));
+    student.setCity(cell(row, indexes, "city", formatter));
+    student.setState(cell(row, indexes, "state", formatter));
+    student.setPostalCode(cell(row, indexes, "postal_code", formatter));
+    student.setCountry(cell(row, indexes, "country", formatter));
+    student.setParentName(cell(row, indexes, "parent_name", formatter));
+    student.setParentPhone(cell(row, indexes, "parent_phone", formatter));
+    student.setParentEmail(cell(row, indexes, "parent_email", formatter));
+    student.setParentOccupation(cell(row, indexes, "parent_occupation", formatter));
+    student.setRollNumber(cell(row, indexes, "roll_number", formatter));
+    student.setRegistrationNumber(cell(row, indexes, "registration_number", formatter));
+    student.setClassName(standard.getClassName());
+    student.setSection(standard.getSection());
+    student.setStream(standard.getStream());
+    LocalDate admissionDate = parseDate(row, indexes, "admission_date", formatter);
+    student.setAdmissionDate(admissionDate == null ? LocalDate.now() : admissionDate);
+    student.setAdmissionNumber(cell(row, indexes, "admission_number", formatter));
+    student.setEnrollmentId(cell(row, indexes, "enrollment_id", formatter));
+    student.setRemarks(cell(row, indexes, "remarks", formatter));
+    String status = cell(row, indexes, "status", formatter);
+    student.setStatus(status == null ? "ACTIVE" : status.toUpperCase(Locale.ROOT));
+    student.setCreatedAt(Instant.now());
+    student.setUpdatedAt(Instant.now());
+    return student;
+  }
+
+  /** Saves the class enrollment rows after the student batch has been persisted. */
+  private void saveStudentStandardMappings(
+      List<Student> students, Standard standard, Organization organization) {
+    List<StudentStandard> mappings = students.stream().map(student -> {
+      StudentStandard mapping = new StudentStandard();
+      mapping.setStudent(student);
+      mapping.setStandard(standard);
+      mapping.setAcademicYear(standard.getAcademicYear());
+      mapping.setOrganization(organization);
+      mapping.setCreatedAt(Instant.now());
+      mapping.setUpdatedAt(Instant.now());
+      return mapping;
+    }).toList();
+    studentStandardRepository.saveAll(mappings);
+  }
+
+  private Map<String, Object> createdStudentSummary(Student student) {
+    return Map.of(
+        "id", student.getId(),
+        "name", student.getFirstName() + " " + student.getLastName(),
+        "roll_number", student.getRollNumber() == null ? "" : student.getRollNumber());
   }
 
   @Transactional(readOnly = true)
@@ -578,7 +651,7 @@ public class StudentImportExportService {
     return value.isEmpty() ? null : value;
   }
 
-  private LocalDate date(
+  private LocalDate parseDate(
       Row row, Map<String, Integer> indexes, String field, DataFormatter formatter) {
     Integer index = indexes.get(field);
     Cell cell = index == null ? null : row.getCell(index);

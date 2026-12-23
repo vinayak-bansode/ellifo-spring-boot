@@ -3,7 +3,6 @@ package com.ellifo.backend.controller;
 import com.ellifo.backend.dto.*;
 import com.ellifo.backend.security.RequiresPermission;
 import com.ellifo.backend.service.EnquiryService;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,13 +27,13 @@ public class EnquiryController {
 
   @GetMapping
   @RequiresPermission("VIEW_ENQUIRY")
-  public ApiResponseDto<?> list(@RequestParam Map<String, String> q) {
-    return service.list(q);
+  public ApiResponseDto<?> list(@jakarta.validation.Valid @ModelAttribute EnquiryListQueryDto query) {
+    return service.list(query);
   }
 
   @PostMapping
   @RequiresPermission("ADD_ENQUIRY")
-  public ApiResponseDto<?> create(@jakarta.validation.Valid @RequestBody EnquiryRequestDto d) {
+  public ApiResponseDto<?> create(@org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody EnquiryRequestDto d) {
     return service.create(d);
   }
 
@@ -46,7 +45,7 @@ public class EnquiryController {
 
   @PutMapping("/{id}")
   @RequiresPermission("EDIT_ENQUIRY")
-  public ApiResponseDto<?> update(@PathVariable Integer id, @RequestBody EnquiryRequestDto d) {
+  public ApiResponseDto<?> update(@PathVariable Integer id, @jakarta.validation.Valid @RequestBody EnquiryRequestDto d) {
     return service.update(id, d);
   }
 
@@ -58,7 +57,7 @@ public class EnquiryController {
 
   @PostMapping("/{id}/convert-to-admission")
   @RequiresPermission("MANAGE_ENQUIRY")
-  public ApiResponseDto<?> convert(@PathVariable Integer id) {
-    return service.convert(id);
+  public ApiResponseDto<?> convertToAdmission(@PathVariable Integer id) {
+    return service.convertToAdmission(id);
   }
 }

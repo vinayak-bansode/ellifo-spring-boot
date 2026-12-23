@@ -1,71 +1,89 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.TimetableQueryDto;
+import com.ellifo.backend.dto.TimetableEntryRequestDto;
+import com.ellifo.backend.dto.TimetableBulkRequestDto;
+import com.ellifo.backend.dto.TimetableCopyWeekRequestDto;
+import com.ellifo.backend.dto.TimetableCopyWeekResponseDto;
+import com.ellifo.backend.dto.TimetableResponseDto;
+import com.ellifo.backend.dto.IdResponseDto;
 import com.ellifo.backend.security.RequiresAnyPermission;
 import com.ellifo.backend.security.RequiresPermission;
 import com.ellifo.backend.security.RequiresRole;
 import com.ellifo.backend.service.TimetableService;
+import com.ellifo.backend.service.CurrentUserService;
 import java.util.List;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.constraints.NotEmpty;
+import org.springframework.validation.annotation.Validated;
 
 @RestController
+@Validated
 @RequestMapping("/timetables")
 @RequiredArgsConstructor
 public class TimetableController {
   private final TimetableService service;
+  private final CurrentUserService currentUserService;
 
   @GetMapping("/standard/{standardId}")
-  public ApiResponseDto<List<Map<String, Object>>> byStandard(
-      @PathVariable String standardId, @RequestParam Map<String, String> query) {
+  public ApiResponseDto<List<TimetableResponseDto>> byStandard(
+      @NotEmpty @PathVariable List<Integer> standardId, @jakarta.validation.Valid @ModelAttribute TimetableQueryDto query) {
+    query = withAcademicYear(query);
     return service.byStandard(standardId, query);
   }
 
   @GetMapping("/teacher/{teacherId}")
-  @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
-  public ApiResponseDto<List<Map<String, Object>>> byTeacher(
-      @PathVariable String teacherId, @RequestParam Map<String, String> query) {
+  @RequiresRole({ "ADMIN", "CO_ORDINATOR", "TEACHER" })
+  public ApiResponseDto<List<TimetableResponseDto>> byTeacher(
+      @NotEmpty @PathVariable List<Integer> teacherId, @jakarta.validation.Valid @ModelAttribute TimetableQueryDto query) {
+    query = withAcademicYear(query);
     return service.byTeacher(teacherId, query);
   }
 
   @GetMapping("/teacher-self")
-  @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
-  public ApiResponseDto<List<Map<String, Object>>> self(@RequestParam Map<String, String> query) {
-    return service.byTeacher(String.valueOf(service.currentTeacherId()), query);
+  @RequiresRole({ "ADMIN", "CO_ORDINATOR", "TEACHER" })
+  public ApiResponseDto<List<TimetableResponseDto>> self(@jakarta.validation.Valid @ModelAttribute TimetableQueryDto query) {
+    query = withAcademicYear(query);
+    return service.byTeacher(List.of(service.currentTeacherId()), query);
   }
 
   @GetMapping("/student/{studentId}")
-  public ApiResponseDto<List<Map<String, Object>>> byStudent(
+  public ApiResponseDto<List<TimetableResponseDto>> byStudent(
       @PathVariable Integer studentId, @RequestParam(required = false) String date) {
     return service.byStudent(studentId, date);
   }
 
+  private TimetableQueryDto withAcademicYear(TimetableQueryDto query) {
+    if (query.academicYearId() != null) return query;
+    return new TimetableQueryDto(currentUserService.academicYearId(), query.date(), query.kind(),
+        query.from(), query.to(), query.includeCancelled(), query.teacherIds(), query.standardIds());
+  }
+
   @PostMapping("/upsert")
-  @RequiresAnyPermission(
-      value = {"ADD_TIMETABLE", "EDIT_TIMETABLE"},
-      allowScoped = true)
-  public ApiResponseDto<Map<String, Object>> upsert(@RequestBody Map<String, Object> body) {
+  @RequiresAnyPermission(value = { "ADD_TIMETABLE", "EDIT_TIMETABLE" }, allowScoped = true)
+  public ApiResponseDto<TimetableResponseDto> upsert(@jakarta.validation.Valid @RequestBody TimetableEntryRequestDto body) {
+    if (body.getAcademicYearId() == null) body.setAcademicYearId(currentUserService.academicYearId());
     return service.upsert(body);
   }
 
   @PostMapping("/bulk-upsert")
-  @RequiresAnyPermission(
-      value = {"ADD_TIMETABLE", "EDIT_TIMETABLE"},
-      allowScoped = true)
-  public ApiResponseDto<List<Map<String, Object>>> bulk(@RequestBody Map<String, Object> body) {
+  @RequiresAnyPermission(value = { "ADD_TIMETABLE", "EDIT_TIMETABLE" }, allowScoped = true)
+  public ApiResponseDto<List<TimetableResponseDto>> bulk(@jakarta.validation.Valid @RequestBody TimetableBulkRequestDto body) {
+    if (body.getAcademicYearId() == null) body.setAcademicYearId(currentUserService.academicYearId());
     return service.bulk(body);
   }
 
   @PostMapping("/copy-week")
   @RequiresPermission(value = "ADD_TIMETABLE", allowScoped = true)
-  public ApiResponseDto<Map<String, Object>> copyWeek(@RequestBody Map<String, Object> body) {
+  public ApiResponseDto<TimetableCopyWeekResponseDto> copyWeek(@jakarta.validation.Valid @RequestBody TimetableCopyWeekRequestDto body) {
     return service.copyWeek(body);
   }
 
   @DeleteMapping("/{id}")
   @RequiresPermission(value = "DELETE_TIMETABLE", allowScoped = true)
-  public ApiResponseDto<Map<String, Object>> delete(@PathVariable Integer id) {
+  public ApiResponseDto<IdResponseDto> delete(@PathVariable Integer id) {
     return service.delete(id);
   }
 }

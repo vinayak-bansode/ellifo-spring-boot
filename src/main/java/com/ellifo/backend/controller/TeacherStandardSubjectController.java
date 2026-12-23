@@ -1,12 +1,13 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.TeacherStandardSubjectRequestDto;
+import com.ellifo.backend.dto.TeacherStandardSubjectResponseDto;
+import com.ellifo.backend.dto.IdResponseDto;
 import com.ellifo.backend.security.RequiresPermission;
 import com.ellifo.backend.service.TeacherStandardSubjectService;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -34,25 +35,22 @@ public class TeacherStandardSubjectController {
 
   @PostMapping
   @RequiresPermission("ADD_TEACHER_ASSIGNMENT")
-  public ResponseEntity<ApiResponseDto<Map<String, Object>>> create(
-      Authentication auth, @RequestBody Map<String, Object> body) {
-    return service.create(userId(auth), body);
+  public ResponseEntity<ApiResponseDto<TeacherStandardSubjectResponseDto>> create(
+      @org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody TeacherStandardSubjectRequestDto body) {
+    return service.create(body);
   }
 
   @PutMapping("/{id}")
   @RequiresPermission("EDIT_TEACHER_ASSIGNMENT")
-  public ApiResponseDto<Map<String, Object>> update(
-      @PathVariable Integer id, @RequestBody Map<String, Object> body) {
+  public ApiResponseDto<TeacherStandardSubjectResponseDto> update(
+      @PathVariable Integer id, @jakarta.validation.Valid @RequestBody TeacherStandardSubjectRequestDto body) {
     return service.update(id, body);
   }
 
   @DeleteMapping("/{id}")
   @RequiresPermission("DELETE_TEACHER_ASSIGNMENT")
-  public ApiResponseDto<Map<String, Object>> delete(@PathVariable Integer id) {
+  public ApiResponseDto<IdResponseDto> delete(@PathVariable Integer id) {
     return service.delete(id);
   }
 
-  private Integer userId(Authentication auth) {
-    return Integer.valueOf(auth.getName());
-  }
 }

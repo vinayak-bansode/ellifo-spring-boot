@@ -5,8 +5,10 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.EntityGraph;
 
 public interface SubjectAttendanceRepository extends JpaRepository<SubjectAttendance, Integer> {
+  @EntityGraph(attributePaths = {"student", "organization", "standard", "academicYear", "subject"})
   List<SubjectAttendance>
       findAllByOrganization_IdAndStandard_IdAndSubject_IdAndAcademicYear_IdAndAttendanceDateBetweenOrderByAttendanceDateDesc(
           Integer organizationId,
@@ -16,6 +18,7 @@ public interface SubjectAttendanceRepository extends JpaRepository<SubjectAttend
           LocalDate startDate,
           LocalDate endDate);
 
+  @EntityGraph(attributePaths = {"student", "organization", "standard", "academicYear", "subject"})
   List<SubjectAttendance>
       findAllByOrganization_IdAndStandard_IdAndSubject_IdAndAcademicYear_IdAndAttendanceDateAndSlot(
           Integer organizationId,
@@ -25,8 +28,10 @@ public interface SubjectAttendanceRepository extends JpaRepository<SubjectAttend
           LocalDate attendanceDate,
           Integer slot);
 
+  @EntityGraph(attributePaths = {"student", "organization", "standard", "academicYear", "subject"})
   Optional<SubjectAttendance> findByIdAndOrganization_Id(Integer id, Integer organizationId);
 
+  @EntityGraph(attributePaths = {"student", "organization", "standard", "academicYear", "subject"})
   List<SubjectAttendance> findAllByOrganization_IdAndStudent_IdOrderByAttendanceDateDesc(
       Integer organizationId, Integer studentId);
 

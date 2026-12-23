@@ -7,4 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface SyllabusMappingPositionRepository
     extends JpaRepository<SyllabusMappingPosition, Integer> {
   List<SyllabusMappingPosition> findAllByMappingId(Integer mappingId);
+
+  List<SyllabusMappingPosition> findAllByMappingIdIn(List<Integer> mappingIds);
 }

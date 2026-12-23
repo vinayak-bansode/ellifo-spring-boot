@@ -34,6 +34,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class AuthService {
   private final UserService userService;
+  private final AccessibleDataService accessibleDataService;
   private final PasswordEncoder passwordEncoder;
   private final JwtService jwtService;
   private final String dummyHash;
@@ -46,6 +47,7 @@ public class AuthService {
 
   public AuthService(
       UserService userService,
+      AccessibleDataService accessibleDataService,
       PasswordEncoder passwordEncoder,
       JwtService jwtService,
       UserRepository userRepository,
@@ -54,6 +56,7 @@ public class AuthService {
       OtpRepository otpRepository,
       EmailComponent emailComponent) {
     this.userService = userService;
+    this.accessibleDataService = accessibleDataService;
     this.passwordEncoder = passwordEncoder;
     this.jwtService = jwtService;
     this.userRepository = userRepository;
@@ -69,48 +72,68 @@ public class AuthService {
     RegisterRequest.UserInput userInput = request.user();
     RegisterRequest.OrganizationInput organizationInput = request.organization();
     String email = userInput.email().trim().toLowerCase();
+    validateRegistrationUniqueness(email, organizationInput.slug());
+    Organization organization = createOrganization(organizationInput);
+    User user = createAdministrator(userInput, email, organization);
+    Map<String, Object> userData = registrationUserData(user, organization);
+    Map<String, Object> organizationData = registrationOrganizationData(organization);
+    String token = jwtService.issue(user, accessibleDataService.resolve(user)).accessToken();
+    String refreshToken = createRefreshToken(user);
+    return new RegisterResponse(
+        true, organizationData, "Registration successful", userData, token, refreshToken);
+  }
 
+  /** Rejects duplicate registration identifiers before creating either entity. */
+  private void validateRegistrationUniqueness(String email, String slug) {
     if (userRepository.existsByEmailIgnoreCase(email)) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered");
     }
-    if (organizationInput.slug() != null
-        && !organizationInput.slug().isBlank()
-        && organizationRepository.existsBySlugIgnoreCase(organizationInput.slug().trim())) {
+    if (slug != null && !slug.isBlank() && organizationRepository.existsBySlugIgnoreCase(slug.trim())) {
       throw new ResponseStatusException(
           HttpStatus.CONFLICT, "Organization slug is already registered");
     }
+  }
 
+  /** Creates a school organization with the trial defaults used for a new registration. */
+  private Organization createOrganization(RegisterRequest.OrganizationInput input) {
     Organization organization = new Organization();
-    organization.setName(organizationInput.name().trim());
-    organization.setSlug(blankToNull(organizationInput.slug()));
-    organization.setWebsite(blankToNull(organizationInput.website()));
-    organization.setCity(blankToNull(organizationInput.city()));
-    organization.setState(blankToNull(organizationInput.state()));
-    organization.setCountry(blankToNull(organizationInput.country()));
-    organization.setPostalCode(blankToNull(organizationInput.postalCode()));
-    organization.setUdiseCode(blankToNull(organizationInput.udiseCode()));
+    organization.setName(input.name().trim());
+    organization.setSlug(blankToNull(input.slug()));
+    organization.setWebsite(blankToNull(input.website()));
+    organization.setCity(blankToNull(input.city()));
+    organization.setState(blankToNull(input.state()));
+    organization.setCountry(blankToNull(input.country()));
+    organization.setPostalCode(blankToNull(input.postalCode()));
+    organization.setUdiseCode(blankToNull(input.udiseCode()));
     organization.setOrganizationType(
-        blankToNull(organizationInput.organizationType()) == null
+        blankToNull(input.organizationType()) == null
             ? "SCHOOL"
-            : organizationInput.organizationType().trim().toUpperCase());
-    organization.setExtraData(organizationInput.extraData());
+            : input.organizationType().trim().toUpperCase());
+    organization.setExtraData(input.extraData());
     organization.setTrial(true);
     organization.setSubscriptionStatus(SubscriptionStatus.TRIAL);
     organization.setTrialEndsAt(Instant.now().plus(14, ChronoUnit.DAYS));
-    organization = organizationRepository.save(organization);
+    return organizationRepository.save(organization);
+  }
 
+  /** Persists the initial active administrator for a newly registered organization. */
+  private User createAdministrator(
+      RegisterRequest.UserInput input, String email, Organization organization) {
     User user = new User();
-    user.setFirstName(userInput.firstName().trim());
-    user.setLastName(userInput.lastName().trim());
+    user.setFirstName(input.firstName().trim());
+    user.setLastName(input.lastName().trim());
     user.setEmail(email);
-    user.setPassword(passwordEncoder.encode(userInput.password()));
-    user.setPhone(blankToNull(userInput.phone()));
+    user.setPassword(passwordEncoder.encode(input.password()));
+    user.setPhone(blankToNull(input.phone()));
     user.setUserType("SCHOOL");
     user.setOrganization(organization);
     user.setRole("ADMIN");
     user.setActive(true);
-    user = userRepository.save(user);
+    return userRepository.save(user);
+  }
 
+  /** Shapes the initial administrator data returned by registration. */
+  private Map<String, Object> registrationUserData(User user, Organization organization) {
     Map<String, Object> userData = new LinkedHashMap<>();
     userData.put("id", user.getId());
     userData.put("first_name", user.getFirstName());
@@ -122,30 +145,30 @@ public class AuthService {
     userData.put("organization_id", organization.getId());
     userData.put("is_active", user.isActive());
     userData.put("createdAt", user.getCreatedAt());
+    return userData;
+  }
 
-    Map<String, Object> organizationData = new LinkedHashMap<>();
-    organizationData.put("id", organization.getId());
-    organizationData.put("name", organization.getName());
-    organizationData.put("slug", organization.getSlug());
-    organizationData.put("website", organization.getWebsite());
-    organizationData.put("city", organization.getCity());
-    organizationData.put("state", organization.getState());
-    organizationData.put("country", organization.getCountry());
-    organizationData.put("postal_code", organization.getPostalCode());
-    organizationData.put("organization_type", organization.getOrganizationType());
-    organizationData.put("udise_code", organization.getUdiseCode());
-    organizationData.put("extra_data", organization.getExtraData());
-    organizationData.put("is_active", organization.isActive());
-    organizationData.put("is_trial", organization.getTrial());
-    organizationData.put("trial_ends_at", organization.getTrialEndsAt());
-    organizationData.put("subscription_status", organization.getSubscriptionStatus());
-    organizationData.put("createdAt", organization.getCreatedAt());
-    organizationData.put("updatedAt", organization.getUpdatedAt());
-
-    String token = jwtService.issue(user).accessToken();
-    String refreshToken = createRefreshToken(user);
-    return new RegisterResponse(
-        true, organizationData, "Registration successful", userData, token, refreshToken);
+  /** Shapes the organization data returned by registration. */
+  private Map<String, Object> registrationOrganizationData(Organization organization) {
+    Map<String, Object> data = new LinkedHashMap<>();
+    data.put("id", organization.getId());
+    data.put("name", organization.getName());
+    data.put("slug", organization.getSlug());
+    data.put("website", organization.getWebsite());
+    data.put("city", organization.getCity());
+    data.put("state", organization.getState());
+    data.put("country", organization.getCountry());
+    data.put("postal_code", organization.getPostalCode());
+    data.put("organization_type", organization.getOrganizationType());
+    data.put("udise_code", organization.getUdiseCode());
+    data.put("extra_data", organization.getExtraData());
+    data.put("is_active", organization.isActive());
+    data.put("is_trial", organization.getTrial());
+    data.put("trial_ends_at", organization.getTrialEndsAt());
+    data.put("subscription_status", organization.getSubscriptionStatus());
+    data.put("createdAt", organization.getCreatedAt());
+    data.put("updatedAt", organization.getUpdatedAt());
+    return data;
   }
 
   private static String blankToNull(String value) {
@@ -221,60 +244,47 @@ public class AuthService {
       return LoginResponse.failed("Invalid email or password");
     }
     if (organizationId == null && users.size() > 1) {
-      List<Map<String, Object>> organizations =
-          users.stream()
-              .map(
-                  user -> {
-                    Map<String, Object> option = new LinkedHashMap<>();
-                    option.put("user_id", user.getId());
-                    option.put("organization_id", user.getOrganization().getId());
-                    option.put("organization_name", user.getOrganization().getName());
-                    option.put("role", user.getRole());
-                    return option;
-                  })
-              .toList();
-      return LoginResponse.selection(organizations);
+      return LoginResponse.selection(loginOrganizationOptions(users));
     }
 
-    User user =
-        organizationId == null
-            ? users.get(0)
-            : users.stream()
-                .filter(
-                    candidate ->
-                        candidate.getOrganization() != null
-                            && organizationId.equals(candidate.getOrganization().getId()))
-                .findFirst()
-                .orElse(null);
+    User user = findLoginUser(users, organizationId);
     if (user == null || !userService.canAccess(user)) {
       return LoginResponse.failed("Invalid email or password");
     }
 
+    return successfulLogin(user);
+  }
+
+  /** Builds the organization choices returned when an email belongs to multiple schools. */
+  private List<Map<String, Object>> loginOrganizationOptions(List<User> users) {
+    return users.stream()
+        .map(user -> {
+          Map<String, Object> option = new LinkedHashMap<>();
+          option.put("user_id", user.getId());
+          option.put("organization_id", user.getOrganization().getId());
+          option.put("organization_name", user.getOrganization().getName());
+          option.put("role", user.getRole());
+          return option;
+        })
+        .toList();
+  }
+
+  /** Selects the user for the requested organization, when the login supplied one. */
+  private User findLoginUser(List<User> users, Integer organizationId) {
+    if (organizationId == null) return users.get(0);
+    return users.stream()
+        .filter(candidate -> candidate.getOrganization() != null
+            && organizationId.equals(candidate.getOrganization().getId()))
+        .findFirst()
+        .orElse(null);
+  }
+
+  /** Creates the authenticated response after the user has passed access checks. */
+  private LoginResponse successfulLogin(User user) {
     user.setLastLogin(Instant.now());
-    Map<String, Object> userData = new LinkedHashMap<>();
-    userData.put("id", user.getId());
-    userData.put("first_name", user.getFirstName());
-    userData.put("last_name", user.getLastName());
-    userData.put("email", user.getEmail());
-    userData.put("phone", user.getPhone());
-    userData.put("role", user.getRole());
-    userData.put("permissions", user.getPermissions());
-    userData.put(
-        "organization_id", user.getOrganization() == null ? null : user.getOrganization().getId());
-    userData.put("is_active", user.isActive());
-    userData.put("last_login", user.getLastLogin());
-    userData.put("is_verified", user.isVerified());
-    userData.put("must_change_password", user.isMustChangePassword());
-    Organization organization = user.getOrganization();
-    Map<String, Object> organizationData = new LinkedHashMap<>();
-    if (organization != null) {
-      organizationData.put("id", organization.getId());
-      organizationData.put("name", organization.getName());
-      organizationData.put("slug", organization.getSlug());
-      organizationData.put("organization_type", organization.getOrganizationType());
-      organizationData.put("is_active", organization.isActive());
-    }
-    String token = jwtService.issue(user).accessToken();
+    Map<String, Object> userData = loginUserData(user);
+    Map<String, Object> organizationData = loginOrganizationData(user.getOrganization());
+    String token = jwtService.issue(user, accessibleDataService.resolve(user)).accessToken();
     String refreshToken = createRefreshToken(user);
     return new LoginResponse(
         true,
@@ -285,6 +295,37 @@ public class AuthService {
         organizationData.isEmpty() ? null : organizationData,
         false,
         null);
+  }
+
+  /** Shapes user identity and account status returned after login. */
+  private Map<String, Object> loginUserData(User user) {
+    Map<String, Object> data = new LinkedHashMap<>();
+    data.put("id", user.getId());
+    data.put("first_name", user.getFirstName());
+    data.put("last_name", user.getLastName());
+    data.put("email", user.getEmail());
+    data.put("phone", user.getPhone());
+    data.put("role", user.getRole());
+    data.put("permissions", user.getPermissions());
+    data.put("organization_id", user.getOrganization() == null ? null : user.getOrganization().getId());
+    data.put("is_active", user.isActive());
+    data.put("last_login", user.getLastLogin());
+    data.put("is_verified", user.isVerified());
+    data.put("must_change_password", user.isMustChangePassword());
+    return data;
+  }
+
+  /** Shapes organization details returned by login when the user has an organization. */
+  private Map<String, Object> loginOrganizationData(Organization organization) {
+    Map<String, Object> data = new LinkedHashMap<>();
+    if (organization != null) {
+      data.put("id", organization.getId());
+      data.put("name", organization.getName());
+      data.put("slug", organization.getSlug());
+      data.put("organization_type", organization.getOrganizationType());
+      data.put("is_active", organization.isActive());
+    }
+    return data;
   }
 
   @Transactional
@@ -301,7 +342,7 @@ public class AuthService {
     }
     User user = stored.getUser();
     stored.setRevoked(true);
-    String accessToken = jwtService.issue(user).accessToken();
+    String accessToken = jwtService.issue(user, accessibleDataService.resolve(user)).accessToken();
     String refreshToken = createRefreshToken(user);
     return LoginResponse.tokens(accessToken, refreshToken);
   }
@@ -333,12 +374,24 @@ public class AuthService {
     return new LoginResponse(
         true,
         null,
-        jwtService.issue(user).accessToken(),
+        jwtService.issue(user, accessibleDataService.resolve(user)).accessToken(),
         createRefreshToken(user),
         userData,
         organizationData,
         false,
         null);
+  }
+
+  @Transactional
+  public LoginResponse exchangeDirectLoginCode(String rawCode) {
+    String code = rawCode == null ? "" : rawCode.trim();
+    Otp loginCode = otpRepository
+        .findFirstByCodeAndOtpTypeAndUsedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
+            code, "DIRECT_LOGIN", Instant.now())
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+            "Login link is invalid or has expired. Open it again from the admin panel."));
+    loginCode.setUsed(true);
+    return impersonatedSession(loginCode.getUser());
   }
 
   private String createRefreshToken(User user) {

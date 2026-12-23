@@ -15,14 +15,16 @@ public class RolePermissionDefaults {
 
   public RolePermissionDefaults(ObjectMapper objectMapper) {
     try (var input = new ClassPathResource("role-default-permissions.json").getInputStream()) {
-      defaults = objectMapper.readValue(input, new TypeReference<>() {});
+      defaults = objectMapper.readValue(input, new TypeReference<>() {
+      });
     } catch (IOException exception) {
       throw new IllegalStateException("Could not load role permission defaults", exception);
     }
   }
 
   public List<Object> forRole(String role) {
-    if (role == null) return List.of();
+    if (role == null)
+      return List.of();
     return defaults.getOrDefault(role.trim().toUpperCase(Locale.ROOT), List.of()).stream()
         .map(permission -> (Object) permission)
         .toList();

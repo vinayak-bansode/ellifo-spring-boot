@@ -1,5 +1,6 @@
 package com.ellifo.backend.repository;
 
+import com.ellifo.backend.constants.GeneratedDocumentStatus;
 import com.ellifo.backend.entity.GeneratedDocument;
 import java.util.List;
 import java.util.Optional;
@@ -27,9 +28,9 @@ public interface GeneratedDocumentRepository extends JpaRepository<GeneratedDocu
 
   long countByOrganizationId(Integer organizationId);
 
-  long countByOrganizationIdAndStatus(Integer organizationId, String status);
+  long countByOrganizationIdAndStatus(Integer organizationId, GeneratedDocumentStatus status);
 
-  long countByOrganizationIdAndStatusIn(Integer organizationId, List<String> statuses);
+  long countByOrganizationIdAndStatusIn(Integer organizationId, List<GeneratedDocumentStatus> statuses);
 
   long countByOrganizationIdAndIdAndPublishedTrue(Integer organizationId, Integer id);
 

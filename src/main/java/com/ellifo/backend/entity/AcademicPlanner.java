@@ -1,5 +1,9 @@
 package com.ellifo.backend.entity;
 
+import com.ellifo.backend.constants.AcademicPlannerPriority;
+import com.ellifo.backend.constants.AcademicPlannerStatus;
+import com.ellifo.backend.constants.AcademicPlannerType;
+
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.List;
@@ -14,7 +18,12 @@ import org.hibernate.type.SqlTypes;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "academic_planners")
+@Table(
+    name = "academic_planners",
+    indexes = {
+      @Index(name = "idx_planner_org_start", columnList = "organization_id, start_date"),
+      @Index(name = "idx_planner_org_year_status", columnList = "organization_id, academic_year_id, status")
+    })
 public class AcademicPlanner {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,8 +41,9 @@ public class AcademicPlanner {
   @JoinColumn(name = "created_by")
   private User creator;
 
-  @Column(nullable = false, columnDefinition = "ENUM('Event','Announcement','Holiday','Other')")
-  private String type = "Other";
+  @Column(nullable = false)
+  @Enumerated(EnumType.STRING)
+  private AcademicPlannerType type = AcademicPlannerType.Other;
 
   @Column(nullable = false, length = 255)
   private String title;
@@ -50,11 +60,13 @@ public class AcademicPlanner {
   @Column(length = 255)
   private String location;
 
-  @Column(columnDefinition = "ENUM('Low','Medium','High','Urgent')")
-  private String priority = "Medium";
+  @Column
+  @Enumerated(EnumType.STRING)
+  private AcademicPlannerPriority priority = AcademicPlannerPriority.Medium;
 
-  @Column(columnDefinition = "ENUM('Draft','Published','Archived','Cancelled')")
-  private String status = "Draft";
+  @Column
+  @Enumerated(EnumType.STRING)
+  private AcademicPlannerStatus status = AcademicPlannerStatus.Draft;
 
   @JdbcTypeCode(SqlTypes.JSON)
   @Column(columnDefinition = "json")

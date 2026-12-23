@@ -1,6 +1,10 @@
 package com.ellifo.backend.entity;
 
+import com.ellifo.backend.constants.OnlineTestAttemptStatus;
+
 import jakarta.persistence.Column;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -51,8 +55,9 @@ public class OnlineTestAttempt {
   @Column(name = "submitted_at")
   private Instant submittedAt;
 
-  @Column(nullable = false, columnDefinition = "ENUM('IN_PROGRESS','SUBMITTED','EXPIRED')")
-  private String status = "IN_PROGRESS";
+  @Column(nullable = false)
+  @Enumerated(EnumType.STRING)
+  private OnlineTestAttemptStatus status = OnlineTestAttemptStatus.IN_PROGRESS;
 
   @Column(name = "total_marks")
   private Integer totalMarks;

@@ -1,8 +1,21 @@
 package com.ellifo.backend.service;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.SubjectRequestDto;
+import com.ellifo.backend.dto.SubjectCopyRequestDto;
+import com.ellifo.backend.dto.ElectiveStudentsRequestDto;
+import com.ellifo.backend.dto.SubjectResponseDto;
+import com.ellifo.backend.dto.SubjectListItemResponseDto;
+import com.ellifo.backend.dto.SubjectCopyResponseDto;
+import com.ellifo.backend.dto.ElectiveStudentResponseDto;
+import com.ellifo.backend.dto.ElectiveStudentsResponseDto;
+import com.ellifo.backend.dto.ElectiveStudentsAssignedResponseDto;
+import com.ellifo.backend.dto.EmptyDataResponseDto;
 import com.ellifo.backend.entity.StudentSubject;
 import com.ellifo.backend.entity.Subject;
+import com.ellifo.backend.entity.Organization;
+import com.ellifo.backend.entity.AcademicYear;
+import com.ellifo.backend.entity.Standard;
 import com.ellifo.backend.repository.StudentStandardRepository;
 import com.ellifo.backend.repository.StudentSubjectRepository;
 import com.ellifo.backend.repository.SubjectRepository;
@@ -12,7 +25,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -21,6 +33,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import jakarta.persistence.EntityManager;
 
 @Service
 @RequiredArgsConstructor
@@ -30,8 +43,8 @@ public class SubjectService {
   private final TeacherStandardSubjectRepository teacherStandardSubjectRepository;
   private final StudentStandardRepository studentStandardRepository;
   private final CurrentUserService currentUserService;
-  private final OrganizationService organizationService;
   private final StandardService standardService;
+  private final EntityManager entityManager;
 
   public Subject requireInOrganization(Integer subjectId, Integer organizationId) {
     return subjectRepository
@@ -39,9 +52,14 @@ public class SubjectService {
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject not found"));
   }
 
+  /** Returns a lazy JPA reference without selecting the subject row. */
+  public Subject reference(Integer subjectId) {
+    return subjectRepository.getReferenceById(subjectId);
+  }
+
   @Transactional(readOnly = true)
-  public ApiResponseDto<?> listByOrganization(Integer organizationId) {
-    Integer academicYearId = organizationService.currentAcademicYearId(organizationId);
+  public ApiResponseDto<List<SubjectListItemResponseDto>> listByOrganization(Integer organizationId) {
+    Integer academicYearId = currentUserService.academicYearId();
     if (academicYearId == null) return ApiResponseDto.success(java.util.List.of());
     var data =
         subjectRepository
@@ -49,21 +67,7 @@ public class SubjectService {
             .stream()
             .map(
                 subject -> {
-                  Map<String, Object> item = new LinkedHashMap<>();
-                  item.put("id", subject.getId());
-                  item.put("organization_id", organizationId);
-                  item.put(
-                      "standard_id",
-                      subject.getStandard() == null ? null : subject.getStandard().getId());
-                  item.put(
-                      "academic_year_id",
-                      subject.getAcademicYear() == null ? null : subject.getAcademicYear().getId());
-                  item.put("name", subject.getName());
-                  item.put("code", subject.getCode());
-                  item.put("description", subject.getDescription());
-                  item.put("is_active", subject.isActive());
-                  item.put("is_elective", subject.isElective());
-                  return item;
+                  return toSubjectListItem(subject, organizationId);
                 })
             .toList();
     return ApiResponseDto.success(data);
@@ -71,67 +75,42 @@ public class SubjectService {
 
   @RequiresPermission("ADD_SUBJECT")
   @Transactional
-  public ApiResponseDto<Map<String, Object>> create(Map<String, Object> input) {
+  public ApiResponseDto<SubjectResponseDto> create(SubjectRequestDto input) {
     Integer organizationId = currentUserService.organizationId();
-    String name = value(input, "name");
-    if (name == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Name is required");
 
-    Integer standardId = integer(input.get("standard_id"));
+    Integer standardId = input.getStandardId();
     var standard =
         standardId == null
             ? null
-            : standardService.requireInOrganization(standardId, organizationId);
-    Integer yearId = integer(input.get("academic_year_id"));
-    if (yearId == null) yearId = organizationService.currentAcademicYearId(organizationId);
+            : standardService.reference(standardId);
+    Integer yearId = input.getAcademicYearId();
     if (yearId == null)
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Set up an academic year first");
 
     Subject subject = new Subject();
-    subject.setOrganization(
-        organizationService
-            .findActive(organizationId)
-            .orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found")));
+    subject.setOrganization(entityManager.getReference(Organization.class, organizationId));
     subject.setStandard(standard);
-    subject.setAcademicYear(organizationService.findAcademicYear(yearId, organizationId));
-    subject.setName(name);
-    subject.setCode(value(input, "code"));
-    subject.setDescription(value(input, "description"));
-    subject.setActive(booleanValue(input.get("is_active"), true));
-    subject.setElective(booleanValue(input.get("is_elective"), false));
+    subject.setAcademicYear(entityManager.getReference(AcademicYear.class, yearId));
+    subject.setName(input.getName());
+    subject.setCode(input.getCode());
+    subject.setDescription(input.getDescription());
+    subject.setActive(input.getActive() == null || input.getActive());
+    subject.setElective(Boolean.TRUE.equals(input.getElective()));
     subject.setCreatedAt(Instant.now());
     subject.setUpdatedAt(Instant.now());
     subject = subjectRepository.save(subject);
-    return ApiResponseDto.success("Subject created", toMap(subject));
+    return ApiResponseDto.success("Subject created", toResponse(subject));
   }
 
   @RequiresPermission("ADD_SUBJECT")
   @Transactional
-  public ApiResponseDto<Map<String, Object>> copyToStandard(Map<String, Object> input) {
+  public ApiResponseDto<SubjectCopyResponseDto> copyToStandard(SubjectCopyRequestDto input) {
     Integer organizationId = currentUserService.organizationId();
-    Integer fromStandardId = integer(input.get("from_standard_id"));
-    Integer toStandardId = integer(input.get("to_standard_id"));
-    if (fromStandardId == null || toStandardId == null) {
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "from_standard_id and to_standard_id are required");
-    }
-    if (fromStandardId.equals(toStandardId)) {
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "Source and target classes must be different");
-    }
-    Integer academicYearId = organizationService.currentAcademicYearId(organizationId);
-    if (academicYearId == null) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Set up an academic year first");
-    }
-    var sourceStandard = standardService.requireInOrganization(fromStandardId, organizationId);
-    var targetStandard = standardService.requireInOrganization(toStandardId, organizationId);
-    if (sourceStandard.getAcademicYear() == null
-        || targetStandard.getAcademicYear() == null
-        || !academicYearId.equals(sourceStandard.getAcademicYear().getId())
-        || !academicYearId.equals(targetStandard.getAcademicYear().getId())) {
-      throw new ResponseStatusException(
-          HttpStatus.NOT_FOUND, "Class not found in the current academic year");
-    }
+    Integer fromStandardId = input.getFromStandardId();
+    Integer toStandardId = input.getToStandardId();
+    SubjectCopyScope copyScope = requireCurrentAcademicYearForCopy(fromStandardId, toStandardId);
+    Integer academicYearId = copyScope.academicYearId();
+    var targetStandard = copyScope.targetStandard();
     var sourceSubjects =
         subjectRepository.findAllByOrganization_IdAndStandard_IdAndAcademicYear_Id(
             organizationId, fromStandardId, academicYearId);
@@ -143,12 +122,45 @@ public class SubjectService {
                 .stream()
                 .map(subject -> subject.getName().trim().toLowerCase())
                 .toList());
-    int createdCount = 0;
-    int skippedCount = 0;
+    List<Subject> additions = copiedSubjects(sourceSubjects, existingNames, targetStandard);
+    int skippedCount = sourceSubjects.size() - additions.size();
+    if (!additions.isEmpty()) subjectRepository.saveAll(additions);
+    return ApiResponseDto.success(
+        "Subjects copied",
+        new SubjectCopyResponseDto(additions.size(), skippedCount));
+  }
+
+  /** Ensures subject copying stays within two different classes of the current academic year. */
+  private SubjectCopyScope requireCurrentAcademicYearForCopy(
+      Integer fromStandardId, Integer toStandardId) {
+    if (fromStandardId.equals(toStandardId)) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Source and target classes must be different");
+    }
+    Integer academicYearId = currentUserService.academicYearId();
+    if (academicYearId == null) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Set up an academic year first");
+    }
+    Integer organizationId = currentUserService.organizationId();
+    var sourceStandard = standardService.requireInOrganization(fromStandardId, organizationId);
+    var targetStandard = standardService.requireInOrganization(toStandardId, organizationId);
+    if (sourceStandard.getAcademicYear() == null
+        || targetStandard.getAcademicYear() == null
+        || !academicYearId.equals(sourceStandard.getAcademicYear().getId())
+        || !academicYearId.equals(targetStandard.getAcademicYear().getId())) {
+      throw new ResponseStatusException(
+          HttpStatus.NOT_FOUND, "Class not found in the current academic year");
+    }
+    return new SubjectCopyScope(academicYearId, targetStandard);
+  }
+
+  /** Copies source subjects whose names do not already exist in the target class. */
+  private List<Subject> copiedSubjects(
+      List<Subject> sourceSubjects, Set<String> existingNames, Standard targetStandard) {
+    List<Subject> additions = new ArrayList<>();
     for (Subject source : sourceSubjects) {
       String normalizedName = source.getName().trim().toLowerCase();
       if (!existingNames.add(normalizedName)) {
-        skippedCount++;
         continue;
       }
       Subject copy = new Subject();
@@ -162,44 +174,39 @@ public class SubjectService {
       copy.setElective(source.isElective());
       copy.setCreatedAt(Instant.now());
       copy.setUpdatedAt(Instant.now());
-      subjectRepository.save(copy);
-      createdCount++;
+      additions.add(copy);
     }
-    return ApiResponseDto.success(
-        "Subjects copied",
-        Map.of(
-            "created_count", createdCount,
-            "skipped_count", skippedCount));
+    return additions;
   }
+
+  private record SubjectCopyScope(Integer academicYearId, Standard targetStandard) {}
 
   @RequiresPermission("EDIT_SUBJECT")
   @Transactional
-  public ApiResponseDto<Map<String, Object>> update(Integer subjectId, Map<String, Object> input) {
+  public ApiResponseDto<SubjectResponseDto> update(Integer subjectId, SubjectRequestDto input) {
     Integer organizationId = currentUserService.organizationId();
     Subject subject = requireInOrganization(subjectId, organizationId);
-    String name = value(input, "name");
-    if (name == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Name is required");
-    Integer standardId = integer(input.get("standard_id"));
+    Integer standardId = input.getStandardId();
     var standard =
         standardId == null
             ? null
-            : standardService.requireInOrganization(standardId, organizationId);
+            : standardService.reference(standardId);
     subject.setStandard(standard);
-    subject.setName(name);
-    subject.setCode(value(input, "code"));
-    subject.setDescription(value(input, "description"));
-    subject.setActive(booleanValue(input.get("is_active"), subject.isActive()));
-    subject.setElective(booleanValue(input.get("is_elective"), subject.isElective()));
-    Integer yearId = integer(input.get("academic_year_id"));
+    subject.setName(input.getName());
+    subject.setCode(input.getCode());
+    subject.setDescription(input.getDescription());
+    if (input.getActive() != null) subject.setActive(input.getActive());
+    if (input.getElective() != null) subject.setElective(input.getElective());
+    Integer yearId = input.getAcademicYearId();
     if (yearId != null)
-      subject.setAcademicYear(organizationService.findAcademicYear(yearId, organizationId));
+      subject.setAcademicYear(entityManager.getReference(AcademicYear.class, yearId));
     subject.setUpdatedAt(Instant.now());
-    return ApiResponseDto.success("Subject updated", toMap(subject));
+    return ApiResponseDto.success("Subject updated", toResponse(subject));
   }
 
   @RequiresPermission("DELETE_SUBJECT")
   @Transactional
-  public ApiResponseDto<Map<String, Object>> delete(Integer subjectId) {
+  public ApiResponseDto<EmptyDataResponseDto> delete(Integer subjectId) {
     Integer organizationId = currentUserService.organizationId();
     Subject subject = requireInOrganization(subjectId, organizationId);
     studentSubjectRepository.deleteAllByOrganization_IdAndSubject_IdIn(
@@ -207,14 +214,14 @@ public class SubjectService {
     teacherStandardSubjectRepository.deleteAllByOrganization_IdAndSubject_IdIn(
         organizationId, java.util.List.of(subjectId));
     subjectRepository.delete(subject);
-    return ApiResponseDto.success("Subject deleted", Map.of());
+    return ApiResponseDto.success("Subject deleted", new EmptyDataResponseDto());
   }
 
   @RequiresPermission("EDIT_SUBJECT")
   @Transactional(readOnly = true)
-  public ApiResponseDto<Map<String, Object>> electiveStudents(Integer subjectId) {
+  public ApiResponseDto<ElectiveStudentsResponseDto> electiveStudents(Integer subjectId) {
     Integer organizationId = currentUserService.organizationId();
-    Integer academicYearId = organizationService.currentAcademicYearId(organizationId);
+    Integer academicYearId = currentUserService.academicYearId();
     Subject subject = requireElectiveSubject(subjectId, organizationId, academicYearId);
     Integer standardId = subject.getStandard().getId();
     var classMappings =
@@ -227,81 +234,82 @@ public class SubjectService {
             .stream()
             .map(mapping -> mapping.getStudent().getId())
             .collect(java.util.stream.Collectors.toSet());
-    List<Map<String, Object>> students =
+    List<ElectiveStudentResponseDto> students =
         classMappings.stream()
             .map(mapping -> mapping.getStudent())
             .filter(student -> Boolean.TRUE.equals(student.getActive()))
             .map(
                 student -> {
-                  Map<String, Object> item = new LinkedHashMap<>();
-                  item.put("id", student.getId());
-                  item.put("first_name", student.getFirstName());
-                  item.put("last_name", student.getLastName());
-                  item.put("roll_number", student.getRollNumber());
-                  item.put("enrolled", enrolledIds.contains(student.getId()));
-                  return item;
+                  return new ElectiveStudentResponseDto(
+                      student.getId(), student.getFirstName(), student.getLastName(),
+                      student.getRollNumber(), enrolledIds.contains(student.getId()));
                 })
             .toList();
-    return ApiResponseDto.success("Students loaded", Map.of("students", students));
+    return ApiResponseDto.success("Students loaded", new ElectiveStudentsResponseDto(students));
   }
 
   @RequiresPermission("EDIT_SUBJECT")
   @Transactional
-  public ApiResponseDto<Map<String, Object>> assignElectiveStudents(
-      Integer subjectId, Map<String, Object> input) {
+  public ApiResponseDto<ElectiveStudentsAssignedResponseDto> assignElectiveStudents(
+      Integer subjectId, ElectiveStudentsRequestDto input) {
     Integer organizationId = currentUserService.organizationId();
-    Integer academicYearId = organizationService.currentAcademicYearId(organizationId);
+    Integer academicYearId = currentUserService.academicYearId();
     Subject subject = requireElectiveSubject(subjectId, organizationId, academicYearId);
-    Object rawIds = input.get("student_ids");
-    if (!(rawIds instanceof List<?> requestedIds)) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "student_ids must be an array");
-    }
-    Set<Integer> selectedIds = new HashSet<>();
-    for (Object rawId : requestedIds) {
-      Integer studentId = integer(rawId);
-      if (studentId == null) {
-        throw new ResponseStatusException(
-            HttpStatus.BAD_REQUEST, "student_ids must contain valid IDs");
-      }
-      selectedIds.add(studentId);
-    }
-
-    var classMappings =
-        studentStandardRepository.findAllByStandard_IdAndOrganization_IdAndAcademicYear_Id(
-            subject.getStandard().getId(), organizationId, academicYearId);
-    Map<Integer, com.ellifo.backend.entity.Student> classStudents = new HashMap<>();
-    classMappings.stream()
-        .map(mapping -> mapping.getStudent())
-        .filter(student -> Boolean.TRUE.equals(student.getActive()))
-        .forEach(student -> classStudents.put(student.getId(), student));
-    if (!classStudents.keySet().containsAll(selectedIds)) {
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST,
-          "Every selected student must belong to this class in the current academic year");
-    }
-
+    Set<Integer> selectedIds = new HashSet<>(input.getStudentIds());
+    Map<Integer, com.ellifo.backend.entity.Student> classStudents =
+        activeStudentsInElectiveClass(subject, organizationId, academicYearId, selectedIds);
     List<StudentSubject> existing =
         studentSubjectRepository.findAllByOrganization_IdAndSubject_IdAndAcademicYear_Id(
             organizationId, subjectId, academicYearId);
+    removeUnselectedElectiveStudents(existing, selectedIds);
+    addSelectedElectiveStudents(subject, classStudents, existing, selectedIds);
+    return ApiResponseDto.success(
+        "Elective students updated", new ElectiveStudentsAssignedResponseDto(selectedIds.size()));
+  }
+
+  /** Resolves the active class roster once and rejects selected students outside this class. */
+  private Map<Integer, com.ellifo.backend.entity.Student> activeStudentsInElectiveClass(
+      Subject subject, Integer organizationId, Integer academicYearId, Set<Integer> selectedIds) {
+    Map<Integer, com.ellifo.backend.entity.Student> classStudents = new HashMap<>();
+    studentStandardRepository
+        .findAllByStandard_IdAndOrganization_IdAndAcademicYear_Id(
+            subject.getStandard().getId(), organizationId, academicYearId)
+        .stream()
+        .map(mapping -> mapping.getStudent())
+        .filter(student -> Boolean.TRUE.equals(student.getActive()))
+        .forEach(student -> classStudents.put(student.getId(), student));
+    if (!classStudents.keySet().containsAll(selectedIds))
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST,
+          "Every selected student must belong to this class in the current academic year");
+    return classStudents;
+  }
+
+  private void removeUnselectedElectiveStudents(
+      List<StudentSubject> existing, Set<Integer> selectedIds) {
     List<StudentSubject> removed =
         existing.stream()
             .filter(mapping -> !selectedIds.contains(mapping.getStudent().getId()))
             .toList();
     if (!removed.isEmpty()) studentSubjectRepository.deleteAll(removed);
+  }
 
+  private void addSelectedElectiveStudents(
+      Subject subject,
+      Map<Integer, com.ellifo.backend.entity.Student> classStudents,
+      List<StudentSubject> existing,
+      Set<Integer> selectedIds) {
     Set<Integer> alreadyEnrolled =
         existing.stream()
             .filter(mapping -> selectedIds.contains(mapping.getStudent().getId()))
             .map(mapping -> mapping.getStudent().getId())
             .collect(java.util.stream.Collectors.toSet());
-    var organization = subject.getOrganization();
-    var academicYear = subject.getAcademicYear();
     List<StudentSubject> additions = new ArrayList<>();
     for (Integer studentId : selectedIds) {
       if (alreadyEnrolled.contains(studentId)) continue;
       StudentSubject mapping = new StudentSubject();
-      mapping.setOrganization(organization);
-      mapping.setAcademicYear(academicYear);
+      mapping.setOrganization(subject.getOrganization());
+      mapping.setAcademicYear(subject.getAcademicYear());
       mapping.setSubject(subject);
       mapping.setStudent(classStudents.get(studentId));
       mapping.setCreatedAt(Instant.now());
@@ -309,8 +317,6 @@ public class SubjectService {
       additions.add(mapping);
     }
     if (!additions.isEmpty()) studentSubjectRepository.saveAll(additions);
-    return ApiResponseDto.success(
-        "Elective students updated", Map.of("assigned_count", selectedIds.size()));
   }
 
   private Subject requireElectiveSubject(
@@ -340,40 +346,32 @@ public class SubjectService {
     return subject;
   }
 
-  private Map<String, Object> toMap(Subject subject) {
-    Map<String, Object> item = new LinkedHashMap<>();
-    item.put("id", subject.getId());
-    item.put("organization_id", subject.getOrganization().getId());
-    item.put("standard_id", subject.getStandard() == null ? null : subject.getStandard().getId());
-    item.put(
-        "academic_year_id",
-        subject.getAcademicYear() == null ? null : subject.getAcademicYear().getId());
-    item.put("name", subject.getName());
-    item.put("code", subject.getCode());
-    item.put("description", subject.getDescription());
-    item.put("is_active", subject.isActive());
-    item.put("is_elective", subject.isElective());
-    item.put("created_at", subject.getCreatedAt());
-    item.put("updated_at", subject.getUpdatedAt());
-    return item;
+  private SubjectResponseDto toResponse(Subject subject) {
+    return new SubjectResponseDto(
+        subject.getId(),
+        subject.getOrganization().getId(),
+        subject.getStandard() == null ? null : subject.getStandard().getId(),
+        subject.getAcademicYear() == null ? null : subject.getAcademicYear().getId(),
+        subject.getName(),
+        subject.getCode(),
+        subject.getDescription(),
+        subject.isActive(),
+        subject.isElective(),
+        subject.getCreatedAt(),
+        subject.getUpdatedAt());
   }
 
-  private static String value(Map<String, Object> input, String key) {
-    Object value = input.get(key);
-    if (value == null || value.toString().isBlank()) return null;
-    return value.toString().trim();
+  private SubjectListItemResponseDto toSubjectListItem(Subject subject, Integer organizationId) {
+    return new SubjectListItemResponseDto(
+        subject.getId(),
+        organizationId,
+        subject.getStandard() == null ? null : subject.getStandard().getId(),
+        subject.getAcademicYear() == null ? null : subject.getAcademicYear().getId(),
+        subject.getName(),
+        subject.getCode(),
+        subject.getDescription(),
+        subject.isActive(),
+        subject.isElective());
   }
 
-  private static Integer integer(Object value) {
-    if (value instanceof Number number) return number.intValue();
-    try {
-      return value == null ? null : Integer.valueOf(value.toString());
-    } catch (NumberFormatException exception) {
-      return null;
-    }
-  }
-
-  private static boolean booleanValue(Object value, boolean defaultValue) {
-    return value == null ? defaultValue : Boolean.parseBoolean(value.toString());
-  }
 }

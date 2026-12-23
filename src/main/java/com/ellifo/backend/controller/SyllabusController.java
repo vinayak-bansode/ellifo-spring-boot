@@ -1,8 +1,13 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.SyllabusMappingListQueryDto;
+import com.ellifo.backend.dto.SyllabusDependenciesQueryDto;
+import com.ellifo.backend.dto.SyllabusUploadBlockQueryDto;
+import com.ellifo.backend.dto.SyllabusRequestDto;
 import com.ellifo.backend.security.RequiresAnyPermission;
 import com.ellifo.backend.service.SyllabusManagementService;
+import com.ellifo.backend.service.CurrentUserService;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
@@ -15,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 public class SyllabusController {
   private final SyllabusManagementService service;
+  private final CurrentUserService currentUserService;
 
   @GetMapping("/viewer/mappings")
   public ApiResponseDto<?> viewerMappings() {
@@ -23,26 +29,32 @@ public class SyllabusController {
 
   @GetMapping("/youtube/lookup")
   @RequiresAnyPermission({"ADD_SYLLABUS", "EDIT_SYLLABUS"})
-  public ApiResponseDto<?> youtube(@RequestParam Map<String, String> q) {
-    return service.youtube(q);
+  public ApiResponseDto<?> youtube(
+      @RequestParam(required = false) String url,
+      @RequestParam(name = "video_id", required = false) String videoId) {
+    return service.youtube(url, videoId);
   }
 
   @GetMapping("/mappings")
   @RequiresAnyPermission({"MANAGE_SYLLABUS_MAPPING", "VIEW_SYLLABUS"})
-  public ApiResponseDto<?> mappings(@RequestParam Map<String, String> q) {
+  public ApiResponseDto<?> mappings(@jakarta.validation.Valid @ModelAttribute SyllabusMappingListQueryDto q) {
+    if (q.getAcademicYearId() == null) q.setAcademicYearId(currentUserService.academicYearId());
     return service.mappings(q);
   }
 
   @PostMapping("/mappings")
   @RequiresAnyPermission({"MANAGE_SYLLABUS_MAPPING"})
-  public ApiResponseDto<?> createMappings(@RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> createMappings(@org.springframework.validation.annotation.Validated(SyllabusRequestDto.MappingCreate.class) @RequestBody SyllabusRequestDto b) {
+    if (b.getAcademicYearId() == null) b.setAcademicYearId(currentUserService.academicYearId());
     return service.createMapping(b);
   }
 
   @GetMapping("/mappings/options")
   @RequiresAnyPermission({"MANAGE_SYLLABUS_MAPPING"})
-  public ApiResponseDto<?> mappingOptions(@RequestParam Map<String, String> q) {
-    return service.mappingOptions(q);
+  public ApiResponseDto<?> mappingOptions(
+      @RequestParam(name = "academic_year_id", required = false) Integer academicYearId) {
+    if (academicYearId == null) academicYearId = currentUserService.academicYearId();
+    return service.mappingOptions(academicYearId);
   }
 
   @GetMapping("/mappings/{mappingId}")
@@ -54,7 +66,7 @@ public class SyllabusController {
   @PutMapping("/mappings/{mappingId}")
   @RequiresAnyPermission({"MANAGE_SYLLABUS_MAPPING"})
   public ApiResponseDto<?> updateMapping(
-      @PathVariable Integer mappingId, @RequestBody Map<String, Object> b) {
+      @PathVariable Integer mappingId, @jakarta.validation.Valid @RequestBody SyllabusRequestDto b) {
     return service.updateMapping(mappingId, b);
   }
 
@@ -66,7 +78,8 @@ public class SyllabusController {
 
   @PostMapping("/class-courses")
   @RequiresAnyPermission({"MANAGE_SYLLABUS_MAPPING"})
-  public ApiResponseDto<?> addCourse(@RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> addCourse(@org.springframework.validation.annotation.Validated(SyllabusRequestDto.CourseCreate.class) @RequestBody SyllabusRequestDto b) {
+    if (b.getAcademicYearId() == null) b.setAcademicYearId(currentUserService.academicYearId());
     return service.addCourse(b);
   }
 
@@ -78,19 +91,19 @@ public class SyllabusController {
 
   @PostMapping("/courses/rename")
   @RequiresAnyPermission({"EDIT_SYLLABUS"})
-  public ApiResponseDto<?> renameCourse(@RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> renameCourse(@org.springframework.validation.annotation.Validated(SyllabusRequestDto.RenameCourse.class) @RequestBody SyllabusRequestDto b) {
     return service.renameCourse(b);
   }
 
   @PostMapping("/carry-forward/preview")
   @RequiresAnyPermission({"MANAGE_SYLLABUS_MAPPING"})
-  public ApiResponseDto<?> carryPreview(@RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> carryPreview(@org.springframework.validation.annotation.Validated(SyllabusRequestDto.CarryForward.class) @RequestBody SyllabusRequestDto b) {
     return service.carryForward(b, false);
   }
 
   @PostMapping("/carry-forward")
   @RequiresAnyPermission({"MANAGE_SYLLABUS_MAPPING"})
-  public ApiResponseDto<?> carryCommit(@RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> carryCommit(@org.springframework.validation.annotation.Validated(SyllabusRequestDto.CarryForward.class) @RequestBody SyllabusRequestDto b) {
     return service.carryForward(b, true);
   }
 
@@ -102,13 +115,13 @@ public class SyllabusController {
     "DELETE_SYLLABUS",
     "MANAGE_SYLLABUS_MAPPING"
   })
-  public ApiResponseDto<?> list(@RequestParam Map<String, String> q) {
-    return service.list(q);
+  public ApiResponseDto<?> list(@RequestParam(required = false) String status) {
+    return service.list(status);
   }
 
   @PostMapping
   @RequiresAnyPermission({"ADD_SYLLABUS"})
-  public ApiResponseDto<?> create(@RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> create(@org.springframework.validation.annotation.Validated(SyllabusRequestDto.SyllabusCreate.class) @RequestBody SyllabusRequestDto b) {
     return service.create(b);
   }
 
@@ -126,7 +139,7 @@ public class SyllabusController {
 
   @PutMapping("/{id}")
   @RequiresAnyPermission({"EDIT_SYLLABUS"})
-  public ApiResponseDto<?> update(@PathVariable Integer id, @RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> update(@PathVariable Integer id, @jakarta.validation.Valid @RequestBody SyllabusRequestDto b) {
     return service.update(id, b);
   }
 
@@ -143,8 +156,10 @@ public class SyllabusController {
   }
 
   @GetMapping("/{id}/tree")
-  public ApiResponseDto<?> tree(@PathVariable Integer id, @RequestParam Map<String, String> q) {
-    return service.tree(id, q);
+  public ApiResponseDto<?> tree(
+      @PathVariable Integer id,
+      @RequestParam(name = "mapping_id", required = false) Integer mappingId) {
+    return service.tree(id, mappingId);
   }
 
   @GetMapping("/{id}/usage")
@@ -156,8 +171,8 @@ public class SyllabusController {
   @GetMapping("/{id}/dependencies")
   @RequiresAnyPermission({"VIEW_SYLLABUS", "ADD_SYLLABUS", "EDIT_SYLLABUS", "DELETE_SYLLABUS"})
   public ApiResponseDto<?> dependencies(
-      @PathVariable Integer id, @RequestParam Map<String, String> q) {
-    return service.dependencies(id, q);
+      @PathVariable Integer id, @jakarta.validation.Valid @ModelAttribute SyllabusDependenciesQueryDto query) {
+    return service.dependencies(id, query);
   }
 
   @GetMapping("/{id}/records/{kind}/{recordId}")
@@ -169,14 +184,14 @@ public class SyllabusController {
 
   @PostMapping("/{id}/items")
   @RequiresAnyPermission({"ADD_SYLLABUS", "EDIT_SYLLABUS"})
-  public ApiResponseDto<?> addItem(@PathVariable Integer id, @RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> addItem(@PathVariable Integer id, @org.springframework.validation.annotation.Validated(SyllabusRequestDto.ItemCreate.class) @RequestBody SyllabusRequestDto b) {
     return service.addItem(id, b);
   }
 
   @PutMapping("/{id}/items/{itemId}")
   @RequiresAnyPermission({"EDIT_SYLLABUS"})
   public ApiResponseDto<?> editItem(
-      @PathVariable Integer id, @PathVariable Integer itemId, @RequestBody Map<String, Object> b) {
+      @PathVariable Integer id, @PathVariable Integer itemId, @jakarta.validation.Valid @RequestBody SyllabusRequestDto b) {
     return service.editItem(id, itemId, b);
   }
 
@@ -189,40 +204,42 @@ public class SyllabusController {
   @PostMapping("/{id}/items/reorder")
   @RequiresAnyPermission({"EDIT_SYLLABUS"})
   public ApiResponseDto<?> reorderItems(
-      @PathVariable Integer id, @RequestBody Map<String, Object> b) {
+      @PathVariable Integer id, @org.springframework.validation.annotation.Validated(SyllabusRequestDto.Reorder.class) @RequestBody SyllabusRequestDto b) {
     return service.reorderItems(id, b);
   }
 
   @PostMapping("/{id}/items/{itemId}/move")
   @RequiresAnyPermission({"EDIT_SYLLABUS"})
   public ApiResponseDto<?> moveItem(
-      @PathVariable Integer id, @PathVariable Integer itemId, @RequestBody Map<String, Object> b) {
+      @PathVariable Integer id, @PathVariable Integer itemId, @jakarta.validation.Valid @RequestBody SyllabusRequestDto b) {
     return service.moveItem(id, itemId, b);
   }
 
   @PostMapping("/{id}/items/{itemId}/lock")
   public ApiResponseDto<?> lock(
-      @PathVariable Integer id, @PathVariable Integer itemId, @RequestBody Map<String, Object> b) {
+      @PathVariable Integer id, @PathVariable Integer itemId, @org.springframework.validation.annotation.Validated(SyllabusRequestDto.Lock.class) @RequestBody SyllabusRequestDto b) {
     return service.setLock(id, itemId, b);
   }
 
   @GetMapping("/{id}/items/{itemId}/blocks")
   public ApiResponseDto<?> blocks(
-      @PathVariable Integer id, @PathVariable Integer itemId, @RequestParam Map<String, String> q) {
-    return service.blocks(id, itemId, q);
+      @PathVariable Integer id,
+      @PathVariable Integer itemId,
+      @RequestParam(name = "mapping_id", required = false) Integer mappingId) {
+    return service.blocks(id, itemId, mappingId);
   }
 
   @GetMapping("/{id}/blocks/{blockId}/file")
   public ResponseEntity<Resource> blockFile(
       @PathVariable Integer id,
       @PathVariable Integer blockId,
-      @RequestParam Map<String, String> q) {
-    return service.file(id, blockId, q);
+      @RequestParam(name = "mapping_id", required = false) Integer mappingId) {
+    return service.file(id, blockId, mappingId);
   }
 
   @PostMapping("/{id}/blocks")
   @RequiresAnyPermission({"ADD_SYLLABUS", "EDIT_SYLLABUS"})
-  public ApiResponseDto<?> addBlock(@PathVariable Integer id, @RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> addBlock(@PathVariable Integer id, @org.springframework.validation.annotation.Validated(SyllabusRequestDto.BlockCreate.class) @RequestBody SyllabusRequestDto b) {
     return service.addBlock(id, b);
   }
 
@@ -231,7 +248,7 @@ public class SyllabusController {
   public ApiResponseDto<?> uploadBlock(
       @PathVariable Integer id,
       @RequestPart("file") MultipartFile file,
-      @RequestParam Map<String, String> q) {
+      @jakarta.validation.Valid @ModelAttribute SyllabusUploadBlockQueryDto q) {
     return service.uploadBlock(id, file, q);
   }
 
@@ -245,7 +262,7 @@ public class SyllabusController {
   @PutMapping("/{id}/blocks/{blockId}")
   @RequiresAnyPermission({"EDIT_SYLLABUS"})
   public ApiResponseDto<?> editBlock(
-      @PathVariable Integer id, @PathVariable Integer blockId, @RequestBody Map<String, Object> b) {
+      @PathVariable Integer id, @PathVariable Integer blockId, @jakarta.validation.Valid @RequestBody SyllabusRequestDto b) {
     return service.editBlock(id, blockId, b);
   }
 
@@ -258,7 +275,7 @@ public class SyllabusController {
   @PostMapping("/{id}/blocks/reorder")
   @RequiresAnyPermission({"EDIT_SYLLABUS"})
   public ApiResponseDto<?> reorderBlocks(
-      @PathVariable Integer id, @RequestBody Map<String, Object> b) {
+      @PathVariable Integer id, @org.springframework.validation.annotation.Validated(SyllabusRequestDto.Reorder.class) @RequestBody SyllabusRequestDto b) {
     return service.reorderBlocks(id, b);
   }
 }

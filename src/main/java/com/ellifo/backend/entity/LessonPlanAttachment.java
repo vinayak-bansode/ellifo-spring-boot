@@ -1,5 +1,9 @@
 package com.ellifo.backend.entity;
 
+import com.ellifo.backend.constants.LessonPlanVisibility;
+
+import com.ellifo.backend.constants.LessonPlanAttachmentType;
+
 import jakarta.persistence.*;
 import java.time.Instant;
 import lombok.Getter;
@@ -27,9 +31,9 @@ public class LessonPlanAttachment {
 
   @Column(
       name = "attachment_type",
-      nullable = false,
-      columnDefinition = "ENUM('RICH_TEXT','YOUTUBE','VIDEO_LINK','LINK','ATTACHMENT')")
-  private String attachmentType = "ATTACHMENT";
+      nullable = false)
+  @Enumerated(EnumType.STRING)
+  private LessonPlanAttachmentType attachmentType = LessonPlanAttachmentType.ATTACHMENT;
 
   @Column(nullable = false, length = 40)
   private String purpose = "ATTACHMENT";
@@ -64,8 +68,9 @@ public class LessonPlanAttachment {
   @Column(name = "sort_order", nullable = false)
   private Integer sortOrder = 0;
 
-  @Column(nullable = false, columnDefinition = "ENUM('EVERYONE','TEACHER_ONLY')")
-  private String visibility = "EVERYONE";
+  @Column(nullable = false)
+  @Enumerated(EnumType.STRING)
+  private LessonPlanVisibility visibility = LessonPlanVisibility.EVERYONE;
 
   @Column(name = "created_by")
   private Integer createdBy;

@@ -1,6 +1,12 @@
 package com.ellifo.backend.service;
 
+import static com.ellifo.backend.exception.ApiErrors.*;
+
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.constants.ExamResultStatus;
+import com.ellifo.backend.constants.ExamStatus;
+import com.ellifo.backend.constants.ExamType;
+import com.ellifo.backend.dto.ExamRequestDto;
 import com.ellifo.backend.entity.*;
 import com.ellifo.backend.repository.*;
 import java.math.BigDecimal;
@@ -18,160 +24,123 @@ public class ExamService {
   private final ExamRepository exams;
   private final ExamResultRepository results;
   private final CurrentUserService current;
-  private final OrganizationService orgs;
   private final AcademicYearRepository years;
   private final StandardRepository standards;
   private final SubjectRepository subjects;
   private final StudentRepository students;
   private final StudentStandardRepository enrollments;
 
-  private Integer org() {
+  private Integer currentOrganizationId() {
     return current.organizationId();
   }
 
-  private ResponseStatusException bad(String s) {
-    return new ResponseStatusException(HttpStatus.BAD_REQUEST, s);
-  }
 
-  private Exam require(Integer id) {
+  private Exam requireExam(Integer id) {
     return exams
-        .findByIdAndOrganizationId(id, org())
+        .findByIdAndOrganizationId(id, currentOrganizationId())
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Exam not found"));
   }
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> list(Integer year, Integer standard, Integer subject) {
-    Integer o = org();
-    if (year == null) year = orgs.currentAcademicYearId(o);
+    Integer o = currentOrganizationId();
     if (year == null) return ApiResponseDto.success(List.of());
     final Integer y = year;
     Set<Integer> allowed = familyStandards(y);
-    var rows =
-        exams.findAllByOrganizationIdAndAcademicYearId(o, y).stream()
-            .filter(e -> standard == null || e.getStandardId().equals(standard))
-            .filter(e -> subject == null || e.getSubjectId().equals(subject))
-            .filter(e -> allowed == null || allowed.contains(e.getStandardId()))
-            .filter(e -> allowed == null || !"DRAFT".equals(e.getStatus()))
-            .sorted(Comparator.comparing(Exam::getStartDate).reversed())
-            .map(this::map)
-            .toList();
+    if (allowed != null && allowed.isEmpty()) return ApiResponseDto.success(List.of());
+    var rows = exams.findFilteredForYear(
+            o, y, standard, subject, allowed != null,
+            allowed == null ? List.of(-1) : List.copyOf(allowed))
+        .stream().map(this::toExamResponse).toList();
     return ApiResponseDto.success(rows);
   }
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> get(Integer id) {
-    Exam e = require(id);
+    Exam e = requireExam(id);
     Set<Integer> allowed = familyStandards(e.getAcademicYearId());
     if (allowed != null && ("DRAFT".equals(e.getStatus()) || !allowed.contains(e.getStandardId())))
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Exam not found");
-    return ApiResponseDto.success("Exam retrieved successfully", map(e));
+    return ApiResponseDto.success("Exam retrieved successfully", toExamResponse(e));
   }
 
   @Transactional
-  public ApiResponseDto<?> create(Map<String, Object> b) {
-    Integer o = org();
-    Integer year = num(b.get("academic_year_id"));
-    if (year == null) year = orgs.currentAcademicYearId(o);
-    if (year == null) throw bad("Academic year ID is required");
-    Integer standard = num(b.get("standard_id")), subject = num(b.get("subject_id"));
-    if (standard == null || subject == null) throw bad("Standard and subject IDs are required");
-    String title = str(b.get("title")), type = str(b.get("exam_type"));
-    if (title == null) throw bad("Exam title is required");
-    if (!List.of("UNIT_TEST", "MONTHLY", "QUARTERLY", "HALF_YEARLY", "ANNUAL", "CUSTOM")
-        .contains(type)) throw bad("Invalid exam type");
-    BigDecimal max = decimal(b.get("max_marks"), new BigDecimal("100"));
-    if (max.signum() <= 0 || max.compareTo(new BigDecimal("999999")) > 0)
-      throw bad("Max marks must be greater than 0");
+  public ApiResponseDto<?> create(ExamRequestDto b) {
+    Integer o = currentOrganizationId();
+    Integer year = b.academic_year_id();
+    Integer standard = b.standard_id(), subject = b.subject_id();
+    String title = b.title();
+    ExamType examType = b.exam_type();
+    BigDecimal max = b.max_marks();
     Exam e = new Exam();
     e.setOrganizationId(o);
     e.setAcademicYearId(year);
     e.setStandardId(standard);
     e.setSubjectId(subject);
     e.setTitle(title);
-    e.setExamCode(str(b.get("exam_code")));
-    e.setExamType(type);
-    e.setDescription(str(b.get("description")));
+    e.setExamCode(java.util.Objects.toString(b.exam_code(), null));
+    e.setExamType(examType);
+    e.setDescription(java.util.Objects.toString(b.description(), null));
     e.setMaxMarks(max);
-    e.setStartDate(date(b.get("start_date")));
-    e.setEndDate(date(b.get("end_date")));
-    e.setResultPublishDate(
-        b.get("result_publish_date") == null ? null : date(b.get("result_publish_date")));
-    e.setStatus(Objects.requireNonNullElse(str(b.get("status")), "ACTIVE"));
-    e.setResultStatus("DRAFT");
+    e.setStartDate(b.start_date());
+    e.setEndDate(b.end_date());
+    e.setResultPublishDate(b.result_publish_date());
+    e.setStatus(b.status() == null ? ExamStatus.ACTIVE : b.status());
+    e.setResultStatus(ExamResultStatus.DRAFT);
     e.setCreatedBy(current.userId());
-    return ApiResponseDto.success("Exam created successfully", map(exams.save(e)));
+    return ApiResponseDto.success("Exam created successfully", toExamResponse(exams.save(e)));
   }
 
   @Transactional
-  public ApiResponseDto<?> update(Integer id, Map<String, Object> b) {
-    Exam e = require(id);
-    if (b.containsKey("title")) e.setTitle(str(b.get("title")));
-    if (b.containsKey("description")) e.setDescription(str(b.get("description")));
-    if (b.containsKey("exam_type")) e.setExamType(str(b.get("exam_type")));
-    if (b.containsKey("max_marks")) {
-      BigDecimal next = decimal(b.get("max_marks"), e.getMaxMarks());
-      if (next.signum() <= 0) throw bad("Max marks must be greater than 0");
+  public ApiResponseDto<?> update(Integer id, ExamRequestDto b) {
+    Exam e = requireExam(id);
+    if (b.title() != null) e.setTitle(java.util.Objects.toString(b.title(), null));
+    if (b.description() != null) e.setDescription(java.util.Objects.toString(b.description(), null));
+    if (b.exam_type() != null) e.setExamType(b.exam_type());
+    if (b.max_marks() != null) {
+      BigDecimal next = b.max_marks();
       e.setMaxMarks(next);
-      for (ExamResult r : results.findAllByExamId(e.getId())) {
+      List<ExamResult> examResults = results.findAllByExamId(e.getId());
+      for (ExamResult r : examResults) {
         r.setMaxMarks(next);
         r.setPercentage(
             r.getMarks()
                 .multiply(new BigDecimal("100"))
                 .divide(next, 2, java.math.RoundingMode.HALF_UP));
       }
-      results.saveAll(results.findAllByExamId(e.getId()));
+      results.saveAll(examResults);
     }
-    if (b.containsKey("start_date")) e.setStartDate(date(b.get("start_date")));
-    if (b.containsKey("end_date")) e.setEndDate(date(b.get("end_date")));
-    if (b.containsKey("result_publish_date"))
-      e.setResultPublishDate(date(b.get("result_publish_date")));
-    if (b.containsKey("status")) e.setStatus(str(b.get("status")));
-    return ApiResponseDto.success("Exam updated successfully", map(exams.save(e)));
+    if (b.start_date() != null) e.setStartDate(b.start_date());
+    if (b.end_date() != null) e.setEndDate(b.end_date());
+    if (b.result_publish_date() != null) e.setResultPublishDate(b.result_publish_date());
+    if (b.status() != null) e.setStatus(b.status());
+    return ApiResponseDto.success("Exam updated successfully", toExamResponse(exams.save(e)));
   }
 
   @Transactional
   public ApiResponseDto<?> delete(Integer id) {
-    Exam e = require(id);
-    results.deleteAll(results.findAllByExamId(id));
+    Exam e = requireExam(id);
+    results.deleteAllByExamId(id);
     exams.delete(e);
-    return ApiResponseDto.success("Exam deleted successfully", Map.of("id", id));
+    return ApiResponseDto.success("Exam deleted successfully", new com.ellifo.backend.dto.IdResponseDto(id));
   }
 
   @Transactional
   public ApiResponseDto<?> publish(Integer id) {
-    Exam e = require(id);
-    e.setStatus("PUBLISHED");
-    e.setResultStatus("PUBLISHED");
+    Exam e = requireExam(id);
+    e.setStatus(ExamStatus.PUBLISHED);
+    e.setResultStatus(ExamResultStatus.PUBLISHED);
     e.setResultPublishDate(LocalDate.now());
-    return ApiResponseDto.success("Exam results published successfully", map(exams.save(e)));
+    return ApiResponseDto.success("Exam results published successfully", toExamResponse(exams.save(e)));
   }
 
   private Set<Integer> familyStandards(Integer year) {
     String role = current.role();
     if (!List.of("STUDENT", "PARENT").contains(role)) return null;
-    User u = current.requireUser(current.userId());
-    List<Student> kids =
-        students.findAllByOrganization_Id(org()).stream()
-            .filter(
-                s ->
-                    "STUDENT".equals(role)
-                        ? s.getEmail() != null && s.getEmail().equalsIgnoreCase(u.getEmail())
-                        : same(s.getParentEmail(), u.getEmail())
-                            || same(s.getFatherEmail(), u.getEmail())
-                            || same(s.getMotherEmail(), u.getEmail())
-                            || samePhone(s.getParentPhone(), u.getPhone())
-                            || samePhone(s.getFatherPhone(), u.getPhone())
-                            || samePhone(s.getMotherPhone(), u.getPhone()))
-            .toList();
-    Set<Integer> ids = new HashSet<>();
-    for (Student s : kids)
-      enrollments
-          .findByStudent_IdAndOrganization_IdAndAcademicYear_Id(s.getId(), org(), year)
-          .ifPresent(x -> ids.add(x.getStandard().getId()));
-    return ids;
+    return new HashSet<>(current.accessibleStandardIds());
   }
 
-  private Map<String, Object> map(Exam e) {
+  private Map<String, Object> toExamResponse(Exam e) {
     Map<String, Object> m = new LinkedHashMap<>();
     m.put("id", e.getId());
     m.put("organization_id", e.getOrganizationId());
@@ -181,13 +150,13 @@ public class ExamService {
     m.put(
         "standard_name",
         standards
-            .findByIdAndOrganization_Id(e.getStandardId(), org())
+            .findByIdAndOrganization_Id(e.getStandardId(), currentOrganizationId())
             .map(x -> x.getClassName())
             .orElse(null));
     m.put(
         "subject_name",
         subjects
-            .findByIdAndOrganization_Id(e.getSubjectId(), org())
+            .findByIdAndOrganization_Id(e.getSubjectId(), currentOrganizationId())
             .map(x -> x.getName())
             .orElse(null));
     m.put("title", e.getTitle());
@@ -205,33 +174,6 @@ public class ExamService {
     return m;
   }
 
-  private String str(Object x) {
-    return x == null || String.valueOf(x).isBlank() ? null : String.valueOf(x).trim();
-  }
-
-  private Integer num(Object x) {
-    try {
-      return x == null ? null : Integer.valueOf(String.valueOf(x));
-    } catch (Exception e) {
-      return null;
-    }
-  }
-
-  private BigDecimal decimal(Object x, BigDecimal d) {
-    try {
-      return x == null ? d : new BigDecimal(String.valueOf(x));
-    } catch (Exception e) {
-      throw bad("Invalid number");
-    }
-  }
-
-  private LocalDate date(Object x) {
-    try {
-      return LocalDate.parse(String.valueOf(x).substring(0, 10));
-    } catch (Exception e) {
-      throw bad("Invalid date");
-    }
-  }
 
   private boolean same(String a, String b) {
     return a != null && b != null && a.trim().equalsIgnoreCase(b.trim());

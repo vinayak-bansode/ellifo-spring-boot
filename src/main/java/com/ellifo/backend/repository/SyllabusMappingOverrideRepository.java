@@ -8,4 +8,7 @@ public interface SyllabusMappingOverrideRepository
     extends JpaRepository<SyllabusMappingOverride, Integer> {
   List<SyllabusMappingOverride> findAllByOrganizationIdAndMappingId(
       Integer organizationId, Integer mappingId);
+
+  List<SyllabusMappingOverride> findAllByOrganizationIdAndMappingIdIn(
+      Integer organizationId, List<Integer> mappingIds);
 }

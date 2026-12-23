@@ -1,6 +1,10 @@
 package com.ellifo.backend.service;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.SkillResultListQueryDto;
+import com.ellifo.backend.dto.SkillResultRequestDto;
+import com.ellifo.backend.dto.BulkSkillResultsRequestDto;
+import com.ellifo.backend.dto.SkillResultPublishRequestDto;
 import com.ellifo.backend.entity.Skill;
 import com.ellifo.backend.entity.SkillResult;
 import com.ellifo.backend.entity.Student;
@@ -12,6 +16,7 @@ import com.ellifo.backend.repository.UserRepository;
 import java.time.Instant;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,14 +28,15 @@ public class SkillResultService {
   private final StudentRepository students;
   private final UserRepository users;
   private final CurrentUserService currentUser;
+  private final ObjectMapper objectMapper;
 
   @Transactional
-  public ApiResponseDto<?> record(Map<String, Object> body) {
+  public ApiResponseDto<?> record(SkillResultRequestDto body) {
     Integer orgId = currentUser.organizationId();
     User user = currentUser.requireUser(currentUser.userId());
     Integer yearId = currentYearId(user);
-    Integer studentId = number(body.get("student_id"), "student_id");
-    Integer skillId = number(body.get("skill_id"), "skill_id");
+    Integer studentId = number(body.getStudentId(), "student_id");
+    Integer skillId = number(body.getSkillId(), "skill_id");
     Student student =
         students
             .findByIdAndOrganization_Id(studentId, orgId)
@@ -39,7 +45,7 @@ public class SkillResultService {
         skills
             .findByIdAndOrganizationIdAndDeletedAtIsNull(skillId, orgId)
             .orElseThrow(() -> new IllegalArgumentException("Skill not found"));
-    String term = clean(body.get("term"));
+    String term = java.util.Objects.toString(body.getTerm(), null);
     SkillResult result =
         term == null
             ? results
@@ -56,49 +62,77 @@ public class SkillResultService {
     result.setSkillId(skill.getId());
     result.setAcademicYearId(yearId);
     result.setTerm(term);
-    result.setValue(string(body.get("value")));
-    result.setComment(string(body.get("comment")));
-    result.setData(objectMap(body.get("data")));
+    result.setValue(body.getValue());
+    result.setComment(body.getComment());
+    result.setData(body.getData() == null || !body.getData().isObject()
+        ? null : objectMapper.convertValue(body.getData(), Map.class));
     result.setRecordedBy(user.getId());
     result.setUpdatedAt(Instant.now());
     if (created) result.setCreatedAt(Instant.now());
     SkillResult saved = results.save(result);
     return ApiResponseDto.success(
-        created ? "Skill result recorded" : "Skill result updated", view(saved, skill));
+        created ? "Skill result recorded" : "Skill result updated", toSkillResultResponse(saved, skill));
   }
 
   @Transactional
-  public ApiResponseDto<?> bulkRecord(Map<String, Object> body) {
-    Object raw = body.get("results");
-    if (!(raw instanceof List<?> rows))
+  public ApiResponseDto<?> bulkRecord(BulkSkillResultsRequestDto body) {
+    List<SkillResultRequestDto> rows = body.getResults();
+    if (rows == null || rows.isEmpty())
       throw new IllegalArgumentException("Results must be an array");
     Integer orgId = currentUser.organizationId();
     User user = currentUser.requireUser(currentUser.userId());
     Integer yearId = currentYearId(user);
-    for (Object rawRow : rows) {
-      if (!(rawRow instanceof Map<?, ?> row))
-        throw new IllegalArgumentException("Each result must be an object");
-      Map<String, Object> copy = new HashMap<>();
-      row.forEach((k, v) -> copy.put(String.valueOf(k), v));
-      copy.put("academic_year_id", yearId);
-      // Keep the same validation and upsert behavior as a single record.
-      record(copy);
+    List<Integer> studentIds = rows.stream().map(SkillResultRequestDto::getStudentId).filter(Objects::nonNull).distinct().toList();
+    List<Integer> skillIds = rows.stream().map(SkillResultRequestDto::getSkillId).filter(Objects::nonNull).distinct().toList();
+    Map<Integer, Student> studentById = students.findAllByOrganization_IdAndIdIn(orgId, studentIds).stream()
+        .collect(java.util.stream.Collectors.toMap(Student::getId, student -> student));
+    Map<Integer, Skill> skillById = skills.findAllByOrganizationIdAndDeletedAtIsNull(orgId).stream()
+        .filter(skill -> skillIds.contains(skill.getId()))
+        .collect(java.util.stream.Collectors.toMap(Skill::getId, skill -> skill));
+    if (studentById.size() != studentIds.size()) throw new IllegalArgumentException("Student not found");
+    if (skillById.size() != skillIds.size()) throw new IllegalArgumentException("Skill not found");
+    Map<String, SkillResult> existingByKey = results
+        .findAllByOrganizationIdAndAcademicYearIdAndStudentIdInAndSkillIdIn(orgId, yearId, studentIds, skillIds)
+        .stream().collect(java.util.stream.Collectors.toMap(
+            result -> result.getStudentId() + ":" + result.getSkillId() + ":" + Objects.toString(result.getTerm(), ""),
+            result -> result, (first, ignored) -> first));
+    Instant now = Instant.now();
+    Map<String, SkillResult> changedByKey = new LinkedHashMap<>();
+    for (SkillResultRequestDto row : rows) {
+      Student student = studentById.get(row.getStudentId());
+      Skill skill = skillById.get(row.getSkillId());
+      if (student == null || skill == null) throw new IllegalArgumentException("Student and skill are required");
+      String term = java.util.Objects.toString(row.getTerm(), null);
+      String key = row.getStudentId() + ":" + row.getSkillId() + ":" + Objects.toString(term, "");
+      SkillResult result = existingByKey.getOrDefault(key, new SkillResult());
+      if (result.getId() == null) result.setCreatedAt(now);
+      result.setOrganizationId(orgId); result.setStudentId(student.getId()); result.setSkillId(skill.getId());
+      result.setAcademicYearId(yearId); result.setTerm(term); result.setValue(row.getValue());
+      result.setComment(row.getComment());
+      result.setData(row.getData() == null || !row.getData().isObject()
+          ? null : objectMapper.convertValue(row.getData(), Map.class));
+      result.setRecordedBy(user.getId()); result.setUpdatedAt(now);
+      existingByKey.put(key, result);
+      changedByKey.put(key, result);
     }
-    return ApiResponseDto.success("Bulk skill results recorded successfully", null);
+    List<SkillResult> changed = new ArrayList<>(changedByKey.values());
+    List<SkillResult> saved = results.saveAll(changed);
+    return ApiResponseDto.success("Bulk skill results recorded successfully", saved.stream()
+        .map(result -> toSkillResultResponse(result, skillById.get(result.getSkillId()))).toList())
+        .withExtra("count", saved.size());
   }
 
   @Transactional
-  public ApiResponseDto<?> publish(Map<String, Object> body) {
+  public ApiResponseDto<?> publish(SkillResultPublishRequestDto body) {
     Integer orgId = currentUser.organizationId();
-    Integer skillId =
-        body.get("skill_id") == null ? null : number(body.get("skill_id"), "skill_id");
+    Integer skillId = body.getSkillId();
     List<SkillResult> rows =
         skillId == null
             ? results.findAllByOrganizationId(orgId)
             : results.findAllByOrganizationId(orgId).stream()
                 .filter(r -> skillId.equals(r.getSkillId()))
                 .toList();
-    boolean published = !Boolean.FALSE.equals(body.get("is_published"));
+    boolean published = !Boolean.FALSE.equals(body.getPublished());
     rows.forEach(
         r -> {
           r.setPublished(published);
@@ -111,84 +145,68 @@ public class SkillResultService {
   }
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<?> list(Map<String, String> query) {
+  public ApiResponseDto<?> list(SkillResultListQueryDto query) {
     Integer orgId = currentUser.organizationId();
     User user = currentUser.requireUser(currentUser.userId());
     Integer yearId = currentYearId(user);
-    if (query.containsKey("academic_year_id") && !query.get("academic_year_id").isBlank())
-      yearId = Integer.valueOf(query.get("academic_year_id"));
-    String role = currentUser.role();
-    List<SkillResult> rows;
-    if ("STUDENT".equals(role)) {
-      Integer sid =
-          students
-              .findFirstByOrganization_IdAndEmailIgnoreCase(orgId, user.getEmail())
-              .map(Student::getId)
-              .orElse(null);
-      rows =
-          sid == null
-              ? List.of()
-              : results
-                  .findAllByOrganizationIdAndStudentIdAndAcademicYearIdAndPublishedTrueOrderByCreatedAtDesc(
-                      orgId, sid, yearId);
-    } else if ("PARENT".equals(role)) {
-      List<Integer> childIds =
-          students.findAllByOrganization_IdAndParentEmailIgnoreCase(orgId, user.getEmail()).stream()
-              .map(Student::getId)
-              .toList();
-      rows =
-          childIds.isEmpty()
-              ? List.of()
-              : results
-                  .findAllByOrganizationIdAndAcademicYearIdAndPublishedTrueOrderByCreatedAtDesc(
-                      orgId, yearId)
-                  .stream()
-                  .filter(r -> childIds.contains(r.getStudentId()))
-                  .toList();
-    } else {
-      rows = results.findAllByOrganizationIdAndAcademicYearIdOrderByCreatedAtDesc(orgId, yearId);
-      if (query.get("student_id") != null) {
-        Integer sid = Integer.valueOf(query.get("student_id"));
-        rows = rows.stream().filter(r -> sid.equals(r.getStudentId())).toList();
-      }
-    }
-    if (query.get("skill_id") != null) {
-      Integer sid = Integer.valueOf(query.get("skill_id"));
-      rows = rows.stream().filter(r -> sid.equals(r.getSkillId())).toList();
-    }
-    if (query.get("term") != null && !query.get("term").isBlank())
-      rows = rows.stream().filter(r -> query.get("term").equals(r.getTerm())).toList();
-    Integer standardId =
-        query.get("standard_id") == null ? null : Integer.valueOf(query.get("standard_id"));
-    Integer subjectId =
-        query.get("subject_id") == null ? null : Integer.valueOf(query.get("subject_id"));
-    if (standardId != null || subjectId != null)
-      rows =
-          rows.stream()
-              .filter(
-                  r ->
-                      skills
-                          .findByIdAndOrganizationIdAndDeletedAtIsNull(r.getSkillId(), orgId)
-                          .map(
-                              s ->
-                                  (standardId == null || standardId.equals(s.getStandardId()))
-                                      && (subjectId == null || subjectId.equals(s.getSubjectId())))
-                          .orElse(false))
-              .toList();
-    List<Map<String, Object>> data =
-        rows.stream()
-            .map(
-                r ->
-                    skills
-                        .findByIdAndOrganizationIdAndDeletedAtIsNull(r.getSkillId(), orgId)
-                        .map(s -> view(r, s))
-                        .orElse(null))
-            .filter(Objects::nonNull)
-            .toList();
+    if (query.getAcademicYearId() != null) yearId = query.getAcademicYearId();
+    List<SkillResult> rows = resultsForViewer(query, orgId, user, yearId);
+    Map<Integer, Skill> skillById = skills.findAllByOrganizationIdAndDeletedAtIsNull(orgId).stream()
+        .collect(java.util.stream.Collectors.toMap(Skill::getId, skill -> skill));
+    List<Map<String, Object>> data = filteredSkillResults(query, rows, skillById).stream()
+        .map(row -> toSkillResultResponse(row, skillById.get(row.getSkillId())))
+        .toList();
     return ApiResponseDto.success(data);
   }
 
-  private Map<String, Object> view(SkillResult row, Skill skill) {
+  /** Loads only the result rows visible to the current student, parent, or staff user. */
+  private List<SkillResult> resultsForViewer(
+      SkillResultListQueryDto query, Integer organizationId, User user, Integer academicYearId) {
+    String role = currentUser.role();
+    if ("STUDENT".equals(role)) {
+      Integer studentId = students.findFirstByOrganization_IdAndEmailIgnoreCase(
+          organizationId, user.getEmail()).map(Student::getId).orElse(null);
+      return studentId == null
+          ? List.of()
+          : results.findAllByOrganizationIdAndStudentIdAndAcademicYearIdAndPublishedTrueOrderByCreatedAtDesc(
+              organizationId, studentId, academicYearId);
+    }
+    if ("PARENT".equals(role)) {
+      List<Integer> childIds = students.findAllByOrganization_IdAndParentEmailIgnoreCase(
+          organizationId, user.getEmail()).stream().map(Student::getId).toList();
+      if (childIds.isEmpty()) return List.of();
+      Set<Integer> childIdSet = new HashSet<>(childIds);
+      return results.findAllByOrganizationIdAndAcademicYearIdAndPublishedTrueOrderByCreatedAtDesc(
+              organizationId, academicYearId).stream()
+          .filter(row -> childIdSet.contains(row.getStudentId()))
+          .toList();
+    }
+    List<SkillResult> staffRows =
+        results.findAllByOrganizationIdAndAcademicYearIdOrderByCreatedAtDesc(organizationId, academicYearId);
+    return query.getStudentId() == null
+        ? staffRows
+        : staffRows.stream().filter(row -> query.getStudentId().equals(row.getStudentId())).toList();
+  }
+
+  /** Applies skill, term, class, and subject filters using a single preloaded skill map. */
+  private List<SkillResult> filteredSkillResults(
+      SkillResultListQueryDto query, List<SkillResult> rows, Map<Integer, Skill> skillById) {
+    return rows.stream()
+        .filter(row -> query.getSkillId() == null || query.getSkillId().equals(row.getSkillId()))
+        .filter(row -> query.getTerm() == null || query.getTerm().isBlank()
+            || query.getTerm().equals(row.getTerm()))
+        .filter(row -> {
+          if (query.getStandardId() == null && query.getSubjectId() == null) return true;
+          Skill skill = skillById.get(row.getSkillId());
+          return skill != null
+              && (query.getStandardId() == null || query.getStandardId().equals(skill.getStandardId()))
+              && (query.getSubjectId() == null || query.getSubjectId().equals(skill.getSubjectId()));
+        })
+        .filter(row -> skillById.containsKey(row.getSkillId()))
+        .toList();
+  }
+
+  private Map<String, Object> toSkillResultResponse(SkillResult row, Skill skill) {
     Map<String, Object> skillView = new LinkedHashMap<>();
     skillView.put("id", skill.getId());
     skillView.put("name", skill.getName());
@@ -215,10 +233,7 @@ public class SkillResultService {
   }
 
   private Integer currentYearId(User user) {
-    Integer id =
-        user.getOrganization().getCurrentAcademicYear() == null
-            ? null
-            : user.getOrganization().getCurrentAcademicYear().getId();
+    Integer id = currentUser.academicYearId();
     if (id == null) throw new IllegalStateException("Organization has no current academic year");
     return id;
   }
@@ -231,10 +246,6 @@ public class SkillResultService {
     }
   }
 
-  private String clean(Object value) {
-    String s = string(value);
-    return s == null || s.isBlank() ? null : s.trim();
-  }
 
   private String string(Object value) {
     return value == null ? null : String.valueOf(value);

@@ -13,4 +13,8 @@ abstract class OrganizationScopedController {
   protected Integer organizationId(Authentication authentication) {
     return currentUserService.organizationId(authentication);
   }
+
+  protected Integer academicYearId() {
+    return currentUserService.academicYearId();
+  }
 }

@@ -8,4 +8,7 @@ public interface SyllabusContentReferenceRepository
     extends JpaRepository<SyllabusContentReference, Integer> {
   List<SyllabusContentReference> findAllByOrganizationIdAndMappingId(
       Integer organizationId, Integer mappingId);
+
+  List<SyllabusContentReference> findAllByOrganizationIdAndMappingIdIn(
+      Integer organizationId, List<Integer> mappingIds);
 }

@@ -8,6 +8,8 @@ public interface LessonPlanAttachmentRepository
     extends JpaRepository<LessonPlanAttachment, Integer> {
   List<LessonPlanAttachment> findAllByOrganizationIdAndLessonPlanIdOrderBySortOrder(
       Integer organizationId, Integer lessonPlanId);
+  List<LessonPlanAttachment> findAllByOrganizationIdAndLessonPlanIdInOrderBySortOrder(
+      Integer organizationId, java.util.Collection<Integer> lessonPlanIds);
 
   Optional<LessonPlanAttachment> findByIdAndOrganizationIdAndLessonPlanId(
       Integer id, Integer organizationId, Integer lessonPlanId);

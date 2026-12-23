@@ -1,9 +1,11 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.SubjectRequestDto;
+import com.ellifo.backend.dto.SubjectCopyRequestDto;
+import com.ellifo.backend.dto.ElectiveStudentsRequestDto;
 import com.ellifo.backend.service.CurrentUserService;
 import com.ellifo.backend.service.SubjectService;
-import java.util.Map;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,18 +32,19 @@ public class SubjectController extends OrganizationScopedController {
   }
 
   @PostMapping
-  public ApiResponseDto<?> create(@RequestBody Map<String, Object> request) {
+  public ApiResponseDto<?> create(@jakarta.validation.Valid @RequestBody SubjectRequestDto request) {
+    if (request.getAcademicYearId() == null) request.setAcademicYearId(academicYearId());
     return subjectService.create(request);
   }
 
   @PostMapping("/copy")
-  public ApiResponseDto<?> copy(@RequestBody Map<String, Object> request) {
+  public ApiResponseDto<?> copy(@jakarta.validation.Valid @RequestBody SubjectCopyRequestDto request) {
     return subjectService.copyToStandard(request);
   }
 
   @PutMapping("/{id}")
   public ApiResponseDto<?> update(
-      @PathVariable Integer id, @RequestBody Map<String, Object> request) {
+      @PathVariable Integer id, @jakarta.validation.Valid @RequestBody SubjectRequestDto request) {
     return subjectService.update(id, request);
   }
 
@@ -52,7 +55,7 @@ public class SubjectController extends OrganizationScopedController {
 
   @PutMapping("/{id}/students")
   public ApiResponseDto<?> assignElectiveStudents(
-      @PathVariable Integer id, @RequestBody Map<String, Object> request) {
+      @PathVariable Integer id, @jakarta.validation.Valid @RequestBody ElectiveStudentsRequestDto request) {
     return subjectService.assignElectiveStudents(id, request);
   }
 

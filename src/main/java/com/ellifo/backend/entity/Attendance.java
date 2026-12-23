@@ -11,7 +11,12 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "attendance")
+@Table(
+    name = "attendance",
+    indexes = {
+      @Index(name = "idx_attendance_org_std_date", columnList = "organization_id, standard_id, attendance_date"),
+      @Index(name = "idx_attendance_org_student_date", columnList = "organization_id, student_id, attendance_date")
+    })
 public class Attendance {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)

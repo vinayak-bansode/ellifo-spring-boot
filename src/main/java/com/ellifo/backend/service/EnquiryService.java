@@ -1,11 +1,15 @@
 package com.ellifo.backend.service;
 
+import com.ellifo.backend.constants.EnquirySource;
+import com.ellifo.backend.constants.EnquiryStatus;
 import com.ellifo.backend.dto.*;
 import com.ellifo.backend.entity.*;
 import com.ellifo.backend.repository.*;
 import java.time.Instant;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,34 +23,25 @@ public class EnquiryService {
   private final OrganizationRepository organizations;
   private final OrganizationConfigurationRepository configs;
   private final CurrentUserService current;
-  private final OrganizationService orgService;
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<?> list(Map<String, String> q) {
-    var rows =
-        enquiries.findAllByOrganizationId(current.organizationId()).stream()
-            .filter(e -> q.get("status") == null || q.get("status").equals(e.getStatus()))
-            .filter(e -> q.get("source") == null || q.get("source").equals(e.getSource()))
-            .filter(
-                e ->
-                    q.get("name") == null
-                        || (e.getFirstName() + " " + e.getLastName())
-                            .toLowerCase()
-                            .contains(q.get("name").toLowerCase())
-                        || e.getPhone()
-                            .contains(q.get("phone") == null ? q.get("name") : q.get("phone")))
-            .sorted(Comparator.comparing(Enquiry::getCreatedAt).reversed())
-            .toList();
-    int total = rows.size(),
-        offset = num(q.get("offset"), 0),
-        limit = Math.max(1, Math.min(200, num(q.get("limit"), 25)));
-    var data = rows.stream().skip(offset).limit(limit).map(this::map).toList();
-    return ApiResponseDto.success(data).withExtra("total", total);
+  public ApiResponseDto<?> list(EnquiryListQueryDto query) {
+    int offset = Math.max(0, query.getOffset() == null ? 0 : query.getOffset());
+    int limit = Math.max(1, Math.min(200, query.getLimit() == null ? 25 : query.getLimit()));
+    var page = enquiries.findFilteredByOrganization(
+        current.organizationId(),
+        query.getStatus() == null || query.getStatus().isBlank()
+            ? null : EnquiryStatus.valueOf(query.getStatus().toUpperCase(Locale.ROOT)),
+        query.getSource() == null || query.getSource().isBlank()
+            ? null : EnquirySource.valueOf(query.getSource().toUpperCase(Locale.ROOT)), query.getName(),
+        query.getPhone(), PageRequest.of(offset / limit, limit, Sort.by(Sort.Direction.DESC, "createdAt")));
+    return ApiResponseDto.success(page.getContent().stream().map(this::toEnquiryResponse).toList())
+        .withExtra("total", page.getTotalElements());
   }
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> get(Integer id) {
-    return ApiResponseDto.success(map(require(id)));
+    return ApiResponseDto.success(toEnquiryResponse(requireEnquiry(id)));
   }
 
   @Transactional
@@ -54,32 +49,32 @@ public class EnquiryService {
     Enquiry e = new Enquiry();
     e.setOrganizationId(current.organizationId());
     e.setCreatedBy(current.userId());
-    apply(e, d, true);
-    return ApiResponseDto.success("Enquiry created successfully", map(enquiries.save(e)));
+    applyEnquiryRequest(e, d);
+    return ApiResponseDto.success("Enquiry created successfully", toEnquiryResponse(enquiries.save(e)));
   }
 
   @Transactional
   public ApiResponseDto<?> update(Integer id, EnquiryRequestDto d) {
-    Enquiry e = require(id);
-    apply(e, d, false);
-    return ApiResponseDto.success("Enquiry updated successfully", map(enquiries.save(e)));
+    Enquiry e = requireEnquiry(id);
+    applyEnquiryRequest(e, d);
+    return ApiResponseDto.success("Enquiry updated successfully", toEnquiryResponse(enquiries.save(e)));
   }
 
   @Transactional
   public ApiResponseDto<?> delete(Integer id) {
-    Enquiry e = require(id);
+    Enquiry e = requireEnquiry(id);
     enquiries.delete(e);
-    return ApiResponseDto.success("Enquiry deleted successfully", Map.of("id", id));
+    return ApiResponseDto.success("Enquiry deleted successfully", new com.ellifo.backend.dto.IdResponseDto(id));
   }
 
   @Transactional
-  public ApiResponseDto<?> convert(Integer id) {
-    Enquiry e = require(id);
+  public ApiResponseDto<?> convertToAdmission(Integer id) {
+    Enquiry e = requireEnquiry(id);
     if (e.getConvertedAdmissionId() != null)
-      return ApiResponseDto.success(Map.of("admission_id", e.getConvertedAdmissionId()));
+      return ApiResponseDto.success(new com.ellifo.backend.dto.AdmissionIdResponseDto(e.getConvertedAdmissionId()));
     Admission a = new Admission();
     a.setOrganizationId(current.organizationId());
-    a.setAcademicYearId(orgService.currentAcademicYearId(current.organizationId()));
+    a.setAcademicYearId(current.academicYearId());
     a.setFirstName(e.getFirstName());
     a.setLastName(e.getLastName());
     a.setPhone(e.getPhone());
@@ -90,7 +85,7 @@ public class EnquiryService {
     a.setSourceEnquiryId(e.getId());
     a.setCreatedBy(current.userId());
     a = admissions.save(a);
-    e.setStatus("CONVERTED");
+    e.setStatus(EnquiryStatus.CONVERTED);
     e.setConvertedAdmissionId(a.getId());
     enquiries.save(e);
     return ApiResponseDto.success(
@@ -100,66 +95,17 @@ public class EnquiryService {
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> formConfig() {
-    return ApiResponseDto.success(config("ENQUIRY_FORM"));
+    return ApiResponseDto.success(enquiryFormFields("ENQUIRY_FORM"));
   }
 
   @Transactional
   public ApiResponseDto<?> updateFormConfig(FormConfigurationRequestDto d) {
     saveConfig("ENQUIRY_FORM", d);
-    return ApiResponseDto.success("Enquiry form configuration saved", config("ENQUIRY_FORM"));
+    return ApiResponseDto.success("Enquiry form configuration saved", enquiryFormFields("ENQUIRY_FORM"));
   }
 
-  private List<Map<String, Object>> config(String type) {
-    return configs
-        .findByOrganization_IdAndConfigType(current.organizationId(), type)
-        .map(
-            c -> {
-              Object f = c.getConfigData().get("fields");
-              return f instanceof List<?> l
-                  ? (List<Map<String, Object>>) l
-                  : List.<Map<String, Object>>of();
-            })
-        .orElse(
-            List.of(
-                Map.of(
-                    "name",
-                    "first_name",
-                    "label",
-                    "First name",
-                    "type",
-                    "text",
-                    "required",
-                    true,
-                    "enabled",
-                    true,
-                    "order",
-                    0),
-                Map.of(
-                    "name",
-                    "last_name",
-                    "label",
-                    "Last name",
-                    "type",
-                    "text",
-                    "required",
-                    true,
-                    "enabled",
-                    true,
-                    "order",
-                    1),
-                Map.of(
-                    "name",
-                    "phone",
-                    "label",
-                    "Phone",
-                    "type",
-                    "tel",
-                    "required",
-                    true,
-                    "enabled",
-                    true,
-                    "order",
-                    2)));
+  private List<Map<String, Object>> enquiryFormFields(String type) {
+    return com.ellifo.backend.constants.PublicFormFieldDefaults.enquiryFields();
   }
 
   private void saveConfig(String type, FormConfigurationRequestDto d) {
@@ -196,13 +142,13 @@ public class EnquiryService {
     configs.save(c);
   }
 
-  private Enquiry require(Integer id) {
+  private Enquiry requireEnquiry(Integer id) {
     return enquiries
         .findByIdAndOrganizationId(id, current.organizationId())
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Enquiry not found"));
   }
 
-  private void apply(Enquiry e, EnquiryRequestDto d, boolean create) {
+  private void applyEnquiryRequest(Enquiry e, EnquiryRequestDto d) {
     if (d.firstName() != null) e.setFirstName(d.firstName());
     if (d.lastName() != null) e.setLastName(d.lastName());
     if (d.phone() != null) e.setPhone(d.phone());
@@ -213,12 +159,9 @@ public class EnquiryService {
     if (d.status() != null) e.setStatus(d.status());
     if (d.notes() != null) e.setNotes(d.notes());
     if (d.formData() != null) e.setFormData(d.formData());
-    if (create && (e.getFirstName() == null || e.getLastName() == null || e.getPhone() == null))
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "first_name, last_name, and phone are required");
   }
 
-  private Map<String, Object> map(Enquiry e) {
+  private Map<String, Object> toEnquiryResponse(Enquiry e) {
     Map<String, Object> m = new LinkedHashMap<>();
     m.put("id", e.getId());
     m.put("organization_id", e.getOrganizationId());
@@ -251,7 +194,7 @@ public class EnquiryService {
     return m;
   }
 
-  private int num(String x, int d) {
+  private int parseNumber(String x, int d) {
     try {
       return Integer.parseInt(x);
     } catch (Exception ex) {

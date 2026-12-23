@@ -1,5 +1,11 @@
 package com.ellifo.backend.entity;
 
+import com.ellifo.backend.constants.ExamResultStatus;
+
+import com.ellifo.backend.constants.ExamStatus;
+
+import com.ellifo.backend.constants.ExamType;
+
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -38,9 +44,9 @@ public class Exam {
 
   @Column(
       name = "exam_type",
-      nullable = false,
-      columnDefinition = "ENUM('UNIT_TEST','MONTHLY','QUARTERLY','HALF_YEARLY','ANNUAL','CUSTOM')")
-  private String examType;
+      nullable = false)
+  @Enumerated(EnumType.STRING)
+  private ExamType examType;
 
   @Column(columnDefinition = "TEXT")
   private String description;
@@ -57,11 +63,13 @@ public class Exam {
   @Column(name = "result_publish_date")
   private LocalDate resultPublishDate;
 
-  @Column(columnDefinition = "ENUM('DRAFT','ACTIVE','COMPLETED','PUBLISHED')")
-  private String status;
+  @Column
+  @Enumerated(EnumType.STRING)
+  private ExamStatus status;
 
-  @Column(name = "result_status", columnDefinition = "ENUM('DRAFT','CALCULATED','PUBLISHED')")
-  private String resultStatus;
+  @Column(name = "result_status")
+  @Enumerated(EnumType.STRING)
+  private ExamResultStatus resultStatus;
 
   @Column(name = "created_by")
   private Integer createdBy;

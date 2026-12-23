@@ -1,5 +1,9 @@
 package com.ellifo.backend.entity;
 
+import com.ellifo.backend.constants.SkillLevel;
+
+import com.ellifo.backend.constants.SkillType;
+
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.List;
@@ -31,11 +35,13 @@ public class Skill {
   @Column(nullable = false, length = 255)
   private String name;
 
-  @Column(nullable = false, columnDefinition = "ENUM('Alphabetic','Behavior','Numeric')")
-  private String type = "Numeric";
+  @Column(nullable = false)
+  @Enumerated(EnumType.STRING)
+  private SkillType type = SkillType.Numeric;
 
-  @Column(nullable = false, columnDefinition = "ENUM('School','Class','Subject')")
-  private String level = "School";
+  @Column(nullable = false)
+  @Enumerated(EnumType.STRING)
+  private SkillLevel level = SkillLevel.School;
 
   @Column(name = "standard_id")
   private Integer standardId;

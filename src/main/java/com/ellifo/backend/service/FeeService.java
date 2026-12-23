@@ -1,6 +1,9 @@
 package com.ellifo.backend.service;
 
+import static com.ellifo.backend.exception.ApiErrors.*;
+
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.*;
 import com.ellifo.backend.entity.*;
 import com.ellifo.backend.repository.*;
 import java.math.BigDecimal;
@@ -23,58 +26,33 @@ public class FeeService {
   private final StudentFeeRepository fees;
   private final FeePaymentRepository payments;
 
-  private Integer org() {
+  private Integer currentOrganizationId() {
     return current.organizationId();
   }
 
-  private <T> ApiResponseDto<T> ok(T x) {
+  private <T> ApiResponseDto<T> successResponse(T x) {
     return ApiResponseDto.success(x);
   }
 
-  private String text(Object x) {
-    return x == null ? null : String.valueOf(x);
-  }
 
-  private BigDecimal money(Object x) {
-    try {
-      return new BigDecimal(String.valueOf(x));
-    } catch (Exception e) {
-      throw bad("A valid amount is required");
-    }
-  }
-
-  private LocalDate date(Object x, LocalDate fallback) {
-    try {
-      return x == null ? fallback : LocalDate.parse(String.valueOf(x).substring(0, 10));
-    } catch (Exception e) {
-      throw bad("Invalid date");
-    }
-  }
-
-  private ResponseStatusException bad(String s) {
-    return new ResponseStatusException(HttpStatus.BAD_REQUEST, s);
-  }
 
   private FeeStructure structure(Integer id) {
     return structures
-        .findByIdAndOrganization_Id(id, org())
-        .orElseThrow(() -> nf("Fee structure not found"));
+        .findByIdAndOrganization_Id(id, currentOrganizationId())
+        .orElseThrow(() -> notFoundException("Fee structure not found"));
   }
 
   private StudentFee fee(Integer id) {
-    return fees.findByIdAndOrganization_Id(id, org())
-        .orElseThrow(() -> nf("Student fee not found"));
+    return fees.findByIdAndOrganization_Id(id, currentOrganizationId())
+        .orElseThrow(() -> notFoundException("Student fee not found"));
   }
 
   private FeePayment requirePayment(Integer id) {
     return payments
-        .findByIdAndOrganization_Id(id, org())
-        .orElseThrow(() -> nf("Payment not found"));
+        .findByIdAndOrganization_Id(id, currentOrganizationId())
+        .orElseThrow(() -> notFoundException("Payment not found"));
   }
 
-  private ResponseStatusException nf(String s) {
-    return new ResponseStatusException(HttpStatus.NOT_FOUND, s);
-  }
 
   public void assertStudentAccess(
       org.springframework.security.core.Authentication auth, Integer studentId) {
@@ -82,8 +60,8 @@ public class FeeService {
     if (!"STUDENT".equals(role) && !"PARENT".equals(role)) return;
     Student s =
         students
-            .findByIdAndOrganization_Id(studentId, org())
-            .orElseThrow(() -> nf("Student not found"));
+            .findByIdAndOrganization_Id(studentId, currentOrganizationId())
+            .orElseThrow(() -> notFoundException("Student not found"));
     User u = current.requireUser(Integer.valueOf(auth.getName()));
     boolean allowed =
         "STUDENT".equals(role)
@@ -120,10 +98,10 @@ public class FeeService {
         && x.substring(x.length() - 10).equals(y.substring(y.length() - 10));
   }
 
-  private Map<String, Object> map(FeeStructure f) {
+  private Map<String, Object> toResponse(FeeStructure f) {
     Map<String, Object> m = new LinkedHashMap<>();
     m.put("id", f.getId());
-    m.put("organization_id", org());
+    m.put("organization_id", currentOrganizationId());
     m.put("fee_name", f.getFeeName());
     m.put("amount", f.getAmount());
     m.put("rule", f.getRule());
@@ -133,10 +111,10 @@ public class FeeService {
     return m;
   }
 
-  private Map<String, Object> map(StudentFee f) {
+  private Map<String, Object> toResponse(StudentFee f) {
     Map<String, Object> m = new LinkedHashMap<>();
     m.put("id", f.getId());
-    m.put("organization_id", org());
+    m.put("organization_id", currentOrganizationId());
     m.put("student_id", f.getStudent().getId());
     m.put("student_name", f.getStudent().getFirstName() + " " + f.getStudent().getLastName());
     m.put("fee_structure_id", f.getFeeStructure().getId());
@@ -155,7 +133,7 @@ public class FeeService {
     return m;
   }
 
-  private Map<String, Object> map(FeePayment p) {
+  private Map<String, Object> toResponse(FeePayment p) {
     Map<String, Object> m = new LinkedHashMap<>();
     m.put("id", p.getId());
     m.put("student_fee_id", p.getStudentFee().getId());
@@ -171,44 +149,42 @@ public class FeeService {
   }
 
   @Transactional
-  public ApiResponseDto<?> createStructure(Map<String, Object> b) {
+  public ApiResponseDto<?> createStructure(FeeStructureRequestDto b) {
     FeeStructure f = new FeeStructure();
     f.setOrganization(
-        organizations.findById(org()).orElseThrow(() -> nf("Organization not found")));
-    f.setFeeName(Objects.requireNonNullElse(text(b.get("fee_name")), text(b.get("name"))));
-    if (f.getFeeName() == null) throw bad("fee_name is required");
-    f.setAmount(money(b.get("amount")));
-    f.setRule(text(b.get("rule")));
-    f.setActive(b.get("is_active") == null || Boolean.parseBoolean(text(b.get("is_active"))));
-    return ok(map(structures.save(f)));
+        organizations.findById(currentOrganizationId()).orElseThrow(() -> notFoundException("Organization not found")));
+    f.setFeeName(b.getFeeName());
+    f.setAmount(b.getAmount());
+    f.setRule(b.getRule());
+    f.setActive(b.getActive() == null || b.getActive());
+    return successResponse(toResponse(structures.save(f)));
   }
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> structures() {
-    var rows = structures.findAllByOrganization_Id(org()).stream().map(this::map).toList();
+    var rows = structures.findAllByOrganization_Id(currentOrganizationId()).stream().map(this::toResponse).toList();
     return ApiResponseDto.success(rows).withExtra("total", rows.size());
   }
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> structureById(Integer id) {
-    return ok(map(structure(id)));
+    return successResponse(toResponse(structure(id)));
   }
 
   @Transactional
-  public ApiResponseDto<?> updateStructure(Integer id, Map<String, Object> b) {
+  public ApiResponseDto<?> updateStructure(Integer id, FeeStructureRequestDto b) {
     FeeStructure f = structure(id);
-    if (b.containsKey("fee_name")) f.setFeeName(text(b.get("fee_name")));
-    if (b.containsKey("amount")) f.setAmount(money(b.get("amount")));
-    if (b.containsKey("rule")) f.setRule(text(b.get("rule")));
-    if (b.containsKey("is_active")) f.setActive(Boolean.parseBoolean(text(b.get("is_active"))));
-    return ok(map(structures.save(f)));
+    if (b.getFeeName() != null) f.setFeeName(b.getFeeName());
+    if (b.getAmount() != null) f.setAmount(b.getAmount());
+    if (b.getRule() != null) f.setRule(b.getRule());
+    if (b.getActive() != null) f.setActive(b.getActive());
+    return successResponse(toResponse(structures.save(f)));
   }
 
   @Transactional
   public ApiResponseDto<?> deleteStructure(Integer id) {
     FeeStructure f = structure(id);
-    if (!fees.findAllByOrganization_Id(org()).stream()
-        .noneMatch(x -> x.getFeeStructure().getId().equals(id)))
+    if (fees.existsByOrganization_IdAndFeeStructure_Id(currentOrganizationId(), id))
       throw new ResponseStatusException(
           HttpStatus.CONFLICT, "Fee structure has assigned fee records");
     structures.delete(f);
@@ -217,59 +193,70 @@ public class FeeService {
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> byStandard(Integer standardId) {
-    var year = years.findFirstByOrganization_IdAndCurrentTrueAndActiveTrue(org()).orElse(null);
-    if (year == null) return ok(List.of());
+    var year = years.findFirstByOrganization_IdAndCurrentTrueAndActiveTrue(currentOrganizationId()).orElse(null);
+    if (year == null) return successResponse(List.of());
     Set<Integer> ids = new HashSet<>();
-    return ok(
-        structures.findAllByOrganization_Id(org()).stream()
+    return successResponse(
+        structures.findAllByOrganization_Id(currentOrganizationId()).stream()
             .filter(f -> Boolean.TRUE.equals(f.getActive()))
-            .map(this::map)
+            .map(this::toResponse)
             .toList());
   }
 
   @Transactional
-  public ApiResponseDto<?> assign(Integer studentId, Map<String, Object> b) {
-    return ok(assignOne(studentId, b));
+  public ApiResponseDto<?> assign(Integer studentId, FeeAssignmentRequestDto b) {
+    return successResponse(assignOne(studentId, b));
   }
 
-  private Map<String, Object> assignOne(Integer studentId, Map<String, Object> b) {
-    Integer o = org();
+  private Map<String, Object> assignOne(Integer studentId, FeeAssignmentRequestDto b) {
+    Integer o = currentOrganizationId();
     Student s =
         students
             .findByIdAndOrganization_Id(studentId, o)
-            .orElseThrow(() -> nf("Student not found"));
-    Integer yid =
-        b.get("academic_year_id") == null ? null : Integer.valueOf(text(b.get("academic_year_id")));
-    AcademicYear y =
-        (yid == null
-                ? years.findFirstByOrganization_IdAndCurrentTrueAndActiveTrue(o)
-                : years.findByIdAndOrganization_Id(yid, o))
-            .orElseThrow(() -> bad("Academic year not found"));
-    Integer sid = Integer.valueOf(text(b.get("fee_structure_id")));
+            .orElseThrow(() -> notFoundException("Student not found"));
+    Integer yid = b.getAcademicYearId();
+    AcademicYear y = years.findByIdAndOrganization_Id(yid, o)
+            .orElseThrow(() -> badRequestException("Academic year not found"));
+    Integer sid = b.getFeeStructureId();
     FeeStructure fs = structure(sid);
-    BigDecimal amount = b.get("amount") == null ? fs.getAmount() : money(b.get("amount"));
+    BigDecimal amount = b.getAmount() == null ? fs.getAmount() : b.getAmount();
     StudentFee f = new StudentFee();
     f.setOrganization(s.getOrganization());
     f.setStudent(s);
     f.setAcademicYear(y);
     f.setFeeStructure(fs);
     f.setTotalAmount(amount);
-    f.setCustomAmount(b.get("custom_amount") == null ? null : money(b.get("custom_amount")));
+    f.setCustomAmount(b.getCustomAmount());
     f.setPaidAmount(BigDecimal.ZERO);
     f.setBalanceAmount(amount);
-    f.setStartDate(date(b.get("start_date"), LocalDate.now()));
-    f.setDueDate(date(b.get("due_date"), f.getStartDate().plusDays(30)));
-    f.setInstallmentName(text(b.get("installment_name")));
-    f.setRemarks(text(b.get("remarks")));
-    return map(fees.save(f));
+    f.setStartDate(b.getStartDate() == null ? LocalDate.now() : b.getStartDate());
+    f.setDueDate(b.getDueDate() == null ? f.getStartDate().plusDays(30) : b.getDueDate());
+    f.setInstallmentName(b.getInstallmentName());
+    f.setRemarks(b.getRemarks());
+    return toResponse(fees.save(f));
   }
 
   @Transactional
-  public ApiResponseDto<?> bulkAssign(Map<String, Object> b) {
-    if (!(b.get("studentIds") instanceof List<?> ids) || ids.isEmpty())
-      throw bad("studentIds must be a non-empty array");
-    List<Map<String, Object>> out = new ArrayList<>();
-    for (Object id : ids) out.add(assignOne(Integer.valueOf(text(id)), b));
+  public ApiResponseDto<?> bulkAssign(BulkFeeAssignmentRequestDto b) {
+    List<Integer> ids = b.getStudentIds();
+    Integer orgId = currentOrganizationId();
+    List<Student> studentRows = students.findAllByOrganization_IdAndIdIn(orgId, ids.stream().distinct().toList());
+    if (studentRows.size() != ids.stream().distinct().count()) throw notFoundException("Student not found");
+    AcademicYear year = years.findByIdAndOrganization_Id(b.getAcademicYearId(), orgId)
+        .orElseThrow(() -> badRequestException("Academic year not found"));
+    FeeStructure feeStructure = structure(b.getFeeStructureId());
+    BigDecimal amount = b.getAmount() == null ? feeStructure.getAmount() : b.getAmount();
+    List<StudentFee> pending = studentRows.stream().map(student -> {
+      StudentFee fee = new StudentFee();
+      fee.setOrganization(student.getOrganization()); fee.setStudent(student); fee.setAcademicYear(year);
+      fee.setFeeStructure(feeStructure); fee.setTotalAmount(amount); fee.setCustomAmount(b.getCustomAmount());
+      fee.setPaidAmount(BigDecimal.ZERO); fee.setBalanceAmount(amount);
+      fee.setStartDate(b.getStartDate() == null ? LocalDate.now() : b.getStartDate());
+      fee.setDueDate(b.getDueDate() == null ? fee.getStartDate().plusDays(30) : b.getDueDate());
+      fee.setInstallmentName(b.getInstallmentName()); fee.setRemarks(b.getRemarks());
+      return fee;
+    }).toList();
+    List<Map<String, Object>> out = fees.saveAll(pending).stream().map(this::toResponse).toList();
     return ApiResponseDto.success("Fee records assigned successfully", out)
         .withExtra("alreadyAssigned", List.of());
   }
@@ -277,29 +264,29 @@ public class FeeService {
   @Transactional(readOnly = true)
   public ApiResponseDto<?> studentFees(Integer id, Integer academicYear) {
     Student s =
-        students.findByIdAndOrganization_Id(id, org()).orElseThrow(() -> nf("Student not found"));
-    return ok(
-        fees.findAllByOrganization_IdAndStudent_Id(org(), id).stream()
-            .filter(f -> academicYear == null || f.getAcademicYear().getId().equals(academicYear))
-            .map(this::map)
-            .toList());
+        students.findByIdAndOrganization_Id(id, currentOrganizationId()).orElseThrow(() -> notFoundException("Student not found"));
+    return successResponse(
+        (academicYear == null
+                ? fees.findAllByOrganization_IdAndStudent_Id(currentOrganizationId(), id)
+                : fees.findAllByOrganization_IdAndStudent_IdAndAcademicYear_Id(currentOrganizationId(), id, academicYear))
+            .stream().map(this::toResponse).toList());
   }
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> studentFee(Integer id) {
-    return ok(map(fee(id)));
+    return successResponse(toResponse(fee(id)));
   }
 
   @Transactional
-  public ApiResponseDto<?> updateFee(Integer id, Map<String, Object> b) {
+  public ApiResponseDto<?> updateFee(Integer id, StudentFeeUpdateRequestDto b) {
     StudentFee f = fee(id);
-    if (b.containsKey("amount")) {
-      f.setTotalAmount(money(b.get("amount")));
+    if (b.getAmount() != null) {
+      f.setTotalAmount(b.getAmount());
       f.setBalanceAmount(f.getTotalAmount().subtract(f.getPaidAmount()));
     }
-    if (b.containsKey("due_date")) f.setDueDate(date(b.get("due_date"), f.getDueDate()));
-    if (b.containsKey("remarks")) f.setRemarks(text(b.get("remarks")));
-    return ok(map(fees.save(f)));
+    if (b.getDueDate() != null) f.setDueDate(b.getDueDate());
+    if (b.getRemarks() != null) f.setRemarks(b.getRemarks());
+    return successResponse(toResponse(fees.save(f)));
   }
 
   @Transactional
@@ -309,23 +296,19 @@ public class FeeService {
   }
 
   @Transactional
-  public ApiResponseDto<?> split(Integer id, Map<String, Object> b) {
+  public ApiResponseDto<?> split(Integer id, FeeSplitRequestDto b) {
     StudentFee original = fee(id);
     if (original.getPaidAmount().signum() > 0)
-      throw bad("Cannot split a fee record that already has payments");
-    if (!(b.get("splits") instanceof List<?> splits) || splits.size() < 2)
-      throw bad("splits must contain at least two installments");
+      throw badRequestException("Cannot split a fee record that already has payments");
+    List<FeeSplitItemRequestDto> splits = b.getSplits();
     BigDecimal total = BigDecimal.ZERO;
-    for (Object item : splits) {
-      if (!(item instanceof Map<?, ?> m)) throw bad("Invalid installment");
-      total = total.add(money(m.get("amount")));
-    }
+    for (FeeSplitItemRequestDto part : splits) total = total.add(part.getAmount());
     if (total.subtract(original.getTotalAmount()).abs().compareTo(new BigDecimal("0.01")) > 0)
-      throw bad("Split total must equal original fee amount");
-    List<Map<String, Object>> rows = new ArrayList<>();
+      throw badRequestException("Split total must equal original fee amount");
+    List<StudentFee> rows = new ArrayList<>();
     for (int i = 0; i < splits.size(); i++) {
-      Map<?, ?> part = (Map<?, ?>) splits.get(i);
-      BigDecimal amount = money(part.get("amount"));
+      FeeSplitItemRequestDto part = splits.get(i);
+      BigDecimal amount = part.getAmount();
       StudentFee f;
       if (i == 0) f = original;
       else {
@@ -337,47 +320,42 @@ public class FeeService {
         f.setStartDate(original.getStartDate());
         f.setPaidAmount(BigDecimal.ZERO);
       }
-      f.setInstallmentName(text(part.get("name")));
+      f.setInstallmentName(part.getName());
       f.setTotalAmount(amount);
       f.setBalanceAmount(amount);
-      f.setDueDate(date(part.get("due_date"), original.getDueDate()));
+      f.setDueDate(part.getDueDate() == null ? original.getDueDate() : part.getDueDate());
       f.setStatus(StudentFeeStatus.pending);
-      rows.add(map(fees.save(f)));
+      rows.add(f);
     }
-    return ApiResponseDto.success("Fee record split successfully", rows);
+    return ApiResponseDto.success("Fee record split successfully", fees.saveAll(rows).stream().map(this::toResponse).toList());
   }
 
   @Transactional
-  public ApiResponseDto<?> waive(Map<String, Object> b) {
-    StudentFee f = fee(Integer.valueOf(text(b.get("student_fee_id"))));
-    BigDecimal amount = money(b.get("amount"));
+  public ApiResponseDto<?> waive(FeeWaiveRequestDto b) {
+    StudentFee f = fee(b.getStudentFeeId());
+    BigDecimal amount = b.getAmount();
     if (amount.signum() <= 0 || amount.compareTo(f.getBalanceAmount()) > 0)
-      throw bad("Waive amount must be positive and no greater than the balance");
+      throw badRequestException("Waive amount must be positive and no greater than the balance");
     f.setBalanceAmount(f.getBalanceAmount().subtract(amount));
     f.setStatus(
         f.getBalanceAmount().signum() == 0 ? StudentFeeStatus.waived : StudentFeeStatus.partial);
     f.setRemarks(
-        (f.getRemarks() == null ? "" : f.getRemarks() + "; ") + "Waived: " + text(b.get("reason")));
-    return ok(map(fees.save(f)));
+        (f.getRemarks() == null ? "" : f.getRemarks() + "; ") + "Waived: " + b.getReason());
+    return successResponse(toResponse(fees.save(f)));
   }
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> pending(String mode) {
-    List<StudentFee> rows = fees.findAllByOrganization_Id(org());
-    if ("overdue".equals(mode))
-      rows =
-          rows.stream()
-              .filter(
-                  f ->
-                      f.getBalanceAmount().signum() > 0 && f.getDueDate().isBefore(LocalDate.now()))
-              .toList();
-    else rows = rows.stream().filter(f -> f.getBalanceAmount().signum() > 0).toList();
-    return ok(rows.stream().map(this::map).toList());
+    List<StudentFee> rows = "overdue".equals(mode)
+        ? fees.findAllByOrganization_IdAndBalanceAmountGreaterThanAndDueDateBefore(
+            currentOrganizationId(), BigDecimal.ZERO, LocalDate.now())
+        : fees.findAllByOrganization_IdAndBalanceAmountGreaterThan(currentOrganizationId(), BigDecimal.ZERO);
+    return successResponse(rows.stream().map(this::toResponse).toList());
   }
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> summary() {
-    List<StudentFee> fs = fees.findAllByOrganization_Id(org());
+    List<StudentFee> fs = fees.findAllByOrganization_Id(currentOrganizationId());
     BigDecimal
         due =
             fs.stream()
@@ -394,7 +372,7 @@ public class FeeService {
                 .map(StudentFee::getBalanceAmount)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-    return ok(
+    return successResponse(
         Map.of(
             "total_amount",
             due,
@@ -408,188 +386,186 @@ public class FeeService {
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> stats() {
-    List<StudentFee> fs = fees.findAllByOrganization_Id(org());
-    BigDecimal
-        billed =
-            fs.stream().map(StudentFee::getTotalAmount).reduce(BigDecimal.ZERO, BigDecimal::add),
-        paid = fs.stream().map(StudentFee::getPaidAmount).reduce(BigDecimal.ZERO, BigDecimal::add),
-        bal =
-            fs.stream().map(StudentFee::getBalanceAmount).reduce(BigDecimal.ZERO, BigDecimal::add),
-        over =
-            fs.stream()
-                .filter(
-                    f ->
-                        f.getBalanceAmount().signum() > 0
-                            && f.getDueDate().isBefore(LocalDate.now()))
-                .map(StudentFee::getBalanceAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-    List<Map<String, Object>> by =
-        Arrays.stream(StudentFeeStatus.values())
-            .map(
-                s -> {
-                  var subset = fs.stream().filter(f -> f.getStatus() == s).toList();
-                  return Map.<String, Object>of(
-                      "status",
-                      s.name(),
-                      "count",
-                      subset.size(),
-                      "total_amount",
-                      subset.stream()
-                          .map(StudentFee::getTotalAmount)
-                          .reduce(BigDecimal.ZERO, BigDecimal::add),
-                      "balance_amount",
-                      subset.stream()
-                          .map(StudentFee::getBalanceAmount)
-                          .reduce(BigDecimal.ZERO, BigDecimal::add));
-                })
-            .filter(x -> ((Integer) x.get("count")) > 0)
-            .toList();
-    List<FeePayment> ps = payments.findAllByOrganization_Id(org());
-    BigDecimal today =
-        ps.stream()
-            .filter(
-                p ->
-                    p.getPaymentDate().equals(LocalDate.now())
-                        && p.getPaymentMode() != PaymentMode.waive_off)
-            .map(FeePayment::getAmount)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-    YearMonth ym = YearMonth.now();
-    BigDecimal month =
-        ps.stream()
-            .filter(
-                p ->
-                    YearMonth.from(p.getPaymentDate()).equals(ym)
-                        && p.getPaymentMode() != PaymentMode.waive_off)
-            .map(FeePayment::getAmount)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    List<StudentFee> fs = fees.findAllByOrganization_Id(currentOrganizationId());
+    List<FeePayment> ps = payments.findAllByOrganization_Id(currentOrganizationId());
+    FeeTotals totals = feeTotals(fs);
     Map<String, Object> modes = new LinkedHashMap<>();
-    for (PaymentMode mode : PaymentMode.values()) {
-      var list = ps.stream().filter(p -> p.getPaymentMode() == mode).toList();
-      if (!list.isEmpty())
-        modes.put(
-            mode.name(),
-            Map.of(
-                "payment_mode",
-                mode.name(),
-                "total",
-                list.stream().map(FeePayment::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add),
-                "count",
-                list.size()));
-    }
-    Map<String, Object> overview =
-        Map.of(
-            "total_billed",
-            billed,
-            "total_collected",
-            paid,
-            "total_pending",
-            bal.subtract(over),
-            "total_overdue",
-            over,
-            "total_waived",
-            BigDecimal.ZERO,
-            "total_balance",
-            bal,
-            "collection_rate",
-            billed.signum() == 0
-                ? 0
-                : paid.multiply(new BigDecimal("100"))
-                    .divide(billed, 2, java.math.RoundingMode.HALF_UP),
-            "total_records",
-            fs.size(),
-            "total_students",
-            fs.stream().map(f -> f.getStudent().getId()).distinct().count());
+    paymentTotalsByMode(ps, modes);
     Map<String, Object> data = new LinkedHashMap<>();
-    data.put("overview", overview);
-    data.put("by_status", by);
-    data.put(
-        "students",
-        Map.of(
-            "total_with_fees",
-            fs.stream().map(f -> f.getStudent().getId()).distinct().count(),
-            "fully_paid",
-            fs.stream()
-                .filter(f -> f.getStatus() == StudentFeeStatus.paid)
-                .map(f -> f.getStudent().getId())
-                .distinct()
-                .count()));
-    data.put(
-        "collection",
-        Map.of(
-            "today",
-            Map.of(
-                "total",
-                today,
-                "transactions",
-                ps.stream().filter(p -> p.getPaymentDate().equals(LocalDate.now())).count()),
-            "this_month",
-            Map.of(
-                "total",
-                month,
-                "transactions",
-                ps.stream().filter(p -> YearMonth.from(p.getPaymentDate()).equals(ym)).count()),
-            "by_payment_mode",
-            new ArrayList<>(modes.values())));
-    return ok(data);
+    data.put("overview", feeOverview(fs, totals));
+    data.put("by_status", feeTotalsByStatus(fs));
+    data.put("students", studentFeeCounts(fs));
+    data.put("collection", feeCollectionSummary(ps, modes));
+    return successResponse(data);
   }
 
+  /** Calculates the billed, paid, outstanding, and overdue fee totals. */
+  private FeeTotals feeTotals(List<StudentFee> studentFees) {
+    BigDecimal billed = studentFees.stream()
+        .map(StudentFee::getTotalAmount)
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
+    BigDecimal paid = studentFees.stream()
+        .map(StudentFee::getPaidAmount)
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
+    BigDecimal balance = studentFees.stream()
+        .map(StudentFee::getBalanceAmount)
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
+    BigDecimal overdue = studentFees.stream()
+        .filter(fee -> fee.getBalanceAmount().signum() > 0 && fee.getDueDate().isBefore(LocalDate.now()))
+        .map(StudentFee::getBalanceAmount)
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
+    return new FeeTotals(billed, paid, balance, overdue);
+  }
+
+  /** Groups fee counts and amounts by the persisted fee status. */
+  private List<Map<String, Object>> feeTotalsByStatus(List<StudentFee> studentFees) {
+    return Arrays.stream(StudentFeeStatus.values())
+        .map(status -> {
+          List<StudentFee> matchingFees = studentFees.stream()
+              .filter(fee -> fee.getStatus() == status)
+              .toList();
+          return Map.<String, Object>of(
+              "status", status.name(),
+              "count", matchingFees.size(),
+              "total_amount", matchingFees.stream().map(StudentFee::getTotalAmount)
+                  .reduce(BigDecimal.ZERO, BigDecimal::add),
+              "balance_amount", matchingFees.stream().map(StudentFee::getBalanceAmount)
+                  .reduce(BigDecimal.ZERO, BigDecimal::add));
+        })
+        .filter(summary -> ((Integer) summary.get("count")) > 0)
+        .toList();
+  }
+
+  /** Summarizes unique students with fees and unique students whose fees are fully paid. */
+  private Map<String, Object> studentFeeCounts(List<StudentFee> studentFees) {
+    long studentsWithFees = studentFees.stream()
+        .map(fee -> fee.getStudent().getId())
+        .distinct()
+        .count();
+    long fullyPaidStudents = studentFees.stream()
+        .filter(fee -> fee.getStatus() == StudentFeeStatus.paid)
+        .map(fee -> fee.getStudent().getId())
+        .distinct()
+        .count();
+    return Map.of("total_with_fees", studentsWithFees, "fully_paid", fullyPaidStudents);
+  }
+
+  /** Adds each payment mode's transaction total to the supplied ordered result map. */
+  private void paymentTotalsByMode(List<FeePayment> feePayments, Map<String, Object> modes) {
+    for (PaymentMode mode : PaymentMode.values()) {
+      List<FeePayment> matchingPayments = feePayments.stream()
+          .filter(payment -> payment.getPaymentMode() == mode)
+          .toList();
+      if (!matchingPayments.isEmpty()) {
+        modes.put(mode.name(), Map.of(
+            "payment_mode", mode.name(),
+            "total", matchingPayments.stream().map(FeePayment::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add),
+            "count", matchingPayments.size()));
+      }
+    }
+  }
+
+  /** Builds today's and this month's collection totals plus the mode breakdown. */
+  private Map<String, Object> feeCollectionSummary(
+      List<FeePayment> feePayments, Map<String, Object> totalsByMode) {
+    LocalDate today = LocalDate.now();
+    YearMonth currentMonth = YearMonth.now();
+    BigDecimal collectedToday = feePayments.stream()
+        .filter(payment -> payment.getPaymentDate().equals(today)
+            && payment.getPaymentMode() != PaymentMode.waive_off)
+        .map(FeePayment::getAmount)
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
+    BigDecimal collectedThisMonth = feePayments.stream()
+        .filter(payment -> YearMonth.from(payment.getPaymentDate()).equals(currentMonth)
+            && payment.getPaymentMode() != PaymentMode.waive_off)
+        .map(FeePayment::getAmount)
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
+    return Map.of(
+        "today", Map.of(
+            "total", collectedToday,
+            "transactions", feePayments.stream()
+                .filter(payment -> payment.getPaymentDate().equals(today)).count()),
+        "this_month", Map.of(
+            "total", collectedThisMonth,
+            "transactions", feePayments.stream()
+                .filter(payment -> YearMonth.from(payment.getPaymentDate()).equals(currentMonth)).count()),
+        "by_payment_mode", new ArrayList<>(totalsByMode.values()));
+  }
+
+  /** Assembles the top-level financial totals and collection rate. */
+  private Map<String, Object> feeOverview(List<StudentFee> studentFees, FeeTotals totals) {
+    long studentCount = studentFees.stream()
+        .map(fee -> fee.getStudent().getId())
+        .distinct()
+        .count();
+    Object collectionRate = totals.billed().signum() == 0
+        ? 0
+        : totals.paid().multiply(new BigDecimal("100"))
+            .divide(totals.billed(), 2, java.math.RoundingMode.HALF_UP);
+    return Map.of(
+        "total_billed", totals.billed(),
+        "total_collected", totals.paid(),
+        "total_pending", totals.balance().subtract(totals.overdue()),
+        "total_overdue", totals.overdue(),
+        "total_waived", BigDecimal.ZERO,
+        "total_balance", totals.balance(),
+        "collection_rate", collectionRate,
+        "total_records", studentFees.size(),
+        "total_students", studentCount);
+  }
+
+  private record FeeTotals(
+      BigDecimal billed, BigDecimal paid, BigDecimal balance, BigDecimal overdue) {}
+
   @Transactional
-  public ApiResponseDto<?> collect(Map<String, Object> b) {
-    StudentFee f = fee(Integer.valueOf(text(b.get("student_fee_id"))));
-    BigDecimal amount = money(b.get("amount"));
+  public ApiResponseDto<?> collect(FeePaymentRequestDto b) {
+    StudentFee f = fee(b.getStudentFeeId());
+    BigDecimal amount = b.getAmount();
     if (amount.signum() <= 0 || amount.compareTo(f.getBalanceAmount()) > 0)
-      throw bad("Payment amount exceeds the balance or is invalid");
+      throw badRequestException("Payment amount exceeds the balance or is invalid");
     FeePayment p = new FeePayment();
     p.setOrganization(f.getOrganization());
     p.setStudentFee(f);
     p.setAmount(amount);
-    p.setPaymentDate(date(b.get("payment_date"), LocalDate.now()));
-    try {
-      p.setPaymentMode(PaymentMode.valueOf(text(b.get("payment_mode")).toLowerCase()));
-    } catch (Exception e) {
-      throw bad("Invalid payment_mode");
-    }
-    p.setReceiptNumber("RCP-" + org() + "-" + System.currentTimeMillis());
-    p.setTransactionReference(text(b.get("transaction_reference")));
-    p.setNotes(text(b.get("notes")));
+    p.setPaymentDate(b.getPaymentDate() == null ? LocalDate.now() : b.getPaymentDate());
+    p.setPaymentMode(b.getPaymentMode());
+    p.setReceiptNumber("RCP-" + currentOrganizationId() + "-" + System.currentTimeMillis());
+    p.setTransactionReference(b.getTransactionReference());
+    p.setNotes(b.getNotes());
     f.setPaidAmount(f.getPaidAmount().add(amount));
     f.setBalanceAmount(f.getBalanceAmount().subtract(amount));
     f.setStatus(
         f.getBalanceAmount().signum() == 0 ? StudentFeeStatus.paid : StudentFeeStatus.partial);
     fees.save(f);
-    return ok(map(payments.save(p)));
+    return successResponse(toResponse(payments.save(p)));
   }
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> payment(Integer id) {
-    return ok(map(requirePayment(id)));
+    return successResponse(toResponse(requirePayment(id)));
   }
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> paymentHistory(Integer feeId) {
-    return ok(
-        payments.findAllByOrganization_Id(org()).stream()
-            .filter(p -> p.getStudentFee().getId().equals(feeId))
-            .map(this::map)
-            .toList());
+    return successResponse(
+        payments.findAllByOrganization_IdAndStudentFee_Id(currentOrganizationId(), feeId).stream()
+            .map(this::toResponse).toList());
   }
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> studentPaymentHistory(Integer student) {
-    return ok(
-        payments.findAllByOrganization_Id(org()).stream()
-            .filter(p -> p.getStudentFee().getStudent().getId().equals(student))
-            .map(this::map)
-            .toList());
+    return successResponse(
+        payments.findAllByOrganization_IdAndStudentFee_Student_Id(currentOrganizationId(), student).stream()
+            .map(this::toResponse).toList());
   }
 
   @Transactional
-  public ApiResponseDto<?> updatePayment(Integer id, Map<String, Object> b) {
+  public ApiResponseDto<?> updatePayment(Integer id, FeePaymentUpdateRequestDto b) {
     FeePayment p = requirePayment(id);
-    if (b.containsKey("notes")) p.setNotes(text(b.get("notes")));
-    if (b.containsKey("transaction_reference"))
-      p.setTransactionReference(text(b.get("transaction_reference")));
-    return ok(map(payments.save(p)));
+    if (b.getNotes() != null) p.setNotes(b.getNotes());
+    if (b.getTransactionReference() != null) p.setTransactionReference(b.getTransactionReference());
+    return successResponse(toResponse(payments.save(p)));
   }
 
   @Transactional
@@ -607,6 +583,6 @@ public class FeeService {
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> receipt(Integer id) {
-    return ok(map(requirePayment(id)));
+    return successResponse(toResponse(requirePayment(id)));
   }
 }

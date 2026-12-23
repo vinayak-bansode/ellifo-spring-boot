@@ -1,9 +1,11 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.*;
 import com.ellifo.backend.security.RequiresAnyPermission;
 import com.ellifo.backend.security.RequiresPermission;
 import com.ellifo.backend.service.FeeService;
+import com.ellifo.backend.service.CurrentUserService;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class FeeController {
   private final FeeService service;
+  private final CurrentUserService currentUserService;
 
   @GetMapping("/template")
   @RequiresPermission("CREATE_FEE")
@@ -42,11 +45,11 @@ public class FeeController {
       for (int i = 1; i <= rows.getLastRowNum(); i++) {
         var row = rows.getRow(i);
         if (row == null || row.getCell(0) == null) continue;
-        java.util.Map<String, Object> b = new java.util.LinkedHashMap<>();
-        b.put("fee_name", row.getCell(0).getStringCellValue());
-        b.put("amount", row.getCell(1).getNumericCellValue());
-        b.put("rule", row.getCell(2) == null ? null : row.getCell(2).toString());
-        result.add(service.createStructure(b).data());
+        FeeStructureRequestDto request = new FeeStructureRequestDto();
+        request.setFeeName(row.getCell(0).getStringCellValue());
+        request.setAmount(java.math.BigDecimal.valueOf(row.getCell(1).getNumericCellValue()));
+        request.setRule(row.getCell(2) == null ? null : row.getCell(2).toString());
+        result.add(service.createStructure(request).data());
       }
       return ApiResponseDto.success("Fee structures imported successfully", result);
     }
@@ -86,7 +89,7 @@ public class FeeController {
   @org.springframework.web.bind.annotation.ResponseStatus(
       org.springframework.http.HttpStatus.CREATED)
   @RequiresPermission("CREATE_FEE")
-  public ApiResponseDto<?> createStructure(@RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> createStructure(@org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody FeeStructureRequestDto b) {
     return service.createStructure(b);
   }
 
@@ -103,7 +106,7 @@ public class FeeController {
   @PutMapping("/structure/{id}")
   @RequiresPermission("EDIT_FEE")
   public ApiResponseDto<?> updateStructure(
-      @PathVariable Integer id, @RequestBody Map<String, Object> b) {
+      @PathVariable Integer id, @jakarta.validation.Valid @RequestBody FeeStructureRequestDto b) {
     return service.updateStructure(id, b);
   }
 
@@ -123,7 +126,8 @@ public class FeeController {
       org.springframework.http.HttpStatus.CREATED)
   @RequiresPermission("ASSIGN_FEE")
   public ApiResponseDto<?> assign(
-      @PathVariable Integer studentId, @RequestBody Map<String, Object> b) {
+      @PathVariable Integer studentId, @jakarta.validation.Valid @RequestBody FeeAssignmentRequestDto b) {
+    if (b.getAcademicYearId() == null) b.setAcademicYearId(currentUserService.academicYearId());
     return service.assign(studentId, b);
   }
 
@@ -131,7 +135,8 @@ public class FeeController {
   @org.springframework.web.bind.annotation.ResponseStatus(
       org.springframework.http.HttpStatus.CREATED)
   @RequiresPermission("ASSIGN_FEE")
-  public ApiResponseDto<?> bulk(@RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> bulk(@jakarta.validation.Valid @RequestBody BulkFeeAssignmentRequestDto b) {
+    if (b.getAcademicYearId() == null) b.setAcademicYearId(currentUserService.academicYearId());
     return service.bulkAssign(b);
   }
 
@@ -152,13 +157,13 @@ public class FeeController {
 
   @PutMapping("/student-fee/{id}")
   @RequiresPermission("EDIT_FEE")
-  public ApiResponseDto<?> updateFee(@PathVariable Integer id, @RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> updateFee(@PathVariable Integer id, @jakarta.validation.Valid @RequestBody StudentFeeUpdateRequestDto b) {
     return service.updateFee(id, b);
   }
 
   @PostMapping("/student-fee/{id}/split")
   @RequiresPermission("EDIT_FEE")
-  public ApiResponseDto<?> split(@PathVariable Integer id, @RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> split(@PathVariable Integer id, @jakarta.validation.Valid @RequestBody FeeSplitRequestDto b) {
     return service.split(id, b);
   }
 
@@ -188,7 +193,7 @@ public class FeeController {
 
   @PostMapping("/waive-off")
   @RequiresAnyPermission({"COLLECT_FEE", "EDIT_FEE"})
-  public ApiResponseDto<?> waive(@RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> waive(@jakarta.validation.Valid @RequestBody FeeWaiveRequestDto b) {
     return service.waive(b);
   }
 
@@ -196,7 +201,7 @@ public class FeeController {
   @org.springframework.web.bind.annotation.ResponseStatus(
       org.springframework.http.HttpStatus.CREATED)
   @RequiresPermission("COLLECT_FEE")
-  public ApiResponseDto<?> collect(@RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> collect(@org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody FeePaymentRequestDto b) {
     return service.collect(b);
   }
 
@@ -209,7 +214,7 @@ public class FeeController {
   @PutMapping("/payment/{id}")
   @RequiresPermission("EDIT_FEE")
   public ApiResponseDto<?> updatePayment(
-      @PathVariable Integer id, @RequestBody Map<String, Object> b) {
+      @PathVariable Integer id, @jakarta.validation.Valid @RequestBody FeePaymentUpdateRequestDto b) {
     return service.updatePayment(id, b);
   }
 

@@ -3,7 +3,6 @@ package com.ellifo.backend.controller;
 import com.ellifo.backend.dto.*;
 import com.ellifo.backend.security.RequiresPermission;
 import com.ellifo.backend.service.AdmissionService;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,13 +27,14 @@ public class AdmissionController {
 
   @GetMapping
   @RequiresPermission("VIEW_ADMISSION")
-  public ApiResponseDto<?> list(@RequestParam Map<String, String> q) {
-    return service.list(q);
+  public ApiResponseDto<?> list(@jakarta.validation.Valid @ModelAttribute AdmissionListQueryDto query) {
+    return service.list(query);
   }
 
   @PostMapping
   @RequiresPermission("ADD_ADMISSION")
-  public ApiResponseDto<?> create(@RequestBody AdmissionRequestDto d) {
+  public ApiResponseDto<?> create(
+      @org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody AdmissionRequestDto d) {
     return service.create(d);
   }
 
@@ -46,7 +46,8 @@ public class AdmissionController {
 
   @PutMapping("/{id}")
   @RequiresPermission("EDIT_ADMISSION")
-  public ApiResponseDto<?> update(@PathVariable Integer id, @RequestBody AdmissionRequestDto d) {
+  public ApiResponseDto<?> update(@PathVariable Integer id,
+      @jakarta.validation.Valid @RequestBody AdmissionRequestDto d) {
     return service.update(id, d);
   }
 
@@ -66,7 +67,7 @@ public class AdmissionController {
 
   @PostMapping("/{id}/convert-to-student")
   @RequiresPermission("MANAGE_ADMISSION")
-  public ApiResponseDto<?> convert(@PathVariable Integer id) {
-    return service.convert(id);
+  public ApiResponseDto<?> convertToStudent(@PathVariable Integer id) {
+    return service.convertToStudent(id);
   }
 }

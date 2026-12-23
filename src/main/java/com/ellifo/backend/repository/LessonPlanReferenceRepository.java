@@ -7,4 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface LessonPlanReferenceRepository extends JpaRepository<LessonPlanReference, Integer> {
   List<LessonPlanReference> findAllByOrganizationIdAndLessonPlanIdOrderBySortOrder(
       Integer organizationId, Integer lessonPlanId);
+  List<LessonPlanReference> findAllByOrganizationIdAndLessonPlanIdInOrderBySortOrder(
+      Integer organizationId, java.util.Collection<Integer> lessonPlanIds);
 }

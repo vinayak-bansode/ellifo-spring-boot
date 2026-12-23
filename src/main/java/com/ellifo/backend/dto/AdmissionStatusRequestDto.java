@@ -1,5 +1,6 @@
 package com.ellifo.backend.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import com.ellifo.backend.constants.AdmissionStatus;
+import jakarta.validation.constraints.NotNull;
 
-public record AdmissionStatusRequestDto(@NotBlank String status) {}
+public record AdmissionStatusRequestDto(@NotNull AdmissionStatus status) {}

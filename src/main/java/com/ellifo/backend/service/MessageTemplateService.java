@@ -1,6 +1,8 @@
 package com.ellifo.backend.service;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.MessageTemplateRequestDto;
+import com.ellifo.backend.constants.MessageChannel;
 import com.ellifo.backend.entity.MessageTemplate;
 import com.ellifo.backend.repository.MessageTemplateRepository;
 import java.time.Instant;
@@ -18,80 +20,70 @@ public class MessageTemplateService {
   private final CurrentUserService currentUser;
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<?> list(Map<String, String> q) {
-    List<MessageTemplate> rows =
-        repository.findAllByOrganizationIdOrderByNameAsc(currentUser.organizationId());
-    if (q.get("channel") != null)
-      rows = rows.stream().filter(x -> x.getChannel().equalsIgnoreCase(q.get("channel"))).toList();
-    if ("true".equals(q.get("active")))
-      rows = rows.stream().filter(MessageTemplate::isActive).toList();
-    return ApiResponseDto.success(rows.stream().map(this::view).toList())
+  public ApiResponseDto<?> list(String channel, Boolean active) {
+    List<MessageTemplate> rows = repository.findFilteredByOrganization(
+        currentUser.organizationId(),
+        channel == null || channel.isBlank() ? null : MessageChannel.valueOf(channel.trim().toUpperCase(Locale.ROOT)),
+        active);
+    return ApiResponseDto.success(rows.stream().map(this::toMessageTemplateResponse).toList())
         .withExtra("placeholders", PLACEHOLDERS);
   }
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> get(Integer id) {
-    return ApiResponseDto.success(view(find(id)));
+    return ApiResponseDto.success(toMessageTemplateResponse(requireMessageTemplate(id)));
   }
 
   @Transactional
-  public ApiResponseDto<?> create(Map<String, Object> body) {
+  public ApiResponseDto<?> create(MessageTemplateRequestDto body) {
     MessageTemplate t = new MessageTemplate();
     t.setOrganizationId(currentUser.organizationId());
     t.setCreatedBy(currentUser.requireUser(currentUser.userId()).getEmail());
     t.setCreatedAt(Instant.now());
-    apply(t, body);
+    applyTemplateRequest(t, body);
     repository.save(t);
-    return ApiResponseDto.success("Template saved", view(t));
+    return ApiResponseDto.success("Template saved", toMessageTemplateResponse(t));
   }
 
   @Transactional
-  public ApiResponseDto<?> update(Integer id, Map<String, Object> body) {
-    MessageTemplate t = find(id);
-    apply(t, body);
+  public ApiResponseDto<?> update(Integer id, MessageTemplateRequestDto body) {
+    MessageTemplate t = requireMessageTemplate(id);
+    applyTemplateRequest(t, body);
     t.setUpdatedAt(Instant.now());
-    return ApiResponseDto.success("Template updated", view(repository.save(t)));
+    return ApiResponseDto.success("Template updated", toMessageTemplateResponse(repository.save(t)));
   }
 
   @Transactional
   public ApiResponseDto<?> delete(Integer id) {
-    repository.delete(find(id));
+    repository.delete(requireMessageTemplate(id));
     return ApiResponseDto.success("Template deleted", null);
   }
 
-  private MessageTemplate find(Integer id) {
+  private MessageTemplate requireMessageTemplate(Integer id) {
     return repository
         .findByIdAndOrganizationId(id, currentUser.organizationId())
         .orElseThrow(() -> new IllegalArgumentException("Template not found"));
   }
 
-  private void apply(MessageTemplate t, Map<String, Object> b) {
-    String channel =
-        b.get("channel") == null
+  private void applyTemplateRequest(MessageTemplate t, MessageTemplateRequestDto b) {
+    MessageChannel channel =
+        b.getChannel() == null
             ? t.getChannel()
-            : String.valueOf(b.get("channel")).trim().toUpperCase(Locale.ROOT);
-    String name = b.get("name") == null ? t.getName() : String.valueOf(b.get("name")).trim();
+            : b.getChannel();
+    String name = b.getName() == null ? t.getName() : b.getName().trim();
     String subject =
-        b.get("subject") == null ? t.getSubject() : String.valueOf(b.get("subject")).trim();
-    String body = b.get("body") == null ? t.getBody() : String.valueOf(b.get("body")).trim();
-    if (!Set.of("EMAIL", "WHATSAPP").contains(channel))
-      throw new IllegalArgumentException("Channel must be EMAIL or WHATSAPP");
-    if (name == null || name.isBlank())
-      throw new IllegalArgumentException("Template name is required");
-    if (body == null || body.isBlank())
-      throw new IllegalArgumentException("Message text is required");
-    if ("EMAIL".equals(channel) && (subject == null || subject.isBlank()))
+        b.getSubject() == null ? t.getSubject() : b.getSubject().trim();
+    String body = b.getBody() == null ? t.getBody() : b.getBody().trim();
+    if (channel == MessageChannel.EMAIL && (subject == null || subject.isBlank()))
       throw new IllegalArgumentException("Email subject is required");
-    if (name.length() > 150 || (subject != null && subject.length() > 255))
-      throw new IllegalArgumentException("Name or subject is too long");
     t.setChannel(channel);
     t.setName(name);
-    t.setSubject("EMAIL".equals(channel) ? subject : null);
+    t.setSubject(channel == MessageChannel.EMAIL ? subject : null);
     t.setBody(body);
-    if (b.containsKey("is_active")) t.setActive(!Boolean.FALSE.equals(b.get("is_active")));
+    if (b.getActive() != null) t.setActive(b.getActive());
   }
 
-  private Map<String, Object> view(MessageTemplate t) {
+  private Map<String, Object> toMessageTemplateResponse(MessageTemplate t) {
     Map<String, Object> m = new LinkedHashMap<>();
     m.put("id", t.getId());
     m.put("organization_id", t.getOrganizationId());

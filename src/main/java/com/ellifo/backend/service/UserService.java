@@ -1,6 +1,16 @@
 package com.ellifo.backend.service;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.UserListItemResponseDto;
+import com.ellifo.backend.dto.UserResponseDto;
+import com.ellifo.backend.dto.IdResponseDto;
+import com.ellifo.backend.dto.UserIdResponseDto;
+import com.ellifo.backend.dto.UrlResponseDto;
+import com.ellifo.backend.dto.PermissionEntityResponseDto;
+import com.ellifo.backend.dto.UserUpsertRequestDto;
+import com.ellifo.backend.dto.UserPermissionsRequestDto;
+import com.ellifo.backend.dto.FcmTokenRequestDto;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ellifo.backend.dto.UserProfileResponse;
 import com.ellifo.backend.entity.Organization;
 import com.ellifo.backend.entity.OrganizationConfiguration;
@@ -27,11 +37,45 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @RequiredArgsConstructor
 public class UserService {
+  private static final List<PermissionEntity> PERMISSION_ENTITIES = List.of(
+      new PermissionEntity("STUDENT_MAPPING", "Student Mapping"),
+      new PermissionEntity("TEACHER_ASSIGNMENT", "Teacher Assignment"),
+      new PermissionEntity("ACADEMIC_YEAR", "Academic Year"),
+      new PermissionEntity("EXAM_RESULT", "Exam Result"),
+      new PermissionEntity("ONLINE_TEST", "Online Test"),
+      new PermissionEntity("DOC_TEMPLATE", "Doc Template"),
+      new PermissionEntity("ORG_CONFIG", "Organization Configuration"),
+      new PermissionEntity("STUDY_MATERIAL", "Study Material"),
+      new PermissionEntity("TEACHER_LEAVE", "Teacher Leave"),
+      new PermissionEntity("LESSON_PLAN", "Lesson Plan"),
+      new PermissionEntity("TRANSPORT", "Transport"),
+      new PermissionEntity("MIGRATION", "Migration"),
+      new PermissionEntity("TIMETABLE", "Timetable"),
+      new PermissionEntity("ATTENDANCE", "Attendance"),
+      new PermissionEntity("ORGANIZATION", "Organization"),
+      new PermissionEntity("STANDARD", "Standard"),
+      new PermissionEntity("STUDENT", "Student"),
+      new PermissionEntity("TEACHER", "Teacher"),
+      new PermissionEntity("SUBJECT", "Subject"),
+      new PermissionEntity("HOMEWORK", "Homework"),
+      new PermissionEntity("ADMISSION", "Admission"),
+      new PermissionEntity("ENQUIRY", "Enquiry"),
+      new PermissionEntity("NOTIFICATION", "Notification"),
+      new PermissionEntity("DOCUMENT", "Document"),
+      new PermissionEntity("DASHBOARD", "Dashboard"),
+      new PermissionEntity("SKILL", "Skill"),
+      new PermissionEntity("SYLLABUS", "Syllabus"),
+      new PermissionEntity("EVENT", "Academic Planner"),
+      new PermissionEntity("EXAM", "Exam"),
+      new PermissionEntity("FEE", "Fee"),
+      new PermissionEntity("PDF", "PDF Generation"));
+
   private final UserRepository userRepository;
   private final OrganizationService organizationService;
   private final CurrentUserService currentUserService;
   private final PasswordEncoder passwordEncoder;
   private final SignatureStorageService signatureStorageService;
+  private final ObjectMapper objectMapper;
   private final OrganizationConfigurationRepository configurationRepository;
   private final RolePermissionDefaults rolePermissionDefaults;
   private final OrganizationRepository organizationRepository;
@@ -77,6 +121,11 @@ public class UserService {
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Teacher not found"));
   }
 
+  /** Returns a lazy user reference without selecting the user row. */
+  public User reference(Integer userId) {
+    return userRepository.getReferenceById(userId);
+  }
+
   public boolean canAccess(User user) {
     return user.isActive()
         && (user.getOrganization() == null
@@ -84,33 +133,31 @@ public class UserService {
   }
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<Map<String, Object>> getById(Integer id, Integer organizationId) {
+  public ApiResponseDto<UserResponseDto> getById(Integer id, Integer organizationId) {
     User user = requireInOrganization(id, organizationId);
-    return ApiResponseDto.success("User retrieved successfully", userMap(user))
-        .withExtra("user", userMap(user));
+    UserResponseDto response = userResponse(user);
+    return ApiResponseDto.success("User retrieved successfully", response)
+        .withExtra("user", response);
   }
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<Map<String, Object>> getByEmail(String email, Integer organizationId) {
+  public ApiResponseDto<UserResponseDto> getByEmail(String email, Integer organizationId) {
     User user =
         userRepository.findAllByOrganization_IdAndEmailIgnoreCase(organizationId, email).stream()
             .findFirst()
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-    return ApiResponseDto.success("User retrieved successfully", userMap(user))
-        .withExtra("user", userMap(user));
+    UserResponseDto response = userResponse(user);
+    return ApiResponseDto.success("User retrieved successfully", response)
+        .withExtra("user", response);
   }
 
   @Transactional
-  public ApiResponseDto<Map<String, Object>> createOrUpdate(
-      Map<String, Object> input, Integer organizationId) {
-    String firstName = text(input.get("first_name"));
-    String lastName = text(input.get("last_name"));
-    String email = text(input.get("email"));
-    if (firstName == null || lastName == null || email == null) {
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "first_name, last_name, and email are required");
-    }
-    Integer id = integer(input.get("id"));
+  public ApiResponseDto<UserResponseDto> createOrUpdate(
+      UserUpsertRequestDto input, Integer organizationId) {
+    String firstName = input.getFirstName();
+    String lastName = input.getLastName();
+    String email = input.getEmail();
+    Integer id = input.getId();
     User user = id == null ? new User() : requireInOrganization(id, organizationId);
     if (userRepository.findAllByOrganization_IdAndEmailIgnoreCase(organizationId, email).stream()
         .anyMatch(existing -> !existing.getId().equals(user.getId()))) {
@@ -124,7 +171,7 @@ public class UserService {
               .orElseThrow(
                   () ->
                       new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found")));
-      String password = text(input.get("password"));
+      String password = java.util.Objects.toString(input.getPassword(), null);
       user.setPassword(
           passwordEncoder.encode(password == null ? UUID.randomUUID().toString() : password));
       user.setMustChangePassword(true);
@@ -132,52 +179,55 @@ public class UserService {
     user.setFirstName(firstName);
     user.setLastName(lastName);
     user.setEmail(email.toLowerCase(Locale.ROOT));
-    String phone = text(input.get("phone"));
+    String phone = java.util.Objects.toString(input.getPhone(), null);
     user.setPhone(phone);
-    String role = text(input.get("role"));
+    String role = java.util.Objects.toString(input.getRole(), null);
     if (role != null) user.setRole(role.toUpperCase(Locale.ROOT));
-    if (input.get("active") instanceof Boolean active) user.setActive(active);
-    if (input.get("is_active") instanceof Boolean active) user.setActive(active);
-    if (input.get("permissions") instanceof List<?> permissions)
-      user.setPermissions(new ArrayList<>(permissions));
+    if (input.getActive() != null) user.setActive(input.getActive());
+    if (input.getPermissions() != null && input.getPermissions().isArray())
+      user.setPermissions(objectMapper.convertValue(input.getPermissions(), List.class));
     else if (id == null) user.setPermissions(roleDefaults(user.getRole(), organizationId));
     User saved = userRepository.save(user);
-    return ApiResponseDto.success(
-        id == null ? "User created successfully" : "User updated successfully", userMap(saved));
+    UserResponseDto response = userResponse(saved);
+    ApiResponseDto<UserResponseDto> result =
+        ApiResponseDto.success(
+            id == null ? "User created successfully" : "User updated successfully", response);
+    return id == null ? result.withExtra("user", response) : result;
   }
 
   @Transactional
-  public ApiResponseDto<Map<String, Object>> delete(Integer id, Integer organizationId) {
+  public ApiResponseDto<IdResponseDto> delete(Integer id, Integer organizationId) {
     User user = requireInOrganization(id, organizationId);
     userRepository.delete(user);
-    return ApiResponseDto.success("User deleted successfully", Map.of("id", id));
+    return ApiResponseDto.success("User deleted successfully", new IdResponseDto(id));
   }
 
   @Transactional
-  public ApiResponseDto<Map<String, Object>> updateFcmToken(
-      Integer userId, Map<String, Object> request) {
-    String token = text(request.get("fcm_token"));
-    if (token == null)
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "fcm_token is required");
+  public ApiResponseDto<UserIdResponseDto> updateFcmToken(
+      Integer userId, FcmTokenRequestDto request) {
+    String token = request.getFcmToken();
     Integer organizationId = currentUserService.organizationId();
     User user = requireInOrganization(userId, organizationId);
-    userRepository.findAllByOrganization_Id(organizationId).stream()
+    List<User> duplicateTokenOwners = userRepository
+        .findAllByOrganization_IdAndFcmToken(organizationId, token).stream()
         .filter(other -> !other.getId().equals(userId) && token.equals(other.getFcmToken()))
-        .forEach(other -> other.setFcmToken(null));
+        .toList();
+    duplicateTokenOwners.forEach(other -> other.setFcmToken(null));
+    if (!duplicateTokenOwners.isEmpty()) userRepository.saveAll(duplicateTokenOwners);
     user.setFcmToken(token);
     userRepository.save(user);
-    return ApiResponseDto.success("FCM token updated successfully", Map.of("user_id", userId));
+    return ApiResponseDto.success("FCM token updated successfully", new UserIdResponseDto(userId));
   }
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<List<Map<String, Object>>> permissionStructure(Integer organizationId) {
-    List<Map<String, Object>> structure = structured(rolePermissionDefaults.catalog(), List.of());
+  public ApiResponseDto<List<PermissionEntityResponseDto>> permissionStructure(Integer organizationId) {
+    List<PermissionEntityResponseDto> structure = structured(rolePermissionDefaults.catalog(), List.of());
     return ApiResponseDto.success("Permission structure retrieved successfully", structure)
         .withExtra("structure", structure);
   }
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<List<Map<String, Object>>> rolePermissions(
+  public ApiResponseDto<List<PermissionEntityResponseDto>> rolePermissions(
       String role, Integer organizationId) {
     String normalized = normalizeRole(role);
     List<Object> permissions = roleDefaults(normalized, organizationId);
@@ -189,7 +239,7 @@ public class UserService {
   }
 
   @Transactional
-  public ApiResponseDto<List<Map<String, Object>>> resetRolePermissions(
+  public ApiResponseDto<List<PermissionEntityResponseDto>> resetRolePermissions(
       String role, Integer organizationId) {
     String normalized = normalizeRole(role);
     OrganizationConfiguration configuration =
@@ -206,13 +256,10 @@ public class UserService {
       configurationRepository.save(configuration);
     }
     List<Object> defaultPermissions = rolePermissionDefaults.forRole(normalized);
-    List<User> users =
-        userRepository.findAllByOrganization_Id(organizationId).stream()
-            .filter(user -> normalized.equalsIgnoreCase(user.getRole()))
-            .toList();
+    List<User> users = userRepository.findAllByOrganization_IdAndRoleIgnoreCase(organizationId, normalized);
     users.forEach(user -> user.setPermissions(new ArrayList<>(defaultPermissions)));
     userRepository.saveAll(users);
-    List<Map<String, Object>> permissions =
+    List<PermissionEntityResponseDto> permissions =
         structured(rolePermissionDefaults.catalog(), defaultPermissions);
     return ApiResponseDto.success("Role permissions reset", permissions)
         .withExtra("permissions", permissions)
@@ -221,14 +268,14 @@ public class UserService {
   }
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<List<Map<String, Object>>> userPermissions(
+  public ApiResponseDto<List<PermissionEntityResponseDto>> userPermissions(
       Integer id, Integer organizationId) {
     User user = requireInOrganization(id, organizationId);
     if (Set.of("STUDENT", "PARENT").contains(user.getRole().toUpperCase(Locale.ROOT))) {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "This role uses role-wide permissions");
     }
-    List<Map<String, Object>> permissions =
+    List<PermissionEntityResponseDto> permissions =
         structured(rolePermissionDefaults.catalog(), user.getPermissions());
     return ApiResponseDto.success("User permissions retrieved successfully", permissions)
         .withExtra("permissions", permissions)
@@ -236,7 +283,7 @@ public class UserService {
   }
 
   @Transactional
-  public ApiResponseDto<List<Map<String, Object>>> resetUserPermissions(
+  public ApiResponseDto<List<PermissionEntityResponseDto>> resetUserPermissions(
       Integer id, Integer organizationId) {
     User user = requireInOrganization(id, organizationId);
     if (Set.of("STUDENT", "PARENT").contains(user.getRole().toUpperCase(Locale.ROOT))) {
@@ -246,40 +293,37 @@ public class UserService {
     List<Object> defaults = roleDefaults(user.getRole(), organizationId);
     user.setPermissions(new ArrayList<>(defaults));
     userRepository.save(user);
-    List<Map<String, Object>> permissions = structured(rolePermissionDefaults.catalog(), defaults);
+    List<PermissionEntityResponseDto> permissions = structured(rolePermissionDefaults.catalog(), defaults);
     return ApiResponseDto.success("Permissions reset to role defaults", permissions)
         .withExtra("permissions", permissions)
         .withExtra("role", user.getRole());
   }
 
   @Transactional
-  public ApiResponseDto<List<Map<String, Object>>> updatePermissions(
-      Map<String, Object> request, Integer organizationId) {
-    Object raw = request.get("permissions");
+  public ApiResponseDto<List<PermissionEntityResponseDto>> updatePermissions(
+      UserPermissionsRequestDto request, Integer organizationId) {
+    Object raw = request.getPermissions() == null ? null : objectMapper.convertValue(request.getPermissions(), Object.class);
     List<Object> normalized = flatten(raw);
     if (normalized.isEmpty())
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "Permissions must be a non-empty array");
-    Integer id = integer(request.get("id"));
+    Integer id = request.getId();
     if (id != null) {
       User user = requireInOrganization(id, organizationId);
       user.setPermissions(normalized);
       userRepository.save(user);
-      List<Map<String, Object>> permissions =
+      List<PermissionEntityResponseDto> permissions =
           structured(rolePermissionDefaults.catalog(), normalized);
       return ApiResponseDto.success("User permissions updated successfully", permissions)
           .withExtra("permissions", permissions)
           .withExtra("role", user.getRole());
     }
-    String role = normalizeRole(text(request.get("role")));
+    String role = normalizeRole(java.util.Objects.toString(request.getRole(), null));
     saveRoleDefaults(organizationId, role, normalized);
-    List<User> users =
-        userRepository.findAllByOrganization_Id(organizationId).stream()
-            .filter(user -> role.equalsIgnoreCase(user.getRole()))
-            .toList();
+    List<User> users = userRepository.findAllByOrganization_IdAndRoleIgnoreCase(organizationId, role);
     users.forEach(user -> user.setPermissions(new ArrayList<>(normalized)));
     userRepository.saveAll(users);
-    List<Map<String, Object>> permissions =
+    List<PermissionEntityResponseDto> permissions =
         structured(rolePermissionDefaults.catalog(), normalized);
     return ApiResponseDto.success("Role permissions updated successfully", permissions)
         .withExtra("permissions", permissions)
@@ -287,7 +331,7 @@ public class UserService {
         .withExtra("updated_count", users.size());
   }
 
-  public ApiResponseDto<Map<String, Object>> uploadSignature(
+  public ApiResponseDto<UrlResponseDto> uploadSignature(
       Integer userId, Integer organizationId, MultipartFile file) {
     User user = requireInOrganization(userId, organizationId);
     if (Set.of("STUDENT", "PARENT").contains(user.getRole().toUpperCase(Locale.ROOT))) {
@@ -298,7 +342,7 @@ public class UserService {
     String url = "/api/users/signature/" + userId + "/" + filename;
     user.setDigitalSignature(url);
     userRepository.save(user);
-    return ApiResponseDto.success("Signature uploaded successfully", Map.of("url", url));
+    return ApiResponseDto.success("Signature uploaded successfully", new UrlResponseDto(url));
   }
 
   private List<Object> roleDefaults(String role, Integer organizationId) {
@@ -342,26 +386,24 @@ public class UserService {
     configurationRepository.save(configuration);
   }
 
-  private Map<String, Object> userMap(User user) {
-    Map<String, Object> data = new LinkedHashMap<>();
-    data.put("id", user.getId());
-    data.put("first_name", user.getFirstName());
-    data.put("last_name", user.getLastName());
-    data.put("email", user.getEmail());
-    data.put("phone", user.getPhone());
-    data.put("role", user.getRole());
-    data.put("permissions", user.getPermissions());
-    data.put(
-        "organization_id", user.getOrganization() == null ? null : user.getOrganization().getId());
-    data.put("is_active", user.isActive());
-    data.put("avatarUrl", user.getAvatarUrl());
-    data.put("digital_signature", user.getDigitalSignature());
-    data.put("last_login", user.getLastLogin());
-    data.put("createdAt", user.getCreatedAt());
-    return data;
+  private UserResponseDto userResponse(User user) {
+    return new UserResponseDto(
+        user.getId(),
+        user.getFirstName(),
+        user.getLastName(),
+        user.getEmail(),
+        user.getPhone(),
+        user.getRole(),
+        user.getPermissions(),
+        user.getOrganization() == null ? null : user.getOrganization().getId(),
+        user.isActive(),
+        user.getAvatarUrl(),
+        user.getDigitalSignature(),
+        user.getLastLogin(),
+        user.getCreatedAt());
   }
 
-  private List<Map<String, Object>> structured(List<?> catalog, List<?> grants) {
+  private List<PermissionEntityResponseDto> structured(List<?> catalog, List<?> grants) {
     Set<String> granted =
         grants == null
             ? Set.of()
@@ -389,18 +431,22 @@ public class UserService {
     return actions.entrySet().stream()
         .map(
             entry ->
-                Map.<String, Object>of(
-                    "entity",
+                new PermissionEntityResponseDto(
                     entry.getKey(),
-                    "permissions",
                     List.copyOf(entry.getValue()),
-                    "userpermission",
                     List.copyOf(selected.getOrDefault(entry.getKey(), Set.of()))))
         .toList();
   }
 
   private PermissionParts permissionParts(String input) {
     String permission = input.toUpperCase(Locale.ROOT);
+    PermissionParts special = specialPermissionParts(permission);
+    if (special != null) return special;
+    PermissionName scoped = stripPermissionScope(permission);
+    return mappedPermissionParts(scoped.name(), scoped.scope());
+  }
+
+  private PermissionParts specialPermissionParts(String permission) {
     if (permission.startsWith("VIEW_OWN_"))
       return new PermissionParts("Student Self-Service", permission.substring(9));
     if (permission.startsWith("VIEW_CHILD_"))
@@ -411,6 +457,11 @@ public class UserService {
       return new PermissionParts("Standard", "VIEW_STANDARD_LEVEL");
     if (permission.equals("VIEW_STANDARD_SUBJECT_LEVEL"))
       return new PermissionParts("Standard", "VIEW_SUBJECT_LEVEL");
+    return null;
+  }
+
+  /** Removes one terminal scope suffix before resolving the permission's display entity. */
+  private PermissionName stripPermissionScope(String permission) {
     String scope = "";
     for (String[] candidate :
         new String[][] {
@@ -423,83 +474,25 @@ public class UserService {
         permission = permission.substring(0, permission.length() - candidate[0].length());
         break;
       }
-    String[] suffixes = {
-      "STUDENT_MAPPING",
-      "TEACHER_ASSIGNMENT",
-      "ACADEMIC_YEAR",
-      "EXAM_RESULT",
-      "ONLINE_TEST",
-      "DOC_TEMPLATE",
-      "ORG_CONFIG",
-      "STUDY_MATERIAL",
-      "TEACHER_LEAVE",
-      "LESSON_PLAN",
-      "TRANSPORT",
-      "MIGRATION",
-      "TIMETABLE",
-      "ATTENDANCE",
-      "ORGANIZATION",
-      "STANDARD",
-      "STUDENT",
-      "TEACHER",
-      "SUBJECT",
-      "HOMEWORK",
-      "ADMISSION",
-      "ENQUIRY",
-      "NOTIFICATION",
-      "DOCUMENT",
-      "DASHBOARD",
-      "SKILL",
-      "SYLLABUS",
-      "EVENT",
-      "EXAM",
-      "FEE",
-      "PDF"
-    };
-    String[] labels = {
-      "Student Mapping",
-      "Teacher Assignment",
-      "Academic Year",
-      "Exam Result",
-      "Online Test",
-      "Doc Template",
-      "Organization Configuration",
-      "Study Material",
-      "Teacher Leave",
-      "Lesson Plan",
-      "Transport",
-      "Migration",
-      "Timetable",
-      "Attendance",
-      "Organization",
-      "Standard",
-      "Student",
-      "Teacher",
-      "Subject",
-      "Homework",
-      "Admission",
-      "Enquiry",
-      "Notification",
-      "Document",
-      "Dashboard",
-      "Skill",
-      "Syllabus",
-      "Academic Planner",
-      "Exam",
-      "Fee",
-      "PDF Generation"
-    };
-    for (int index = 0; index < suffixes.length; index++) {
-      String suffix = "_" + suffixes[index];
+    return new PermissionName(permission, scope);
+  }
+
+  private PermissionParts mappedPermissionParts(String permission, String scope) {
+    for (PermissionEntity entity : PERMISSION_ENTITIES) {
+      String suffix = "_" + entity.suffix();
       if (!permission.endsWith(suffix)) continue;
       String action = permission.substring(0, permission.length() - suffix.length());
       if (action.isBlank()) continue;
-      return new PermissionParts(labels[index], action + scope);
+      return new PermissionParts(entity.label(), action + scope);
     }
     return null;
   }
 
   private record PermissionParts(String entity, String action) {}
+
+  private record PermissionName(String name, String scope) {}
+
+  private record PermissionEntity(String suffix, String label) {}
 
   private List<Object> flatten(Object raw) {
     if (!(raw instanceof List<?> values)) return List.of();
@@ -529,7 +522,7 @@ public class UserService {
     return role.trim().toUpperCase(Locale.ROOT);
   }
 
-  private Integer integer(Object value) {
+  private Integer parseInteger(Object value) {
     if (value instanceof Number number) return number.intValue();
     if (value == null || value.toString().isBlank()) return null;
     try {
@@ -539,32 +532,18 @@ public class UserService {
     }
   }
 
-  private String text(Object value) {
-    return value == null || value.toString().isBlank() ? null : value.toString().trim();
-  }
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<List<Map<String, Object>>> listByOrganization(Integer organizationId) {
+  public ApiResponseDto<List<UserListItemResponseDto>> listByOrganization(Integer organizationId) {
     var data =
         userRepository
             .findAllByOrganization_IdAndRoleNotInOrderByRoleAscIdAsc(
                 organizationId, List.of("PARENT", "STUDENT"))
             .stream()
-            .map(
-                user -> {
-                  Map<String, Object> item = new LinkedHashMap<>();
-                  item.put("id", user.getId());
-                  item.put("first_name", user.getFirstName());
-                  item.put("last_name", user.getLastName());
-                  item.put("email", user.getEmail());
-                  item.put("phone", user.getPhone());
-                  item.put("role", user.getRole());
-                  item.put("permissions", user.getPermissions());
-                  item.put("organization_id", organizationId);
-                  item.put("is_active", user.isActive());
-                  item.put("createdAt", user.getCreatedAt());
-                  return item;
-                })
+            .map(user -> new UserListItemResponseDto(
+                user.getId(), user.getFirstName(), user.getLastName(), user.getEmail(),
+                user.getPhone(), user.getRole(), user.getPermissions(), organizationId,
+                user.isActive(), user.getCreatedAt()))
             .toList();
     return ApiResponseDto.success("Users retrieved successfully", data).withExtra("users", data);
   }

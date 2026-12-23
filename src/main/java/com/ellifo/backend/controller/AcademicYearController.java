@@ -1,10 +1,11 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.AcademicYearRequestDto;
+import com.ellifo.backend.dto.AcademicYearListQueryDto;
 import com.ellifo.backend.security.RequiresRole;
 import com.ellifo.backend.service.AcademicYearService;
 import com.ellifo.backend.service.CurrentUserService;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -23,12 +24,8 @@ public class AcademicYearController {
 
   @GetMapping
   public ApiResponseDto<?> list(
-      Authentication auth,
-      @RequestParam(required = false) String status,
-      @RequestParam(required = false) String start_date,
-      @RequestParam(required = false) String end_date) {
-    return service.listByOrganization(
-        currentUserService.organizationId(auth), status, start_date, end_date);
+      Authentication auth, @jakarta.validation.Valid @ModelAttribute AcademicYearListQueryDto query) {
+    return service.listByOrganization(currentUserService.organizationId(auth), query);
   }
 
   @GetMapping("/{id}/stats")
@@ -43,7 +40,7 @@ public class AcademicYearController {
 
   @PostMapping
   @RequiresRole({"ADMIN"})
-  public ApiResponseDto<?> create(Authentication auth, @RequestBody Map<String, Object> body) {
+  public ApiResponseDto<?> create(Authentication auth, @org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody AcademicYearRequestDto body) {
     return service.create(
         currentUserService.organizationId(auth), Integer.valueOf(auth.getName()), body);
   }
@@ -57,7 +54,7 @@ public class AcademicYearController {
   @PutMapping("/{id}")
   @RequiresRole({"ADMIN"})
   public ApiResponseDto<?> update(
-      Authentication auth, @PathVariable Integer id, @RequestBody Map<String, Object> body) {
+      Authentication auth, @PathVariable Integer id, @jakarta.validation.Valid @RequestBody AcademicYearRequestDto body) {
     return service.update(currentUserService.organizationId(auth), id, body);
   }
 

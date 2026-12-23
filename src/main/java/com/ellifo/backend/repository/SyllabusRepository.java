@@ -8,5 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface SyllabusRepository extends JpaRepository<Syllabus, Integer> {
   List<Syllabus> findAllByOrganizationId(Integer organizationId);
 
+  List<Syllabus> findAllByOrganizationIdAndStatusIgnoreCase(Integer organizationId, String status);
+
   Optional<Syllabus> findByIdAndOrganizationId(Integer id, Integer organizationId);
 }

@@ -1,10 +1,9 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.StudentMappedImportRequestDto;
 import com.ellifo.backend.security.RequiresPermission;
 import com.ellifo.backend.service.StudentImportExportService;
-import java.util.List;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -58,12 +57,10 @@ public class StudentImportExportController {
 
   @PostMapping("/import-mapped")
   @RequiresPermission("ADD_STUDENT")
-  public ApiResponseDto<?> importMapped(@RequestBody Map<String, Object> body) {
-    Object rows = body.get("rows");
-    if (!(rows instanceof List<?> list)) throw new IllegalArgumentException("rows must be a list");
-    Integer standardId = number(body.get("standard_id"));
+  public ApiResponseDto<?> importMapped(@jakarta.validation.Valid @RequestBody StudentMappedImportRequestDto body) {
+    if (body.getRows() == null) throw new IllegalArgumentException("rows must be a list");
     return ApiResponseDto.success(
-        "Student import completed", service.importMappedForCurrentOrganization(standardId, list));
+        "Student import completed", service.importMappedForCurrentOrganization(body.getStandardId(), body.getRows()));
   }
 
   private ResponseEntity<byte[]> download(byte[] bytes, String filename) {
@@ -73,11 +70,4 @@ public class StudentImportExportController {
         .body(bytes);
   }
 
-  private Integer number(Object value) {
-    try {
-      return value == null ? null : Integer.valueOf(String.valueOf(value));
-    } catch (NumberFormatException exception) {
-      throw new IllegalArgumentException("standard_id must be numeric");
-    }
-  }
 }

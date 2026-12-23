@@ -1,10 +1,10 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.OrganizationUpdateRequestDto;
 import com.ellifo.backend.service.CurrentUserService;
 import com.ellifo.backend.service.OrganizationAssetStorageService;
 import com.ellifo.backend.service.OrganizationService;
-import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
@@ -53,7 +53,7 @@ public class OrganizationController extends OrganizationScopedController {
 
   @PostMapping("/update")
   public ApiResponseDto<?> update(
-      Authentication authentication, @RequestBody Map<String, Object> request) {
+      Authentication authentication, @jakarta.validation.Valid @RequestBody OrganizationUpdateRequestDto request) {
     return organizationService.update(organizationId(authentication), request);
   }
 

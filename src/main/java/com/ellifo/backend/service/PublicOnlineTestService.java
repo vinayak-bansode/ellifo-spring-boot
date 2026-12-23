@@ -1,5 +1,7 @@
 package com.ellifo.backend.service;
 
+import com.ellifo.backend.constants.OnlineTestAttemptStatus;
+import com.ellifo.backend.constants.OnlineTestStatus;
 import com.ellifo.backend.dto.ApiResponseDto;
 import com.ellifo.backend.entity.OnlineTest;
 import com.ellifo.backend.entity.OnlineTestAnswer;
@@ -23,12 +25,16 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
+import com.ellifo.backend.dto.OnlineTestStartRequestDto;
+import com.ellifo.backend.dto.OnlineTestSubmissionRequestDto;
+import com.ellifo.backend.dto.PublicOnlineTestResponseDto;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -48,116 +54,138 @@ public class PublicOnlineTestService {
   @Transactional(readOnly = true)
   public ApiResponseDto<?> getTest(String token, Authentication authentication) {
     OnlineTest test = activeTest(token);
-    Map<String, Object> organization =
+    PublicOnlineTestResponseDto.Organization organization =
         organizations
             .findById(test.getOrganizationId())
             .map(
                 org ->
-                    Map.<String, Object>of(
-                        "name",
-                        org.getName(),
-                        "logo_url",
-                        org.getLogoUrl() == null ? "" : org.getLogoUrl()))
-            .orElse(Map.of());
-    List<Map<String, Object>> questionData =
-        questions.findAllByTestIdOrderByOrderIndex(test.getId()).stream()
-            .map(this::questionMap)
-            .toList();
+                    new PublicOnlineTestResponseDto.Organization(
+                        org.getName(), org.getLogoUrl() == null ? "" : org.getLogoUrl()))
+            .orElse(new PublicOnlineTestResponseDto.Organization(null, ""));
+    List<PublicOnlineTestResponseDto.Question> questionData = publicQuestions(test.getId());
     Optional<Student> student = student(authentication);
     boolean alreadyAttempted =
         student
             .flatMap(s -> attempts.findByTestIdAndStudentId(test.getId(), s.getId()))
             .map(attempt -> !IN_PROGRESS.equals(attempt.getStatus()))
             .orElse(false);
-    Map<String, Object> data = new LinkedHashMap<>();
-    data.put("organization", organization);
-    data.put(
-        "test",
-        Map.of(
-            "id",
-            test.getId(),
-            "title",
-            test.getTitle(),
-            "instructions",
-            test.getInstructions() == null ? "" : test.getInstructions(),
-            "duration_minutes",
-            test.getDurationMinutes(),
-            "total_marks",
-            test.getTotalMarks()));
-    data.put("questions", questionData);
-    data.put("already_attempted", alreadyAttempted);
+    PublicOnlineTestResponseDto data =
+        new PublicOnlineTestResponseDto(
+            organization,
+            new PublicOnlineTestResponseDto.Test(
+                test.getId(),
+                test.getTitle(),
+                test.getInstructions() == null ? "" : test.getInstructions(),
+                test.getDurationMinutes(),
+                test.getTotalMarks()),
+            questionData,
+            alreadyAttempted);
     return ApiResponseDto.success(data);
+  }
+
+  /** Loads all options for this test's questions together and groups them in display order. */
+  private List<PublicOnlineTestResponseDto.Question> publicQuestions(Integer testId) {
+    List<OnlineTestQuestion> testQuestions = questions.findAllByTestIdOrderByOrderIndex(testId);
+    if (testQuestions.isEmpty()) return List.of();
+    Map<Integer, List<PublicOnlineTestResponseDto.Option>> optionsByQuestion =
+        new LinkedHashMap<>();
+    options.findAllByQuestionIdIn(testQuestions.stream().map(OnlineTestQuestion::getId).toList())
+        .stream()
+        .sorted(java.util.Comparator.comparing(OnlineTestOption::getOrderIndex))
+        .forEach(
+            option ->
+                optionsByQuestion
+                    .computeIfAbsent(option.getQuestionId(), ignored -> new ArrayList<>())
+                    .add(
+                        new PublicOnlineTestResponseDto.Option(
+                            option.getId(), option.getOptionText(), option.getOrderIndex())));
+    return testQuestions.stream()
+        .map(
+            question ->
+                new PublicOnlineTestResponseDto.Question(
+                    question.getId(),
+                    question.getQuestionText(),
+                    question.getMarks(),
+                    question.getOrderIndex(),
+                    optionsByQuestion.getOrDefault(question.getId(), List.of())))
+        .toList();
   }
 
   @Transactional
   public ApiResponseDto<?> start(
-      String token, Map<String, Object> body, Authentication authentication) {
+      String token, OnlineTestStartRequestDto body, Authentication authentication) {
     OnlineTest test = activeTest(token);
     Optional<Student> student = student(authentication);
-    OnlineTestAttempt attempt;
-    if (student.isPresent()) {
-      Student candidate = student.get();
-      attempt =
-          attempts
-              .findByTestIdAndStudentId(test.getId(), candidate.getId())
-              .orElseGet(
-                  () -> {
-                    OnlineTestAttempt created = new OnlineTestAttempt();
-                    created.setTestId(test.getId());
-                    created.setStudentId(candidate.getId());
-                    created.setTotalMarks(test.getTotalMarks());
-                    created.setStartedAt(Instant.now());
-                    return attempts.save(created);
-                  });
-    } else {
-      String firstName = text(body.get("first_name"));
-      String lastName = text(body.get("last_name"));
-      String email = text(body.get("email"));
-      String phone = text(body.get("phone"));
-      if (firstName == null || lastName == null || email == null || phone == null) {
-        throw new ResponseStatusException(
-            HttpStatus.BAD_REQUEST,
-            "first_name, last_name, email and phone are required to take this test.");
-      }
-      attempt =
-          attempts
-              .findByTestIdAndGuestEmailIgnoreCase(test.getId(), email)
-              .orElseGet(
-                  () -> {
-                    OnlineTestAttempt created = new OnlineTestAttempt();
-                    created.setTestId(test.getId());
-                    created.setGuestFirstName(firstName);
-                    created.setGuestLastName(lastName);
-                    created.setGuestEmail(email);
-                    created.setGuestPhone(phone);
-                    created.setTotalMarks(test.getTotalMarks());
-                    created.setStartedAt(Instant.now());
-                    return attempts.save(created);
-                  });
+    OnlineTestAttempt attempt = student.isPresent()
+        ? studentAttempt(test, student.get())
+        : guestAttempt(test, body);
+    Instant deadline = validateAttemptDeadline(test, attempt);
+    return attemptStartedResponse(attempt, deadline);
+  }
+
+  /** Reuses an authenticated student's attempt or creates the first attempt for this test. */
+  private OnlineTestAttempt studentAttempt(OnlineTest test, Student student) {
+    return attempts.findByTestIdAndStudentId(test.getId(), student.getId())
+        .orElseGet(() -> {
+          OnlineTestAttempt created = new OnlineTestAttempt();
+          created.setTestId(test.getId());
+          created.setStudentId(student.getId());
+          created.setTotalMarks(test.getTotalMarks());
+          created.setStartedAt(Instant.now());
+          return attempts.save(created);
+        });
+  }
+
+  /** Validates guest identity and reuses or creates an attempt under the guest email. */
+  private OnlineTestAttempt guestAttempt(OnlineTest test, OnlineTestStartRequestDto body) {
+    String firstName = body == null ? null : body.firstName();
+    String lastName = body == null ? null : body.lastName();
+    String email = body == null ? null : body.email();
+    String phone = body == null ? null : body.phone();
+    if (firstName == null || lastName == null || email == null || phone == null) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST,
+          "first_name, last_name, email and phone are required to take this test.");
     }
+    return attempts.findByTestIdAndGuestEmailIgnoreCase(test.getId(), email)
+        .orElseGet(() -> {
+          OnlineTestAttempt created = new OnlineTestAttempt();
+          created.setTestId(test.getId());
+          created.setGuestFirstName(firstName);
+          created.setGuestLastName(lastName);
+          created.setGuestEmail(email);
+          created.setGuestPhone(phone);
+          created.setTotalMarks(test.getTotalMarks());
+          created.setStartedAt(Instant.now());
+          return attempts.save(created);
+        });
+  }
+
+  /** Rejects submitted or expired attempts and persists the expiry state when time has elapsed. */
+  private Instant validateAttemptDeadline(OnlineTest test, OnlineTestAttempt attempt) {
     if ("SUBMITTED".equals(attempt.getStatus())) {
       throw new ResponseStatusException(
           HttpStatus.CONFLICT, "You have already submitted this test.");
     }
     Instant deadline = deadline(attempt, test);
     if (Instant.now().isAfter(deadline)) {
-      attempt.setStatus("EXPIRED");
+      attempt.setStatus(OnlineTestAttemptStatus.EXPIRED);
       attempts.save(attempt);
       throw new ResponseStatusException(
           HttpStatus.CONFLICT, "Your time for this test has expired.");
     }
-    return ApiResponseDto.success(
-        Map.of(
-            "attempt_id",
-            attempt.getId(),
-            "started_at",
-            attempt.getStartedAt(),
-            "deadline",
-            deadline));
+    return deadline;
+  }
+
+  private ApiResponseDto<?> attemptStartedResponse(OnlineTestAttempt attempt, Instant deadline) {
+    return ApiResponseDto.success(Map.of(
+        "attempt_id", attempt.getId(),
+        "started_at", attempt.getStartedAt(),
+        "deadline", deadline));
   }
 
   @Transactional
-  public ApiResponseDto<?> submit(String token, Integer attemptId, Map<String, Object> body) {
+  public ApiResponseDto<?> submit(String token, Integer attemptId, OnlineTestSubmissionRequestDto body) {
     OnlineTest test = activeTest(token);
     OnlineTestAttempt attempt =
         attempts
@@ -169,18 +197,18 @@ public class PublicOnlineTestService {
           HttpStatus.CONFLICT, "This attempt has already been submitted.");
     }
     boolean late = Instant.now().isAfter(deadline(attempt, test).plusSeconds(10));
-    Map<Integer, Integer> selectedByQuestion = selectedOptions(body.get("answers"));
+    Map<Integer, Integer> selectedByQuestion = selectedOptions(body == null ? null : body.answers());
+    List<OnlineTestQuestion> testQuestions = questions.findAllByTestIdOrderByOrderIndex(test.getId());
+    List<Integer> selectedOptionIds = selectedByQuestion.values().stream().filter(Objects::nonNull).distinct().toList();
+    Map<Integer, OnlineTestOption> optionById = selectedOptionIds.isEmpty() ? Map.of()
+        : options.findAllById(selectedOptionIds).stream()
+            .collect(java.util.stream.Collectors.toMap(OnlineTestOption::getId, option -> option));
     List<OnlineTestAnswer> graded = new ArrayList<>();
     BigDecimal total = BigDecimal.ZERO;
-    for (OnlineTestQuestion question : questions.findAllByTestIdOrderByOrderIndex(test.getId())) {
+    for (OnlineTestQuestion question : testQuestions) {
       Integer optionId = selectedByQuestion.get(question.getId());
-      OnlineTestOption option =
-          optionId == null
-              ? null
-              : options
-                  .findById(optionId)
-                  .filter(candidate -> candidate.getQuestionId().equals(question.getId()))
-                  .orElse(null);
+      OnlineTestOption option = optionId == null ? null : optionById.get(optionId);
+      if (option != null && !option.getQuestionId().equals(question.getId())) option = null;
       boolean correct = option != null && option.isCorrect();
       BigDecimal awarded = correct ? BigDecimal.valueOf(question.getMarks()) : BigDecimal.ZERO;
       total = total.add(awarded);
@@ -193,7 +221,7 @@ public class PublicOnlineTestService {
       graded.add(answer);
     }
     answers.saveAll(graded);
-    attempt.setStatus(late ? "EXPIRED" : "SUBMITTED");
+    attempt.setStatus(late ? OnlineTestAttemptStatus.EXPIRED : OnlineTestAttemptStatus.SUBMITTED);
     attempt.setSubmittedAt(Instant.now());
     attempt.setMarksObtained(total);
     attempts.save(attempt);
@@ -207,7 +235,7 @@ public class PublicOnlineTestService {
 
   private OnlineTest activeTest(String token) {
     return tests
-        .findByPublicTokenAndStatus(token, "ACTIVE")
+        .findByPublicTokenAndStatus(token, OnlineTestStatus.ACTIVE)
         .orElseThrow(
             () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invalid or expired link."));
   }
@@ -231,56 +259,16 @@ public class PublicOnlineTestService {
     }
   }
 
-  private Map<String, Object> questionMap(OnlineTestQuestion question) {
-    Map<String, Object> row = new LinkedHashMap<>();
-    row.put("id", question.getId());
-    row.put("question_text", question.getQuestionText());
-    row.put("marks", question.getMarks());
-    row.put("order_index", question.getOrderIndex());
-    row.put(
-        "OnlineTestOptions",
-        options.findAllByQuestionIdOrderByOrderIndex(question.getId()).stream()
-            .map(
-                option ->
-                    Map.of(
-                        "id",
-                        option.getId(),
-                        "option_text",
-                        option.getOptionText(),
-                        "order_index",
-                        option.getOrderIndex()))
-            .toList());
-    return row;
-  }
-
-  private Map<Integer, Integer> selectedOptions(Object rawAnswers) {
+  private Map<Integer, Integer> selectedOptions(List<OnlineTestSubmissionRequestDto.Answer> answers) {
     Map<Integer, Integer> result = new LinkedHashMap<>();
-    if (!(rawAnswers instanceof List<?> entries)) return result;
-    for (Object item : entries) {
-      if (!(item instanceof Map<?, ?> answer)) continue;
-      Integer questionId = integer(first(answer, "question_id", "questionId", "id"));
-      Integer optionId =
-          integer(first(answer, "selected_option_id", "selectedOptionId", "option_id"));
+    if (answers == null) return result;
+    for (var answer : answers) {
+      Integer questionId = answer.questionId() == null ? answer.id() : answer.questionId();
+      Integer optionId = answer.selectedOptionId() != null ? answer.selectedOptionId()
+          : answer.selectedOptionIdCamel() != null ? answer.selectedOptionIdCamel() : answer.optionId();
       if (questionId != null && optionId != null) result.put(questionId, optionId);
     }
     return result;
   }
 
-  private Object first(Map<?, ?> values, String... names) {
-    for (String name : names) if (values.get(name) != null) return values.get(name);
-    return null;
-  }
-
-  private Integer integer(Object value) {
-    try {
-      return value == null ? null : Integer.valueOf(value.toString());
-    } catch (NumberFormatException exception) {
-      return null;
-    }
-  }
-
-  private String text(Object value) {
-    if (value == null || value.toString().isBlank()) return null;
-    return value.toString().trim();
-  }
 }

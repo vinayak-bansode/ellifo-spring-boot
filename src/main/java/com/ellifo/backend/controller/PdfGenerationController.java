@@ -1,6 +1,7 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.*;
 import com.ellifo.backend.security.RequiresRole;
 import com.ellifo.backend.service.PdfGenerationService;
 import java.util.List;
@@ -16,12 +17,12 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequiredArgsConstructor
-@RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
+@RequiresRole({ "ADMIN", "CO_ORDINATOR", "TEACHER" })
 @RequestMapping("/pdf-generation")
 public class PdfGenerationController {
   private static final MediaType PDF = MediaType.APPLICATION_PDF;
-  private static final MediaType XLSX =
-      MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  private static final MediaType XLSX = MediaType
+      .parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   private final PdfGenerationService pdfGenerationService;
 
   @GetMapping("/organization/documents")
@@ -56,7 +57,7 @@ public class PdfGenerationController {
   }
 
   @PutMapping("/report-card/config")
-  public ApiResponseDto<?> saveReportCardConfig(@RequestBody Map<String, Object> request) {
+  public ApiResponseDto<?> saveReportCardConfig(@jakarta.validation.Valid @RequestBody ReportCardConfigRequestDto request) {
     return pdfGenerationService.saveReportCardConfig(request);
   }
 
@@ -67,15 +68,14 @@ public class PdfGenerationController {
   }
 
   @PostMapping("/report-card/publish")
-  public ApiResponseDto<?> publishReportCards(@RequestBody Map<String, Object> request) {
+  public ApiResponseDto<?> publishReportCards(@jakarta.validation.Valid @RequestBody ReportCardPublishRequestDto request) {
     return pdfGenerationService.publishReportCards(request);
   }
 
   @PostMapping("/report-card/download-combined")
   public ResponseEntity<byte[]> downloadCombinedReportCards(
-      @RequestBody Map<String, Object> request) {
-    Integer templateId = integer(request.get("templateId")),
-        standardId = integer(request.get("standardId"));
+      @jakarta.validation.Valid @RequestBody ReportCardPublishRequestDto request) {
+    Integer templateId = request.templateId(), standardId = request.standardId();
     return file(
         pdfGenerationService.downloadCombinedReportCards(templateId, standardId),
         PDF,
@@ -84,19 +84,15 @@ public class PdfGenerationController {
 
   @PostMapping("/documents/download-combined")
   public ResponseEntity<byte[]> downloadCombinedDocuments(
-      @RequestBody Map<String, Object> request) {
-    String type =
-        request.get("templateType") == null ? null : request.get("templateType").toString();
-    Integer templateId = integer(request.get("templateId"));
-    List<Integer> studentIds =
-        request.get("studentIds") instanceof List<?> ids
-            ? ids.stream().map(this::integer).filter(java.util.Objects::nonNull).distinct().toList()
-            : List.of();
-    String filename =
-        (type == null ? "documents" : type.toLowerCase(java.util.Locale.ROOT))
-            + "_class_"
-            + (request.get("standardId") == null ? "students" : request.get("standardId"))
-            + ".pdf";
+      @jakarta.validation.Valid @RequestBody CombinedDocumentDownloadRequestDto request) {
+    String type = request.templateType();
+    Integer templateId = request.templateId();
+    List<Integer> studentIds = request.studentIds() == null ? List.of()
+        : request.studentIds().stream().distinct().toList();
+    String filename = (type == null ? "documents" : type.toLowerCase(java.util.Locale.ROOT))
+        + "_class_"
+        + (request.standardId() == null ? "students" : request.standardId())
+        + ".pdf";
     return file(
         pdfGenerationService.downloadCombinedStudentDocuments(type, templateId, studentIds),
         PDF,
@@ -120,7 +116,7 @@ public class PdfGenerationController {
 
   @PostMapping("/bulk/generate-by-provider")
   public ApiResponseDto<?> generateBulkByProvider(
-      Authentication authentication, @RequestBody Map<String, Object> request) {
+      Authentication authentication, @jakarta.validation.Valid @RequestBody PdfTemplateRequestDto request) {
     return pdfGenerationService.startProviderBulk(userId(authentication), request);
   }
 
@@ -141,11 +137,11 @@ public class PdfGenerationController {
       @RequestParam(required = false) String staff,
       Authentication authentication) {
     try {
-      Map<String, Object> staffMap =
-          staff == null || staff.isBlank()
-              ? Map.of()
-              : new com.fasterxml.jackson.databind.ObjectMapper()
-                  .readValue(staff, new com.fasterxml.jackson.core.type.TypeReference<>() {});
+      Map<String, Object> staffMap = staff == null || staff.isBlank()
+          ? Map.of()
+          : new com.fasterxml.jackson.databind.ObjectMapper()
+              .readValue(staff, new com.fasterxml.jackson.core.type.TypeReference<>() {
+              });
       return pdfGenerationService.startReportCardExcelBulk(
           userId(authentication), file.getBytes(), templateId, templateType, standardId, staffMap);
     } catch (java.io.IOException exception) {
@@ -156,56 +152,51 @@ public class PdfGenerationController {
   }
 
   @PostMapping("/generate-single")
-  public ApiResponseDto<Map<String, Object>> generateSingle(
-      @RequestBody Map<String, Object> request) {
+  public ApiResponseDto<?> generateSingle(
+      @jakarta.validation.Valid @RequestBody PdfTemplateRequestDto request) {
     return pdfGenerationService.generateTemplate(request);
   }
 
   @PostMapping("/generate-single-server")
-  public ApiResponseDto<Map<String, Object>> generateSingleServer(
-      Authentication authentication, @RequestBody Map<String, Object> request) {
+  public ApiResponseDto<?> generateSingleServer(
+      Authentication authentication, @jakarta.validation.Valid @RequestBody PdfTemplateRequestDto request) {
     return pdfGenerationService.generateSingleIdCard(userId(authentication), request);
   }
 
   @PostMapping("/id-cards/bulk")
   public ApiResponseDto<Map<String, Object>> generateClassIdCards(
-      Authentication authentication, @RequestBody Map<String, Object> request) {
+      Authentication authentication, @jakarta.validation.Valid @RequestBody PdfTemplateRequestDto request) {
     return pdfGenerationService.generateClassIdCards(userId(authentication), request);
   }
 
   @PostMapping("/downloadsingleFile")
-  public ResponseEntity<byte[]> downloadSingle(@RequestBody Map<String, Object> request) {
-    return file(pdfGenerationService.downloadSingle(request), PDF, "document.pdf");
+  public ResponseEntity<byte[]> downloadSingle(@jakarta.validation.Valid @RequestBody FileKeyRequestDto request) {
+    return file(pdfGenerationService.downloadSingle(java.util.Collections.singletonMap("key", request.key())), PDF,
+        "document.pdf");
   }
 
   @PostMapping("/downloadBulkFile")
-  public ResponseEntity<byte[]> downloadBulk(@RequestBody Map<String, Object> request) {
+  public ResponseEntity<byte[]> downloadBulk(@jakarta.validation.Valid @RequestBody FileKeyRequestDto request) {
     return file(
-        pdfGenerationService.downloadBulk(request),
+        pdfGenerationService.downloadBulk(java.util.Collections.singletonMap("bulkRequestId", request.bulkRequestId())),
         MediaType.APPLICATION_OCTET_STREAM,
         "documents.zip");
   }
 
-  @RequestMapping(
-      value = "/toggle-lock",
-      method = {RequestMethod.POST, RequestMethod.PUT})
-  public ApiResponseDto<?> toggleLock(@RequestBody Map<String, Object> request) {
+  @RequestMapping(value = "/toggle-lock", method = { RequestMethod.POST, RequestMethod.PUT })
+  public ApiResponseDto<?> toggleLock(@jakarta.validation.Valid @RequestBody DocumentLockRequestDto request) {
     return pdfGenerationService.toggleLock(request);
   }
 
   @PutMapping("/{id}/lock")
   public ApiResponseDto<?> lockById(
-      @PathVariable Integer id, @RequestBody(required = false) Map<String, Object> body) {
-    Map<String, Object> request =
-        body == null ? new java.util.LinkedHashMap<>() : new java.util.LinkedHashMap<>(body);
-    request.put("id", id);
-    return pdfGenerationService.toggleLock(request);
+      @PathVariable Integer id, @jakarta.validation.Valid @RequestBody(required = false) DocumentLockRequestDto body) {
+    return pdfGenerationService.toggleLock(
+        new DocumentLockRequestDto(id, null, null, body == null ? null : body.locked()));
   }
 
-  @RequestMapping(
-      value = "/bulk-delete",
-      method = {RequestMethod.POST, RequestMethod.DELETE})
-  public ApiResponseDto<?> deleteBulk(@RequestBody Map<String, Object> request) {
+  @RequestMapping(value = "/bulk-delete", method = { RequestMethod.POST, RequestMethod.DELETE })
+  public ApiResponseDto<?> deleteBulk(@jakarta.validation.Valid @RequestBody BulkDocumentDeleteRequestDto request) {
     return pdfGenerationService.deleteBulk(request);
   }
 
@@ -223,14 +214,5 @@ public class PdfGenerationController {
         .contentType(type)
         .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
         .body(bytes);
-  }
-
-  private Integer integer(Object value) {
-    if (value instanceof Number number) return number.intValue();
-    try {
-      return value == null ? null : Integer.valueOf(value.toString());
-    } catch (NumberFormatException exception) {
-      return null;
-    }
   }
 }

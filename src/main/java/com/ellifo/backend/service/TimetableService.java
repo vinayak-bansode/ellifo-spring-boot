@@ -1,10 +1,27 @@
 package com.ellifo.backend.service;
 
+import static com.ellifo.backend.exception.ApiErrors.*;
+
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.TimetableEntryRequestDto;
+import com.ellifo.backend.dto.TimetableBulkRequestDto;
+import com.ellifo.backend.dto.TimetableCopyWeekRequestDto;
+import com.ellifo.backend.dto.TimetableCopyWeekResponseDto;
+import com.ellifo.backend.dto.TimetableResponseDto;
+import com.ellifo.backend.dto.IdResponseDto;
+import com.ellifo.backend.dto.TimetableBulkFailureDto;
+import com.ellifo.backend.constants.TimetableDay;
+import com.ellifo.backend.constants.TimetablePeriodType;
 import com.ellifo.backend.entity.Timetable;
+import com.ellifo.backend.entity.Organization;
+import com.ellifo.backend.entity.AcademicYear;
+import jakarta.persistence.EntityManager;
 import com.ellifo.backend.repository.StudentRepository;
 import com.ellifo.backend.repository.StudentStandardRepository;
 import com.ellifo.backend.repository.TimetableRepository;
+import com.ellifo.backend.repository.StandardRepository;
+import com.ellifo.backend.repository.SubjectRepository;
+import com.ellifo.backend.repository.UserRepository;
 import java.time.*;
 import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
@@ -20,148 +37,127 @@ import org.springframework.web.server.ResponseStatusException;
 public class TimetableService {
   private final TimetableRepository repository;
   private final CurrentUserService currentUserService;
-  private final OrganizationService organizationService;
   private final StandardService standardService;
   private final SubjectService subjectService;
   private final UserService userService;
   private final AcademicYearService academicYearService;
+  private final EntityManager entityManager;
   private final StudentRepository studentRepository;
   private final StudentStandardRepository studentStandardRepository;
+  private final StandardRepository standardRepository;
+  private final SubjectRepository subjectRepository;
+  private final UserRepository userRepository;
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<List<Map<String, Object>>> byStandard(String id, Map<String, String> q) {
-    Integer org = currentUserService.organizationId(), year = year(q.get("academic_year_id"), org);
-    List<Integer> ids = ids(id);
-    if (ids.isEmpty()) throw bad("standardId is required");
+  public ApiResponseDto<List<TimetableResponseDto>> byStandard(
+      List<Integer> ids, com.ellifo.backend.dto.TimetableQueryDto q) {
+    Integer org = currentUserService.organizationId(), year = q.academicYearId();
     String role = currentUserService.role();
     if ("STUDENT".equalsIgnoreCase(role) || "PARENT".equalsIgnoreCase(role)) {
       var user = currentUserService.requireUser(currentUserService.userId());
-      List<com.ellifo.backend.entity.Student> children =
-          "STUDENT".equalsIgnoreCase(role)
-              ? List.of(
-                  studentRepository
-                      .findFirstByOrganization_IdAndEmailIgnoreCase(org, user.getEmail())
-                      .orElseThrow(
-                          () ->
-                              new ResponseStatusException(
-                                  HttpStatus.FORBIDDEN, "Student profile not found")))
-              : studentRepository.findAllByOrganization_IdAndParentEmailIgnoreCase(
-                  org, user.getEmail());
-      Set<Integer> allowed =
-          children.stream()
-              .map(
-                  s ->
-                      studentStandardRepository
-                          .findByStudent_IdAndOrganization_IdAndAcademicYear_Id(
-                              s.getId(), org, year)
-                          .map(x -> x.getStandard().getId())
-                          .orElse(null))
-              .filter(Objects::nonNull)
-              .collect(java.util.stream.Collectors.toSet());
+      List<com.ellifo.backend.entity.Student> children = "STUDENT".equalsIgnoreCase(role)
+          ? List.of(
+              studentRepository
+                  .findFirstByOrganization_IdAndEmailIgnoreCase(org, user.getEmail())
+                  .orElseThrow(
+                      () -> new ResponseStatusException(
+                          HttpStatus.FORBIDDEN, "Student profile not found")))
+          : studentRepository.findAllByOrganization_IdAndParentEmailIgnoreCase(
+              org, user.getEmail());
+      Set<Integer> childIds = children.stream().map(com.ellifo.backend.entity.Student::getId)
+          .collect(java.util.stream.Collectors.toSet());
+      Set<Integer> allowed = studentStandardRepository
+          .findAllByStudent_IdInAndOrganization_IdAndAcademicYear_Id(
+              List.copyOf(childIds), org, year)
+          .stream()
+          .map(enrollment -> enrollment.getStandard().getId())
+          .collect(java.util.stream.Collectors.toSet());
       ids = ids.stream().filter(allowed::contains).toList();
       if (ids.isEmpty())
         throw new ResponseStatusException(
             HttpStatus.FORBIDDEN, "Class is not available to this account");
     }
-    ids.forEach(x -> standardService.requireInOrganization(x, org));
-    LocalDate date = date(q.get("date"));
-    List<Timetable> rows =
-        repository.findForStandards(
-            org,
-            year,
-            ids,
-            date,
-            day(date),
-            q.get("kind"),
-            date(q.get("from")),
-            date(q.get("to")),
-            Boolean.parseBoolean(q.getOrDefault("include_cancelled", "false")));
-    if (q.get("teacher_ids") != null) {
-      Set<Integer> teachers = new HashSet<>(ids(q.get("teacher_ids")));
-      rows =
-          rows.stream()
-              .filter(t -> t.getUser() != null && teachers.contains(t.getUser().getId()))
-              .toList();
+    LocalDate date = parseDate(q.date());
+    List<Timetable> rows = repository.findForStandards(
+        org,
+        year,
+        ids,
+        date,
+        day(date),
+        q.kind(), parseDate(q.from()), parseDate(q.to()), Boolean.TRUE.equals(q.includeCancelled()));
+    if (q.teacherIds() != null) {
+      Set<Integer> teachers = new HashSet<>(parseIntegerList(q.teacherIds()));
+      rows = rows.stream()
+          .filter(t -> t.getUser() != null && teachers.contains(t.getUser().getId()))
+          .toList();
     }
     rows = hideOverridden(rows, org, date);
-    return ApiResponseDto.success(rows.stream().map(this::map).toList());
+    return ApiResponseDto.success(rows.stream().map(this::toTimetableResponse).toList());
   }
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<List<Map<String, Object>>> byTeacher(String id, Map<String, String> q) {
-    Integer org = currentUserService.organizationId(), year = year(q.get("academic_year_id"), org);
-    List<Integer> teachers = ids(id);
-    if (teachers.isEmpty()) throw bad("teacherId is required");
-    teachers.forEach(x -> userService.requireInOrganization(x, org));
-    List<Integer> standards =
-        q.get("standard_ids") == null ? List.of(-1) : ids(q.get("standard_ids"));
+  public ApiResponseDto<List<TimetableResponseDto>> byTeacher(
+      List<Integer> teachers, com.ellifo.backend.dto.TimetableQueryDto q) {
+    Integer org = currentUserService.organizationId(), year = q.academicYearId();
+    List<Integer> standards = q.standardIds() == null ? List.of(-1) : parseIntegerList(q.standardIds());
     boolean noStandardFilter = standards.isEmpty() || standards.equals(List.of(-1));
-    if (standards.isEmpty()) standards = List.of(-1);
-    standards.stream()
-        .filter(x -> x > 0)
-        .forEach(x -> standardService.requireInOrganization(x, org));
-    LocalDate date = date(q.get("date"));
-    List<Timetable> rows =
-        repository.findForTeachers(
-            org,
-            year,
-            teachers,
-            noStandardFilter,
-            standards,
-            date,
-            day(date),
-            q.get("kind"),
-            date(q.get("from")),
-            date(q.get("to")),
-            Boolean.parseBoolean(q.getOrDefault("include_cancelled", "false")));
+    if (standards.isEmpty())
+      standards = List.of(-1);
+    LocalDate date = parseDate(q.date());
+    List<Timetable> rows = repository.findForTeachers(
+        org,
+        year,
+        teachers,
+        noStandardFilter,
+        standards,
+        date,
+        day(date),
+        q.kind(), parseDate(q.from()), parseDate(q.to()), Boolean.TRUE.equals(q.includeCancelled()));
     rows = hideOverridden(rows, org, date);
-    return ApiResponseDto.success(rows.stream().map(this::map).toList());
+    return ApiResponseDto.success(rows.stream().map(this::toTimetableResponse).toList());
   }
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<List<Map<String, Object>>> byStudent(Integer studentId, String dateText) {
-    Integer org = currentUserService.organizationId(), year = year(null, org);
-    LocalDate date = date(dateText);
+  public ApiResponseDto<List<TimetableResponseDto>> byStudent(Integer studentId, String dateText) {
+    Integer org = currentUserService.organizationId(), year = currentUserService.academicYearId();
+    LocalDate date = parseDate(dateText);
     if ("STUDENT".equalsIgnoreCase(currentUserService.role())) {
       var user = currentUserService.requireUser(currentUserService.userId());
-      var own =
-          studentRepository
-              .findFirstByOrganization_IdAndEmailIgnoreCase(org, user.getEmail())
-              .orElseThrow(
-                  () ->
-                      new ResponseStatusException(
-                          HttpStatus.FORBIDDEN, "Student profile not found"));
+      var own = studentRepository
+          .findFirstByOrganization_IdAndEmailIgnoreCase(org, user.getEmail())
+          .orElseThrow(
+              () -> new ResponseStatusException(
+                  HttpStatus.FORBIDDEN, "Student profile not found"));
       if (!own.getId().equals(studentId))
         throw new ResponseStatusException(
             HttpStatus.FORBIDDEN, "Students can only view their own timetable");
     }
     if ("PARENT".equalsIgnoreCase(currentUserService.role())) {
       var user = currentUserService.requireUser(currentUserService.userId());
-      boolean child =
-          studentRepository
-              .findAllByOrganization_IdAndParentEmailIgnoreCase(org, user.getEmail())
-              .stream()
-              .anyMatch(s -> s.getId().equals(studentId));
+      boolean child = studentRepository
+          .findAllByOrganization_IdAndParentEmailIgnoreCase(org, user.getEmail())
+          .stream()
+          .anyMatch(s -> s.getId().equals(studentId));
       if (!child)
         throw new ResponseStatusException(
             HttpStatus.FORBIDDEN, "Parents can only view their children's timetables");
     }
     if (studentRepository.findByIdAndOrganization_Id(studentId, org).isEmpty())
       throw notFound("Student not found");
-    var standardId =
-        studentStandardRepository
-            .findByStudent_IdAndOrganization_IdAndAcademicYear_Id(studentId, org, year)
-            .map(s -> List.of(s.getStandard().getId()))
-            .orElse(List.of());
-    if (standardId.isEmpty()) return ApiResponseDto.success(List.of());
+    var standardId = studentStandardRepository
+        .findByStudent_IdAndOrganization_IdAndAcademicYear_Id(studentId, org, year)
+        .map(s -> List.of(s.getStandard().getId()))
+        .orElse(List.of());
+    if (standardId.isEmpty())
+      return ApiResponseDto.success(List.of());
     return ApiResponseDto.success(
         hideOverridden(
-                repository.findForStandards(
-                    org, year, standardId, date, day(date), null, null, null, false),
-                org,
-                date)
+            repository.findForStandards(
+                org, year, standardId, date, day(date), null, null, null, false),
+            org,
+            date)
             .stream()
-            .map(this::map)
+            .map(this::toTimetableResponse)
             .toList());
   }
 
@@ -170,285 +166,535 @@ public class TimetableService {
   }
 
   @Transactional
-  public ApiResponseDto<Map<String, Object>> upsert(Map<String, Object> body) {
-    Integer org = currentUserService.organizationId(),
-        year =
-            year(
-                integer(body.get("academic_year_id")) == null
-                    ? null
-                    : String.valueOf(body.get("academic_year_id")),
-                org);
-    Integer id = integer(body.get("id"));
-    Timetable t =
-        id == null
-            ? new Timetable()
-            : repository
-                .findScoped(id, org)
-                .orElseThrow(() -> notFound("Timetable entry not found"));
-    t.setOrganization(
-        currentUserService.requireUser(currentUserService.userId()).getOrganization());
-    t.setAcademicYear(
-        academicYearService
-            .findInOrganization(year, org)
-            .orElseThrow(() -> notFound("Academic year not found")));
-    Integer standardId = requiredInteger(body, "standard_id");
-    t.setStandard(standardService.requireInOrganization(standardId, org));
-    Integer subjectId = integer(body.get("subject_id"));
-    t.setSubject(subjectId == null ? null : subjectService.requireInOrganization(subjectId, org));
-    Integer teacherId = integer(body.get("user_id"));
-    t.setUser(teacherId == null ? null : userService.requireInOrganization(teacherId, org));
-    t.setSpecificDate(date(body.get("specific_date")));
-    t.setDayOfWeek(
-        t.getSpecificDate() == null
-            ? requiredText(body, "day_of_week").toUpperCase(Locale.ROOT)
-            : day(t.getSpecificDate()));
-    t.setStartTime(time(requiredText(body, "start_time")));
-    t.setEndTime(time(requiredText(body, "end_time")));
-    if (!t.getEndTime().isAfter(t.getStartTime())) throw bad("end_time must be after start_time");
-    t.setPeriodName(text(body.get("period_name")));
-    t.setType(
-        text(body.get("type")) == null
-            ? "LECTURE"
-            : text(body.get("type")).toUpperCase(Locale.ROOT));
-    t.setRoomInfo(text(body.get("room_info")));
-    t.setActive(
-        body.get("is_active") == null
-            || Boolean.parseBoolean(String.valueOf(body.get("is_active"))));
-    t.setCancelled(Boolean.parseBoolean(String.valueOf(body.getOrDefault("is_cancelled", false))));
-    Integer overrideId = integer(body.get("override_of_id"));
-    if (overrideId != null) {
-      Timetable weekly =
-          repository
-              .findScoped(overrideId, org)
-              .orElseThrow(() -> notFound("Weekly period not found"));
-      if (weekly.getSpecificDate() != null) throw bad("Override source must be a weekly period");
-      LocalDate overrideDate = date(body.get("override_date"));
-      if (overrideDate == null) overrideDate = t.getSpecificDate();
-      if (overrideDate == null) throw bad("override_date is required");
-      t.setOverrideOf(weekly);
-      t.setOverrideDate(overrideDate);
-      if (id == null) {
-        var existing = repository.findOverride(org, overrideId, overrideDate);
-        if (existing.isPresent()) {
-          id = existing.get().getId();
-          t.setId(id);
-          t.setCreatedAt(existing.get().getCreatedAt());
-        }
-      }
-      if (t.getSpecificDate() == null) t.setSpecificDate(overrideDate);
-      t.setDayOfWeek(day(t.getSpecificDate()));
-    } else {
-      t.setOverrideOf(null);
-      t.setOverrideDate(null);
-      t.setCancelled(false);
-    }
-    if (t.getUser() != null && !t.getUser().isActive())
-      throw bad("This teacher has exited and cannot be scheduled");
+  public ApiResponseDto<TimetableResponseDto> upsert(TimetableEntryRequestDto body) {
+    Integer org = currentUserService.organizationId(), year = body.getAcademicYearId();
+    Integer id = body.getId();
+    Timetable t = findTimetableForUpsert(id, org);
+    applyTimetableEntry(t, body, org, year);
+    applyTimetableOverride(t, body, org);
+    validateTeacherCanBeScheduled(t);
     Instant now = Instant.now();
     if (t.getCreatedAt() == null) t.setCreatedAt(now);
     t.setUpdatedAt(now);
-    if (!Boolean.parseBoolean(String.valueOf(body.getOrDefault("allow_conflict", false)))
-        && !t.isCancelled()) {
-      Set<Integer> replaced = new HashSet<>();
-      if (t.getSpecificDate() != null)
-        repository
-            .findScheduleCandidates(
-                org, year, t.getSpecificDate(), LocalDate.now(), t.getDayOfWeek(), -1)
-            .stream()
-            .filter(
-                x -> x.getOverrideOf() != null && t.getSpecificDate().equals(x.getOverrideDate()))
-            .forEach(x -> replaced.add(x.getOverrideOf().getId()));
-      boolean conflict =
-          repository
-              .findScheduleCandidates(
-                  org,
-                  year,
-                  t.getSpecificDate(),
-                  LocalDate.now(),
-                  t.getDayOfWeek(),
-                  id == null ? -1 : id)
-              .stream()
-              .filter(
-                  x ->
-                      !replaced.contains(x.getId())
-                          && (t.getOverrideOf() == null
-                              || !t.getOverrideOf().getId().equals(x.getId())))
-              .filter(
-                  x ->
-                      x.getStartTime().isBefore(t.getEndTime())
-                          && x.getEndTime().isAfter(t.getStartTime()))
-              .anyMatch(
-                  x ->
-                      x.getStandard().getId().equals(standardId)
-                          || (t.getUser() != null
-                              && x.getUser() != null
-                              && x.getUser().getId().equals(t.getUser().getId()))
-                          || (t.getRoomInfo() != null
-                              && !t.getRoomInfo().isBlank()
-                              && t.getRoomInfo()
-                                  .equalsIgnoreCase(Objects.toString(x.getRoomInfo(), ""))));
-      if (conflict)
-        throw new ResponseStatusException(
-            HttpStatus.CONFLICT, "Class, teacher, or room already has a period at this time");
+    if (!Boolean.TRUE.equals(body.getAllowConflict()) && !t.isCancelled()) {
+      validateTimetableConflict(t, org, year, t.getId());
     }
-    return ApiResponseDto.success("Timetable entry saved successfully", map(repository.save(t)));
+    return ApiResponseDto.success(
+        "Timetable entry saved successfully", toTimetableResponse(repository.save(t)));
+  }
+
+  /** Loads the existing scoped timetable entry or creates an empty entry for insertion. */
+  private Timetable findTimetableForUpsert(Integer id, Integer organizationId) {
+    if (id == null) return new Timetable();
+    return repository.findScoped(id, organizationId)
+        .orElseThrow(() -> notFound("Timetable entry not found"));
+  }
+
+  /** Applies the timetable fields and attaches organization-scoped entity references. */
+  private void applyTimetableEntry(
+      Timetable timetable, TimetableEntryRequestDto body, Integer organizationId, Integer yearId) {
+    timetable.setOrganization(entityManager.getReference(Organization.class, organizationId));
+    timetable.setAcademicYear(entityManager.getReference(AcademicYear.class, yearId));
+    Integer standardId = body.getStandardId();
+    timetable.setStandard(standardService.reference(standardId));
+    Integer subjectId = body.getSubjectId();
+    timetable.setSubject(subjectId == null ? null : subjectService.reference(subjectId));
+    Integer teacherId = body.getUserId();
+    timetable.setUser(teacherId == null ? null : userService.reference(teacherId));
+    timetable.setSpecificDate(body.getSpecificDate());
+    timetable.setDayOfWeek(
+        timetable.getSpecificDate() == null ? body.getDayOfWeek() : day(timetable.getSpecificDate()));
+    timetable.setStartTime(body.getStartTime());
+    timetable.setEndTime(body.getEndTime());
+    timetable.setPeriodName(body.getPeriodName());
+    timetable.setType(body.getType());
+    timetable.setRoomInfo(body.getRoomInfo());
+    timetable.setActive(body.getActive() == null || body.getActive());
+    timetable.setCancelled(Boolean.TRUE.equals(body.getCancelled()));
+  }
+
+  /** Connects an exception to its weekly source and resolves an existing date override. */
+  private void applyTimetableOverride(
+      Timetable timetable, TimetableEntryRequestDto body, Integer organizationId) {
+    Integer overrideId = body.getOverrideOfId();
+    if (overrideId == null) {
+      timetable.setOverrideOf(null);
+      timetable.setOverrideDate(null);
+      timetable.setCancelled(false);
+      return;
+    }
+    Timetable weekly = repository.findScoped(overrideId, organizationId)
+        .orElseThrow(() -> notFound("Weekly period not found"));
+    if (weekly.getSpecificDate() != null) throw badRequestException("Override source must be a weekly period");
+    LocalDate overrideDate = body.getOverrideDate() == null
+        ? timetable.getSpecificDate()
+        : body.getOverrideDate();
+    timetable.setOverrideOf(weekly);
+    timetable.setOverrideDate(overrideDate);
+    if (body.getId() == null) {
+      repository.findOverride(organizationId, overrideId, overrideDate).ifPresent(existing -> {
+        timetable.setId(existing.getId());
+        timetable.setCreatedAt(existing.getCreatedAt());
+      });
+    }
+    if (timetable.getSpecificDate() == null) timetable.setSpecificDate(overrideDate);
+    timetable.setDayOfWeek(day(timetable.getSpecificDate()));
+  }
+
+  /** Prevents scheduling a teacher account that has already exited. */
+  private void validateTeacherCanBeScheduled(Timetable timetable) {
+    if (timetable.getUser() != null && !timetable.getUser().isActive()) {
+      throw badRequestException("This teacher has exited and cannot be scheduled");
+    }
+  }
+
+  /** Rejects overlapping class, teacher, or room periods unless conflict checks were bypassed. */
+  private void validateTimetableConflict(
+      Timetable timetable, Integer organizationId, Integer yearId, Integer timetableId) {
+    Set<Integer> replaced = new HashSet<>();
+    if (timetable.getSpecificDate() != null) {
+      repository.findScheduleCandidates(
+              organizationId, yearId, timetable.getSpecificDate(), LocalDate.now(),
+              timetable.getDayOfWeek(), -1)
+          .stream()
+          .filter(candidate -> candidate.getOverrideOf() != null
+              && timetable.getSpecificDate().equals(candidate.getOverrideDate()))
+          .forEach(candidate -> replaced.add(candidate.getOverrideOf().getId()));
+    }
+    boolean conflict = repository.findScheduleCandidates(
+            organizationId, yearId, timetable.getSpecificDate(), LocalDate.now(),
+            timetable.getDayOfWeek(), timetableId == null ? -1 : timetableId)
+        .stream()
+        .filter(candidate -> !replaced.contains(candidate.getId())
+            && (timetable.getOverrideOf() == null
+                || !timetable.getOverrideOf().getId().equals(candidate.getId())))
+        .filter(candidate -> candidate.getStartTime().isBefore(timetable.getEndTime())
+            && candidate.getEndTime().isAfter(timetable.getStartTime()))
+        .anyMatch(candidate -> candidate.getStandard().getId().equals(timetable.getStandard().getId())
+            || (timetable.getUser() != null && candidate.getUser() != null
+                && candidate.getUser().getId().equals(timetable.getUser().getId()))
+            || (timetable.getRoomInfo() != null && !timetable.getRoomInfo().isBlank()
+                && timetable.getRoomInfo().equalsIgnoreCase(Objects.toString(candidate.getRoomInfo(), ""))));
+    if (conflict) {
+      throw new ResponseStatusException(
+          HttpStatus.CONFLICT, "Class, teacher, or room already has a period at this time");
+    }
   }
 
   @Transactional
-  public ApiResponseDto<List<Map<String, Object>>> bulk(Map<String, Object> body) {
-    Integer standardId = requiredInteger(body, "standard_id");
-    Object raw = body.get("entries");
-    if (!(raw instanceof List<?> entries)) throw bad("standard_id and entries are required");
-    List<Map<String, Object>> saved = new ArrayList<>(), failed = new ArrayList<>();
-    for (Object e : entries) {
-      try {
-        if (!(e instanceof Map<?, ?> map)) throw bad("Each entry must be an object");
-        Map<String, Object> row = new LinkedHashMap<>();
-        map.forEach((k, v) -> row.put(String.valueOf(k), v));
-        row.put("standard_id", standardId);
-        if (body.get("academic_year_id") != null)
-          row.put("academic_year_id", body.get("academic_year_id"));
-        saved.add(upsert(row).data());
-      } catch (RuntimeException ex) {
-        if (!Boolean.parseBoolean(String.valueOf(body.getOrDefault("continue_on_error", false))))
-          throw ex;
-        failed.add(Map.of("message", Objects.toString(ex.getMessage(), "Could not save entry")));
-      }
-    }
+  public ApiResponseDto<List<TimetableResponseDto>> bulk(TimetableBulkRequestDto body) {
+    List<TimetableEntryRequestDto> entries = body.getEntries();
+    entries.forEach(entry -> {
+      entry.setStandardId(body.getStandardId());
+      if (body.getAcademicYearId() != null) entry.setAcademicYearId(body.getAcademicYearId());
+    });
+    BatchSaveResult result = saveEntriesInBatch(
+        entries, body.getAcademicYearId(), Boolean.TRUE.equals(body.getContinueOnError()));
+    List<TimetableResponseDto> saved = result.saved();
+    List<TimetableBulkFailureDto> failed = result.failures().stream()
+        .map(failure -> new TimetableBulkFailureDto(failure.message()))
+        .toList();
     return ApiResponseDto.success(
-            failed.isEmpty()
-                ? "Timetable updated successfully"
-                : "Some timetable periods could not be saved",
-            saved)
+        failed.isEmpty()
+            ? "Timetable updated successfully"
+            : "Some timetable periods could not be saved",
+        saved)
         .withExtra("count", saved.size())
         .withExtra("failed", failed);
   }
 
   @Transactional
-  public ApiResponseDto<Map<String, Object>> copyWeek(Map<String, Object> body) {
-    LocalDate from = date(body.get("from_date")), to = date(body.get("to_date"));
-    if (from == null || to == null) throw bad("from_date and to_date are required");
+  public ApiResponseDto<TimetableCopyWeekResponseDto> copyWeek(TimetableCopyWeekRequestDto body) {
+    LocalDate from = body.getFromDate(), to = body.getToDate();
     long offset = ChronoUnit.DAYS.between(from, to);
-    if (offset == 0) throw bad("Choose a different week to copy into");
-    Integer org = currentUserService.organizationId(), year = year(null, org);
-    List<Integer> standards = ids(body.get("standard_ids"));
-    List<Timetable> source =
-        repository
-            .findAllByOrganization_IdAndAcademicYear_IdAndSpecificDateBetween(
-                org, year, from, from.plusDays(6))
-            .stream()
-            .filter(Timetable::isActive)
-            .filter(t -> t.getSpecificDate() != null)
-            .filter(t -> standards.isEmpty() || standards.contains(t.getStandard().getId()))
-            .filter(
-                t ->
-                    ids(body.get("teacher_ids")).isEmpty()
-                        || t.getUser() != null
-                            && ids(body.get("teacher_ids")).contains(t.getUser().getId()))
-            .toList();
-    List<Map<String, Object>> created = new ArrayList<>(), skipped = new ArrayList<>();
-    for (Timetable t : source) {
-      Map<String, Object> row = map(t);
-      row.remove("id");
-      LocalDate targetDate = t.getSpecificDate().plusDays(offset);
-      row.put("specific_date", targetDate.toString());
-      row.put(
-          "override_date",
-          t.getOverrideDate() == null ? null : t.getOverrideDate().plusDays(offset).toString());
-      try {
-        created.add(upsert(row).data());
-      } catch (RuntimeException ex) {
-        Map<String, Object> failure = new LinkedHashMap<>();
-        failure.put("source_id", t.getId());
-        failure.put("specific_date", targetDate);
-        failure.put("message", Objects.toString(ex.getMessage(), "Conflict"));
-        skipped.add(failure);
-      }
-    }
-    Map<String, Object> result =
-        Map.of("created", created, "skipped", skipped, "source_count", source.size());
+    List<Integer> standards = body.getStandardIds() == null ? List.of() : body.getStandardIds();
+    List<Integer> teachers = body.getTeacherIds() == null ? List.of() : body.getTeacherIds();
+    List<Timetable> source = sourceWeekEntries(from, standards, teachers);
+    WeekCopyResult copied = copyWeekEntries(source, offset);
+    TimetableCopyWeekResponseDto result =
+        new TimetableCopyWeekResponseDto(copied.created(), copied.skipped(), source.size());
     return ApiResponseDto.success(
         "Copied "
-            + created.size()
+            + copied.created().size()
             + " of "
             + source.size()
             + " lectures"
-            + (skipped.isEmpty() ? "" : ", " + skipped.size() + " skipped (clash)"),
+            + (copied.skipped().isEmpty()
+                ? ""
+                : ", " + copied.skipped().size() + " skipped (clash)"),
         result);
   }
 
-  @Transactional
-  public ApiResponseDto<Map<String, Object>> delete(Integer id) {
-    Integer org = currentUserService.organizationId();
-    Timetable t =
-        repository.findScoped(id, org).orElseThrow(() -> notFound("Timetable entry not found"));
-    repository.delete(t);
-    return ApiResponseDto.success("Timetable entry deleted successfully", Map.of("id", id));
+  private List<Timetable> sourceWeekEntries(
+      LocalDate from, List<Integer> standardIds, List<Integer> teacherIds) {
+    return repository
+        .findAllByOrganization_IdAndAcademicYear_IdAndSpecificDateBetween(
+            currentUserService.organizationId(),
+            currentUserService.academicYearId(),
+            from,
+            from.plusDays(6))
+        .stream()
+        .filter(Timetable::isActive)
+        .filter(entry -> entry.getSpecificDate() != null)
+        .filter(entry -> standardIds.isEmpty() || standardIds.contains(entry.getStandard().getId()))
+        .filter(
+            entry ->
+                teacherIds.isEmpty()
+                    || entry.getUser() != null && teacherIds.contains(entry.getUser().getId()))
+        .toList();
   }
 
-  private Map<String, Object> map(Timetable t) {
-    Map<String, Object> m = new LinkedHashMap<>();
-    m.put("id", t.getId());
-    m.put("organization_id", t.getOrganization().getId());
-    m.put("academic_year_id", t.getAcademicYear().getId());
-    m.put("standard_id", t.getStandard().getId());
-    m.put("subject_id", t.getSubject() == null ? null : t.getSubject().getId());
-    m.put("user_id", t.getUser() == null ? null : t.getUser().getId());
-    m.put("specific_date", t.getSpecificDate());
-    m.put("day_of_week", t.getDayOfWeek());
-    m.put("start_time", t.getStartTime());
-    m.put("end_time", t.getEndTime());
-    m.put("period_name", t.getPeriodName());
-    m.put("type", t.getType());
-    m.put("room_info", t.getRoomInfo());
-    m.put("is_active", t.isActive());
-    m.put("override_of_id", t.getOverrideOf() == null ? null : t.getOverrideOf().getId());
-    m.put("override_date", t.getOverrideDate());
-    m.put("is_cancelled", t.isCancelled());
-    Map<String, Object> standard = new LinkedHashMap<>();
-    standard.put("id", t.getStandard().getId());
-    standard.put("class_name", t.getStandard().getClassName());
-    standard.put("section", t.getStandard().getSection());
-    m.put("Standard", standard);
-    if (t.getSubject() != null)
-      m.put("Subject", Map.of("id", t.getSubject().getId(), "name", t.getSubject().getName()));
-    if (t.getUser() != null) {
-      Map<String, Object> user = new LinkedHashMap<>();
-      user.put("id", t.getUser().getId());
-      user.put("first_name", t.getUser().getFirstName());
-      user.put("last_name", t.getUser().getLastName());
-      m.put("User", user);
+  /** Copies dated lectures through the shared batch conflict validation and persistence flow. */
+  private WeekCopyResult copyWeekEntries(List<Timetable> source, long dateOffset) {
+    List<TimetableEntryRequestDto> requests = source.stream()
+        .map(entry -> copiedWeekEntry(entry,
+            entry.getSpecificDate().plusDays(dateOffset), dateOffset))
+        .toList();
+    BatchSaveResult result = saveEntriesInBatch(requests, currentUserService.academicYearId(), true);
+    List<TimetableResponseDto> created = result.saved();
+    List<TimetableCopyWeekResponseDto.SkippedPeriod> skipped = new ArrayList<>();
+    for (BatchEntryFailure failure : result.failures()) {
+      Timetable entry = source.get(failure.index());
+      LocalDate targetDate = entry.getSpecificDate().plusDays(dateOffset);
+      skipped.add(new TimetableCopyWeekResponseDto.SkippedPeriod(
+          entry.getId(), targetDate, failure.message()));
     }
-    return m;
+    return new WeekCopyResult(created, skipped);
+  }
+
+  /** Resolves batch references and schedule candidates once, then validates and saves the batch. */
+  private BatchSaveResult saveEntriesInBatch(
+      List<TimetableEntryRequestDto> requests, Integer requestedYearId, boolean continueOnError) {
+    Integer organizationId = currentUserService.organizationId();
+    Integer currentYearId = currentUserService.academicYearId();
+    BatchContext context = loadBatchContext(requests, requestedYearId, currentYearId, organizationId);
+    BatchPreparation preparation = prepareBatchRows(
+        requests, requestedYearId, currentYearId, organizationId, context, continueOnError);
+    List<TimetableResponseDto> saved = persistBatchRows(preparation.rows());
+    return new BatchSaveResult(saved, preparation.failures());
+  }
+
+  /** Fetches all existing rows and related entities needed by the batch in a few scoped queries. */
+  private BatchContext loadBatchContext(
+      List<TimetableEntryRequestDto> requests,
+      Integer requestedYearId,
+      Integer currentYearId,
+      Integer organizationId) {
+    Set<Integer> yearIds = requests.stream()
+        .map(request -> request.getAcademicYearId() == null ? requestedYearId : request.getAcademicYearId())
+        .map(yearId -> yearId == null ? currentYearId : yearId)
+        .filter(Objects::nonNull)
+        .collect(java.util.stream.Collectors.toSet());
+    List<Timetable> existingRows = yearIds.isEmpty()
+        ? new ArrayList<>()
+        : new ArrayList<>(repository.findAllForOrganizationYears(organizationId, yearIds));
+    Set<Integer> requestedRowIds = requests.stream().map(TimetableEntryRequestDto::getId)
+        .filter(Objects::nonNull).collect(java.util.stream.Collectors.toSet());
+    Set<Integer> weeklyIds = requests.stream().map(TimetableEntryRequestDto::getOverrideOfId)
+        .filter(Objects::nonNull).collect(java.util.stream.Collectors.toSet());
+    requestedRowIds.addAll(weeklyIds);
+    if (!requestedRowIds.isEmpty()) existingRows.addAll(
+        repository.findAllScopedByIds(organizationId, requestedRowIds));
+    if (!weeklyIds.isEmpty()) existingRows.addAll(
+        repository.findAllOverridesForWeeklyEntries(organizationId, weeklyIds));
+    existingRows = existingRows.stream().collect(java.util.stream.Collectors.toMap(
+        Timetable::getId, row -> row, (first, ignored) -> first)).values().stream().toList();
+    Map<Integer, Timetable> existingById = existingRows.stream()
+        .collect(java.util.stream.Collectors.toMap(Timetable::getId, row -> row));
+    BatchReferences references = loadBatchReferences(requests, organizationId, existingRows);
+    return new BatchContext(existingById, references, new ArrayList<>(existingRows));
+  }
+
+  /** Validates each input against the preloaded schedule and accepted earlier batch entries. */
+  private BatchPreparation prepareBatchRows(
+      List<TimetableEntryRequestDto> requests,
+      Integer requestedYearId,
+      Integer currentYearId,
+      Integer organizationId,
+      BatchContext context,
+      boolean continueOnError) {
+    List<Timetable> scheduleCandidates = context.scheduleCandidates();
+    List<Timetable> prepared = new ArrayList<>();
+    List<BatchEntryFailure> failures = new ArrayList<>();
+    Instant now = Instant.now();
+
+    for (int index = 0; index < requests.size(); index++) {
+      TimetableEntryRequestDto request = requests.get(index);
+      try {
+        Timetable timetable = prepareBatchEntry(
+            request, organizationId,
+            request.getAcademicYearId() == null
+                ? (requestedYearId == null ? currentYearId : requestedYearId)
+                : request.getAcademicYearId(),
+            context.existingById(), context.references(), now);
+        if (!Boolean.TRUE.equals(request.getAllowConflict()) && !timetable.isCancelled()
+            && hasTimetableConflict(timetable, scheduleCandidates, LocalDate.now()))
+          throw new ResponseStatusException(
+              HttpStatus.CONFLICT, "Class, teacher, or room already has a period at this time");
+        prepared.add(timetable);
+        scheduleCandidates.add(timetable);
+      } catch (RuntimeException exception) {
+        if (!continueOnError) throw exception;
+        failures.add(new BatchEntryFailure(
+            index, Objects.toString(exception.getMessage(), "Could not save entry")));
+      }
+    }
+    return new BatchPreparation(prepared, failures);
+  }
+
+  /** Saves valid rows in one repository operation and maps them while their associations are loaded. */
+  private List<TimetableResponseDto> persistBatchRows(List<Timetable> prepared) {
+    if (prepared.isEmpty()) return List.of();
+    return repository.saveAll(prepared).stream().map(this::toTimetableResponse).toList();
+  }
+
+  private record BatchContext(
+      Map<Integer, Timetable> existingById,
+      BatchReferences references,
+      List<Timetable> scheduleCandidates) {}
+
+  private record BatchPreparation(List<Timetable> rows, List<BatchEntryFailure> failures) {}
+
+  private BatchReferences loadBatchReferences(
+      List<TimetableEntryRequestDto> requests,
+      Integer organizationId,
+      List<Timetable> existingRows) {
+    Set<Integer> standardIds = requests.stream().map(TimetableEntryRequestDto::getStandardId)
+        .filter(Objects::nonNull).collect(java.util.stream.Collectors.toSet());
+    Set<Integer> subjectIds = requests.stream().map(TimetableEntryRequestDto::getSubjectId)
+        .filter(Objects::nonNull).collect(java.util.stream.Collectors.toSet());
+    Set<Integer> teacherIds = requests.stream().map(TimetableEntryRequestDto::getUserId)
+        .filter(Objects::nonNull).collect(java.util.stream.Collectors.toSet());
+    Map<Integer, com.ellifo.backend.entity.Standard> standards = standardIds.isEmpty()
+        ? Map.of()
+        : standardRepository.findAllByOrganization_IdAndIdIn(organizationId, standardIds).stream()
+            .collect(java.util.stream.Collectors.toMap(com.ellifo.backend.entity.Standard::getId, item -> item));
+    Map<Integer, com.ellifo.backend.entity.Subject> subjects = subjectIds.isEmpty()
+        ? Map.of()
+        : subjectRepository.findAllByOrganization_IdAndIdIn(organizationId, subjectIds).stream()
+            .collect(java.util.stream.Collectors.toMap(com.ellifo.backend.entity.Subject::getId, item -> item));
+    Map<Integer, com.ellifo.backend.entity.User> teachers = teacherIds.isEmpty()
+        ? Map.of()
+        : userRepository.findAllByOrganization_IdAndIdIn(organizationId, teacherIds).stream()
+            .collect(java.util.stream.Collectors.toMap(com.ellifo.backend.entity.User::getId, item -> item));
+    Map<Integer, Timetable> rowsById = existingRows.stream()
+        .collect(java.util.stream.Collectors.toMap(Timetable::getId, row -> row));
+    return new BatchReferences(standards, subjects, teachers, rowsById);
+  }
+
+  private Timetable prepareBatchEntry(
+      TimetableEntryRequestDto request,
+      Integer organizationId,
+      Integer yearId,
+      Map<Integer, Timetable> existingById,
+      BatchReferences references,
+      Instant now) {
+    Timetable timetable = request.getId() == null
+        ? new Timetable()
+        : existingById.get(request.getId());
+    if (timetable == null) throw notFound("Timetable entry not found");
+    if (request.getUserId() != null) {
+      com.ellifo.backend.entity.User teacher = references.teachers().get(request.getUserId());
+      if (teacher == null) throw notFound("Teacher not found");
+      if (!teacher.isActive())
+        throw badRequestException("This teacher has exited and cannot be scheduled");
+    }
+    com.ellifo.backend.entity.Standard standard = references.standards().get(request.getStandardId());
+    if (standard == null) throw notFound("Class not found");
+    timetable.setOrganization(entityManager.getReference(Organization.class, organizationId));
+    timetable.setAcademicYear(entityManager.getReference(AcademicYear.class, yearId));
+    timetable.setStandard(standard);
+    if (request.getSubjectId() != null && !references.subjects().containsKey(request.getSubjectId()))
+      throw notFound("Subject not found");
+    timetable.setSubject(request.getSubjectId() == null ? null : references.subjects().get(request.getSubjectId()));
+    timetable.setUser(request.getUserId() == null ? null : references.teachers().get(request.getUserId()));
+    timetable.setSpecificDate(request.getSpecificDate());
+    timetable.setDayOfWeek(request.getSpecificDate() == null ? request.getDayOfWeek() : day(request.getSpecificDate()));
+    timetable.setStartTime(request.getStartTime());
+    timetable.setEndTime(request.getEndTime());
+    timetable.setPeriodName(request.getPeriodName());
+    timetable.setType(request.getType());
+    timetable.setRoomInfo(request.getRoomInfo());
+    timetable.setActive(request.getActive() == null || request.getActive());
+    timetable.setCancelled(Boolean.TRUE.equals(request.getCancelled()));
+    applyBatchOverride(timetable, request, references.rowsById());
+    if (timetable.getCreatedAt() == null) timetable.setCreatedAt(now);
+    timetable.setUpdatedAt(now);
+    return timetable;
+  }
+
+  private void applyBatchOverride(
+      Timetable timetable,
+      TimetableEntryRequestDto request,
+      Map<Integer, Timetable> rowsById) {
+    Integer overrideId = request.getOverrideOfId();
+    if (overrideId == null) {
+      timetable.setOverrideOf(null);
+      timetable.setOverrideDate(null);
+      timetable.setCancelled(false);
+      return;
+    }
+    Timetable weekly = rowsById.get(overrideId);
+    if (weekly == null) throw notFound("Weekly period not found");
+    if (weekly.getSpecificDate() != null)
+      throw badRequestException("Override source must be a weekly period");
+    LocalDate overrideDate = request.getOverrideDate() == null
+        ? timetable.getSpecificDate() : request.getOverrideDate();
+    timetable.setOverrideOf(weekly);
+    timetable.setOverrideDate(overrideDate);
+    if (request.getId() == null) {
+      rowsById.values().stream()
+          .filter(row -> Objects.equals(row.getOverrideOf() == null ? null : row.getOverrideOf().getId(), overrideId)
+              && Objects.equals(row.getOverrideDate(), overrideDate))
+          .findFirst()
+          .ifPresent(existing -> {
+            timetable.setId(existing.getId());
+            timetable.setCreatedAt(existing.getCreatedAt());
+          });
+    }
+    if (timetable.getSpecificDate() == null) timetable.setSpecificDate(overrideDate);
+    timetable.setDayOfWeek(day(timetable.getSpecificDate()));
+  }
+
+  private boolean hasTimetableConflict(
+      Timetable timetable, List<Timetable> candidates, LocalDate today) {
+    Set<Integer> replaced = new HashSet<>();
+    if (timetable.getSpecificDate() != null) {
+      candidates.stream()
+          .filter(candidate -> candidate.getOverrideOf() != null
+              && timetable.getSpecificDate().equals(candidate.getOverrideDate()))
+          .map(candidate -> candidate.getOverrideOf().getId())
+          .forEach(replaced::add);
+    }
+    Integer ignoredId = timetable.getId();
+    return candidates.stream()
+        .filter(candidate -> Objects.equals(
+            candidate.getAcademicYear().getId(), timetable.getAcademicYear().getId()))
+        .filter(candidate -> candidate.isActive() && !candidate.isCancelled())
+        .filter(candidate -> ignoredId == null || !ignoredId.equals(candidate.getId()))
+        .filter(candidate -> !replaced.contains(candidate.getId()))
+        .filter(candidate -> timetable.getOverrideOf() == null
+            || !timetable.getOverrideOf().getId().equals(candidate.getId()))
+        .filter(candidate -> matchesScheduleDate(timetable, candidate, today))
+        .filter(candidate -> candidate.getStartTime().isBefore(timetable.getEndTime())
+            && candidate.getEndTime().isAfter(timetable.getStartTime()))
+        .anyMatch(candidate -> candidate.getStandard().getId().equals(timetable.getStandard().getId())
+            || (timetable.getUser() != null && candidate.getUser() != null
+                && candidate.getUser().getId().equals(timetable.getUser().getId()))
+            || (timetable.getRoomInfo() != null && !timetable.getRoomInfo().isBlank()
+                && timetable.getRoomInfo().equalsIgnoreCase(Objects.toString(candidate.getRoomInfo(), ""))));
+  }
+
+  private boolean matchesScheduleDate(Timetable timetable, Timetable candidate, LocalDate today) {
+    if (timetable.getSpecificDate() != null)
+      return timetable.getSpecificDate().equals(candidate.getSpecificDate())
+          || (candidate.getSpecificDate() == null
+              && timetable.getDayOfWeek().equals(candidate.getDayOfWeek()));
+    return candidate.getSpecificDate() == null
+            && timetable.getDayOfWeek().equals(candidate.getDayOfWeek())
+        || candidate.getSpecificDate() != null
+            && !candidate.getSpecificDate().isBefore(today)
+            && timetable.getDayOfWeek().equals(candidate.getDayOfWeek());
+  }
+
+  private record BatchEntryFailure(int index, String message) {}
+  private record BatchSaveResult(List<TimetableResponseDto> saved, List<BatchEntryFailure> failures) {}
+  private record BatchReferences(
+      Map<Integer, com.ellifo.backend.entity.Standard> standards,
+      Map<Integer, com.ellifo.backend.entity.Subject> subjects,
+      Map<Integer, com.ellifo.backend.entity.User> teachers,
+      Map<Integer, Timetable> rowsById) {}
+
+  private TimetableEntryRequestDto copiedWeekEntry(
+      Timetable entry, LocalDate targetDate, long dateOffset) {
+    TimetableEntryRequestDto row = new TimetableEntryRequestDto();
+    row.setAcademicYearId(currentUserService.academicYearId());
+    row.setStandardId(entry.getStandard().getId());
+    row.setSubjectId(entry.getSubject() == null ? null : entry.getSubject().getId());
+    row.setUserId(entry.getUser() == null ? null : entry.getUser().getId());
+    row.setSpecificDate(targetDate);
+    row.setDayOfWeek(day(targetDate));
+    row.setStartTime(entry.getStartTime());
+    row.setEndTime(entry.getEndTime());
+    row.setPeriodName(entry.getPeriodName());
+    row.setType(entry.getType());
+    row.setRoomInfo(entry.getRoomInfo());
+    row.setActive(entry.isActive());
+    row.setOverrideOfId(entry.getOverrideOf() == null ? null : entry.getOverrideOf().getId());
+    row.setOverrideDate(
+        entry.getOverrideDate() == null ? null : entry.getOverrideDate().plusDays(dateOffset));
+    return row;
+  }
+
+  private record WeekCopyResult(
+      List<TimetableResponseDto> created, List<TimetableCopyWeekResponseDto.SkippedPeriod> skipped) {}
+
+  @Transactional
+  public ApiResponseDto<IdResponseDto> delete(Integer id) {
+    Timetable t = repository.findScoped(id, currentUserService.organizationId())
+        .orElseThrow(() -> notFound("Timetable entry not found"));
+    repository.delete(t);
+    return ApiResponseDto.success(
+        "Timetable entry deleted successfully", new IdResponseDto(id));
+  }
+
+  private TimetableResponseDto toTimetableResponse(Timetable timetable) {
+    var standard = timetable.getStandard();
+    var subject = timetable.getSubject();
+    var user = timetable.getUser();
+    return new TimetableResponseDto(
+        timetable.getId(),
+        timetable.getOrganization().getId(),
+        timetable.getAcademicYear().getId(),
+        standard.getId(),
+        subject == null ? null : subject.getId(),
+        user == null ? null : user.getId(),
+        timetable.getSpecificDate(),
+        timetable.getDayOfWeek(),
+        timetable.getStartTime(),
+        timetable.getEndTime(),
+        timetable.getPeriodName(),
+        timetable.getType(),
+        timetable.getRoomInfo(),
+        timetable.isActive(),
+        timetable.getOverrideOf() == null ? null : timetable.getOverrideOf().getId(),
+        timetable.getOverrideDate(),
+        timetable.isCancelled(),
+        new TimetableResponseDto.StandardSummary(
+            standard.getId(), standard.getClassName(), standard.getSection()),
+        subject == null
+            ? null
+            : new TimetableResponseDto.SubjectSummary(subject.getId(), subject.getName()),
+        user == null
+            ? null
+            : new TimetableResponseDto.UserSummary(
+                user.getId(), user.getFirstName(), user.getLastName()));
   }
 
   private List<Timetable> hideOverridden(List<Timetable> rows, Integer org, LocalDate date) {
-    if (date == null) return rows;
+    if (date == null)
+      return rows;
     Set<Integer> replaced = new HashSet<>(repository.findReplacedWeeklyIds(org, date));
-    if (replaced.isEmpty()) return rows;
+    if (replaced.isEmpty())
+      return rows;
     return rows.stream()
         .filter(t -> t.getSpecificDate() != null || !replaced.contains(t.getId()))
         .toList();
   }
 
-  private Integer year(String value, Integer org) {
-    Integer id = value == null ? organizationService.currentAcademicYearId(org) : integer(value);
-    if (id == null) throw bad("Current academic year is not configured");
-    return id;
-  }
-
-  private String day(LocalDate date) {
+  private TimetableDay day(LocalDate date) {
     return date == null
         ? null
-        : date.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ROOT).toUpperCase(Locale.ROOT);
+        : TimetableDay.valueOf(date.getDayOfWeek().name());
   }
 
-  private LocalDate date(Object value) {
-    if (value == null || String.valueOf(value).isBlank()) return null;
+  private LocalDate parseDate(Object value) {
+    if (value == null || String.valueOf(value).isBlank())
+      return null;
     try {
       return LocalDate.parse(String.valueOf(value));
     } catch (Exception e) {
-      throw bad("Dates must use yyyy-MM-dd format");
+      throw badRequestException("Dates must use yyyy-MM-dd format");
     }
   }
 
@@ -456,54 +702,27 @@ public class TimetableService {
     try {
       return LocalTime.parse(value.length() == 5 ? value + ":00" : value);
     } catch (Exception e) {
-      throw bad("Times must use HH:mm or HH:mm:ss format");
+      throw badRequestException("Times must use HH:mm or HH:mm:ss format");
     }
   }
 
-  private List<Integer> ids(Object value) {
-    if (value == null) return List.of();
+  private List<Integer> parseIntegerList(Object value) {
+    if (value == null)
+      return List.of();
     List<String> parts = new ArrayList<>();
-    if (value instanceof Collection<?> c) c.forEach(v -> parts.add(String.valueOf(v)));
-    else parts.addAll(Arrays.asList(String.valueOf(value).split(",")));
+    if (value instanceof Collection<?> c)
+      c.forEach(v -> parts.add(String.valueOf(v)));
+    else
+      parts.addAll(Arrays.asList(String.valueOf(value).split(",")));
     List<Integer> out = new ArrayList<>();
     for (String part : parts)
       try {
         int id = Integer.parseInt(part.trim());
-        if (id > 0) out.add(id);
+        if (id > 0)
+          out.add(id);
       } catch (Exception ignored) {
       }
     return out;
   }
 
-  private Integer integer(Object value) {
-    try {
-      return value == null ? null : Integer.valueOf(String.valueOf(value));
-    } catch (Exception e) {
-      return null;
-    }
-  }
-
-  private Integer requiredInteger(Map<String, Object> m, String k) {
-    Integer x = integer(m.get(k));
-    if (x == null) throw bad(k + " is required");
-    return x;
-  }
-
-  private String requiredText(Map<String, Object> m, String k) {
-    String x = text(m.get(k));
-    if (x == null) throw bad(k + " is required");
-    return x;
-  }
-
-  private String text(Object v) {
-    return v == null || String.valueOf(v).isBlank() ? null : String.valueOf(v).trim();
-  }
-
-  private ResponseStatusException bad(String m) {
-    return new ResponseStatusException(HttpStatus.BAD_REQUEST, m);
-  }
-
-  private ResponseStatusException notFound(String m) {
-    return new ResponseStatusException(HttpStatus.NOT_FOUND, m);
-  }
 }

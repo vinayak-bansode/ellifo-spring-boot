@@ -1,0 +1,21 @@
+package com.ellifo.backend.dto;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.List;
+import java.util.Map;
+
+public record DashboardResponseDto(
+    String role,
+    String date,
+    @JsonProperty("student_count") long studentCount,
+    @JsonProperty("teacher_count") long teacherCount,
+    @JsonProperty("todays_timetable") List<Map<String, Object>> todaysTimetable,
+    @JsonProperty("assigned_subjects") List<Map<String, Object>> assignedSubjects,
+    List<Map<String, Object>> subjects,
+    List<Map<String, Object>> children,
+    @JsonProperty("todays_calendar") Map<String, Object> todaysCalendar,
+    @JsonProperty("todays_birthdays") Map<String, Object> todaysBirthdays,
+    @JsonProperty("tomorrows_birthdays") Map<String, Object> tomorrowsBirthdays,
+    @JsonProperty("todays_exams") List<Map<String, Object>> todaysExams,
+    @JsonProperty("tomorrows_exams") List<Map<String, Object>> tomorrowsExams,
+    @JsonProperty("fee_stats") Map<String, Object> feeStats) {}

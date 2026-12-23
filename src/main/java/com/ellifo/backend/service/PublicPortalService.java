@@ -1,6 +1,12 @@
 package com.ellifo.backend.service;
 
+import com.ellifo.backend.constants.AdmissionStatus;
+import com.ellifo.backend.constants.ContactEnquiryStatus;
+import com.ellifo.backend.constants.EnquirySource;
+import com.ellifo.backend.constants.EnquiryStatus;
+import com.ellifo.backend.constants.PublicFormFieldDefaults;
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.ContactEnquiryRequestDto;
 import com.ellifo.backend.dto.PublicFormSubmissionDto;
 import com.ellifo.backend.entity.ContactEnquiry;
 import com.ellifo.backend.entity.Enquiry;
@@ -28,33 +34,24 @@ public class PublicPortalService {
   private final ContactEnquiryRepository contactEnquiries;
 
   @Transactional
-  public ApiResponseDto<?> submitContact(Map<String, Object> request) {
+  public ApiResponseDto<?> submitContact(ContactEnquiryRequestDto request) {
     ContactEnquiry enquiry = new ContactEnquiry();
-    enquiry.setName(value(request, "name"));
-    enquiry.setEmail(value(request, "email"));
-    enquiry.setPhone(value(request, "phone"));
-    enquiry.setSubject(value(request, "subject"));
-    enquiry.setMessage(value(request, "message"));
-    enquiry.setOrganizationName(value(request, "organization_name"));
-    enquiry.setCity(value(request, "city"));
-    enquiry.setAddress(value(request, "address"));
-    enquiry.setMapsUrl(value(request, "maps_url"));
-    enquiry.setSource(Objects.requireNonNullElse(value(request, "source"), "website"));
-    enquiry.setStatus("NEW");
-    Object extra = request.get("extra_data");
-    if (extra instanceof Map<?, ?> values) {
+    enquiry.setName(request.name());
+    enquiry.setEmail(request.email());
+    enquiry.setPhone(request.phone());
+    enquiry.setSubject(request.subject());
+    enquiry.setMessage(request.message());
+    enquiry.setOrganizationName(request.organizationName());
+    enquiry.setCity(request.city());
+    enquiry.setAddress(request.address());
+    enquiry.setMapsUrl(request.mapsUrl());
+    enquiry.setSource(Objects.requireNonNullElse(request.source(), "website"));
+    enquiry.setStatus(ContactEnquiryStatus.NEW);
+    Map<String, Object> extra = request.extraData();
+    if (extra != null) {
       Map<String, Object> normalized = new LinkedHashMap<>();
-      values.forEach(
-          (key, value) -> {
-            if (key != null) normalized.put(key.toString(), value);
-          });
+      normalized.putAll(extra);
       enquiry.setExtraData(normalized);
-    }
-    if (enquiry.getName() == null || enquiry.getName().length() > 150) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A valid name is required");
-    }
-    if (enquiry.getEmail() == null && enquiry.getPhone() == null) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email or phone is required");
     }
     contactEnquiries.save(enquiry);
     return ApiResponseDto.success(
@@ -75,63 +72,88 @@ public class PublicPortalService {
   @Transactional(readOnly = true)
   public ApiResponseDto<?> form(String token, String type) {
     Organization organization = organization(token);
-    Map<String, Object> config =
-        configurations
-            .findByOrganization_IdAndConfigType(organization.getId(), type)
-            .filter(c -> c.isActive())
-            .map(c -> c.getConfigData())
-            .orElse(Map.of("fields", List.of()));
     Map<String, Object> data = new LinkedHashMap<>();
     data.put("organization", school(organization));
-    data.put("fields", config.getOrDefault("fields", List.of()));
-    data.put("config", config);
+    data.put("fields", PublicFormFieldDefaults.enabledFields(formFields(organization.getId(), type)));
     return ApiResponseDto.success("Form retrieved successfully", data);
   }
 
   @Transactional
   public ApiResponseDto<?> submitEnquiry(String token, PublicFormSubmissionDto request) {
     Organization org = organization(token);
-    Map<String, Object> f = request.fields();
+    Map<String, Object> f = extractEnabledFields(formFields(org.getId(), "ENQUIRY_FORM"), request.fields());
     Enquiry e = new Enquiry();
     e.setOrganizationId(org.getId());
-    e.setFirstName(value(f, "first_name", "firstName", "name"));
-    e.setLastName(value(f, "last_name", "lastName"));
-    e.setPhone(value(f, "phone", "mobile"));
-    e.setEmail(value(f, "email"));
-    e.setStudentName(value(f, "student_name", "studentName"));
-    e.setEnquiryForClass(value(f, "enquiry_for_class", "class", "class_name"));
-    e.setNotes(value(f, "notes", "message"));
-    e.setSource("ONLINE");
-    e.setStatus("NEW");
+    e.setFirstName(resolveFirstNonNullValue(f, "first_name", "firstName", "name"));
+    e.setLastName(resolveFirstNonNullValue(f, "last_name", "lastName"));
+    e.setPhone(resolveFirstNonNullValue(f, "phone", "mobile"));
+    e.setEmail(resolveFirstNonNullValue(f, "email"));
+    e.setStudentName(resolveFirstNonNullValue(f, "student_name", "studentName"));
+    e.setEnquiryForClass(resolveFirstNonNullValue(f, "enquiry_for_class", "class", "class_name"));
+    e.setNotes(resolveFirstNonNullValue(f, "notes", "message"));
+    e.setSource(EnquirySource.ONLINE);
+    e.setStatus(EnquiryStatus.NEW);
     e.setFormData(f);
-    if (e.getFirstName() == null || e.getPhone() == null)
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "first_name and phone are required");
     enquiries.save(e);
-    return ApiResponseDto.success("Enquiry submitted successfully", Map.of("id", e.getId()));
+    return ApiResponseDto.success("Enquiry submitted successfully", new com.ellifo.backend.dto.IdResponseDto(e.getId()));
   }
 
   @Transactional
   public ApiResponseDto<?> submitAdmission(String token, PublicFormSubmissionDto request) {
     Organization org = organization(token);
-    Map<String, Object> f = request.fields();
+    Map<String, Object> f = extractEnabledFields(formFields(org.getId(), "ADMISSION_FORM"), request.fields());
     com.ellifo.backend.entity.Admission a = new com.ellifo.backend.entity.Admission();
     a.setOrganizationId(org.getId());
-    a.setFirstName(value(f, "first_name", "firstName", "name"));
-    a.setLastName(value(f, "last_name", "lastName"));
-    a.setPhone(value(f, "phone", "mobile"));
-    a.setEmail(value(f, "email"));
-    a.setGender(value(f, "gender"));
-    a.setClassApplied(value(f, "class_applied", "class", "class_name"));
-    a.setNotes(value(f, "notes", "message"));
-    a.setStatus("PENDING");
+    a.setFirstName(resolveFirstNonNullValue(f, "first_name", "firstName", "name"));
+    a.setLastName(resolveFirstNonNullValue(f, "last_name", "lastName"));
+    a.setPhone(resolveFirstNonNullValue(f, "phone", "mobile"));
+    a.setEmail(resolveFirstNonNullValue(f, "email"));
+    String dateOfBirth = resolveFirstNonNullValue(f, "date_of_birth");
+    if (dateOfBirth != null) a.setDateOfBirth(java.time.LocalDate.parse(dateOfBirth));
+    a.setGender(resolveFirstNonNullValue(f, "gender"));
+    a.setClassApplied(resolveFirstNonNullValue(f, "class_applied", "class", "class_name"));
+    a.setNotes(resolveFirstNonNullValue(f, "notes", "message"));
+    a.setStatus(AdmissionStatus.PENDING);
     a.setFormData(f);
     a.setSubmittedAt(Instant.now());
-    if (a.getFirstName() == null || a.getPhone() == null)
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "first_name and phone are required");
     admissions.save(a);
-    return ApiResponseDto.success("Admission submitted successfully", Map.of("id", a.getId()));
+    return ApiResponseDto.success("Admission submitted successfully", new com.ellifo.backend.dto.IdResponseDto(a.getId()));
+  }
+
+  private List<Map<String, Object>> formFields(Integer organizationId, String type) {
+    return configurations
+        .findByOrganization_IdAndConfigType(organizationId, type)
+        .filter(configuration -> configuration.isActive())
+        .map(
+            configuration -> {
+              Object configuredFields = configuration.getConfigData().get("fields");
+              if (!(configuredFields instanceof List<?> values)) return List.<Map<String, Object>>of();
+              return values.stream()
+                  .filter(Map.class::isInstance)
+                  .map(value -> (Map<String, Object>) value)
+                  .toList();
+            })
+        .orElseGet(
+            () -> "ADMISSION_FORM".equals(type)
+                ? PublicFormFieldDefaults.admissionFields()
+                : PublicFormFieldDefaults.enquiryFields());
+  }
+
+  private Map<String, Object> extractEnabledFields(
+      List<Map<String, Object>> formFields, Map<String, Object> submittedFields) {
+    Map<String, Object> result = new LinkedHashMap<>();
+    for (Map<String, Object> field : formFields) {
+      if (!Boolean.TRUE.equals(field.get("enabled"))) continue;
+      String name = String.valueOf(field.get("name"));
+      Object value = submittedFields.get(name);
+      if (Boolean.TRUE.equals(field.get("required"))
+          && (value == null || String.valueOf(value).isBlank())) {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST, field.get("label") + " is required.");
+      }
+      if (submittedFields.containsKey(name)) result.put(name, value);
+    }
+    return result;
   }
 
   private Organization organization(String token) {
@@ -153,7 +175,7 @@ public class PublicPortalService {
         Objects.toString(o.getSlug(), ""));
   }
 
-  private String value(Map<String, Object> fields, String... keys) {
+  private String resolveFirstNonNullValue(Map<String, Object> fields, String... keys) {
     for (String key : keys) {
       Object value = fields.get(key);
       if (value != null && !String.valueOf(value).isBlank()) return String.valueOf(value).trim();

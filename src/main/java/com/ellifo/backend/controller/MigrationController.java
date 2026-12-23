@@ -3,11 +3,10 @@ package com.ellifo.backend.controller;
 import static org.springframework.http.HttpStatus.CREATED;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.MigrationRequestDto;
 import com.ellifo.backend.security.RequiresAllPermissions;
 import com.ellifo.backend.security.RequiresPermission;
 import com.ellifo.backend.service.MigrationService;
-import java.util.List;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -52,93 +51,98 @@ public class MigrationController {
 
   @PutMapping("/promotion-rules")
   @RequiresPermission("MANAGE_PROMOTION_RULES")
-  public ApiResponseDto<?> updatePromotionRules(@RequestBody Map<String, Object> body) {
-    Object rules = body.get("rules");
-    if (!(rules instanceof List<?> values))
-      throw new org.springframework.web.server.ResponseStatusException(
-          org.springframework.http.HttpStatus.BAD_REQUEST, "rules must be an array");
-    List<Map<String, Object>> normalized =
-        values.stream()
-            .filter(Map.class::isInstance)
-            .map(value -> (Map<String, Object>) value)
-            .toList();
-    return migrationService.updatePromotionRules(normalized);
+  public ApiResponseDto<?> updatePromotionRules(
+      @org.springframework.validation.annotation.Validated(MigrationRequestDto.PromotionUpdate.class) @RequestBody MigrationRequestDto request) {
+    return migrationService.updatePromotionRules(request.getRules());
   }
 
   @PostMapping("/student-mappings/dry-run")
   @RequiresPermission("EXECUTE_STUDENT_MIGRATION")
-  public ApiResponseDto<?> studentMappingsDryRun(@RequestBody Map<String, Object> body) {
-    return migrationService.studentYearPreview(body);
+  public ApiResponseDto<?> studentMappingsDryRun(
+      @org.springframework.validation.annotation.Validated(MigrationRequestDto.YearPair.class) @RequestBody MigrationRequestDto request) {
+    return migrationService.studentYearPreview(request);
   }
 
   @PostMapping("/student-mappings/preview")
   @RequiresPermission("EXECUTE_STUDENT_MIGRATION")
-  public ApiResponseDto<?> studentMappingsPreview(@RequestBody Map<String, Object> body) {
-    return migrationService.studentPreview(body);
+  public ApiResponseDto<?> studentMappingsPreview(
+      @org.springframework.validation.annotation.Validated({ MigrationRequestDto.StandardPair.class,
+          MigrationRequestDto.StudentSelection.class }) @RequestBody MigrationRequestDto request) {
+    return migrationService.studentPreview(request);
   }
 
   @PostMapping("/student-mappings")
   @RequiresPermission("EXECUTE_STUDENT_MIGRATION")
   public ResponseEntity<ApiResponseDto<?>> executeStudentMappings(
-      @RequestBody Map<String, Object> body) {
-    return ResponseEntity.status(CREATED).body(migrationService.executeStudents(body));
+      @org.springframework.validation.annotation.Validated({ MigrationRequestDto.StandardPair.class,
+          MigrationRequestDto.StudentSelection.class }) @RequestBody MigrationRequestDto request) {
+    return ResponseEntity.status(CREATED).body(migrationService.executeStudents(request));
   }
 
   @PostMapping("/teacher-assignments/dry-run")
   @RequiresPermission("EXECUTE_TEACHER_MIGRATION")
-  public ApiResponseDto<?> teacherAssignmentsDryRun(@RequestBody Map<String, Object> body) {
-    return migrationService.teacherMigrationPreview(body);
+  public ApiResponseDto<?> teacherAssignmentsDryRun(
+      @org.springframework.validation.annotation.Validated(MigrationRequestDto.YearPair.class) @RequestBody MigrationRequestDto request) {
+    return migrationService.teacherMigrationPreview(request);
   }
 
   @PostMapping("/teacher-assignments")
   @RequiresPermission("EXECUTE_TEACHER_MIGRATION")
-  public ApiResponseDto<?> teacherAssignments(@RequestBody Map<String, Object> body) {
-    return migrationService.executeTeacherMigration(body);
+  public ApiResponseDto<?> teacherAssignments(
+      @org.springframework.validation.annotation.Validated(MigrationRequestDto.YearPair.class) @RequestBody MigrationRequestDto request) {
+    return migrationService.executeTeacherMigration(request);
   }
 
   @PostMapping("/academic/dry-run")
-  @RequiresAllPermissions({"EXECUTE_SUBJECT_MIGRATION", "EXECUTE_TEACHER_MIGRATION"})
-  public ApiResponseDto<?> academicDryRun(@RequestBody Map<String, Object> body) {
-    return migrationService.academicPreview(body);
+  @RequiresAllPermissions({ "EXECUTE_SUBJECT_MIGRATION", "EXECUTE_TEACHER_MIGRATION" })
+  public ApiResponseDto<?> academicDryRun(
+      @org.springframework.validation.annotation.Validated(MigrationRequestDto.YearPair.class) @RequestBody MigrationRequestDto request) {
+    return migrationService.academicPreview(request);
   }
 
   @PostMapping("/academic")
-  @RequiresAllPermissions({"EXECUTE_SUBJECT_MIGRATION", "EXECUTE_TEACHER_MIGRATION"})
-  public ApiResponseDto<?> academic(@RequestBody Map<String, Object> body) {
-    return migrationService.executeAcademic(body);
+  @RequiresAllPermissions({ "EXECUTE_SUBJECT_MIGRATION", "EXECUTE_TEACHER_MIGRATION" })
+  public ApiResponseDto<?> academic(
+      @org.springframework.validation.annotation.Validated(MigrationRequestDto.YearPair.class) @RequestBody MigrationRequestDto request) {
+    return migrationService.executeAcademic(request);
   }
 
   @PostMapping("/standards/dry-run")
   @RequiresPermission("EXECUTE_SUBJECT_MIGRATION")
-  public ApiResponseDto<?> standardsDryRun(@RequestBody Map<String, Object> body) {
-    return migrationService.standardsPreview(body);
+  public ApiResponseDto<?> standardsDryRun(
+      @org.springframework.validation.annotation.Validated(MigrationRequestDto.YearPair.class) @RequestBody MigrationRequestDto request) {
+    return migrationService.standardsPreview(request);
   }
 
   @PostMapping("/standards")
   @RequiresPermission("EXECUTE_SUBJECT_MIGRATION")
-  public ResponseEntity<ApiResponseDto<?>> standards(@RequestBody Map<String, Object> body) {
-    return ResponseEntity.status(CREATED).body(migrationService.executeStandards(body));
+  public ResponseEntity<ApiResponseDto<?>> standards(
+      @org.springframework.validation.annotation.Validated(MigrationRequestDto.YearPair.class) @RequestBody MigrationRequestDto request) {
+    return ResponseEntity.status(CREATED).body(migrationService.executeStandards(request));
   }
 
   @PostMapping("/subjects/dry-run")
   @RequiresPermission("EXECUTE_SUBJECT_MIGRATION")
-  public ApiResponseDto<?> subjectsDryRun(@RequestBody Map<String, Object> body) {
-    return migrationService.subjectMigrationPreview(body);
+  public ApiResponseDto<?> subjectsDryRun(
+      @org.springframework.validation.annotation.Validated(MigrationRequestDto.YearPair.class) @RequestBody MigrationRequestDto request) {
+    return migrationService.subjectMigrationPreview(request);
   }
 
   @PostMapping("/subjects")
   @RequiresPermission("EXECUTE_SUBJECT_MIGRATION")
-  public ApiResponseDto<?> subjects(@RequestBody Map<String, Object> body) {
-    return migrationService.executeSubjectMigration(body);
+  public ApiResponseDto<?> subjects(
+      @org.springframework.validation.annotation.Validated(MigrationRequestDto.YearPair.class) @RequestBody MigrationRequestDto request) {
+    return migrationService.executeSubjectMigration(request);
   }
 
   @PostMapping("/full-year")
   @RequiresAllPermissions({
-    "EXECUTE_STUDENT_MIGRATION",
-    "EXECUTE_TEACHER_MIGRATION",
-    "EXECUTE_SUBJECT_MIGRATION"
+      "EXECUTE_STUDENT_MIGRATION",
+      "EXECUTE_TEACHER_MIGRATION",
+      "EXECUTE_SUBJECT_MIGRATION"
   })
-  public ApiResponseDto<?> fullYear(@RequestBody Map<String, Object> body) {
-    return migrationService.fullYearMigration(body);
+  public ApiResponseDto<?> fullYear(
+      @org.springframework.validation.annotation.Validated(MigrationRequestDto.YearPair.class) @RequestBody MigrationRequestDto request) {
+    return migrationService.fullYearMigration(request);
   }
 }

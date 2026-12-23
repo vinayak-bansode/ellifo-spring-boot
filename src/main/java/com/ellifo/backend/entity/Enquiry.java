@@ -1,5 +1,9 @@
 package com.ellifo.backend.entity;
 
+import com.ellifo.backend.constants.EnquiryStatus;
+
+import com.ellifo.backend.constants.EnquirySource;
+
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.Map;
@@ -40,11 +44,13 @@ public class Enquiry {
   @Column(name = "enquiry_for_class", length = 50)
   private String enquiryForClass;
 
-  @Column(columnDefinition = "ENUM('WALK_IN','ONLINE','PHONE','REFERRAL','OTHER')")
-  private String source = "ONLINE";
+  @Column
+  @Enumerated(EnumType.STRING)
+  private EnquirySource source = EnquirySource.ONLINE;
 
-  @Column(columnDefinition = "ENUM('NEW','CONTACTED','CONVERTED','DROPPED')")
-  private String status = "NEW";
+  @Column
+  @Enumerated(EnumType.STRING)
+  private EnquiryStatus status = EnquiryStatus.NEW;
 
   @Column(columnDefinition = "TEXT")
   private String notes;

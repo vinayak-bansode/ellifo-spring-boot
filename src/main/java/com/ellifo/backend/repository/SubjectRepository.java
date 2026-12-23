@@ -9,6 +9,9 @@ public interface SubjectRepository extends JpaRepository<Subject, Integer> {
 
   List<Subject> findAllByOrganization_Id(Integer organizationId);
 
+  List<Subject> findAllByOrganization_IdAndIdIn(
+      Integer organizationId, java.util.Collection<Integer> ids);
+
   List<Subject> findAllByOrganization_IdAndAcademicYear_Id(
       Integer organizationId, Integer academicYearId);
 

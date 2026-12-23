@@ -1,10 +1,15 @@
 package com.ellifo.backend.entity;
 
+import com.ellifo.backend.constants.OnlineTestStatus;
+
 import jakarta.persistence.Column;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import lombok.Getter;
@@ -15,7 +20,12 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "online_tests")
+@Table(
+    name = "online_tests",
+    indexes = {
+      @Index(name = "idx_online_test_org_year_status", columnList = "organization_id, academic_year_id, status"),
+      @Index(name = "idx_online_test_org_standard_subject", columnList = "organization_id, standard_id, subject_id")
+    })
 public class OnlineTest {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -48,8 +58,9 @@ public class OnlineTest {
   @Column(name = "total_marks", nullable = false)
   private Integer totalMarks = 0;
 
-  @Column(nullable = false, columnDefinition = "ENUM('DRAFT','ACTIVE','CLOSED')")
-  private String status = "DRAFT";
+  @Column(nullable = false)
+  @Enumerated(EnumType.STRING)
+  private OnlineTestStatus status = OnlineTestStatus.DRAFT;
 
   @Column(name = "public_token", nullable = false, unique = true, length = 64)
   private String publicToken;

@@ -1,9 +1,9 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.TeacherRequestDto;
 import com.ellifo.backend.security.RequiresPermission;
 import com.ellifo.backend.service.TeacherManagementService;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,15 +28,15 @@ public class TeacherController {
   @PutMapping("/{userId}")
   @RequiresPermission("EDIT_TEACHER")
   public ApiResponseDto<?> update(
-      @PathVariable Integer userId, @RequestBody Map<String, Object> body) {
+      @PathVariable Integer userId, @jakarta.validation.Valid @RequestBody TeacherRequestDto body) {
     return service.update(userId, body);
   }
 
   @PostMapping("/{userId}/exit")
   @RequiresPermission("DELETE_TEACHER")
   public ApiResponseDto<?> exit(
-      @PathVariable Integer userId, @RequestBody(required = false) Map<String, Object> body) {
-    return service.exit(userId, body == null ? Map.of() : body);
+      @PathVariable Integer userId, @jakarta.validation.Valid @RequestBody(required = false) TeacherRequestDto body) {
+    return service.exit(userId, body == null ? new TeacherRequestDto() : body);
   }
 
   @PostMapping("/{userId}/rejoin")

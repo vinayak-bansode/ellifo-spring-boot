@@ -1,6 +1,8 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.DocTemplateRequestDto;
+import com.ellifo.backend.dto.DocTemplateResponseDto;
 import com.ellifo.backend.security.RequiresPermission;
 import com.ellifo.backend.security.RequiresRole;
 import com.ellifo.backend.service.DocTemplateService;
@@ -10,8 +12,11 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.constraints.NotBlank;
+import org.springframework.validation.annotation.Validated;
 
 @RestController
+@Validated
 @RequiredArgsConstructor
 @RequestMapping("/templates")
 public class DocTemplateController {
@@ -22,8 +27,8 @@ public class DocTemplateController {
   @PostMapping
   @RequiresRole("ADMIN")
   @RequiresPermission("ADD_DOC_TEMPLATE")
-  public ResponseEntity<ApiResponseDto<Map<String, Object>>> create(
-      @RequestBody Map<String, Object> request) {
+  public ResponseEntity<ApiResponseDto<DocTemplateResponseDto>> create(
+      @jakarta.validation.Valid @RequestBody DocTemplateRequestDto request) {
     return ResponseEntity.status(201).body(docTemplateService.create(request));
   }
 
@@ -33,7 +38,7 @@ public class DocTemplateController {
   }
 
   @GetMapping("/search")
-  public ApiResponseDto<?> search(@RequestParam String query) {
+  public ApiResponseDto<?> search(@NotBlank @RequestParam String query) {
     return docTemplateService.search(query);
   }
 
@@ -82,7 +87,7 @@ public class DocTemplateController {
   @PutMapping("/{id}")
   @RequiresPermission("EDIT_DOC_TEMPLATE")
   public ApiResponseDto<?> update(
-      @PathVariable Integer id, @RequestBody Map<String, Object> request) {
+      @PathVariable Integer id, @jakarta.validation.Valid @RequestBody DocTemplateRequestDto request) {
     return docTemplateService.update(id, request);
   }
 

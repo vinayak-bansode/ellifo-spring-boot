@@ -33,7 +33,7 @@ public class AuthController {
   }
 
   @PostMapping("/signinwithgoogle")
-  public ResponseEntity<LoginResponse> signInWithGoogle(@RequestBody GoogleLoginRequest request) {
+  public ResponseEntity<LoginResponse> signInWithGoogle(@jakarta.validation.Valid @RequestBody GoogleLoginRequest request) {
     return ResponseEntity.ok()
         .cacheControl(CacheControl.noStore())
         .body(authService.googleLogin(request));

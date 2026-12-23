@@ -1,5 +1,8 @@
 package com.ellifo.backend.entity;
 
+import com.ellifo.backend.constants.TeacherLeavePeriod;
+import com.ellifo.backend.constants.TeacherLeaveStatus;
+import com.ellifo.backend.constants.TeacherLeaveType;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -30,7 +33,8 @@ public class TeacherLeave {
   private AcademicYear academicYear;
 
   @Column(name = "leave_type", nullable = false, length = 50)
-  private String leaveType = "CASUAL";
+  @Enumerated(EnumType.STRING)
+  private TeacherLeaveType leaveType = TeacherLeaveType.CASUAL;
 
   @Column(name = "start_date", nullable = false)
   private LocalDate startDate;
@@ -42,13 +46,15 @@ public class TeacherLeave {
   private boolean halfDay;
 
   @Column(name = "half_day_period", length = 20)
-  private String halfDayPeriod;
+  @Enumerated(EnumType.STRING)
+  private TeacherLeavePeriod halfDayPeriod;
 
   @Column(columnDefinition = "TEXT")
   private String reason;
 
   @Column(nullable = false, length = 20)
-  private String status = "PENDING";
+  @Enumerated(EnumType.STRING)
+  private TeacherLeaveStatus status = TeacherLeaveStatus.PENDING;
 
   @Column(name = "rejection_reason", columnDefinition = "TEXT")
   private String rejectionReason;

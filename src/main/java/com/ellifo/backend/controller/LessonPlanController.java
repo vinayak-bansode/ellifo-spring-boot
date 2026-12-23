@@ -1,14 +1,18 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.LessonPlanCoverageQueryDto;
+import com.ellifo.backend.dto.LessonPlanListQueryDto;
+import com.ellifo.backend.dto.LessonPlanRequestDto;
+import com.ellifo.backend.dto.ValidationGroups;
 import com.ellifo.backend.security.RequiresAnyPermission;
 import com.ellifo.backend.service.LessonPlanManagementService;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/lesson-plans")
@@ -23,7 +27,7 @@ public class LessonPlanController {
     "EDIT_LESSON_PLAN",
     "DELETE_LESSON_PLAN"
   })
-  public ApiResponseDto<?> coverageSummary(@RequestParam Map<String, String> q) {
+  public ApiResponseDto<?> coverageSummary(@jakarta.validation.Valid @ModelAttribute LessonPlanCoverageQueryDto q) {
     return service.coverageSummary(q);
   }
 
@@ -40,13 +44,15 @@ public class LessonPlanController {
     "EDIT_LESSON_PLAN",
     "DELETE_LESSON_PLAN"
   })
-  public ApiResponseDto<?> list(@RequestParam Map<String, String> q) {
+  public ApiResponseDto<?> list(@Valid @ModelAttribute LessonPlanListQueryDto q) {
     return service.list(q);
   }
 
   @PostMapping
   @RequiresAnyPermission({"ADD_LESSON_PLAN"})
-  public ApiResponseDto<?> create(@RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> create(
+      @org.springframework.validation.annotation.Validated(ValidationGroups.Create.class)
+      @RequestBody LessonPlanRequestDto b) {
     return service.create(b);
   }
 
@@ -63,7 +69,8 @@ public class LessonPlanController {
 
   @PutMapping("/{id}")
   @RequiresAnyPermission({"EDIT_LESSON_PLAN", "ADD_LESSON_PLAN"})
-  public ApiResponseDto<?> update(@PathVariable Integer id, @RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> update(
+      @PathVariable Integer id, @jakarta.validation.Valid @RequestBody LessonPlanRequestDto b) {
     return service.update(id, b);
   }
 
@@ -88,7 +95,8 @@ public class LessonPlanController {
   @PostMapping("/{id}/items/{itemId}/coverage")
   @RequiresAnyPermission({"RECORD_LESSON_PLAN_COVERAGE", "EDIT_LESSON_PLAN", "ADD_LESSON_PLAN"})
   public ApiResponseDto<?> coverage(
-      @PathVariable Integer id, @PathVariable Integer itemId, @RequestBody Map<String, Object> b) {
+      @PathVariable Integer id, @PathVariable Integer itemId,
+      @jakarta.validation.Valid @RequestBody LessonPlanRequestDto.LessonPlanCoverageRequestDto b) {
     return service.coverage(id, itemId, b);
   }
 

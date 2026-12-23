@@ -1,12 +1,19 @@
 package com.ellifo.backend.service;
 
+import static com.ellifo.backend.exception.ApiErrors.*;
+
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.OrganizationConfigurationListQueryDto;
+import com.ellifo.backend.dto.OrganizationConfigurationRequestDto;
 import com.ellifo.backend.entity.OrganizationConfiguration;
 import com.ellifo.backend.repository.OrganizationConfigurationRepository;
 import com.ellifo.backend.security.PermissionEvaluator;
 import java.time.Instant;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityManager;
+import com.ellifo.backend.entity.Organization;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -19,24 +26,24 @@ public class OrganizationConfigurationService {
   private final OrganizationConfigurationRepository repository;
   private final CurrentUserService currentUserService;
   private final PermissionEvaluator permissionEvaluator;
+  private final ObjectMapper objectMapper;
+  private final EntityManager entityManager;
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<?> list(Map<String, String> filters) {
+  public ApiResponseDto<?> list(OrganizationConfigurationListQueryDto filters) {
     permissionEvaluator.require(
         SecurityContextHolder.getContext().getAuthentication(), "VIEW_ORG_CONFIG", false);
     Integer org = currentUserService.organizationId();
-    List<Map<String, Object>> data =
-        repository.findAllByOrganization_Id(org).stream()
-            .filter(
-                c ->
-                    filters.get("config_type") == null
-                        || c.getConfigType().equals(filters.get("config_type")))
-            .filter(
-                c ->
-                    filters.get("is_active") == null
-                        || c.isActive() == Boolean.parseBoolean(filters.get("is_active")))
-            .map(this::map)
-            .toList();
+    List<OrganizationConfiguration> rows;
+    if (filters.getConfigType() != null && filters.getActive() != null)
+      rows = repository.findAllByOrganization_IdAndConfigTypeAndActive(
+          org, filters.getConfigType(), filters.getActive());
+    else if (filters.getConfigType() != null)
+      rows = repository.findAllByOrganization_IdAndConfigType(org, filters.getConfigType());
+    else if (filters.getActive() != null)
+      rows = repository.findAllByOrganization_IdAndActive(org, filters.getActive());
+    else rows = repository.findAllByOrganization_Id(org);
+    List<Map<String, Object>> data = rows.stream().map(this::toOrganizationConfigurationResponse).toList();
     return ApiResponseDto.success("Configurations retrieved successfully", data)
         .withExtra("count", data.size());
   }
@@ -50,52 +57,48 @@ public class OrganizationConfigurationService {
         repository.findByOrganization_IdAndConfigType(currentUserService.organizationId(), type);
     return c.isEmpty()
         ? ApiResponseDto.success("Configuration with type '" + type + "' not found", null)
-        : ApiResponseDto.success("Configuration retrieved successfully", map(c.get()));
+        : ApiResponseDto.success("Configuration retrieved successfully", toOrganizationConfigurationResponse(c.get()));
   }
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> getById(Integer id) {
-    return ApiResponseDto.success(map(require(id)));
+    return ApiResponseDto.success(toOrganizationConfigurationResponse(requireOrganizationConfiguration(id)));
   }
 
   @Transactional
-  public ApiResponseDto<?> create(Map<String, Object> b) {
-    String type = text(b.get("config_type"));
-    Map<String, Object> data = object(b.get("config_data"));
-    if (type == null || data == null) throw bad("config_type and config_data are required");
+  public ApiResponseDto<?> create(OrganizationConfigurationRequestDto b) {
+    String type = java.util.Objects.toString(b.getConfigType(), null);
+    Map<String, Object> data = convertJsonNodeToMap(b.getConfigData());
     Integer org = currentUserService.organizationId();
     if (repository.findByOrganization_IdAndConfigType(org, type).isPresent())
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Configuration type already exists");
     OrganizationConfiguration c = new OrganizationConfiguration();
-    c.setOrganization(
-        currentUserService.requireUser(currentUserService.userId()).getOrganization());
+    c.setOrganization(entityManager.getReference(Organization.class, org));
     c.setConfigType(type);
     c.setConfigData(data);
-    c.setDescription(text(b.get("description")));
+    c.setDescription(java.util.Objects.toString(b.getDescription(), null));
     c.setActive(true);
     c.setCreatedBy(currentUserService.userId());
     c.setCreatedAt(Instant.now());
     c.setUpdatedAt(Instant.now());
-    return ApiResponseDto.success("Configuration created successfully", map(repository.save(c)));
+    return ApiResponseDto.success("Configuration created successfully", toOrganizationConfigurationResponse(repository.save(c)));
   }
 
   @Transactional
-  public ApiResponseDto<?> update(Integer id, Map<String, Object> b) {
-    OrganizationConfiguration c = require(id);
-    if (b.containsKey("config_type")) c.setConfigType(text(b.get("config_type")));
-    if (b.containsKey("config_data")) c.setConfigData(object(b.get("config_data")));
-    if (b.containsKey("description")) c.setDescription(text(b.get("description")));
-    if (b.containsKey("is_active"))
-      c.setActive(Boolean.parseBoolean(String.valueOf(b.get("is_active"))));
+  public ApiResponseDto<?> update(Integer id, OrganizationConfigurationRequestDto b) {
+    OrganizationConfiguration c = requireOrganizationConfiguration(id);
+    if (b.getConfigType() != null) c.setConfigType(java.util.Objects.toString(b.getConfigType(), null));
+    if (b.getConfigData() != null) c.setConfigData(convertJsonNodeToMap(b.getConfigData()));
+    if (b.getDescription() != null) c.setDescription(java.util.Objects.toString(b.getDescription(), null));
+    if (b.getActive() != null) c.setActive(b.getActive());
     c.setUpdatedBy(currentUserService.userId());
     c.setUpdatedAt(Instant.now());
-    return ApiResponseDto.success("Configuration updated successfully", map(repository.save(c)));
+    return ApiResponseDto.success("Configuration updated successfully", toOrganizationConfigurationResponse(repository.save(c)));
   }
 
   @Transactional
-  public ApiResponseDto<?> upsert(String type, Map<String, Object> b) {
-    Map<String, Object> data = object(b.get("config_data"));
-    if (data == null) throw bad("config_data is required");
+  public ApiResponseDto<?> upsert(String type, OrganizationConfigurationRequestDto b) {
+    Map<String, Object> data = convertJsonNodeToMap(b.getConfigData());
     Integer org = currentUserService.organizationId();
     OrganizationConfiguration c =
         repository
@@ -103,10 +106,7 @@ public class OrganizationConfigurationService {
             .orElseGet(
                 () -> {
                   OrganizationConfiguration n = new OrganizationConfiguration();
-                  n.setOrganization(
-                      currentUserService
-                          .requireUser(currentUserService.userId())
-                          .getOrganization());
+                  n.setOrganization(entityManager.getReference(Organization.class, org));
                   n.setConfigType(type);
                   n.setActive(true);
                   n.setCreatedBy(currentUserService.userId());
@@ -114,39 +114,37 @@ public class OrganizationConfigurationService {
                   return n;
                 });
     c.setConfigData(data);
-    if (b.containsKey("description")) c.setDescription(text(b.get("description")));
+    if (b.getDescription() != null) c.setDescription(java.util.Objects.toString(b.getDescription(), null));
     c.setUpdatedBy(currentUserService.userId());
     c.setUpdatedAt(Instant.now());
-    return ApiResponseDto.success("Configuration saved successfully", map(repository.save(c)));
+    return ApiResponseDto.success("Configuration saved successfully", toOrganizationConfigurationResponse(repository.save(c)));
   }
 
   @Transactional
-  public ApiResponseDto<?> setActive(Object rawId, boolean active) {
-    Integer id = integer(rawId);
-    if (id == null) throw bad("Configuration id is required");
-    OrganizationConfiguration c = require(id);
+  public ApiResponseDto<?> setActive(Integer id, boolean active) {
+    OrganizationConfiguration c = requireOrganizationConfiguration(id);
     c.setActive(active);
     c.setUpdatedBy(currentUserService.userId());
     c.setUpdatedAt(Instant.now());
     return ApiResponseDto.success(
-        active ? "Configuration turned on" : "Configuration turned off", map(repository.save(c)));
+        active ? "Configuration turned on" : "Configuration turned off", toOrganizationConfigurationResponse(repository.save(c)));
   }
 
   @Transactional
   public ApiResponseDto<?> delete(Integer id) {
-    OrganizationConfiguration c = require(id);
+    OrganizationConfiguration c = requireOrganizationConfiguration(id);
     repository.delete(c);
-    return ApiResponseDto.success("Configuration deleted successfully", Map.of("id", id));
+    return ApiResponseDto.success("Configuration deleted successfully", new com.ellifo.backend.dto.IdResponseDto(id));
   }
 
-  private OrganizationConfiguration require(Integer id) {
+  private OrganizationConfiguration requireOrganizationConfiguration(Integer id) {
     return repository
         .findByIdAndOrganization_Id(id, currentUserService.organizationId())
         .orElseThrow(
             () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Configuration not found"));
   }
 
-  private Map<String, Object> map(OrganizationConfiguration c) {
+  private Map<String, Object> toOrganizationConfigurationResponse(OrganizationConfiguration c) {
     Map<String, Object> d = new LinkedHashMap<>();
     d.put("id", c.getId());
     d.put("organization_id", c.getOrganization().getId());
@@ -161,24 +159,11 @@ public class OrganizationConfigurationService {
     return d;
   }
 
-  @SuppressWarnings("unchecked")
-  private Map<String, Object> object(Object v) {
-    return v instanceof Map<?, ?> ? (Map<String, Object>) v : null;
+  private Map<String, Object> convertJsonNodeToMap(com.fasterxml.jackson.databind.JsonNode value) {
+    return value == null || !value.isObject()
+        ? null
+        : objectMapper.convertValue(value, new com.fasterxml.jackson.core.type.TypeReference<>() {});
   }
 
-  private String text(Object v) {
-    return v == null || String.valueOf(v).isBlank() ? null : String.valueOf(v).trim();
-  }
 
-  private Integer integer(Object v) {
-    try {
-      return v == null ? null : Integer.valueOf(String.valueOf(v));
-    } catch (Exception e) {
-      return null;
-    }
-  }
-
-  private ResponseStatusException bad(String m) {
-    return new ResponseStatusException(HttpStatus.BAD_REQUEST, m);
-  }
 }

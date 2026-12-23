@@ -1,5 +1,6 @@
 package com.ellifo.backend.repository;
 
+import com.ellifo.backend.constants.TimetableDay;
 import com.ellifo.backend.entity.Timetable;
 import java.time.LocalDate;
 import java.util.List;
@@ -9,6 +10,28 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface TimetableRepository extends JpaRepository<Timetable, Integer> {
+  List<Timetable> findAllByOrganization_IdAndAcademicYear_Id(Integer organizationId, Integer academicYearId);
+
+  @Query(
+      "select t from Timetable t left join fetch t.organization left join fetch t.academicYear"
+          + " left join fetch t.standard left join fetch t.subject left join fetch t.user"
+          + " left join fetch t.overrideOf where t.organization.id=:org and"
+          + " t.academicYear.id in :years")
+  List<Timetable> findAllForOrganizationYears(@Param("org") Integer organizationId,
+      @Param("years") java.util.Collection<Integer> academicYearIds);
+
+  @Query(
+      "select t from Timetable t left join fetch t.organization left join fetch t.academicYear"
+          + " left join fetch t.standard left join fetch t.subject left join fetch t.user"
+          + " left join fetch t.overrideOf where t.organization.id=:org and t.id in :ids")
+  List<Timetable> findAllScopedByIds(@Param("org") Integer organizationId,
+      @Param("ids") java.util.Collection<Integer> ids);
+
+  @Query(
+      "select t from Timetable t left join fetch t.overrideOf where t.organization.id=:org"
+          + " and t.overrideOf.id in :weeklyIds")
+  List<Timetable> findAllOverridesForWeeklyEntries(@Param("org") Integer organizationId,
+      @Param("weeklyIds") java.util.Collection<Integer> weeklyIds);
   List<Timetable> findAllByOrganization_IdAndAcademicYear_IdAndUser_Id(
       Integer organizationId, Integer academicYearId, Integer userId);
 
@@ -20,14 +43,14 @@ public interface TimetableRepository extends JpaRepository<Timetable, Integer> {
           + " or (:kind='dated' and t.specificDate is not null)) and (:fromDate is null or"
           + " t.specificDate is null or t.specificDate>=:fromDate) and (:toDate is null or"
           + " t.specificDate is null or t.specificDate<=:toDate) and (:date is null or"
-          + " t.specificDate=:date or (t.specificDate is null and upper(t.dayOfWeek)=upper(:day)))"
+          + " t.specificDate=:date or (t.specificDate is null and t.dayOfWeek=:day))"
           + " order by t.startTime")
   List<Timetable> findForStandards(
       @Param("org") Integer organizationId,
       @Param("year") Integer yearId,
       @Param("standards") List<Integer> standardIds,
       @Param("date") LocalDate date,
-      @Param("day") String day,
+      @Param("day") TimetableDay day,
       @Param("kind") String kind,
       @Param("fromDate") LocalDate fromDate,
       @Param("toDate") LocalDate toDate,
@@ -42,7 +65,7 @@ public interface TimetableRepository extends JpaRepository<Timetable, Integer> {
           + " not null)) and (:fromDate is null or t.specificDate is null or"
           + " t.specificDate>=:fromDate) and (:toDate is null or t.specificDate is null or"
           + " t.specificDate<=:toDate) and (:date is null or t.specificDate=:date or"
-          + " (t.specificDate is null and upper(t.dayOfWeek)=upper(:day))) order by t.startTime")
+          + " (t.specificDate is null and t.dayOfWeek=:day)) order by t.startTime")
   List<Timetable> findForTeachers(
       @Param("org") Integer organizationId,
       @Param("year") Integer yearId,
@@ -50,7 +73,7 @@ public interface TimetableRepository extends JpaRepository<Timetable, Integer> {
       @Param("standardsEmpty") boolean standardsEmpty,
       @Param("standards") List<Integer> standardIds,
       @Param("date") LocalDate date,
-      @Param("day") String day,
+      @Param("day") TimetableDay day,
       @Param("kind") String kind,
       @Param("fromDate") LocalDate fromDate,
       @Param("toDate") LocalDate toDate,
@@ -82,7 +105,7 @@ public interface TimetableRepository extends JpaRepository<Timetable, Integer> {
       @Param("year") Integer year,
       @Param("standard") Integer standard,
       @Param("date") LocalDate date,
-      @Param("day") String day,
+      @Param("day") TimetableDay day,
       @Param("start") java.time.LocalTime start,
       @Param("end") java.time.LocalTime end,
       @Param("ignore") Integer ignoreId);
@@ -98,7 +121,7 @@ public interface TimetableRepository extends JpaRepository<Timetable, Integer> {
       @Param("year") Integer year,
       @Param("date") LocalDate date,
       @Param("today") LocalDate today,
-      @Param("day") String day,
+      @Param("day") TimetableDay day,
       @Param("ignore") Integer ignoreId);
 
   List<Timetable> findAllByOrganization_IdAndAcademicYear_IdAndSpecificDateBetween(

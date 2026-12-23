@@ -5,5 +5,5 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 
 public record RefreshRequest(
-    @NotBlank @JsonProperty("refreshToken") @JsonAlias({"token", "refresh_token"})
-        String refreshToken) {}
+        @NotBlank @JsonProperty("refreshToken") @JsonAlias({ "token", "refresh_token" }) String refreshToken) {
+}

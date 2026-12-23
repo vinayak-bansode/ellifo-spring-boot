@@ -1,8 +1,14 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.HomeworkRequestDto;
+import com.ellifo.backend.dto.HomeworkGradeRequestDto;
+import com.ellifo.backend.dto.HomeworkDueDateRequestDto;
+import com.ellifo.backend.dto.HomeworkHandInRequestDto;
+import com.ellifo.backend.dto.DriveConfigurationRequestDto;
 import com.ellifo.backend.security.RequiresPermission;
 import com.ellifo.backend.service.HomeworkService;
+import com.ellifo.backend.service.CurrentUserService;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.FileSystemResource;
@@ -11,16 +17,18 @@ import org.springframework.http.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/homework")
 @RequiredArgsConstructor
 public class HomeworkController {
   private final HomeworkService service;
+  private final CurrentUserService currentUserService;
 
   @PostMapping("/configure-drive")
   @RequiresPermission("MANAGE_ORG_CONFIG")
-  public ApiResponseDto<?> configureDrive(@RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> configureDrive(@jakarta.validation.Valid @RequestBody DriveConfigurationRequestDto b) {
     return service.configureDrive(b);
   }
 
@@ -32,19 +40,22 @@ public class HomeworkController {
   @PostMapping
   @org.springframework.web.bind.annotation.ResponseStatus(HttpStatus.CREATED)
   @RequiresPermission("ADD_HOMEWORK")
-  public ApiResponseDto<?> create(@RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> create(@org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody HomeworkRequestDto b) {
+    if (b.getAcademicYearId() == null) b.setAcademicYearId(currentUserService.academicYearId());
+    if (b.getAcademicYearId() == null)
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current academic year is not configured");
     return service.create(b);
   }
 
   @PutMapping("/grade")
   @RequiresPermission("GRADE_HOMEWORK")
-  public ApiResponseDto<?> grade(@RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> grade(@jakarta.validation.Valid @RequestBody HomeworkGradeRequestDto b) {
     return service.grade(b);
   }
 
   @PutMapping("/{id}")
   @RequiresPermission("EDIT_HOMEWORK")
-  public ApiResponseDto<?> update(@PathVariable Integer id, @RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> update(@PathVariable Integer id, @jakarta.validation.Valid @RequestBody HomeworkRequestDto b) {
     return service.update(id, b);
   }
 
@@ -61,8 +72,8 @@ public class HomeworkController {
   }
 
   @PostMapping("/hand-in")
-  public ApiResponseDto<?> handIn(@RequestBody Map<String, Object> b) {
-    return service.handIn(Integer.valueOf(String.valueOf(b.get("homework_id"))));
+  public ApiResponseDto<?> handIn(@jakarta.validation.Valid @RequestBody HomeworkHandInRequestDto b) {
+    return service.handIn(b.getHomeworkId());
   }
 
   @PostMapping(value = "/submit", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -86,7 +97,7 @@ public class HomeworkController {
 
   @PatchMapping("/{id}/due-date")
   @RequiresPermission("EDIT_HOMEWORK")
-  public ApiResponseDto<?> dueDate(@PathVariable Integer id, @RequestBody Map<String, Object> b) {
+  public ApiResponseDto<?> dueDate(@PathVariable Integer id, @jakarta.validation.Valid @RequestBody HomeworkDueDateRequestDto b) {
     return service.dueDate(id, b);
   }
 

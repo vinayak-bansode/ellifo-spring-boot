@@ -1,5 +1,7 @@
 package com.ellifo.backend.entity;
 
+import com.ellifo.backend.constants.AdmissionStatus;
+
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -47,8 +49,9 @@ public class Admission {
   @Column(name = "class_applied", length = 50)
   private String classApplied;
 
-  @Column(columnDefinition = "ENUM('PENDING','UNDER_REVIEW','APPROVED','REJECTED','CONVERTED')")
-  private String status = "PENDING";
+  @Column
+  @Enumerated(EnumType.STRING)
+  private AdmissionStatus status = AdmissionStatus.PENDING;
 
   @Column(name = "standard_id")
   private Integer standardId;

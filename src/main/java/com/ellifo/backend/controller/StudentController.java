@@ -1,6 +1,16 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.StudentRequestDto;
+import com.ellifo.backend.dto.BulkStudentMoveResponseDto;
+import com.ellifo.backend.dto.StudentMoveResponseDto;
+import com.ellifo.backend.dto.StudentResponseDto;
+import com.ellifo.backend.dto.StudentStandardQueryDto;
+import com.ellifo.backend.dto.StudentMoveRequestDto;
+import com.ellifo.backend.dto.StudentBulkMoveRequestDto;
+import com.ellifo.backend.dto.StudentMarkLeftRequestDto;
+import com.ellifo.backend.dto.StudentMappedImportRequestDto;
+import com.ellifo.backend.dto.ValidationGroups;
 import com.ellifo.backend.security.RequiresPermission;
 import com.ellifo.backend.security.RequiresRole;
 import com.ellifo.backend.service.CurrentUserService;
@@ -8,15 +18,18 @@ import com.ellifo.backend.service.StudentImportExportService;
 import com.ellifo.backend.service.StudentService;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import org.springframework.validation.annotation.Validated;
 
 @RestController
+@Validated
 @RequestMapping("/students")
 public class StudentController extends OrganizationScopedController {
   private static final MediaType XLSX_MEDIA_TYPE =
@@ -78,7 +91,7 @@ public class StudentController extends OrganizationScopedController {
   @GetMapping("/organization/search")
   @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
   @RequiresPermission("VIEW_STUDENT")
-  public ApiResponseDto<?> search(Authentication authentication, @RequestParam String query) {
+  public ApiResponseDto<?> search(Authentication authentication, @NotBlank @RequestParam String query) {
     return studentService.search(organizationId(authentication), query);
   }
 
@@ -98,29 +111,26 @@ public class StudentController extends OrganizationScopedController {
 
   @PostMapping("/getStudentByClassid")
   public ApiResponseDto<?> listByStandard(
-      Authentication authentication, @RequestBody Map<String, Object> request) {
+      Authentication authentication, @Valid @RequestBody StudentStandardQueryDto request) {
     return studentService.listByStandard(organizationId(authentication), request);
   }
 
   @PostMapping("/move-class")
   @RequiresPermission("EDIT_STUDENT")
-  public ApiResponseDto<?> moveClass(
-      Authentication authentication, @RequestBody Map<String, Object> request) {
+  public ApiResponseDto<StudentMoveResponseDto> moveClass(
+      Authentication authentication, @Valid @RequestBody StudentMoveRequestDto request) {
     return studentService.moveClass(
         organizationId(authentication),
-        number(request.get("student_id")),
-        number(request.get("new_standard_id")));
+        request.getStudentId(), request.getNewStandardId());
   }
 
   @PostMapping("/move-class-bulk")
   @RequiresPermission("EDIT_STUDENT")
-  public ApiResponseDto<?> moveClassBulk(
-      Authentication authentication, @RequestBody Map<String, Object> request) {
-    Object ids = request.get("student_ids");
+  public ApiResponseDto<BulkStudentMoveResponseDto> moveClassBulk(
+      Authentication authentication, @Valid @RequestBody StudentBulkMoveRequestDto request) {
     return studentService.moveClassBulk(
         organizationId(authentication),
-        ids instanceof List<?> list ? list : null,
-        number(request.get("new_standard_id")));
+        request.getStudentIds(), request.getNewStandardId());
   }
 
   @GetMapping
@@ -130,8 +140,10 @@ public class StudentController extends OrganizationScopedController {
 
   @PostMapping
   @RequiresPermission("ADD_STUDENT")
-  public ResponseEntity<ApiResponseDto<Map<String, Object>>> create(
-      Authentication authentication, @RequestBody Map<String, Object> request) {
+  public ResponseEntity<ApiResponseDto<StudentResponseDto>> create(
+      Authentication authentication,
+      @org.springframework.validation.annotation.Validated(ValidationGroups.Create.class)
+      @RequestBody StudentRequestDto request) {
     return ResponseEntity.status(201)
         .body(studentService.create(organizationId(authentication), request));
   }
@@ -160,30 +172,18 @@ public class StudentController extends OrganizationScopedController {
       @PathVariable Integer id,
       @RequestParam(required = false) String leavingDate,
       @RequestParam(required = false) String reason,
-      @RequestBody(required = false) Map<String, Object> request) {
-    Object rawDate =
-        leavingDate != null
-            ? leavingDate
-            : request == null
-                ? null
-                : request.getOrDefault("leaving_date", request.get("leavingDate"));
-    if (rawDate == null)
-      throw new org.springframework.web.server.ResponseStatusException(
-          org.springframework.http.HttpStatus.BAD_REQUEST, "A valid leaving date is required");
-    LocalDate parsed;
-    try {
-      parsed = LocalDate.parse(rawDate.toString().substring(0, 10));
-    } catch (RuntimeException exception) {
-      throw new org.springframework.web.server.ResponseStatusException(
-          org.springframework.http.HttpStatus.BAD_REQUEST, "A valid leaving date is required");
+      @jakarta.validation.Valid @RequestBody(required = false) StudentMarkLeftRequestDto request) {
+    LocalDate parsedDate = request == null ? null : request.getLeavingDate();
+    if (parsedDate == null && leavingDate != null) {
+      try { parsedDate = LocalDate.parse(leavingDate.substring(0, 10)); }
+      catch (RuntimeException ignored) { parsedDate = null; }
     }
-    String why =
-        reason != null
-            ? reason
-            : request == null
-                ? null
-                : String.valueOf(request.getOrDefault("reason", request.get("leaving_reason")));
-    return studentService.markLeft(organizationId(authentication), id, parsed, why);
+    if (parsedDate == null)
+      throw new org.springframework.web.server.ResponseStatusException(
+          org.springframework.http.HttpStatus.BAD_REQUEST, "A valid leaving date is required");
+    String why = reason != null ? reason : request == null ? null
+        : request.getReason() != null ? request.getReason() : request.getLeavingReason();
+    return studentService.markLeft(organizationId(authentication), id, parsedDate, why);
   }
 
   @PutMapping("/{id}")
@@ -191,7 +191,7 @@ public class StudentController extends OrganizationScopedController {
   public ApiResponseDto<?> update(
       Authentication authentication,
       @PathVariable Integer id,
-      @RequestBody Map<String, Object> request) {
+      @jakarta.validation.Valid @RequestBody StudentRequestDto request) {
     return studentService.update(organizationId(authentication), id, request);
   }
 
@@ -242,15 +242,13 @@ public class StudentController extends OrganizationScopedController {
 
   @PostMapping("/import-export/import-mapped")
   @RequiresPermission("ADD_STUDENT")
-  public ApiResponseDto<?> importMapped(@RequestBody Map<String, Object> request) {
-    Integer standardId = number(request.get("standard_id"));
-    Object rows = request.get("rows");
-    if (!(rows instanceof List<?> rowList))
+  public ApiResponseDto<?> importMapped(@jakarta.validation.Valid @RequestBody StudentMappedImportRequestDto request) {
+    if (request.getRows() == null)
       throw new org.springframework.web.server.ResponseStatusException(
           org.springframework.http.HttpStatus.BAD_REQUEST, "rows must be a list");
     return ApiResponseDto.success(
         "Student import completed",
-        importExportService.importMappedForCurrentOrganization(standardId, rowList));
+        importExportService.importMappedForCurrentOrganization(request.getStandardId(), request.getRows()));
   }
 
   private ResponseEntity<byte[]> attachment(byte[] bytes, String filename) {
@@ -258,15 +256,6 @@ public class StudentController extends OrganizationScopedController {
         .contentType(XLSX_MEDIA_TYPE)
         .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
         .body(bytes);
-  }
-
-  private Integer number(Object value) {
-    if (value instanceof Number number) return number.intValue();
-    try {
-      return value == null ? null : Integer.valueOf(value.toString());
-    } catch (NumberFormatException exception) {
-      return null;
-    }
   }
 
   private String assetContentType(String filename) {

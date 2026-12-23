@@ -1,9 +1,9 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.dto.MessageTemplateRequestDto;
 import com.ellifo.backend.security.RequiresPermission;
 import com.ellifo.backend.service.MessageTemplateService;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -16,8 +16,9 @@ public class MessageTemplateController {
 
   @GetMapping
   @RequiresPermission("VIEW_NOTIFICATION")
-  public ApiResponseDto<?> list(@RequestParam Map<String, String> query) {
-    return service.list(query);
+  public ApiResponseDto<?> list(@RequestParam(required=false) String channel,
+      @RequestParam(required=false) Boolean active) {
+    return service.list(channel, active);
   }
 
   @GetMapping("/{id}")
@@ -29,13 +30,13 @@ public class MessageTemplateController {
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   @RequiresPermission("SEND_NOTIFICATION")
-  public ApiResponseDto<?> create(@RequestBody Map<String, Object> body) {
+  public ApiResponseDto<?> create(@org.springframework.validation.annotation.Validated(MessageTemplateRequestDto.Create.class) @RequestBody MessageTemplateRequestDto body) {
     return service.create(body);
   }
 
   @PutMapping("/{id}")
   @RequiresPermission("SEND_NOTIFICATION")
-  public ApiResponseDto<?> update(@PathVariable Integer id, @RequestBody Map<String, Object> body) {
+  public ApiResponseDto<?> update(@PathVariable Integer id, @jakarta.validation.Valid @RequestBody MessageTemplateRequestDto body) {
     return service.update(id, body);
   }
 

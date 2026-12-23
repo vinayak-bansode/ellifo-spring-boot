@@ -1,5 +1,7 @@
 package com.ellifo.backend.entity;
 
+import com.ellifo.backend.constants.HomeworkSubmissionStatus;
+
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -42,8 +44,9 @@ public class HomeworkSubmission {
   @Column(name = "marks_obtained", precision = 5, scale = 2)
   private BigDecimal marksObtained;
 
-  @Column(nullable = false, columnDefinition = "ENUM('SUBMITTED','APPROVED','REWORK','REJECTED')")
-  private String status = "SUBMITTED";
+  @Column(nullable = false)
+  @Enumerated(EnumType.STRING)
+  private HomeworkSubmissionStatus status = HomeworkSubmissionStatus.SUBMITTED;
 
   @Column(columnDefinition = "TEXT")
   private String feedback;

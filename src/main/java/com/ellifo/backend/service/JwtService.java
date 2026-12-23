@@ -30,7 +30,7 @@ public class JwtService {
     this.expirySeconds = expirySeconds;
   }
 
-  public LoginResponse issue(User user) {
+  public LoginResponse issue(User user, AccessibleDataService.StandardScope scope) {
     Instant now = Instant.now();
     JwtClaimsSet claims =
         JwtClaimsSet.builder()
@@ -38,11 +38,20 @@ public class JwtService {
             .audience(List.of(audience))
             .subject(user.getId().toString())
             .claim("role", user.getRole())
+            .claim("email", user.getEmail())
             .claim("permissions", user.getPermissions() == null ? List.of() : user.getPermissions())
             .claim("active", user.isActive())
+            .claim("accessible_standard_ids", scope.standardIds())
+            .claim("accessible_student_ids", scope.studentIds())
+            .claim("accessible_student_standard_ids", scope.studentStandardIds())
             .claim(
                 "organization_id",
                 user.getOrganization() == null ? null : user.getOrganization().getId())
+            .claim(
+                "academic_year_id",
+                user.getOrganization() == null || user.getOrganization().getCurrentAcademicYear() == null
+                    ? null
+                    : user.getOrganization().getCurrentAcademicYear().getId())
             .issuedAt(now)
             .expiresAt(now.plusSeconds(expirySeconds))
             .build();

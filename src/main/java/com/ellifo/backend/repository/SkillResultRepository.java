@@ -11,6 +11,9 @@ public interface SkillResultRepository extends JpaRepository<SkillResult, Intege
   List<SkillResult> findAllByOrganizationIdAndStudentIdAndAcademicYearId(
       Integer organizationId, Integer studentId, Integer academicYearId);
 
+  List<SkillResult> findAllByOrganizationIdAndAcademicYearIdAndStudentIdInAndSkillIdIn(
+      Integer organizationId, Integer academicYearId, List<Integer> studentIds, List<Integer> skillIds);
+
   Optional<SkillResult> findByIdAndOrganizationId(Integer id, Integer organizationId);
 
   boolean existsBySkillId(Integer skillId);
