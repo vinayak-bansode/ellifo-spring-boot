@@ -8,26 +8,28 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 @Service
 public class JwtService {
   private final JwtEncoder encoder;
   private final String issuer;
   private final String audience;
-  private final long expirySeconds;
+  private final long webExpirySeconds;
+  private final long mobileExpirySeconds;
 
   public JwtService(
       JwtEncoder encoder,
       @Value("${app.jwt.issuer}") String issuer,
       @Value("${app.jwt.audience}") String audience,
-      @Value("${app.jwt.expiry-seconds}") long expirySeconds) {
-    if (expirySeconds <= 0 || expirySeconds > 86400) {
-      throw new IllegalArgumentException("JWT_EXPIRY_SECONDS must be between 1 and 86400");
-    }
+      @Value("${app.jwt.web-expiry-seconds:14400}") long webExpirySeconds,
+      @Value("${app.jwt.mobile-expiry-seconds:31536000}") long mobileExpirySeconds) {
     this.encoder = encoder;
     this.issuer = issuer;
     this.audience = audience;
-    this.expirySeconds = expirySeconds;
+    this.webExpirySeconds = webExpirySeconds;
+    this.mobileExpirySeconds = mobileExpirySeconds;
   }
 
   public LoginResponse issue(User user, AccessibleDataService.StandardScope scope) {
@@ -53,7 +55,7 @@ public class JwtService {
                     ? null
                     : user.getOrganization().getCurrentAcademicYear().getId())
             .issuedAt(now)
-            .expiresAt(now.plusSeconds(expirySeconds))
+            .expiresAt(now.plusSeconds(expiryForRequest()))
             .build();
     String token =
         encoder
@@ -73,10 +75,21 @@ public class JwtService {
             .claim("email", email)
             .claim("active", true)
             .issuedAt(now)
-            .expiresAt(now.plusSeconds(expirySeconds))
+            .expiresAt(now.plusSeconds(webExpirySeconds))
             .build();
     return encoder
         .encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
         .getTokenValue();
+  }
+
+  private long expiryForRequest() {
+    if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes request) {
+      String client = request.getRequest().getHeader("X-Client-Platform");
+      if ("mobile".equalsIgnoreCase(client)) return mobileExpirySeconds;
+      String agent = request.getRequest().getHeader("User-Agent");
+      if (agent != null && (agent.startsWith("Dart/") || agent.contains("Android")
+          || agent.contains("iPhone") || agent.contains("iPad"))) return mobileExpirySeconds;
+    }
+    return webExpirySeconds;
   }
 }

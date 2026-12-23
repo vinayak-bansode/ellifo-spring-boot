@@ -186,7 +186,7 @@ public class SyllabusManagementService {
   public ApiResponseDto<?> moveItem(Integer id, Integer itemId, com.ellifo.backend.dto.SyllabusRequestDto b) {
     SyllabusItem item = requireSyllabusItem(id, itemId);
     Integer parent = b.getParentId();
-    if (parent != null) requireSyllabusItem(id, parent);
+    validateLibraryHierarchy(id, item.getItemType(), parent);
     item.setParentId(parent);
     if (b.getSortOrder() != null) item.setSortOrder(b.getSortOrder());
     item.setConcurrencyStamp(item.getConcurrencyStamp() + 1);
@@ -331,29 +331,65 @@ public class SyllabusManagementService {
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> mappingOptions(Integer academicYearId) {
-    Integer year = academicYearId;
-    List<Map<String, Object>> classes =
-        standards
-            .findAllByOrganization_IdAndAcademicYear_Id(current.organizationId(), year)
-            .stream()
-            .map(
-                s ->
-                    Map.<String, Object>of(
-                        "id",
-                        s.getId(),
-                        "class_name",
-                        Objects.toString(s.getClassName(), ""),
-                        "section",
-                        Objects.toString(s.getSection(), ""),
-                        "subjects",
-                        subjects
-                            .findAllByOrganization_IdAndStandard_IdAndAcademicYear_Id(
-                                current.organizationId(), s.getId(), year)
-                            .stream()
-                            .map(x -> Map.of("id", x.getId(), "name", x.getName()))
-                            .toList()))
-            .toList();
-    return ApiResponseDto.success(Map.of("classes", classes));
+    Integer organizationId = current.organizationId();
+    AcademicYear year = years.findByIdAndOrganization_Id(academicYearId, organizationId)
+        .orElseThrow(() -> new IllegalArgumentException("Academic year not found"));
+    List<Standard> classRows = standards.findAllByOrganization_IdAndAcademicYear_Id(
+        organizationId, academicYearId);
+    List<Subject> subjectRows = subjects.findAllByOrganization_IdAndAcademicYear_Id(
+        organizationId, academicYearId);
+    List<SyllabusClassCourse> courseRows = classCourses.findAllByOrganizationIdAndAcademicYearId(
+        organizationId, academicYearId);
+    List<SyllabusMapping> liveMappings = mappings.findAllByOrganizationIdAndAcademicYearId(
+        organizationId, academicYearId).stream()
+        .filter(m -> Objects.equals(m.getActiveSlot(), 1))
+        .toList();
+    Map<Integer, Syllabus> syllabusById = liveMappings.isEmpty() ? Map.of()
+        : syllabi.findAllByOrganizationIdAndIdIn(organizationId,
+            liveMappings.stream().map(SyllabusMapping::getSyllabusId).distinct().toList())
+            .stream().collect(java.util.stream.Collectors.toMap(Syllabus::getId, s -> s));
+    List<Map<String, Object>> classOptions = classRows.stream().map(s -> {
+      Map<String, Object> standard = new LinkedHashMap<>();
+      standard.put("id", s.getId());
+      standard.put("class_name", s.getClassName());
+      standard.put("section", s.getSection());
+      standard.put("stream", s.getStream());
+      List<Map<String, Object>> coursesForClass = courseRows.stream()
+          .filter(c -> Objects.equals(c.getStandardId(), s.getId()))
+          .map(c -> Map.<String, Object>of("id", c.getId(), "course_name", c.getCourseName()))
+          .toList();
+      List<Map<String, Object>> subjectsForClass = subjectRows.stream()
+          .filter(sub -> sub.getStandard() == null || Objects.equals(sub.getStandard().getId(), s.getId()))
+          .map(sub -> {
+            Map<String, Object> subject = new LinkedHashMap<>();
+            subject.put("id", sub.getId());
+            subject.put("name", sub.getName());
+            subject.put("code", sub.getCode());
+            subject.put("mappings", liveMappings.stream()
+                .filter(m -> Objects.equals(m.getStandardId(), s.getId())
+                    && Objects.equals(m.getSubjectId(), sub.getId()))
+                .map(m -> {
+                  Syllabus syllabus = syllabusById.get(m.getSyllabusId());
+                  Map<String, Object> mapping = new LinkedHashMap<>();
+                  mapping.put("id", m.getId());
+                  mapping.put("status", m.getStatus());
+                  mapping.put("syllabus_id", m.getSyllabusId());
+                  mapping.put("syllabus_title", syllabus == null ? null : syllabus.getTitle());
+                  mapping.put("course_name", syllabus == null ? null : syllabus.getClassName());
+                  mapping.put("subject_name", syllabus == null ? null : syllabus.getSubjectName());
+                  return mapping;
+                }).toList());
+            return subject;
+          }).toList();
+      Map<String, Object> row = new LinkedHashMap<>();
+      row.put("standard", standard);
+      row.put("courses", coursesForClass);
+      row.put("subjects", subjectsForClass);
+      return row;
+    }).toList();
+    return ApiResponseDto.success(Map.of(
+        "academic_year", Map.of("id", year.getId(), "name", year.getName()),
+        "classes", classOptions));
   }
 
   @Transactional
@@ -655,17 +691,60 @@ public class SyllabusManagementService {
     } else if (!canViewLibrary())
       throw new org.springframework.security.access.AccessDeniedException(
           "A class mapping is required to view this syllabus");
-    List<Map<String, Object>> its =
-        items.findAllByOrganizationIdAndSyllabusId(current.organizationId(), id).stream()
-            .filter(i -> "ACTIVE".equals(i.getStatus()))
-            .sorted(Comparator.comparing(SyllabusItem::getSortOrder))
-            .map(this::itemView)
-            .toList();
+    List<SyllabusItem> active = items.findAllByOrganizationIdAndSyllabusId(
+        current.organizationId(), id).stream()
+        .filter(i -> "ACTIVE".equals(i.getStatus()))
+        .sorted(Comparator.comparing(SyllabusItem::getSortOrder)
+            .thenComparing(SyllabusItem::getId))
+        .toList();
+    Map<Integer, List<SyllabusItem>> children = active.stream()
+        .filter(i -> i.getParentId() != null)
+        .collect(java.util.stream.Collectors.groupingBy(SyllabusItem::getParentId,
+            LinkedHashMap::new, java.util.stream.Collectors.toList()));
+    // The library editor starts at chapters. Older data may still have unit
+    // roots, so expose their chapters as roots without mutating stored rows.
+    List<SyllabusItem> roots = new ArrayList<>();
+    for (SyllabusItem item : active) {
+      if (item.getParentId() == null && "CHAPTER".equals(item.getItemType())) roots.add(item);
+      if (item.getParentId() == null && "UNIT".equals(item.getItemType())) {
+        roots.addAll(children.getOrDefault(item.getId(), List.of()).stream()
+            .filter(child -> "CHAPTER".equals(child.getItemType())).toList());
+      }
+    }
+    List<Map<String, Object>> its = roots.stream()
+        .map(root -> nestedItemView(root, children)).toList();
     Map<String, Object> data = new LinkedHashMap<>();
     data.put("syllabus", toSyllabusResponse(s));
+    data.put("context", mapping == null ? "LIBRARY" : "MAPPING");
+    data.put("mapping", mapping == null ? null : mappingView(mapping));
     data.put("items", its);
-    if (mapping != null) data.put("mapping", mappingView(mapping));
     return ApiResponseDto.success(data);
+  }
+
+  private Map<String, Object> nestedItemView(
+      SyllabusItem item, Map<Integer, List<SyllabusItem>> children) {
+    Map<String, Object> view = itemView(item);
+    view.put("parent_id", null);
+    view.put("children", children.getOrDefault(item.getId(), List.of()).stream()
+        .filter(child -> "TOPIC".equals(child.getItemType()))
+        .map(child -> {
+          Map<String, Object> childView = itemView(child);
+          childView.put("children", List.of());
+          return childView;
+        }).toList());
+    return view;
+  }
+
+  private void validateLibraryHierarchy(Integer syllabusId, String itemType, Integer parentId) {
+    String type = Objects.requireNonNullElse(itemType, "").toUpperCase(Locale.ROOT);
+    if (parentId == null) {
+      if (!"CHAPTER".equals(type))
+        throw new IllegalArgumentException("Only chapters can be at the top level of the syllabus library");
+      return;
+    }
+    SyllabusItem parent = requireSyllabusItem(syllabusId, parentId);
+    if (!"CHAPTER".equals(parent.getItemType()) || !"TOPIC".equals(type))
+      throw new IllegalArgumentException("Topics can be added inside chapters; chapters are the top level");
   }
 
   @Transactional(readOnly = true)
@@ -702,7 +781,9 @@ public class SyllabusManagementService {
     i.setOrganizationId(current.organizationId());
     i.setSyllabusId(id);
     i.setCreatedBy(current.userId());
-    i.setItemType(b.getItemType() == null ? "CHAPTER" : b.getItemType());
+    String itemType = b.getItemType() == null ? "CHAPTER" : b.getItemType().toUpperCase(Locale.ROOT);
+    validateLibraryHierarchy(id, itemType, b.getParentId());
+    i.setItemType(itemType);
     i.setTitle(b.getTitle());
     i.setParentId(b.getParentId());
     i.setDescription(java.util.Objects.toString(b.getDescription(), null));
@@ -722,8 +803,10 @@ public class SyllabusManagementService {
   @Transactional
   public ApiResponseDto<?> editItem(Integer id, Integer itemId, com.ellifo.backend.dto.SyllabusRequestDto b) {
     SyllabusItem i = requireSyllabusItem(id, itemId);
+    validateLibraryHierarchy(id, Objects.requireNonNullElse(b.getItemType(), i.getItemType()),
+        b.getParentId() == null ? i.getParentId() : b.getParentId());
     if (b.getTitle() != null) i.setTitle(b.getTitle());
-    if (b.getItemType() != null) i.setItemType(b.getItemType());
+    if (b.getItemType() != null) i.setItemType(b.getItemType().toUpperCase(Locale.ROOT));
     if (b.getParentId() != null) i.setParentId(b.getParentId());
     if (b.getDescription() != null) i.setDescription(b.getDescription());
     if (b.getLearningObjectives() != null) i.setLearningObjectives(b.getLearningObjectives());
@@ -1267,18 +1350,30 @@ public class SyllabusManagementService {
   }
 
   private Map<String, Object> itemView(SyllabusItem i) {
-    return Map.ofEntries(
-        Map.entry("id", i.getId()),
-        Map.entry("syllabus_id", i.getSyllabusId()),
-        Map.entry("parent_id", Objects.requireNonNullElse(i.getParentId(), 0)),
-        Map.entry("item_type", i.getItemType()),
-        Map.entry("title", i.getTitle()),
-        Map.entry("description", Objects.toString(i.getDescription(), "")),
-        Map.entry("learning_objectives", Objects.toString(i.getLearningObjectives(), "")),
-        Map.entry("learning_outcomes", Objects.toString(i.getLearningOutcomes(), "")),
-        Map.entry("estimated_minutes", Objects.requireNonNullElse(i.getEstimatedMinutes(), 0)),
-        Map.entry("sort_order", i.getSortOrder()),
-        Map.entry("status", i.getStatus()));
+    Map<String, Object> view = new LinkedHashMap<>();
+    view.put("id", i.getId());
+    view.put("syllabus_id", i.getSyllabusId());
+    view.put("parent_id", i.getParentId());
+    view.put("item_type", i.getItemType());
+    view.put("title", i.getTitle());
+    view.put("description", i.getDescription());
+    view.put("learning_objectives", i.getLearningObjectives());
+    view.put("learning_outcomes", i.getLearningOutcomes());
+    view.put("estimated_minutes", i.getEstimatedMinutes());
+    view.put("sort_order", i.getSortOrder());
+    view.put("status", i.getStatus());
+    view.put("sharing", i.getOriginMappingId() == null ? "LIBRARY" : "MAPPING");
+    view.put("source_item_id", i.getSourceItemId());
+    view.put("concurrency_stamp", i.getConcurrencyStamp());
+    view.put("updated_at", i.getUpdatedAt());
+    view.put("block_count", blocks.countByOrganizationIdAndSyllabusIdAndItemIdAndStatus(
+        current.organizationId(), i.getSyllabusId(), i.getId(), "ACTIVE"));
+    List<Integer> mappingIds = mappings.findAllByOrganizationIdAndSyllabusId(
+        current.organizationId(), i.getSyllabusId()).stream().map(SyllabusMapping::getId).toList();
+    view.put("reference_count", mappingIds.isEmpty() ? 0L
+        : contentReferences.countByOrganizationIdAndMappingIdInAndItemId(
+            current.organizationId(), mappingIds, i.getId()));
+    return view;
   }
 
   private Map<String, Object> blockView(SyllabusContentBlock b) {

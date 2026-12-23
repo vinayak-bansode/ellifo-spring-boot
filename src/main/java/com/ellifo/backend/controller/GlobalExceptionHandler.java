@@ -16,6 +16,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.server.ResponseStatusException;
 
 /** Logs request failures with their stack trace and returns the API's standard response envelope. */
@@ -73,6 +74,13 @@ public class GlobalExceptionHandler {
     log.warn("Request path was not found: {}", exception.getResourcePath());
     return ResponseEntity.status(HttpStatus.NOT_FOUND)
         .body(new ApiResponseDto<>(false, "Requested endpoint was not found", null));
+  }
+
+  @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+  public ResponseEntity<ApiResponseDto<Void>> methodNotAllowed(
+      HttpRequestMethodNotSupportedException exception) {
+    return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+        .body(new ApiResponseDto<>(false, "HTTP method is not supported for this endpoint", null));
   }
 
   @ExceptionHandler(DataIntegrityViolationException.class)

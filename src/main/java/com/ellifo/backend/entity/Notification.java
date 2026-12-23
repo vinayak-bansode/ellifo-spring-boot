@@ -63,5 +63,12 @@ public class Notification {
   @PrePersist
   void stamp() {
     if (createdAt == null) createdAt = Instant.now();
+    if (updatedAt == null) updatedAt = Instant.now();
   }
+  @Column(name = "updated_at", nullable = false)
+  private Instant updatedAt;
+
+  @PreUpdate
+  void onUpdate() { updatedAt = Instant.now(); }
+
 }

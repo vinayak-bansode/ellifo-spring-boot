@@ -43,8 +43,8 @@ public class LessonPlanManagementService {
     LessonPlanStatus status = statusValue == null || "ALL".equalsIgnoreCase(statusValue)
         ? null : LessonPlanStatus.valueOf(statusValue.toUpperCase(Locale.ROOT));
     int page = q.getPage(), limit = q.getLimit();
-    LocalDate from = Objects.requireNonNullElse(q.getStartDate(), q.getFromDate());
-    LocalDate to = Objects.requireNonNullElse(q.getEndDate(), q.getToDate());
+    LocalDate from = q.getStartDate() != null ? q.getStartDate() : q.getFromDate();
+    LocalDate to = q.getEndDate() != null ? q.getEndDate() : q.getToDate();
     var rows = plans.findFilteredByOrganization(current.organizationId(), status, q.getStandardId(),
         q.getSubjectId(), q.getTeacherId(), from, to, q.getSearch(),
         org.springframework.data.domain.PageRequest.of(page - 1, limit));
@@ -96,10 +96,12 @@ public class LessonPlanManagementService {
     p.setConcurrencyStamp(p.getConcurrencyStamp() + 1);
     p.setUpdatedAt(Instant.now());
     plans.save(p);
-    if (b.getItems() != null) replaceItems(p, b.getItems());
+    // Child records can hold lesson_plan_item_id references. Remove/recreate
+    // those dependants before replacing the item rows to avoid FK conflicts.
     if (b.getAttachments() != null) saveAttachments(p, b.getAttachments());
     if (b.getReferences() != null) saveReferences(p, b.getReferences());
     if (b.getNotes() != null) saveNotes(p, b.getNotes());
+    if (b.getItems() != null) replaceItems(p, b.getItems());
     return ApiResponseDto.success("Lesson plan updated successfully", toLessonPlanResponse(p, true));
   }
 
@@ -542,13 +544,26 @@ public class LessonPlanManagementService {
 
   private void addLessonPlanRelatedNames(
       Map<String, Object> response, Standard standard, Subject subject, User teacher) {
-    if (standard != null)
-      response.put("Standard", Map.of(
-          "id", standard.getId(), "class_name", standard.getClassName(),
-          "section", Objects.toString(standard.getSection(), "")));
-    if (subject != null) response.put("Subject", Map.of("id", subject.getId(), "name", subject.getName()));
-    if (teacher != null) response.put("Teacher", Map.of(
-        "id", teacher.getId(), "first_name", teacher.getFirstName(), "last_name", teacher.getLastName()));
+    if (standard != null) {
+      Map<String, Object> standardData = new LinkedHashMap<>();
+      standardData.put("id", standard.getId());
+      standardData.put("class_name", standard.getClassName());
+      standardData.put("section", standard.getSection());
+      response.put("Standard", standardData);
+    }
+    if (subject != null) {
+      Map<String, Object> subjectData = new LinkedHashMap<>();
+      subjectData.put("id", subject.getId());
+      subjectData.put("name", subject.getName());
+      response.put("Subject", subjectData);
+    }
+    if (teacher != null) {
+      Map<String, Object> teacherData = new LinkedHashMap<>();
+      teacherData.put("id", teacher.getId());
+      teacherData.put("first_name", teacher.getFirstName());
+      teacherData.put("last_name", teacher.getLastName());
+      response.put("Teacher", teacherData);
+    }
   }
 
   /** Loads the ordered child resources for a full lesson plan response. */

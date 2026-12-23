@@ -7,6 +7,7 @@ import com.ellifo.backend.dto.OtpRequest;
 import com.ellifo.backend.dto.RefreshRequest;
 import com.ellifo.backend.dto.RegisterRequest;
 import com.ellifo.backend.dto.RegisterResponse;
+import com.ellifo.backend.dto.ChangePasswordRequest;
 import com.ellifo.backend.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -46,11 +47,19 @@ public class AuthController {
         .body(authService.refresh(request.refreshToken()));
   }
 
+  @PostMapping("/change-password")
+  public ResponseEntity<?> changePassword(
+      org.springframework.security.core.Authentication authentication,
+      @RequestBody ChangePasswordRequest request) {
+    return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+        .body(authService.changePassword(Integer.valueOf(authentication.getName()), request));
+  }
+
   @PostMapping("/send-otp")
   public ResponseEntity<?> sendPasswordOtp(@Valid @RequestBody OtpRequest request) {
     return ResponseEntity.ok()
         .cacheControl(CacheControl.noStore())
-        .body(authService.sendPasswordOtp(request.email()));
+        .body(authService.sendOtp(request));
   }
 
   @PostMapping("/verify-otp")

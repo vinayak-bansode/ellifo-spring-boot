@@ -348,6 +348,28 @@ public class AuthService {
   }
 
   @Transactional
+  public Map<String, Object> changePassword(
+      Integer userId, com.ellifo.backend.dto.ChangePasswordRequest request) {
+    String currentPassword = request.currentPassword();
+    String newPassword = request.newPassword();
+    if (newPassword == null || newPassword.length() < 8)
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "New password must be at least 8 characters");
+    if (newPassword.equals(currentPassword))
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "New password must be different from the current one");
+    User user = userRepository.findById(userId)
+        .filter(User::isActive)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+    if (!passwordEncoder.matches(currentPassword == null ? "" : currentPassword, user.getPassword()))
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current password is incorrect");
+    user.setPassword(passwordEncoder.encode(newPassword));
+    user.setMustChangePassword(false);
+    userRepository.save(user);
+    String token = jwtService.issue(user, accessibleDataService.resolve(user)).accessToken();
+    return Map.of("success", true, "message", "Password changed successfully",
+        "token", token, "refreshToken", createRefreshToken(user));
+  }
+
+  @Transactional
   public LoginResponse impersonatedSession(User user) {
     if (user == null || !user.isActive() || user.getOrganization() == null) {
       throw new ResponseStatusException(
@@ -405,52 +427,72 @@ public class AuthService {
   }
 
   @Transactional
-  public Map<String, Object> sendPasswordOtp(String rawEmail) {
-    String email = rawEmail.trim().toLowerCase();
+  public Map<String, Object> sendOtp(OtpRequest request) {
+    String email = request.email().trim().toLowerCase();
+    String otpType = normalizeOtpType(request.type());
     User user = userRepository.findAllByEmailIgnoreCase(email).stream().findFirst().orElse(null);
-    if (user == null) {
+    if ("ACCOUNT_VERIFICATION".equals(otpType) && user != null) {
+      return Map.of("success", false, "message", "Email is already registered.");
+    }
+    if ("PASSWORD_RESET".equals(otpType) && user == null) {
       return Map.of("success", false, "message", "No account found with this email address.");
     }
     String code = String.format("%04d", new java.security.SecureRandom().nextInt(10000));
     Otp otp = new Otp();
     otp.setEmail(email);
     otp.setCode(code);
-    otp.setOtpType("PASSWORD_RESET");
+    otp.setOtpType(otpType);
     otp.setExpiresAt(Instant.now().plus(10, ChronoUnit.MINUTES));
     otp.setUser(user);
     otpRepository.save(otp);
     try {
-      emailComponent.send(
-          email,
-          "Password Reset OTP",
-          "mail/forgot-password",
-          Map.of(
-              "userName",
-              user.getFirstName() + " " + user.getLastName(),
-              "otp",
-              code,
-              "schoolName",
-              user.getOrganization() == null ? "School ERP" : user.getOrganization().getName()));
+      if ("ACCOUNT_VERIFICATION".equals(otpType)) {
+        emailComponent.send(
+            email, "Verify your email", "mail/account-verification", Map.of("otp", code));
+      } else {
+        emailComponent.send(
+            email,
+            "Password Reset OTP",
+            "mail/forgot-password",
+            Map.of(
+                "userName",
+                user.getFirstName() + " " + user.getLastName(),
+                "otp",
+                code,
+                "schoolName",
+                user.getOrganization() == null ? "School ERP" : user.getOrganization().getName()));
+      }
     } catch (MessagingException exception) {
-      throw new IllegalStateException("Failed to send password reset OTP", exception);
+      throw new IllegalStateException("Failed to send OTP", exception);
     }
-    return Map.of("success", true, "message", "OTP sent to your registered email.");
+    return Map.of("success", true, "message", "OTP sent to your email.");
   }
 
   @Transactional(readOnly = true)
   public Map<String, Object> verifyPasswordOtp(OtpRequest request) {
+    String otpType = normalizeOtpType(request.type());
     boolean valid =
         request.providedCode() != null
             && otpRepository
                 .findFirstByEmailIgnoreCaseAndCodeAndOtpTypeAndUsedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
                     request.email().trim(),
                     request.providedCode().trim(),
-                    "PASSWORD_RESET",
+                    otpType,
                     Instant.now())
                 .isPresent();
     return valid
         ? Map.of("success", true, "message", "OTP verified successfully")
         : Map.of("success", false, "message", "Invalid or expired OTP");
+  }
+
+  private String normalizeOtpType(String rawType) {
+    if (rawType == null || rawType.isBlank()) return "PASSWORD_RESET";
+    String type = rawType.trim().toUpperCase();
+    if ("REGISTRATION".equals(type)) return "ACCOUNT_VERIFICATION";
+    if (!"ACCOUNT_VERIFICATION".equals(type) && !"PASSWORD_RESET".equals(type)) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported OTP type");
+    }
+    return type;
   }
 
   @Transactional

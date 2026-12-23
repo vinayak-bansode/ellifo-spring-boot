@@ -9,6 +9,7 @@ import com.ellifo.backend.constants.SkillType;
 import com.ellifo.backend.entity.Skill;
 import com.ellifo.backend.repository.SkillRepository;
 import com.ellifo.backend.repository.SkillResultRepository;
+import com.ellifo.backend.repository.StandardRepository;
 import com.ellifo.backend.repository.StudentRepository;
 import com.ellifo.backend.repository.StudentStandardRepository;
 import com.ellifo.backend.repository.TeacherStandardSubjectRepository;
@@ -32,6 +33,7 @@ public class SkillService {
   private final SkillRepository skills;
   private final SkillResultRepository results;
   private final StudentRepository students;
+  private final StandardRepository standards;
   private final StudentStandardRepository enrollments;
   private final TeacherStandardSubjectRepository teacherAssignments;
   private final CurrentUserService current;

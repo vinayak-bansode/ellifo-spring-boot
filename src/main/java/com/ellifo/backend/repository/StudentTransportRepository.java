@@ -12,4 +12,7 @@ public interface StudentTransportRepository extends JpaRepository<StudentTranspo
 
   Optional<StudentTransport> findByStudentIdAndOrganizationId(
       Integer studentId, Integer organizationId);
+
+  List<StudentTransport> findAllByOrganizationIdAndStopIdIn(
+      Integer organizationId, List<Integer> stopIds);
 }

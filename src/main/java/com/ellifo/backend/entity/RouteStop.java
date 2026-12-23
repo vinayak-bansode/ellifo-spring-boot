@@ -1,6 +1,7 @@
 package com.ellifo.backend.entity;
 
 import jakarta.persistence.*;
+import java.time.Instant;
 import java.math.BigDecimal;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -56,4 +57,20 @@ public class RouteStop {
 
   @Column(name = "leg_duration_s")
   private Integer legDurationSeconds;
+
+  @Column(name = "created_at", nullable = false)
+  private Instant createdAt;
+
+  @Column(name = "updated_at", nullable = false)
+  private Instant updatedAt;
+
+  @PrePersist
+  void onCreate() {
+    Instant now = Instant.now();
+    if (createdAt == null) createdAt = now;
+    if (updatedAt == null) updatedAt = now;
+  }
+
+  @PreUpdate
+  void onUpdate() { updatedAt = Instant.now(); }
 }

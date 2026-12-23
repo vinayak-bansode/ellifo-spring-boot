@@ -67,7 +67,7 @@ class ApplicationIntegrationTest {
         user.setLastName("Admin");
         user.setEmail(UUID.randomUUID() + "@example.com");
         user.setPassword(encoder.encode(PASSWORD));
-        user.setOrganizationId(organization.getId());
+        user.setOrganization(organization);
         user.setPermissions(List.of("STUDY_MATERIAL_READ"));
         user.setNotificationPreferences(Map.of("push_enabled", true));
         user = users.saveAndFlush(user);
@@ -75,10 +75,10 @@ class ApplicationIntegrationTest {
 
     @Test
     void healthIsPublicAndProfileRequiresToken() {
-        ResponseEntity<String> health = http.getForEntity("/api/health", String.class);
+        ResponseEntity<String> health = http.getForEntity("/auth/health", String.class);
         assertThat(health.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(health.getBody()).contains("UP");
-        assertThat(http.getForEntity("/api/me", String.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(http.getForEntity("/users/me", String.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
     @Test
@@ -87,8 +87,8 @@ class ApplicationIntegrationTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         LoginResponse token = response.getBody();
         assertThat(token).isNotNull();
-        assertThat(token.tokenType()).isEqualTo("Bearer");
-        assertThat(token.expiresIn()).isEqualTo(900);
+        assertThat(token.accessToken()).isNotBlank();
+        assertThat(token.refreshToken()).isNotBlank();
         ResponseEntity<UserProfileResponse> profile = getProfile(token.accessToken(), UserProfileResponse.class);
         assertThat(profile.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(profile.getBody().id()).isEqualTo(user.getId());
@@ -101,7 +101,7 @@ class ApplicationIntegrationTest {
     @Test
     void wrongPasswordAndMalformedInputAreRejected() {
         assertThat(login("wrong-password").getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(http.postForEntity("/api/auth/login", new LoginRequest("bad-email", ""), String.class)
+        assertThat(http.postForEntity("/auth/login", new LoginRequest("bad-email", "", null), String.class)
                 .getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
@@ -185,12 +185,12 @@ class ApplicationIntegrationTest {
     }
 
     private ResponseEntity<LoginResponse> login(String password) {
-        return http.postForEntity("/api/auth/login", new LoginRequest(user.getEmail(), password), LoginResponse.class);
+        return http.postForEntity("/auth/login", new LoginRequest(user.getEmail(), password, organization.getId()), LoginResponse.class);
     }
 
     private <T> ResponseEntity<T> getProfile(String token, Class<T> type) {
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(token);
-        return http.exchange("/api/me", HttpMethod.GET, new HttpEntity<>(headers), type);
+        return http.exchange("/users/me", HttpMethod.GET, new HttpEntity<>(headers), type);
     }
 }

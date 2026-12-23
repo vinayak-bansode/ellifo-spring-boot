@@ -38,4 +38,20 @@ public class TripStop {
 
   @Column(name = "approach_notified_at")
   private Instant approachNotifiedAt;
+  @Column(name = "created_at", nullable = false)
+  private Instant createdAt;
+
+  @Column(name = "updated_at", nullable = false)
+  private Instant updatedAt;
+
+  @PrePersist
+  void onCreate() {
+    Instant now = Instant.now();
+    if (createdAt == null) createdAt = now;
+    if (updatedAt == null) updatedAt = now;
+  }
+
+  @PreUpdate
+  void onUpdate() { updatedAt = Instant.now(); }
+
 }

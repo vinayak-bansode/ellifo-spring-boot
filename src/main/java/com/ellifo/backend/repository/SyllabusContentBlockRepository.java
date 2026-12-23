@@ -8,4 +8,7 @@ public interface SyllabusContentBlockRepository
     extends JpaRepository<SyllabusContentBlock, Integer> {
   List<SyllabusContentBlock> findAllByOrganizationIdAndSyllabusId(
       Integer organizationId, Integer syllabusId);
+
+  long countByOrganizationIdAndSyllabusIdAndItemIdAndStatus(
+      Integer organizationId, Integer syllabusId, Integer itemId, String status);
 }

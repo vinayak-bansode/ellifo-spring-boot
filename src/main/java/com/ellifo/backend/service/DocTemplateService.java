@@ -148,7 +148,7 @@ public class DocTemplateService {
       });
     }
     List<DocTemplate> templates = templateRepository.findAll(specification,
-        Sort.by(Sort.Order.desc("createdAt").nullsLast()));
+        Sort.by(Sort.Order.desc("createdAt")));
     List<DocTemplateResponseDto> data = templates.stream().map(this::toDocTemplateResponse).toList();
     return ApiResponseDto.success(message, data).withExtra("count", data.size());
   }

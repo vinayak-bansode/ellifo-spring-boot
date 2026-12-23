@@ -501,6 +501,16 @@ public class HomeworkService {
     m.put("marks_obtained", s.getMarksObtained());
     m.put("status", s.getStatus());
     m.put("feedback", s.getFeedback());
+    students.findByIdAndOrganization_Id(s.getStudentId(), currentOrganizationId())
+        .ifPresent(student -> {
+          Map<String, Object> studentData = new LinkedHashMap<>();
+          studentData.put("id", student.getId());
+          studentData.put("first_name", student.getFirstName());
+          studentData.put("last_name", student.getLastName());
+          studentData.put("roll_number", student.getRollNumber());
+          m.put("Student", studentData);
+          m.put("student_name", (student.getFirstName() + " " + student.getLastName()).trim());
+        });
     return m;
   }
 

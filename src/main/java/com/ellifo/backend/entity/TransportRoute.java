@@ -1,6 +1,7 @@
 package com.ellifo.backend.entity;
 
 import jakarta.persistence.*;
+import java.time.Instant;
 import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -48,4 +49,22 @@ public class TransportRoute {
 
   @Column(name = "is_active", nullable = false)
   private boolean active = true;
+
+  @Column(name = "created_at", nullable = false, updatable = false)
+  private Instant createdAt;
+
+  @Column(name = "updated_at", nullable = false)
+  private Instant updatedAt;
+
+  @PrePersist
+  void onCreate() {
+    Instant now = Instant.now();
+    createdAt = now;
+    updatedAt = now;
+  }
+
+  @PreUpdate
+  void onUpdate() {
+    updatedAt = Instant.now();
+  }
 }

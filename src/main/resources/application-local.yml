@@ -24,4 +24,5 @@ app:
     secret: ${JWT_SECRET:ellifo-local-only-secret-do-not-use-outside-dev-2026}
     issuer: ${JWT_ISSUER:ellifo-backend}
     audience: ${JWT_AUDIENCE:ellifo-api}
-    expiry-seconds: ${JWT_EXPIRY_SECONDS:900}
+    web-expiry-seconds: ${JWT_WEB_EXPIRY_SECONDS:14400}
+    mobile-expiry-seconds: ${JWT_MOBILE_EXPIRY_SECONDS:31536000}

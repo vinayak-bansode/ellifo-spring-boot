@@ -1,9 +1,12 @@
 package com.ellifo.backend.entity;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.Map;
 import lombok.Getter;
+import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -28,7 +31,26 @@ public class OrganizationConfiguration {
 
   @JdbcTypeCode(SqlTypes.JSON)
   @Column(name = "config_data", nullable = false)
-  private Map<String, Object> configData;
+  @Getter(AccessLevel.NONE)
+  @Setter(AccessLevel.NONE)
+  private JsonNode configData;
+
+  private static final ObjectMapper JSON = new ObjectMapper();
+
+  @SuppressWarnings("unchecked")
+  public Map<String, Object> getConfigData() {
+    if (configData != null && configData.isObject())
+      return JSON.convertValue(configData, new com.fasterxml.jackson.core.type.TypeReference<>() {});
+    if (configData != null && configData.isArray())
+      return Map.of("fields", JSON.convertValue(configData, java.util.List.class));
+    return null;
+  }
+
+  public JsonNode getRawConfigData() { return configData; }
+
+  public void setConfigData(Object value) {
+    configData = value == null ? null : value instanceof JsonNode node ? node : JSON.valueToTree(value);
+  }
 
   @Column(columnDefinition = "TEXT")
   private String description;

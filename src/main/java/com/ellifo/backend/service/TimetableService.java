@@ -249,6 +249,9 @@ public class TimetableService {
   /** Rejects overlapping class, teacher, or room periods unless conflict checks were bypassed. */
   private void validateTimetableConflict(
       Timetable timetable, Integer organizationId, Integer yearId, Integer timetableId) {
+    // A break (including an assembly break) occupies time on the timetable,
+    // but does not reserve a class, teacher, or room against other entries.
+    if (timetable.getType() == TimetablePeriodType.BREAK) return;
     Set<Integer> replaced = new HashSet<>();
     if (timetable.getSpecificDate() != null) {
       repository.findScheduleCandidates(

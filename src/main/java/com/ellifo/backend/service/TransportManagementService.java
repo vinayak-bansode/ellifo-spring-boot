@@ -6,6 +6,7 @@ import com.ellifo.backend.dto.TransportTripsQueryDto;
 import com.ellifo.backend.dto.TransportPathPreviewRequestDto;
 import com.ellifo.backend.dto.TransportVehicleRequestDto;
 import com.ellifo.backend.dto.TransportRouteRequestDto;
+import com.ellifo.backend.dto.TransportRouteStopRequestDto;
 import com.ellifo.backend.dto.TransportAssignmentRequestDto;
 import com.ellifo.backend.dto.TransportTripStartRequestDto;
 import com.ellifo.backend.dto.TransportLocationRequestDto;
@@ -248,21 +249,62 @@ public class TransportManagementService {
       throw new IllegalArgumentException("Route name is required");
     if (b.getCode() != null) r.setCode(java.util.Objects.toString(b.getCode(), null));
     if (b.getDescription() != null) r.setDescription(java.util.Objects.toString(b.getDescription(), null));
-    if (b.getVehicleId() != null) r.setVehicleId(b.getVehicleId());
-    if (b.getDriverId() != null) r.setDriverId(b.getDriverId());
+    if (b.getVehicleId() != null) {
+      if (vehicles.findByIdAndOrganizationId(b.getVehicleId(), current.organizationId()).isEmpty())
+        throw new IllegalArgumentException("Selected vehicle was not found");
+      r.setVehicleId(b.getVehicleId());
+    }
+    if (b.getDriverId() != null) {
+      User driver = users.findByIdAndOrganization_Id(b.getDriverId(), current.organizationId())
+          .orElseThrow(() -> new IllegalArgumentException("Selected driver was not found"));
+      if (!"DRIVER".equalsIgnoreCase(driver.getRole()))
+        throw new IllegalArgumentException("Selected driver was not found (the user must have the Driver role)");
+      r.setDriverId(b.getDriverId());
+    }
     if (b.getActive() != null) r.setActive(b.getActive());
     routes.save(r);
     if (b.getStops() != null) {
-      routeStops.deleteAll(
-          routeStops.findAllByOrganizationIdAndRouteIdOrderBySequence(
-              current.organizationId(), r.getId()));
-      List<RouteStop> newStops = new ArrayList<>();
+      if (b.getStops().isEmpty())
+        throw new IllegalArgumentException("Add at least one stop to the route");
+      List<RouteStop> existingStops = routeStops.findAllByOrganizationIdAndRouteIdOrderBySequence(
+          current.organizationId(), r.getId());
+      Map<Integer, RouteStop> existingById = existingStops.stream()
+          .collect(java.util.stream.Collectors.toMap(RouteStop::getId, stop -> stop));
+      Set<Integer> retainedIds = b.getStops().stream().map(TransportRouteStopRequestDto::getId)
+          .filter(Objects::nonNull).filter(existingById::containsKey)
+          .collect(java.util.stream.Collectors.toSet());
+      List<RouteStop> removed = existingStops.stream()
+          .filter(stop -> !retainedIds.contains(stop.getId())).toList();
+      List<Integer> removedIds = removed.stream().map(RouteStop::getId).toList();
+      if (!removedIds.isEmpty()) {
+        List<StudentTransport> affected = assignments.findAllByOrganizationIdAndStopIdIn(
+            current.organizationId(), removedIds);
+        if (!affected.isEmpty()) {
+          RouteStop stop = removed.stream()
+              .filter(candidate -> affected.stream().anyMatch(a ->
+                  Objects.equals(a.getStopId(), candidate.getId())))
+              .findFirst().orElse(removed.get(0));
+          throw new IllegalArgumentException(
+              affected.size() + " student(s) are assigned to the stop \"" + stop.getName()
+                  + "\". Move them to another stop before removing it.");
+        }
+        routeStops.deleteAll(removed);
+      }
+      List<RouteStop> toSave = new ArrayList<>();
       for (int i = 0; i < b.getStops().size(); i++) {
         var x = b.getStops().get(i);
-        RouteStop s = new RouteStop();
+        String stopName = Objects.toString(x.getName(), "").trim();
+        if (stopName.isEmpty())
+          throw new IllegalArgumentException("Stop " + (i + 1) + " needs a name");
+        if (x.getLatitude() == null || x.getLongitude() == null
+            || x.getLatitude().abs().compareTo(BigDecimal.valueOf(90)) > 0
+            || x.getLongitude().abs().compareTo(BigDecimal.valueOf(180)) > 0)
+          throw new IllegalArgumentException("Stop \"" + stopName + "\" needs a location on the map");
+        RouteStop s = x.getId() == null ? null : existingById.get(x.getId());
+        if (s == null) s = new RouteStop();
         s.setOrganizationId(current.organizationId());
         s.setRouteId(r.getId());
-        s.setName(java.util.Objects.toString(x.getName(), null));
+        s.setName(stopName);
         s.setLandmark(java.util.Objects.toString(x.getLandmark(), null));
         s.setLatitude(x.getLatitude());
         s.setLongitude(x.getLongitude());
@@ -270,9 +312,11 @@ public class TransportManagementService {
         s.setSchool(Boolean.TRUE.equals(x.getSchool()));
         s.setPickupTime(java.util.Objects.toString(x.getPickupTime(), null));
         s.setDropTime(java.util.Objects.toString(x.getDropTime(), null));
-        newStops.add(s);
+        if (x.getRadiusMeters() != null)
+          s.setRadiusMeters(Math.min(1000, Math.max(30, x.getRadiusMeters())));
+        toSave.add(s);
       }
-      if (!newStops.isEmpty()) routeStops.saveAll(newStops);
+      if (!toSave.isEmpty()) routeStops.saveAll(toSave);
     }
     return ApiResponseDto.success(
         id == null ? "Route created" : "Route updated", routeView(r, true));
@@ -441,7 +485,7 @@ public class TransportManagementService {
       Map<Integer, StudentTransport> assignmentsByStudent,
       Map<Integer, TransportRoute> routeById,
       Map<String, RouteStop> stopByRouteAndId) {
-    Map<String, Object> row = studentView(student);
+    Map<String, Object> row = new LinkedHashMap<>(studentView(student));
     StudentTransport assignment = assignmentsByStudent.get(student.getId());
     if (assignment != null) {
       RouteStop stop = stopByRouteAndId.get(assignment.getRouteId() + ":" + assignment.getStopId());

@@ -11,4 +11,7 @@ public interface SyllabusContentReferenceRepository
 
   List<SyllabusContentReference> findAllByOrganizationIdAndMappingIdIn(
       Integer organizationId, List<Integer> mappingIds);
+
+  long countByOrganizationIdAndMappingIdInAndItemId(
+      Integer organizationId, List<Integer> mappingIds, Integer itemId);
 }

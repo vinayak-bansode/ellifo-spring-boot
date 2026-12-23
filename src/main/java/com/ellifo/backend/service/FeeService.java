@@ -26,6 +26,7 @@ public class FeeService {
   private final FeeStructureRepository structures;
   private final StudentFeeRepository fees;
   private final FeePaymentRepository payments;
+  private final FeeReceiptService feeReceipts;
 
   private Integer currentOrganizationId() {
     return current.organizationId();
@@ -143,6 +144,7 @@ public class FeeService {
     m.put("payment_date", p.getPaymentDate());
     m.put("payment_mode", p.getPaymentMode().name());
     m.put("receipt_number", p.getReceiptNumber());
+    m.put("receipt_pdf_url", p.getReceiptPdfUrl());
     m.put("transaction_reference", p.getTransactionReference());
     m.put("notes", p.getNotes());
     m.put("created_at", p.getCreatedAt());
@@ -538,26 +540,36 @@ public class FeeService {
     f.setStatus(
         f.getBalanceAmount().signum() == 0 ? StudentFeeStatus.paid : StudentFeeStatus.partial);
     fees.save(f);
-    return successResponse(toResponse(payments.save(p)));
+    p = payments.save(p);
+    feeReceipts.ensureReceipt(p, true);
+    return successResponse(toResponse(p));
   }
 
-  @Transactional(readOnly = true)
+  @Transactional
   public ApiResponseDto<?> payment(Integer id) {
-    return successResponse(toResponse(requirePayment(id)));
+    FeePayment payment = requirePayment(id);
+    feeReceipts.ensureReceipt(payment, false);
+    return successResponse(toResponse(payment));
   }
 
-  @Transactional(readOnly = true)
+  @Transactional
   public ApiResponseDto<?> paymentHistory(Integer feeId) {
     return successResponse(
         payments.findAllByOrganization_IdAndStudentFee_Id(currentOrganizationId(), feeId).stream()
-            .map(this::toResponse).toList());
+            .map(payment -> {
+              feeReceipts.ensureReceipt(payment, false);
+              return toResponse(payment);
+            }).toList());
   }
 
-  @Transactional(readOnly = true)
+  @Transactional
   public ApiResponseDto<?> studentPaymentHistory(Integer student) {
     return successResponse(
         payments.findAllByOrganization_IdAndStudentFee_Student_Id(currentOrganizationId(), student).stream()
-            .map(this::toResponse).toList());
+            .map(payment -> {
+              feeReceipts.ensureReceipt(payment, false);
+              return toResponse(payment);
+            }).toList());
   }
 
   @Transactional
@@ -581,8 +593,10 @@ public class FeeService {
     return ApiResponseDto.success("Payment deleted successfully", null);
   }
 
-  @Transactional(readOnly = true)
+  @Transactional
   public ApiResponseDto<?> receipt(Integer id) {
-    return successResponse(toResponse(requirePayment(id)));
+    FeePayment payment = requirePayment(id);
+    feeReceipts.ensureReceipt(payment, false);
+    return successResponse(toResponse(payment));
   }
 }

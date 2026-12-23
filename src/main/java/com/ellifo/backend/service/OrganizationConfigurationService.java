@@ -68,7 +68,7 @@ public class OrganizationConfigurationService {
   @Transactional
   public ApiResponseDto<?> create(OrganizationConfigurationRequestDto b) {
     String type = java.util.Objects.toString(b.getConfigType(), null);
-    Map<String, Object> data = convertJsonNodeToMap(b.getConfigData());
+    Object data = convertJsonNodeToMap(b.getConfigData());
     Integer org = currentUserService.organizationId();
     if (repository.findByOrganization_IdAndConfigType(org, type).isPresent())
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Configuration type already exists");
@@ -98,7 +98,7 @@ public class OrganizationConfigurationService {
 
   @Transactional
   public ApiResponseDto<?> upsert(String type, OrganizationConfigurationRequestDto b) {
-    Map<String, Object> data = convertJsonNodeToMap(b.getConfigData());
+    Object data = convertJsonNodeToMap(b.getConfigData());
     Integer org = currentUserService.organizationId();
     OrganizationConfiguration c =
         repository
@@ -149,7 +149,7 @@ public class OrganizationConfigurationService {
     d.put("id", c.getId());
     d.put("organization_id", c.getOrganization().getId());
     d.put("config_type", c.getConfigType());
-    d.put("config_data", c.getConfigData());
+    d.put("config_data", c.getRawConfigData());
     d.put("description", c.getDescription());
     d.put("is_active", c.isActive());
     d.put("created_by", c.getCreatedBy());
@@ -159,8 +159,8 @@ public class OrganizationConfigurationService {
     return d;
   }
 
-  private Map<String, Object> convertJsonNodeToMap(com.fasterxml.jackson.databind.JsonNode value) {
-    return value == null || !value.isObject()
+  private Object convertJsonNodeToMap(com.fasterxml.jackson.databind.JsonNode value) {
+    return value == null || value.isNull()
         ? null
         : objectMapper.convertValue(value, new com.fasterxml.jackson.core.type.TypeReference<>() {});
   }
