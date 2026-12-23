@@ -42,12 +42,11 @@ public class SyllabusManagementService {
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> viewerMappings() {
+    List<SyllabusMapping> rows = mappings.findAllByOrganizationIdAndAcademicYearId(
+        current.organizationId(), current.academicYearId()).stream()
+        .filter(this::canViewMapping).toList();
     return ApiResponseDto.success(
-        mappings.findAllByOrganizationIdAndAcademicYearId(
-            current.organizationId(), current.academicYearId()).stream()
-            .filter(this::canViewMapping)
-            .map(this::mappingView)
-            .toList());
+        mappingViews(rows));
   }
 
   public ApiResponseDto<?> youtube(String url, String videoId) {
@@ -107,11 +106,13 @@ public class SyllabusManagementService {
             ? Objects.equals(reference.getItemId(), query.getEntityId())
             : Objects.equals(reference.getBlockId(), query.getEntityId()))
         .collect(java.util.stream.Collectors.groupingBy(SyllabusContentReference::getMappingId));
+    List<Map<String, Object>> summaries = mappingViews(applicable);
     List<Map<String, Object>> referenced = new ArrayList<>();
-    for (SyllabusMapping m : applicable) {
+    for (int index = 0; index < applicable.size(); index++) {
+      SyllabusMapping m = applicable.get(index);
       List<SyllabusContentReference> refs = referencesByMapping.getOrDefault(m.getId(), List.of());
       if (!refs.isEmpty()) {
-        Map<String, Object> summary = mappingView(m);
+        Map<String, Object> summary = summaries.get(index);
         summary.put("reference_count", refs.size());
         referenced.add(summary);
       }
@@ -684,12 +685,12 @@ public class SyllabusManagementService {
         .stream()
         .collect(java.util.stream.Collectors.groupingBy(
             SyllabusContentReference::getMappingId, java.util.stream.Collectors.counting()));
-    List<Map<String, Object>> data = new ArrayList<>();
-    for (SyllabusMapping m : syllabusMappings) {
-      Map<String, Object> row = mappingView(m);
+    List<Map<String, Object>> data = mappingViews(syllabusMappings);
+    for (int index = 0; index < syllabusMappings.size(); index++) {
+      SyllabusMapping m = syllabusMappings.get(index);
+      Map<String, Object> row = data.get(index);
       row.put("customization_count", customizationCounts.getOrDefault(m.getId(), 0L));
       row.put("reference_count", referenceCounts.getOrDefault(m.getId(), 0L));
-      data.add(row);
     }
     return ApiResponseDto.success(data);
   }
@@ -1154,6 +1155,43 @@ public class SyllabusManagementService {
   }
 
   private Map<String, Object> mappingView(SyllabusMapping m) {
+    return mappingViews(List.of(m)).get(0);
+  }
+
+  /** Loads mapping labels in bounded batches, avoiding four lookups per response row. */
+  private List<Map<String, Object>> mappingViews(List<SyllabusMapping> rows) {
+    if (rows.isEmpty()) return List.of();
+    Integer organizationId = current.organizationId();
+    List<Integer> syllabusIds = rows.stream().map(SyllabusMapping::getSyllabusId)
+        .filter(Objects::nonNull).distinct().toList();
+    List<Integer> yearIds = rows.stream().map(SyllabusMapping::getAcademicYearId)
+        .filter(Objects::nonNull).distinct().toList();
+    List<Integer> standardIds = rows.stream().map(SyllabusMapping::getStandardId)
+        .filter(Objects::nonNull).distinct().toList();
+    List<Integer> subjectIds = rows.stream().map(SyllabusMapping::getSubjectId)
+        .filter(Objects::nonNull).distinct().toList();
+    Map<Integer, Syllabus> syllabusById = syllabusIds.isEmpty() ? Map.of()
+        : syllabi.findAllByOrganizationIdAndIdIn(organizationId, syllabusIds).stream()
+            .collect(java.util.stream.Collectors.toMap(Syllabus::getId, value -> value));
+    Map<Integer, AcademicYear> yearById = yearIds.isEmpty() ? Map.of()
+        : years.findAllByOrganization_IdAndIdIn(organizationId, yearIds).stream()
+            .collect(java.util.stream.Collectors.toMap(AcademicYear::getId, value -> value));
+    Map<Integer, Standard> standardById = standardIds.isEmpty() ? Map.of()
+        : standards.findAllByOrganization_IdAndIdIn(organizationId, standardIds).stream()
+            .collect(java.util.stream.Collectors.toMap(Standard::getId, value -> value));
+    Map<Integer, Subject> subjectById = subjectIds.isEmpty() ? Map.of()
+        : subjects.findAllByOrganization_IdAndIdIn(organizationId, subjectIds).stream()
+            .collect(java.util.stream.Collectors.toMap(Subject::getId, value -> value));
+    return rows.stream().map(row -> mappingView(
+        row, syllabusById, yearById, standardById, subjectById)).toList();
+  }
+
+  private Map<String, Object> mappingView(
+      SyllabusMapping m,
+      Map<Integer, Syllabus> syllabusById,
+      Map<Integer, AcademicYear> yearById,
+      Map<Integer, Standard> standardById,
+      Map<Integer, Subject> subjectById) {
     Map<String, Object> x = new LinkedHashMap<>();
     x.put("id", m.getId());
     x.put("organization_id", m.getOrganizationId());
@@ -1165,36 +1203,22 @@ public class SyllabusManagementService {
     x.put("active_slot", m.getActiveSlot());
     x.put("notes", m.getNotes());
     x.put("carried_from_mapping_id", m.getCarriedFromMappingId());
-    syllabi
-        .findByIdAndOrganizationId(m.getSyllabusId(), m.getOrganizationId())
-        .ifPresent(
-            s -> {
-              x.put(
-                  "syllabus",
-                  Map.of("id", s.getId(), "title", s.getTitle(), "status", s.getStatus()));
-              x.put("label", s.getTitle());
-            });
-    years
-        .findByIdAndOrganization_Id(m.getAcademicYearId(), m.getOrganizationId())
-        .ifPresent(y -> x.put("academic_year", Map.of("id", y.getId(), "name", y.getName())));
-    standards
-        .findByIdAndOrganization_Id(m.getStandardId(), m.getOrganizationId())
-        .ifPresent(
-            s ->
-                x.put(
-                    "standard",
-                    Map.of(
-                        "id",
-                        s.getId(),
-                        "class_name",
-                        Objects.toString(s.getClassName(), ""),
-                        "section",
-                        Objects.toString(s.getSection(), ""),
-                        "stream",
-                        Objects.toString(s.getStream(), ""))));
-    subjects
-        .findByIdAndOrganization_Id(m.getSubjectId(), m.getOrganizationId())
-        .ifPresent(s -> x.put("subject", Map.of("id", s.getId(), "name", s.getName())));
+    Syllabus syllabus = syllabusById.get(m.getSyllabusId());
+    if (syllabus != null) {
+      x.put("syllabus", Map.of("id", syllabus.getId(), "title", syllabus.getTitle(), "status", syllabus.getStatus()));
+      x.put("label", syllabus.getTitle());
+    }
+    AcademicYear year = yearById.get(m.getAcademicYearId());
+    if (year != null) x.put("academic_year", Map.of("id", year.getId(), "name", year.getName()));
+    Standard standard = standardById.get(m.getStandardId());
+    if (standard != null)
+      x.put("standard", Map.of(
+          "id", standard.getId(),
+          "class_name", Objects.toString(standard.getClassName(), ""),
+          "section", Objects.toString(standard.getSection(), ""),
+          "stream", Objects.toString(standard.getStream(), "")));
+    Subject subject = subjectById.get(m.getSubjectId());
+    if (subject != null) x.put("subject", Map.of("id", subject.getId(), "name", subject.getName()));
     return x;
   }
 

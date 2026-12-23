@@ -12,4 +12,10 @@ public interface TripStudentRepository extends JpaRepository<TripStudent, Intege
           + " and t.organizationId = :organizationId")
   List<TripStudent> findAllForOrganization(
       @Param("tripId") Integer tripId, @Param("organizationId") Integer organizationId);
+
+  @Query("select s from TripStudent s join TransportTrip t on t.id = s.tripId "
+      + "where s.tripId in :tripIds and t.organizationId = :organizationId order by s.tripId, s.id")
+  List<TripStudent> findAllForTrips(
+      @Param("tripIds") List<Integer> tripIds,
+      @Param("organizationId") Integer organizationId);
 }

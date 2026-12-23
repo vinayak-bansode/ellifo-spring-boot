@@ -46,7 +46,7 @@ public class ExamResultService {
   @Transactional(readOnly = true)
   public ApiResponseDto<?> byExam(Integer id) {
     findExam(id);
-    return ApiResponseDto.success(results.findAllByExamId(id).stream().map(this::toExamResultResponse).toList());
+    return ApiResponseDto.success(toExamResultResponses(results.findAllByExamId(id)));
   }
 
   @Transactional(readOnly = true)
@@ -56,20 +56,16 @@ public class ExamResultService {
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found"));
     var examIds =
         exams.findAllByOrganizationId(organizationId()).stream().map(Exam::getId).toList();
-    var data =
-        results.findAllByExamIdIn(examIds).stream()
-            .filter(result -> result.getStudentId().equals(id))
-            .map(this::toExamResultResponse)
-            .toList();
-    return ApiResponseDto.success(data);
+    var data = results.findAllByExamIdIn(examIds).stream()
+        .filter(result -> result.getStudentId().equals(id)).toList();
+    return ApiResponseDto.success(toExamResultResponses(data));
   }
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> all() {
     var examIds =
         exams.findAllByOrganizationId(organizationId()).stream().map(Exam::getId).toList();
-    return ApiResponseDto.success(
-        results.findAllByExamIdIn(examIds).stream().map(this::toExamResultResponse).toList());
+    return ApiResponseDto.success(toExamResultResponses(results.findAllByExamIdIn(examIds)));
   }
 
   @Transactional(readOnly = true)
@@ -281,9 +277,26 @@ public class ExamResultService {
   }
 
   private Map<String, Object> toExamResultResponse(ExamResult result) {
-    Student student =
-        students.findByIdAndOrganization_Id(result.getStudentId(), organizationId()).orElse(null);
-    Exam exam = exams.findByIdAndOrganizationId(result.getExamId(), organizationId()).orElse(null);
+    return toExamResultResponses(List.of(result)).get(0);
+  }
+
+  /** Loads student and exam display data once for a result list. */
+  private List<Map<String, Object>> toExamResultResponses(List<ExamResult> rows) {
+    if (rows.isEmpty()) return List.of();
+    Integer organizationId = organizationId();
+    List<Integer> studentIds = rows.stream().map(ExamResult::getStudentId).distinct().toList();
+    List<Integer> examIds = rows.stream().map(ExamResult::getExamId).distinct().toList();
+    Map<Integer, Student> studentById = students.findAllByOrganization_IdAndIdIn(
+        organizationId, studentIds).stream()
+        .collect(java.util.stream.Collectors.toMap(Student::getId, student -> student));
+    Map<Integer, Exam> examById = exams.findAllByOrganizationIdAndIdIn(
+        organizationId, examIds).stream()
+        .collect(java.util.stream.Collectors.toMap(Exam::getId, exam -> exam));
+    return rows.stream().map(row -> toExamResultResponse(
+        row, studentById.get(row.getStudentId()), examById.get(row.getExamId()))).toList();
+  }
+
+  private Map<String, Object> toExamResultResponse(ExamResult result, Student student, Exam exam) {
 
     Map<String, Object> examData = new LinkedHashMap<>();
     if (exam != null) {

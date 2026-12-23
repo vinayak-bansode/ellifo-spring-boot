@@ -68,7 +68,9 @@ public class MigrationService {
   public ApiResponseDto<List<Map<String, Object>>> promotionRules(Integer yearId) {
     Integer org = currentUserService.organizationId();
     List<PromotionRule> rules = promotionRuleRepository.findAllByOrganizationId(org);
-    List<Integer> standardIds = rules.stream().map(PromotionRule::getStandardId).distinct().toList();
+    List<Integer> standardIds = rules.stream()
+        .flatMap(rule -> java.util.stream.Stream.of(rule.getStandardId(), rule.getNextStandardId()))
+        .filter(Objects::nonNull).distinct().toList();
     Map<Integer, Standard> standards = standardRepository
         .findAllByOrganization_IdAndIdIn(org, standardIds)
         .stream()
@@ -83,7 +85,7 @@ public class MigrationService {
                           || (standard.getAcademicYear() != null
                               && yearId.equals(standard.getAcademicYear().getId())));
                 })
-            .map(this::promotionRuleMap)
+            .map(rule -> promotionRuleMap(rule, standards))
             .toList();
     return ApiResponseDto.success("Promotion rules retrieved successfully", rows);
   }
@@ -1237,17 +1239,10 @@ public class MigrationService {
     return row;
   }
 
-  private Map<String, Object> promotionRuleMap(PromotionRule rule) {
-    Standard source =
-        standardRepository
-            .findByIdAndOrganization_Id(rule.getStandardId(), rule.getOrganizationId())
-            .orElse(null);
-    Standard target =
-        rule.getNextStandardId() == null
-            ? null
-            : standardRepository
-                .findByIdAndOrganization_Id(rule.getNextStandardId(), rule.getOrganizationId())
-                .orElse(null);
+  private Map<String, Object> promotionRuleMap(
+      PromotionRule rule, Map<Integer, Standard> standards) {
+    Standard source = standards.get(rule.getStandardId());
+    Standard target = standards.get(rule.getNextStandardId());
     Map<String, Object> row = new LinkedHashMap<>();
     row.put("id", rule.getId());
     row.put("organization_id", rule.getOrganizationId());

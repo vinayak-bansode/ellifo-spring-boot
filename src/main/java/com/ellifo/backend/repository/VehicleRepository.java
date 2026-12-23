@@ -10,6 +10,8 @@ import org.springframework.data.repository.query.Param;
 public interface VehicleRepository extends JpaRepository<Vehicle, Integer> {
   List<Vehicle> findAllByOrganizationId(Integer organizationId);
 
+  List<Vehicle> findAllByOrganizationIdAndIdIn(Integer organizationId, List<Integer> ids);
+
   @Query("""
       select v from Vehicle v
       where v.organizationId = :org

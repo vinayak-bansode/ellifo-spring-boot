@@ -10,6 +10,8 @@ import org.springframework.data.repository.query.Param;
 public interface ExamRepository extends JpaRepository<Exam, Integer> {
   List<Exam> findAllByOrganizationId(Integer organizationId);
 
+  List<Exam> findAllByOrganizationIdAndIdIn(Integer organizationId, List<Integer> ids);
+
   Optional<Exam> findByIdAndOrganizationId(Integer id, Integer organizationId);
 
   List<Exam> findAllByOrganizationIdAndAcademicYearId(

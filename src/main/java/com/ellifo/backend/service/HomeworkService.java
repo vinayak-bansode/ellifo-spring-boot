@@ -68,8 +68,10 @@ public class HomeworkService {
     if (y == null) return ApiResponseDto.success(List.of());
     Set<Integer> visible = familyStandards(y);
     if (visible != null && visible.isEmpty()) return ApiResponseDto.success(List.of());
-    var data = homeworks.findVisibleForYear(currentOrganizationId(), y, standard, visible != null,
-        visible == null ? List.of(-1) : List.copyOf(visible)).stream().map(this::toHomeworkResponse).toList();
+    List<Homework> rows = homeworks.findVisibleForYear(
+        currentOrganizationId(), y, standard, visible != null,
+        visible == null ? List.of(-1) : List.copyOf(visible));
+    List<Map<String, Object>> data = homeworkResponses(rows);
     return ApiResponseDto.success(data);
   }
 
@@ -91,7 +93,7 @@ public class HomeworkService {
     h.setSubmissionType(b.getSubmissionType() == null
         ? HomeworkSubmissionType.HARD_SUBMISSION : b.getSubmissionType());
     h.setStatus(b.getStatus() == null ? HomeworkStatus.PUBLISHED : b.getStatus());
-    return ApiResponseDto.success("Homework created successfully", toHomeworkResponse(homeworks.save(h)));
+    return ApiResponseDto.success("Homework created successfully", homeworkResponse(homeworks.save(h)));
   }
 
   @Transactional
@@ -103,7 +105,7 @@ public class HomeworkService {
     if (b.getTotalMarks() != null) h.setTotalMarks(b.getTotalMarks());
     if (b.getSubmissionType() != null) h.setSubmissionType(b.getSubmissionType());
     if (b.getStatus() != null) h.setStatus(b.getStatus());
-    return ApiResponseDto.success("Homework updated successfully", toHomeworkResponse(homeworks.save(h)));
+    return ApiResponseDto.success("Homework updated successfully", homeworkResponse(homeworks.save(h)));
   }
 
   @Transactional
@@ -118,7 +120,7 @@ public class HomeworkService {
   public ApiResponseDto<?> dueDate(Integer id, HomeworkDueDateRequestDto b) {
     Homework h = requireHomework(id);
     h.setDueDate(datetime(b.getDueDate()));
-    return ApiResponseDto.success("Due date updated successfully", toHomeworkResponse(homeworks.save(h)));
+    return ApiResponseDto.success("Due date updated successfully", homeworkResponse(homeworks.save(h)));
   }
 
   @Transactional(readOnly = true)
@@ -425,7 +427,49 @@ public class HomeworkService {
         .collect(java.util.stream.Collectors.toSet());
   }
 
-  private Map<String, Object> toHomeworkResponse(Homework h) {
+  private Map<String, Object> homeworkResponse(Homework homework) {
+    return homeworkResponses(List.of(homework)).get(0);
+  }
+
+  /** Loads all related counts and names once for the supplied homework rows. */
+  private List<Map<String, Object>> homeworkResponses(List<Homework> rows) {
+    if (rows.isEmpty()) return List.of();
+    Integer organizationId = currentOrganizationId();
+    List<Integer> homeworkIds = rows.stream().map(Homework::getId).distinct().toList();
+    List<Integer> standardIds = rows.stream().map(Homework::getStandardId)
+        .filter(Objects::nonNull).distinct().toList();
+    List<Integer> subjectIds = rows.stream().map(Homework::getSubjectId)
+        .filter(Objects::nonNull).distinct().toList();
+    List<Integer> yearIds = rows.stream().map(Homework::getAcademicYearId)
+        .filter(Objects::nonNull).distinct().toList();
+    Map<Integer, Long> submittedCounts = submissions.countByHomeworkIds(homeworkIds).stream()
+        .collect(java.util.stream.Collectors.toMap(row -> ((Number) row[0]).intValue(),
+            row -> ((Number) row[1]).longValue()));
+    Map<HomeworkScope, Integer> classSizes = standardIds.isEmpty() || yearIds.isEmpty()
+        ? Map.of()
+        : enrollments.countByOrganizationYearsAndStandards(
+                organizationId, yearIds, standardIds).stream()
+            .collect(java.util.stream.Collectors.toMap(
+                row -> new HomeworkScope(((Number) row[0]).intValue(), ((Number) row[1]).intValue()),
+                row -> ((Number) row[2]).intValue()));
+    Map<Integer, String> standardNames = standardIds.isEmpty() ? Map.of()
+        : standards.findAllByOrganization_IdAndIdIn(organizationId, standardIds).stream()
+            .collect(java.util.stream.Collectors.toMap(Standard::getId, Standard::getClassName));
+    Map<Integer, String> subjectNames = subjectIds.isEmpty() ? Map.of()
+        : subjects.findAllByOrganization_IdAndIdIn(organizationId, subjectIds).stream()
+            .collect(java.util.stream.Collectors.toMap(Subject::getId, Subject::getName));
+    return rows.stream().map(homework -> homeworkResponse(
+        homework, submittedCounts, classSizes, standardNames, subjectNames)).toList();
+  }
+
+  private record HomeworkScope(Integer yearId, Integer standardId) {}
+
+  private Map<String, Object> homeworkResponse(
+      Homework h,
+      Map<Integer, Long> submittedCounts,
+      Map<HomeworkScope, Integer> classSizes,
+      Map<Integer, String> standardNames,
+      Map<Integer, String> subjectNames) {
     Map<String, Object> m = new LinkedHashMap<>();
     m.put("id", h.getId());
     m.put("organization_id", h.getOrganizationId());
@@ -439,25 +483,11 @@ public class HomeworkService {
     m.put("total_marks", h.getTotalMarks());
     m.put("submission_type", h.getSubmissionType());
     m.put("status", h.getStatus());
-    m.put("submitted_count", submissions.countByHomeworkId(h.getId()));
-    m.put(
-        "class_size",
-        enrollments
-            .findAllByStandard_IdAndOrganization_IdAndAcademicYear_Id(
-                h.getStandardId(), currentOrganizationId(), h.getAcademicYearId())
-            .size());
-    m.put(
-        "standard_name",
-        standards
-            .findByIdAndOrganization_Id(h.getStandardId(), currentOrganizationId())
-            .map(Standard::getClassName)
-            .orElse(null));
-    m.put(
-        "subject_name",
-        subjects
-            .findByIdAndOrganization_Id(h.getSubjectId(), currentOrganizationId())
-            .map(Subject::getName)
-            .orElse(null));
+    m.put("submitted_count", submittedCounts.getOrDefault(h.getId(), 0L));
+    m.put("class_size", classSizes.getOrDefault(
+        new HomeworkScope(h.getAcademicYearId(), h.getStandardId()), 0));
+    m.put("standard_name", standardNames.get(h.getStandardId()));
+    m.put("subject_name", subjectNames.get(h.getSubjectId()));
     return m;
   }
 

@@ -33,6 +33,7 @@ public interface StudentStandardRepository extends JpaRepository<StudentStandard
             @org.springframework.data.repository.query.Param("academicYearIds") List<Integer> academicYearIds,
             @org.springframework.data.repository.query.Param("standardIds") List<Integer> standardIds);
 
+
     java.util.Optional<StudentStandard> findByIdAndOrganization_Id(
             Integer id, Integer organizationId);
 

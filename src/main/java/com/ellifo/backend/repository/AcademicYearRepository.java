@@ -12,6 +12,9 @@ public interface AcademicYearRepository extends JpaRepository<AcademicYear, Inte
 
   List<AcademicYear> findAllByOrganization_Id(Integer organizationId);
 
+  List<AcademicYear> findAllByOrganization_IdAndIdIn(
+      Integer organizationId, java.util.Collection<Integer> ids);
+
   @Query("""
       select y from AcademicYear y
       where y.organization.id = :org

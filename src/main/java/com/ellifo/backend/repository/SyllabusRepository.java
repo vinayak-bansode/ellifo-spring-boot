@@ -10,5 +10,7 @@ public interface SyllabusRepository extends JpaRepository<Syllabus, Integer> {
 
   List<Syllabus> findAllByOrganizationIdAndStatusIgnoreCase(Integer organizationId, String status);
 
+  List<Syllabus> findAllByOrganizationIdAndIdIn(Integer organizationId, List<Integer> ids);
+
   Optional<Syllabus> findByIdAndOrganizationId(Integer id, Integer organizationId);
 }

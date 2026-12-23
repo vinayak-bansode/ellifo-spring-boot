@@ -12,4 +12,10 @@ public interface TripStopRepository extends JpaRepository<TripStop, Integer> {
           + " and t.organizationId = :organizationId order by s.sequence")
   List<TripStop> findAllForOrganization(
       @Param("tripId") Integer tripId, @Param("organizationId") Integer organizationId);
+
+  @Query("select s from TripStop s join TransportTrip t on t.id = s.tripId "
+      + "where s.tripId in :tripIds and t.organizationId = :organizationId order by s.tripId, s.sequence")
+  List<TripStop> findAllForTrips(
+      @Param("tripIds") List<Integer> tripIds,
+      @Param("organizationId") Integer organizationId);
 }

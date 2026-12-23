@@ -48,11 +48,10 @@ public class ExamService {
     final Integer y = year;
     Set<Integer> allowed = familyStandards(y);
     if (allowed != null && allowed.isEmpty()) return ApiResponseDto.success(List.of());
-    var rows = exams.findFilteredForYear(
+    List<Exam> examRows = exams.findFilteredForYear(
             o, y, standard, subject, allowed != null,
-            allowed == null ? List.of(-1) : List.copyOf(allowed))
-        .stream().map(this::toExamResponse).toList();
-    return ApiResponseDto.success(rows);
+            allowed == null ? List.of(-1) : List.copyOf(allowed));
+    return ApiResponseDto.success(toExamResponses(examRows, o));
   }
 
   @Transactional(readOnly = true)
@@ -141,24 +140,34 @@ public class ExamService {
   }
 
   private Map<String, Object> toExamResponse(Exam e) {
+    return toExamResponses(List.of(e), currentOrganizationId()).get(0);
+  }
+
+  /** Resolves display names for the entire result page in two scoped queries. */
+  private List<Map<String, Object>> toExamResponses(List<Exam> examRows, Integer organizationId) {
+    List<Integer> standardIds = examRows.stream().map(Exam::getStandardId)
+        .filter(Objects::nonNull).distinct().toList();
+    List<Integer> subjectIds = examRows.stream().map(Exam::getSubjectId)
+        .filter(Objects::nonNull).distinct().toList();
+    Map<Integer, String> standardNames = standardIds.isEmpty() ? Map.of()
+        : standards.findAllByOrganization_IdAndIdIn(organizationId, standardIds).stream()
+            .collect(java.util.stream.Collectors.toMap(Standard::getId, Standard::getClassName));
+    Map<Integer, String> subjectNames = subjectIds.isEmpty() ? Map.of()
+        : subjects.findAllByOrganization_IdAndIdIn(organizationId, subjectIds).stream()
+            .collect(java.util.stream.Collectors.toMap(Subject::getId, Subject::getName));
+    return examRows.stream().map(exam -> toExamResponse(exam, standardNames, subjectNames)).toList();
+  }
+
+  private Map<String, Object> toExamResponse(
+      Exam e, Map<Integer, String> standardNames, Map<Integer, String> subjectNames) {
     Map<String, Object> m = new LinkedHashMap<>();
     m.put("id", e.getId());
     m.put("organization_id", e.getOrganizationId());
     m.put("academic_year_id", e.getAcademicYearId());
     m.put("standard_id", e.getStandardId());
     m.put("subject_id", e.getSubjectId());
-    m.put(
-        "standard_name",
-        standards
-            .findByIdAndOrganization_Id(e.getStandardId(), currentOrganizationId())
-            .map(x -> x.getClassName())
-            .orElse(null));
-    m.put(
-        "subject_name",
-        subjects
-            .findByIdAndOrganization_Id(e.getSubjectId(), currentOrganizationId())
-            .map(x -> x.getName())
-            .orElse(null));
+    m.put("standard_name", standardNames.get(e.getStandardId()));
+    m.put("subject_name", subjectNames.get(e.getSubjectId()));
     m.put("title", e.getTitle());
     m.put("exam_code", e.getExamCode());
     m.put("exam_type", e.getExamType());
