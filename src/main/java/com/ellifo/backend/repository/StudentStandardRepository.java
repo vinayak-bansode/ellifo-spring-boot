@@ -17,6 +17,10 @@ public interface StudentStandardRepository extends JpaRepository<StudentStandard
             Integer organizationId, Integer academicYearId);
 
     @EntityGraph(attributePaths = {"student", "standard"})
+    List<StudentStandard> findAllByStandard_IdInAndOrganization_IdAndAcademicYear_Id(
+            List<Integer> standardIds, Integer organizationId, Integer academicYearId);
+
+    @EntityGraph(attributePaths = {"student", "standard"})
     List<StudentStandard> findAllByStudent_IdInAndOrganization_IdAndAcademicYear_Id(
             List<Integer> studentIds, Integer organizationId, Integer academicYearId);
 
@@ -40,6 +44,7 @@ public interface StudentStandardRepository extends JpaRepository<StudentStandard
     List<StudentStandard> findAllByOrganization_IdAndIdIn(
             Integer organizationId, java.util.Collection<Integer> ids);
 
+    @EntityGraph(attributePaths = {"student", "standard"})
     List<StudentStandard> findAllByOrganization_IdAndStandard_IdIn(
             Integer organizationId, java.util.Collection<Integer> standardIds);
 

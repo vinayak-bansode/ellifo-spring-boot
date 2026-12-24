@@ -18,6 +18,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.constraints.NotEmpty;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @Validated
@@ -64,6 +66,8 @@ public class TimetableController {
   @PostMapping("/upsert")
   @RequiresAnyPermission(value = { "ADD_TIMETABLE", "EDIT_TIMETABLE" }, allowScoped = true)
   public ApiResponseDto<TimetableResponseDto> upsert(@jakarta.validation.Valid @RequestBody TimetableEntryRequestDto body) {
+    if (body.getStandardId() == null && body.getId() == null)
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "standard_id is required");
     if (body.getAcademicYearId() == null) body.setAcademicYearId(currentUserService.academicYearId());
     return service.upsert(body);
   }

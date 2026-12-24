@@ -34,34 +34,41 @@ public class JwtService {
 
   public LoginResponse issue(User user, AccessibleDataService.StandardScope scope) {
     Instant now = Instant.now();
-    JwtClaimsSet claims =
-        JwtClaimsSet.builder()
-            .issuer(issuer)
-            .audience(List.of(audience))
-            .subject(user.getId().toString())
-            .claim("role", user.getRole())
-            .claim("email", user.getEmail())
-            .claim("permissions", user.getPermissions() == null ? List.of() : user.getPermissions())
-            .claim("active", user.isActive())
-            .claim("accessible_standard_ids", scope.standardIds())
-            .claim("accessible_student_ids", scope.studentIds())
-            .claim("accessible_student_standard_ids", scope.studentStandardIds())
-            .claim(
-                "organization_id",
-                user.getOrganization() == null ? null : user.getOrganization().getId())
-            .claim(
-                "academic_year_id",
-                user.getOrganization() == null || user.getOrganization().getCurrentAcademicYear() == null
-                    ? null
-                    : user.getOrganization().getCurrentAcademicYear().getId())
-            .issuedAt(now)
-            .expiresAt(now.plusSeconds(expiryForRequest()))
-            .build();
+    JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
+        .issuer(issuer)
+        .audience(List.of(audience))
+        .subject(user.getId().toString())
+        .claim("role", user.getRole())
+        .claim("email", user.getEmail())
+        .claim("user_type", user.getUserType())
+        .claim("must_change_password", user.isMustChangePassword())
+        .claim("permissions", user.getPermissions() == null ? List.of() : user.getPermissions())
+        .claim("active", user.isActive())
+        .claim("accessible_standard_ids", scope.standardIds())
+        .claim("accessible_student_ids", scope.studentIds())
+        .claim("accessible_student_standard_ids", scope.studentStandardIds())
+        .issuedAt(now)
+        .expiresAt(now.plusSeconds(expiryForRequest()));
+    if (user.getOrganization() != null) {
+      claims.claim("organization_id", user.getOrganization().getId());
+      if (user.getOrganization().getCurrentAcademicYear() != null) {
+        claims.claim("academic_year_id",
+            user.getOrganization().getCurrentAcademicYear().getId());
+      }
+    }
+    JwtClaimsSet jwtClaims = claims.build();
     String token =
         encoder
-            .encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
+            .encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), jwtClaims))
             .getTokenValue();
     return new LoginResponse(true, null, token, null, null, null, false, null);
+  }
+
+  public Instant refreshTokenExpiresAt() {
+    long lifetime = isMobileRequest()
+        ? mobileExpirySeconds
+        : java.time.Duration.ofDays(7).getSeconds();
+    return Instant.now().plusSeconds(lifetime);
   }
 
   public String issueSuperAdminAccessToken(String email) {
@@ -83,13 +90,17 @@ public class JwtService {
   }
 
   private long expiryForRequest() {
+    return isMobileRequest() ? mobileExpirySeconds : webExpirySeconds;
+  }
+
+  private boolean isMobileRequest() {
     if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes request) {
       String client = request.getRequest().getHeader("X-Client-Platform");
-      if ("mobile".equalsIgnoreCase(client)) return mobileExpirySeconds;
+      if ("mobile".equalsIgnoreCase(client)) return true;
       String agent = request.getRequest().getHeader("User-Agent");
-      if (agent != null && (agent.startsWith("Dart/") || agent.contains("Android")
-          || agent.contains("iPhone") || agent.contains("iPad"))) return mobileExpirySeconds;
+      return agent != null && (agent.startsWith("Dart/") || agent.contains("Android")
+          || agent.contains("iPhone") || agent.contains("iPad"));
     }
-    return webExpirySeconds;
+    return false;
   }
 }

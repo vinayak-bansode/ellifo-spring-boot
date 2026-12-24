@@ -51,7 +51,7 @@ public class StudentController extends OrganizationScopedController {
     return studentService.getByEmail(organizationId(authentication), email);
   }
 
-  @GetMapping("/rollnumber/{rollNumber}")
+  @GetMapping({"/rollnumber/{rollNumber}", "/rollNumber/{rollNumber}"})
   @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
   @RequiresPermission("VIEW_STUDENT")
   public ApiResponseDto<?> byRollNumber(
@@ -85,7 +85,8 @@ public class StudentController extends OrganizationScopedController {
   @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
   @RequiresPermission("VIEW_STUDENT")
   public ApiResponseDto<?> organizationAll(Authentication authentication) {
-    return studentService.listByOrganization(organizationId(authentication));
+    return studentService.listByOrganization(
+        organizationId(authentication), authentication, null, null, null, null, null);
   }
 
   @GetMapping("/organization/search")
@@ -110,6 +111,7 @@ public class StudentController extends OrganizationScopedController {
   }
 
   @PostMapping("/getStudentByClassid")
+  @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
   public ApiResponseDto<?> listByStandard(
       Authentication authentication, @Valid @RequestBody StudentStandardQueryDto request) {
     return studentService.listByStandard(organizationId(authentication), request);
@@ -134,8 +136,15 @@ public class StudentController extends OrganizationScopedController {
   }
 
   @GetMapping
-  public ApiResponseDto<?> list(Authentication authentication) {
-    return studentService.listByOrganization(organizationId(authentication));
+  public ApiResponseDto<?> list(
+      Authentication authentication,
+      @RequestParam(required = false) Integer page,
+      @RequestParam(required = false) Integer limit,
+      @RequestParam(required = false) String search,
+      @RequestParam(required = false) String sortBy,
+      @RequestParam(required = false) String sortOrder) {
+    return studentService.listByOrganization(
+        organizationId(authentication), authentication, page, limit, search, sortBy, sortOrder);
   }
 
   @PostMapping

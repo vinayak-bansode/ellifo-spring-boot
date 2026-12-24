@@ -303,7 +303,7 @@ public class StudentImportExportService {
             : standard.getAcademicYear() == null ? null : standard.getAcademicYear().getId();
     if (yearId == null) return List.of();
     return studentStandardRepository
-        .findAllByStandard_IdAndOrganization_IdAndAcademicYear_Id(
+        .findAllByStandard_IdAndOrganization_IdAndAcademicYear_IdOrderByStudent_RollNumberAsc(
             standardId, organizationId, yearId)
         .stream()
         .map(StudentStandard::getStudent)

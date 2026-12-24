@@ -1,5 +1,6 @@
 package com.ellifo.backend.config;
 
+import com.ellifo.backend.security.MustChangePasswordFilter;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import jakarta.servlet.DispatcherType;
 import java.nio.charset.StandardCharsets;
@@ -20,6 +21,7 @@ import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -27,7 +29,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @Configuration
 public class SecurityConfig {
   @Bean
-  SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+  SecurityFilterChain securityFilterChain(
+      HttpSecurity http, MustChangePasswordFilter mustChangePasswordFilter) throws Exception {
     return http.cors(Customizer.withDefaults())
         .csrf(csrf -> csrf.disable()) // This API uses only Authorization: Bearer tokens.
         .formLogin(form -> form.disable())
@@ -75,6 +78,7 @@ public class SecurityConfig {
                     .anyRequest()
                     .authenticated())
         .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()))
+        .addFilterAfter(mustChangePasswordFilter, BearerTokenAuthenticationFilter.class)
         .build();
   }
 
@@ -89,8 +93,15 @@ public class SecurityConfig {
             "http://127.0.0.1:5000"));
     configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
     configuration.setAllowedHeaders(
-        List.of("Authorization", "Content-Type", "Accept", "Accept-Language"));
-    configuration.setExposedHeaders(List.of("Authorization"));
+        List.of(
+            "Authorization",
+            "Content-Type",
+            "Accept",
+            "Accept-Language",
+            "X-Academic-Year-Id",
+            "X-Client-Platform"));
+    configuration.setExposedHeaders(
+        List.of("Authorization", "X-Enabled-Features", "X-Current-Academic-Year-Id"));
 
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", configuration);

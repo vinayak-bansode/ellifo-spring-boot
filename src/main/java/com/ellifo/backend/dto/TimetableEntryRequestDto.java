@@ -13,7 +13,7 @@ import jakarta.validation.constraints.NotNull;
 public class TimetableEntryRequestDto {
   private Integer id;
   @JsonProperty("academic_year_id") private Integer academicYearId;
-  @NotNull @JsonProperty("standard_id") private Integer standardId;
+  @JsonProperty("standard_id") private Integer standardId;
   @JsonProperty("subject_id") private Integer subjectId;
   @JsonProperty("user_id") private Integer userId;
   @JsonProperty("specific_date") private LocalDate specificDate;

@@ -8,4 +8,9 @@ import jakarta.validation.constraints.NotNull;
 public class StudentStandardQueryDto {
   @NotNull @JsonProperty("standard_id") private Integer standardId;
   @JsonProperty("academic_year_id") private Integer academicYearId;
+  private Integer page;
+  private Integer limit;
+  private String search;
+  @JsonProperty("sortBy") private String sortBy;
+  @JsonProperty("sortOrder") private String sortOrder;
 }

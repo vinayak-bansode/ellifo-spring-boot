@@ -8,7 +8,7 @@ import com.ellifo.backend.dto.BulkStudentMoveResponseDto;
 import com.ellifo.backend.dto.StandardSummaryDto;
 import com.ellifo.backend.dto.StudentMoveFailureDto;
 import com.ellifo.backend.dto.StudentMoveResponseDto;
-import com.ellifo.backend.dto.StudentOrganizationListItemDto;
+import com.ellifo.backend.dto.StudentStandardListItemDto;
 import com.ellifo.backend.dto.StudentPhotoResponseDto;
 import com.ellifo.backend.dto.CountResponseDto;
 import com.ellifo.backend.dto.IdResponseDto;
@@ -17,9 +17,12 @@ import com.ellifo.backend.entity.AcademicYear;
 import com.ellifo.backend.entity.Standard;
 import com.ellifo.backend.entity.Student;
 import com.ellifo.backend.entity.StudentStandard;
+import com.ellifo.backend.entity.User;
 import com.ellifo.backend.repository.StandardRepository;
 import com.ellifo.backend.repository.StudentRepository;
 import com.ellifo.backend.repository.StudentStandardRepository;
+import com.ellifo.backend.repository.TeacherStandardSubjectRepository;
+import com.ellifo.backend.security.PermissionEvaluator;
 import com.ellifo.backend.entity.Organization;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
@@ -30,8 +33,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -47,23 +55,37 @@ public class StudentService {
   private final EntityManager entityManager;
   private final OrganizationAssetStorageService assetStorageService;
   private final CurrentUserService currentUserService;
+  private final AccessibleDataService accessibleDataService;
+  private final TeacherStandardSubjectRepository teacherAssignments;
+  private final PermissionEvaluator permissionEvaluator;
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<List<StudentOrganizationListItemDto>> listByOrganization(Integer organizationId) {
-    var data =
-        studentRepository.findAllByOrganization_Id(organizationId).stream()
-            .map(
-                student -> {
-                  return new StudentOrganizationListItemDto(
-                      student.getId(), student.getFirstName(), student.getMiddleName(),
-                      student.getLastName(), student.getEmail(), student.getPhone(),
-                      student.getDateOfBirth(), student.getGender(), student.getClassName(),
-                      student.getSection(), student.getStream(), student.getAdmissionDate(),
-                      organizationId, student.getStatus(), student.getActive());
-                })
-            .toList();
-    return ApiResponseDto.success("Students retrieved successfully", data)
-        .withExtra("count", data.size());
+  public ApiResponseDto<List<StudentResponseDto>> listByOrganization(
+      Integer organizationId,
+      Authentication authentication,
+      Integer page,
+      Integer limit,
+      String search,
+      String sortBy,
+      String sortOrder) {
+    List<Student> students = visibleStudents(organizationId, authentication);
+    if (search != null && !search.isBlank()) {
+      String query = search.trim().toLowerCase(Locale.ROOT);
+      students =
+          students.stream()
+              .filter(student -> studentMatchesSearch(student, query))
+              .toList();
+    }
+    students = sortStudents(students, sortBy, sortOrder);
+    int total = students.size();
+    List<Student> pageRows = pageRows(students, page, limit);
+    List<StudentResponseDto> data = pageRows.stream().map(this::studentMap).toList();
+    ApiResponseDto<List<StudentResponseDto>> response =
+        ApiResponseDto.success("Students retrieved successfully", data)
+            .withExtra("count", data.size());
+    return isPaginated(page, limit)
+        ? response.withExtra("pagination", pagination(page, limit, total))
+        : response;
   }
 
   @Transactional(readOnly = true)
@@ -73,14 +95,43 @@ public class StudentService {
     Integer academicYearId = request.getAcademicYearId();
     List<StudentStandardListItemDto> data =
         importExportService.studentRecordsByStandard(organizationId, standardId, academicYearId);
-    return ApiResponseDto.success("Students retrieved successfully", data)
-        .withExtra("count", data.size());
+    if (request.getSearch() != null && !request.getSearch().isBlank()) {
+      String query = request.getSearch().trim().toLowerCase(Locale.ROOT);
+      data =
+          data.stream()
+              .filter(
+                  student ->
+                      contains(student.firstName(), query)
+                          || contains(student.lastName(), query)
+                          || contains(student.email(), query)
+                          || contains(student.rollNumber(), query)
+                          || contains(student.phone(), query))
+              .toList();
+    }
+    data = sortStandardStudents(data, request.getSortBy(), request.getSortOrder());
+    int total = data.size();
+    data = pageRows(data, request.getPage(), request.getLimit());
+    ApiResponseDto<List<StudentStandardListItemDto>> response =
+        ApiResponseDto.success("Students retrieved successfully", data)
+            .withExtra("count", data.size());
+    return isPaginated(request.getPage(), request.getLimit())
+        ? response.withExtra(
+            "pagination", pagination(request.getPage(), request.getLimit(), total))
+        : response;
   }
 
   @Transactional(readOnly = true)
   public ApiResponseDto<StudentResponseDto> getById(Integer organizationId, Integer id) {
+    Student student = requireStudent(organizationId, id);
+    if (isFamilyRole(currentUserService.role())) {
+      User user = currentUserService.requireUser(currentUserService.userId());
+      List<Integer> familyStudentIds = accessibleDataService.resolve(user).studentIds();
+      if (!familyStudentIds.contains(id)) {
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found");
+      }
+    }
     return ApiResponseDto.success(
-        "Student retrieved successfully", studentMap(requireStudent(organizationId, id)));
+        "Student retrieved successfully", studentMap(student));
   }
 
   @Transactional(readOnly = true)
@@ -345,6 +396,175 @@ public class StudentService {
       List<StudentStandard> oldMappings,
       List<StudentStandard> newMappings,
       List<Student> changedStudents) {}
+
+  private List<Student> visibleStudents(
+      Integer organizationId, Authentication authentication) {
+    String role = currentUserService.role();
+    Integer yearId = currentUserService.academicYearId();
+    if (isFamilyRole(role)) {
+      User user = currentUserService.requireUser(currentUserService.userId());
+      AccessibleDataService.StandardScope scope = accessibleDataService.resolve(user);
+      if (scope.standardIds().isEmpty() || yearId == null) return List.of();
+      List<StudentStandard> mappings =
+          studentStandardRepository.findAllByStandard_IdInAndOrganization_IdAndAcademicYear_Id(
+              scope.standardIds(), organizationId, yearId);
+      Set<Integer> familyIds = new HashSet<>(scope.studentIds());
+      mappings =
+          mappings.stream()
+              .sorted(
+                  Comparator.comparing(
+                      mapping -> !familyIds.contains(mapping.getStudent().getId())))
+              .toList();
+      return distinctStudents(mappings);
+    }
+
+    List<Integer> standardIds = visibleStandardIds(organizationId, authentication);
+    if (standardIds != null && standardIds.isEmpty()) return List.of();
+    if (yearId != null) {
+      List<StudentStandard> mappings =
+          standardIds == null
+              ? studentStandardRepository.findAllByOrganization_IdAndAcademicYear_Id(
+                  organizationId, yearId)
+              : studentStandardRepository
+                  .findAllByStandard_IdInAndOrganization_IdAndAcademicYear_Id(
+                      standardIds, organizationId, yearId);
+      return distinctStudents(mappings);
+    }
+    if (standardIds == null) return studentRepository.findAllByOrganization_Id(organizationId);
+    return distinctStudents(
+        studentStandardRepository.findAllByOrganization_IdAndStandard_IdIn(
+            organizationId, standardIds));
+  }
+
+  /** Returns null for unrestricted access and an empty list for a denied scope. */
+  private List<Integer> visibleStandardIds(
+      Integer organizationId, Authentication authentication) {
+    if ("ADMIN".equalsIgnoreCase(currentUserService.role())) return null;
+    String entityScope = permissionEvaluator.classSubjectScope(authentication, "VIEW", "STUDENT");
+    if (entityScope == null || "OWN".equals(entityScope)) return List.of();
+    String standardScope = permissionEvaluator.standardViewScope(authentication);
+    if (standardScope == null) return List.of();
+
+    List<Integer> entityIds =
+        "ALL".equals(entityScope)
+            ? null
+            : assignedStandardIds(
+                organizationId, "SUBJECT".equals(entityScope));
+    List<Integer> capIds =
+        "ALL".equals(standardScope)
+            ? null
+            : assignedStandardIds(organizationId, "SUBJECT".equals(standardScope));
+    if (entityIds == null) return capIds;
+    if (capIds == null) return entityIds;
+    Set<Integer> cap = new HashSet<>(capIds);
+    return entityIds.stream().filter(cap::contains).distinct().toList();
+  }
+
+  private List<Integer> assignedStandardIds(Integer organizationId, boolean subjectScope) {
+    Integer yearId = currentUserService.academicYearId();
+    return teacherAssignments.findForUser(currentUserService.userId(), organizationId).stream()
+        .filter(
+            assignment ->
+                yearId == null
+                    || assignment.getAcademicYear() != null
+                        && yearId.equals(assignment.getAcademicYear().getId()))
+        .filter(
+            assignment ->
+                !subjectScope || "SUBJECT_TEACHER".equalsIgnoreCase(assignment.getType()))
+        .map(assignment -> assignment.getStandard() == null ? null : assignment.getStandard().getId())
+        .filter(Objects::nonNull)
+        .distinct()
+        .toList();
+  }
+
+  private List<Student> distinctStudents(List<StudentStandard> mappings) {
+    Map<Integer, Student> students = new LinkedHashMap<>();
+    mappings.forEach(
+        mapping -> students.putIfAbsent(mapping.getStudent().getId(), mapping.getStudent()));
+    return List.copyOf(students.values());
+  }
+
+  private boolean studentMatchesSearch(Student student, String query) {
+    return contains(student.getFirstName(), query)
+        || contains(student.getMiddleName(), query)
+        || contains(student.getLastName(), query)
+        || contains(student.getEmail(), query)
+        || contains(student.getRollNumber(), query)
+        || contains(student.getPhone(), query)
+        || contains(student.getClassName(), query);
+  }
+
+  private boolean contains(String value, String query) {
+    return value != null && value.toLowerCase(Locale.ROOT).contains(query);
+  }
+
+  private List<Student> sortStudents(List<Student> students, String sortBy, String sortOrder) {
+    Function<Student, String> property =
+        switch (Objects.toString(sortBy, "")) {
+          case "name", "firstName", "first_name" -> Student::getFirstName;
+          case "lastName", "last_name" -> Student::getLastName;
+          case "email" -> Student::getEmail;
+          case "roll", "rollNumber", "roll_number" -> Student::getRollNumber;
+          case "class" -> Student::getClassName;
+          case "phone" -> Student::getPhone;
+          default -> null;
+        };
+    Comparator<Student> comparator =
+        property == null
+            ? Comparator.comparing(
+                Student::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder()))
+            : Comparator.comparing(
+                student -> Objects.toString(property.apply(student), ""),
+                String.CASE_INSENSITIVE_ORDER);
+    if (property != null && "desc".equalsIgnoreCase(sortOrder)) comparator = comparator.reversed();
+    return students.stream().sorted(comparator).toList();
+  }
+
+  private List<StudentStandardListItemDto> sortStandardStudents(
+      List<StudentStandardListItemDto> students, String sortBy, String sortOrder) {
+    Function<StudentStandardListItemDto, String> property =
+        switch (Objects.toString(sortBy, "")) {
+          case "name", "firstName", "first_name" -> StudentStandardListItemDto::firstName;
+          case "lastName", "last_name" -> StudentStandardListItemDto::lastName;
+          case "email" -> StudentStandardListItemDto::email;
+          case "roll", "rollNumber", "roll_number" -> StudentStandardListItemDto::rollNumber;
+          case "class" -> StudentStandardListItemDto::className;
+          case "phone" -> StudentStandardListItemDto::phone;
+          default -> null;
+        };
+    if (property == null) return students;
+    Comparator<StudentStandardListItemDto> comparator =
+        Comparator.comparing(
+            student -> Objects.toString(property.apply(student), ""),
+            String.CASE_INSENSITIVE_ORDER);
+    if ("desc".equalsIgnoreCase(sortOrder)) comparator = comparator.reversed();
+    return students.stream().sorted(comparator).toList();
+  }
+
+  private <T> List<T> pageRows(List<T> rows, Integer page, Integer limit) {
+    if (!isPaginated(page, limit)) return rows;
+    long offset = (long) (page - 1) * limit;
+    if (offset >= rows.size()) return List.of();
+    int start = (int) offset;
+    int end = (int) Math.min((long) rows.size(), offset + limit);
+    return rows.subList(start, end);
+  }
+
+  private boolean isPaginated(Integer page, Integer limit) {
+    return page != null && page > 0 && limit != null && limit > 0;
+  }
+
+  private Map<String, Object> pagination(Integer page, Integer limit, int total) {
+    return Map.of(
+        "page", page,
+        "limit", limit,
+        "total", total,
+        "totalPages", (int) Math.ceil((double) total / limit));
+  }
+
+  private boolean isFamilyRole(String role) {
+    return "STUDENT".equalsIgnoreCase(role) || "PARENT".equalsIgnoreCase(role);
+  }
 
   private Student requireStudent(Integer organizationId, Integer id) {
     return studentRepository

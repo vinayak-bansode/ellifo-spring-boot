@@ -336,15 +336,13 @@ public class AuthService {
             .orElseThrow(
                 () ->
                     new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid refresh token"));
-    if (!stored.getExpiresAt().isAfter(Instant.now()) || !stored.getUser().isActive()) {
+    if (!stored.getExpiresAt().isAfter(Instant.now()) || !userService.canAccess(stored.getUser())) {
       stored.setRevoked(true);
       throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token expired");
     }
     User user = stored.getUser();
-    stored.setRevoked(true);
     String accessToken = jwtService.issue(user, accessibleDataService.resolve(user)).accessToken();
-    String refreshToken = createRefreshToken(user);
-    return LoginResponse.tokens(accessToken, refreshToken);
+    return LoginResponse.tokens(accessToken, oldToken);
   }
 
   @Transactional
@@ -420,7 +418,7 @@ public class AuthService {
     RefreshToken refreshToken = new RefreshToken();
     refreshToken.setUser(user);
     refreshToken.setToken(UUID.randomUUID().toString());
-    refreshToken.setExpiresAt(Instant.now().plus(7, ChronoUnit.DAYS));
+    refreshToken.setExpiresAt(jwtService.refreshTokenExpiresAt());
     refreshToken.setRevoked(false);
     refreshTokenRepository.save(refreshToken);
     return refreshToken.getToken();

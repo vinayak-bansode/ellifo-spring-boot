@@ -9,11 +9,14 @@ import com.ellifo.backend.dto.RegisterRequest;
 import com.ellifo.backend.dto.RegisterResponse;
 import com.ellifo.backend.dto.ChangePasswordRequest;
 import com.ellifo.backend.service.AuthService;
+import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/auth")
@@ -28,23 +31,19 @@ public class AuthController {
 
   @PostMapping("/login")
   public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
-    return ResponseEntity.ok()
-        .cacheControl(CacheControl.noStore())
-        .body(authService.login(request));
+    return loginResponse(authService.login(request));
   }
 
   @PostMapping("/signinwithgoogle")
   public ResponseEntity<LoginResponse> signInWithGoogle(@jakarta.validation.Valid @RequestBody GoogleLoginRequest request) {
-    return ResponseEntity.ok()
-        .cacheControl(CacheControl.noStore())
-        .body(authService.googleLogin(request));
+    LoginResponse response = authService.googleLogin(request);
+    return loginResponse(response);
   }
 
   @PostMapping("/refresh-token")
-  public ResponseEntity<LoginResponse> refreshToken(@Valid @RequestBody RefreshRequest request) {
-    return ResponseEntity.ok()
-        .cacheControl(CacheControl.noStore())
-        .body(authService.refresh(request.refreshToken()));
+  public ResponseEntity<LoginResponse> refreshToken(@RequestBody JsonNode request) {
+    LoginResponse response = authService.refresh(extractRefreshToken(request));
+    return loginResponse(response);
   }
 
   @PostMapping("/change-password")
@@ -81,5 +80,30 @@ public class AuthController {
     return ResponseEntity.status(201)
         .cacheControl(CacheControl.noStore())
         .body(authService.register(request));
+  }
+
+  private ResponseEntity<LoginResponse> loginResponse(LoginResponse response) {
+    ResponseEntity.BodyBuilder builder = response.success()
+        ? ResponseEntity.ok()
+        : ResponseEntity.status(
+            response.requiresOrganizationSelection()
+                ? org.springframework.http.HttpStatus.OK
+                : org.springframework.http.HttpStatus.UNAUTHORIZED);
+    return builder.cacheControl(CacheControl.noStore()).body(response);
+  }
+
+  private String extractRefreshToken(JsonNode request) {
+    if (request != null && request.isTextual()) {
+      String token = request.asText().trim();
+      if (!token.isEmpty()) return token;
+    } else if (request != null && request.isObject()) {
+      for (String field : new String[] {"refreshToken", "token", "refresh_token"}) {
+        JsonNode value = request.get(field);
+        if (value != null && value.isTextual() && !value.asText().isBlank()) {
+          return value.asText().trim();
+        }
+      }
+    }
+    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "refreshToken is required");
   }
 }

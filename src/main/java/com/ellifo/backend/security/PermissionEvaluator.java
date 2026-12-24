@@ -88,6 +88,17 @@ public class PermissionEvaluator {
     return null;
   }
 
+  public String classSubjectScope(
+      Authentication authentication, String action, String entitySuffix) {
+    Claims claims = claims(authentication);
+    String requested = normalize(action) + "_" + normalize(entitySuffix);
+    if (hasPermission(claims.permissions(), requested, false)) return "ALL";
+    if (hasPermission(claims.permissions(), requested + "_SUBJECT_SCOPE", false)) return "SUBJECT";
+    if (hasPermission(claims.permissions(), requested + "_CLASS_SCOPE", false)) return "CLASS";
+    if (hasPermission(claims.permissions(), requested + "_OWN_SCOPE", false)) return "OWN";
+    return null;
+  }
+
   private boolean hasPermission(Collection<?> grants, String requested, boolean allowScoped) {
     if (grants == null) return false;
     if (grants.stream().anyMatch(value -> requested.equals(permissionName(value)))) return true;
