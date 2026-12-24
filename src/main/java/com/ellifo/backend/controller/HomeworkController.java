@@ -39,7 +39,7 @@ public class HomeworkController {
 
   @PostMapping
   @org.springframework.web.bind.annotation.ResponseStatus(HttpStatus.CREATED)
-  @RequiresPermission("ADD_HOMEWORK")
+  @RequiresPermission(value = "ADD_HOMEWORK", allowScoped = true)
   public ApiResponseDto<?> create(@org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody HomeworkRequestDto b) {
     if (b.getAcademicYearId() == null) b.setAcademicYearId(currentUserService.academicYearId());
     if (b.getAcademicYearId() == null)
@@ -48,25 +48,25 @@ public class HomeworkController {
   }
 
   @PutMapping("/grade")
-  @RequiresPermission("GRADE_HOMEWORK")
+  @RequiresPermission(value = "GRADE_HOMEWORK", allowScoped = true)
   public ApiResponseDto<?> grade(@jakarta.validation.Valid @RequestBody HomeworkGradeRequestDto b) {
     return service.grade(b);
   }
 
   @PutMapping("/{id}")
-  @RequiresPermission("EDIT_HOMEWORK")
+  @RequiresPermission(value = "EDIT_HOMEWORK", allowScoped = true)
   public ApiResponseDto<?> update(@PathVariable Integer id, @jakarta.validation.Valid @RequestBody HomeworkRequestDto b) {
     return service.update(id, b);
   }
 
   @PostMapping("/{id}/send-reminder")
-  @RequiresPermission("EDIT_HOMEWORK")
+  @RequiresPermission(value = "EDIT_HOMEWORK", allowScoped = true)
   public ApiResponseDto<?> reminder(@PathVariable Integer id) {
     return service.reminder(id);
   }
 
   @DeleteMapping("/{id}")
-  @RequiresPermission("DELETE_HOMEWORK")
+  @RequiresPermission(value = "DELETE_HOMEWORK", allowScoped = true)
   public ApiResponseDto<?> delete(@PathVariable Integer id) {
     return service.delete(id);
   }
@@ -96,7 +96,7 @@ public class HomeworkController {
   }
 
   @PatchMapping("/{id}/due-date")
-  @RequiresPermission("EDIT_HOMEWORK")
+  @RequiresPermission(value = "EDIT_HOMEWORK", allowScoped = true)
   public ApiResponseDto<?> dueDate(@PathVariable Integer id, @jakarta.validation.Valid @RequestBody HomeworkDueDateRequestDto b) {
     return service.dueDate(id, b);
   }

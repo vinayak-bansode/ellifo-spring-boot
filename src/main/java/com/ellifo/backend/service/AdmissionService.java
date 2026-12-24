@@ -28,13 +28,18 @@ public class AdmissionService {
   public ApiResponseDto<?> list(AdmissionListQueryDto query) {
     int offset = Math.max(0, query.getOffset() == null ? 0 : query.getOffset());
     int limit = Math.max(1, Math.min(200, query.getLimit() == null ? 25 : query.getLimit()));
+    String name = query.getName();
+    String phone = query.getPhone();
+    String search = name != null && !name.isBlank() && name.equalsIgnoreCase(phone)
+        ? name.trim()
+        : null;
     var page = admissions.findFilteredByOrganization(
         current.organizationId(),
         query.getStatus() == null || query.getStatus().isBlank()
             ? null
             : AdmissionStatus.valueOf(query.getStatus().toUpperCase(Locale.ROOT)),
         query.getClassApplied(), query.getAcademicYearId(),
-        query.getName(), query.getPhone(),
+        search == null ? name : null, search == null ? phone : null, search,
         PageRequest.of(offset / limit, limit, Sort.by(Sort.Direction.DESC, "createdAt")));
     return ApiResponseDto.success(page.getContent().stream().map(this::toAdmissionResponse).toList())
         .withExtra("total", page.getTotalElements());
@@ -113,22 +118,26 @@ public class AdmissionService {
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> formConfig() {
-    return ApiResponseDto.success(admissionFormFields("ADMISSION_FORM"));
+    return ApiResponseDto.success(formFields("admission_form_config", "ADMISSION_FORM"));
   }
 
   @Transactional
   public ApiResponseDto<?> updateFormConfig(FormConfigurationRequestDto d) {
     var c = configs
-        .findByOrganization_IdAndConfigType(current.organizationId(), "ADMISSION_FORM")
+        .findByOrganization_IdAndConfigType(current.organizationId(), "admission_form_config")
+        .or(() -> configs.findByOrganization_IdAndConfigType(current.organizationId(), "ADMISSION_FORM"))
         .orElseGet(
             () -> {
               OrganizationConfiguration x = new OrganizationConfiguration();
               x.setOrganization(entityManager.getReference(Organization.class, current.organizationId()));
-              x.setConfigType("ADMISSION_FORM");
+              x.setConfigType("admission_form_config");
               x.setActive(true);
               x.setCreatedBy(current.userId());
               return x;
             });
+    if (d.fields().stream().anyMatch(f -> Set.of("first_name", "last_name", "phone").contains(f.name())
+        && Boolean.FALSE.equals(f.enabled())))
+      throw new IllegalArgumentException("Required form fields cannot be disabled");
     List<Map<String, Object>> fs = d.fields().stream()
         .map(
             f -> {
@@ -151,8 +160,14 @@ public class AdmissionService {
     return formConfig();
   }
 
-  private List<Map<String, Object>> admissionFormFields(String type) {
-    return com.ellifo.backend.constants.PublicFormFieldDefaults.admissionFields();
+  private List<Map<String, Object>> formFields(String type, String legacyType) {
+    return configs.findByOrganization_IdAndConfigType(current.organizationId(), type)
+        .or(() -> configs.findByOrganization_IdAndConfigType(current.organizationId(), legacyType))
+        .filter(OrganizationConfiguration::isActive)
+        .map(configuration -> configuration.getConfigData().get("fields"))
+        .filter(List.class::isInstance)
+        .map(fields -> (List<Map<String, Object>>) fields)
+        .orElseGet(com.ellifo.backend.constants.PublicFormFieldDefaults::admissionFields);
   }
 
   private Admission requireAdmission(Integer id) {

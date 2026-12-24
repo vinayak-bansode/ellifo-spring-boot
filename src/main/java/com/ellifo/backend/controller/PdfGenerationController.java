@@ -163,6 +163,33 @@ public class PdfGenerationController {
     return pdfGenerationService.generateSingleIdCard(userId(authentication), request);
   }
 
+  @PostMapping(value = "/generate-single-server", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  public ApiResponseDto<?> generateSingleServerFromExcel(
+      Authentication authentication,
+      @RequestParam("file") MultipartFile file,
+      @RequestParam Integer templateId,
+      @RequestParam String templateType,
+      @RequestParam Integer standardId,
+      @RequestParam Integer studentId,
+      @RequestParam(required = false) Integer classTeacherId,
+      @RequestParam(required = false) Integer principalId,
+      @RequestParam(required = false) String staff) {
+    try {
+      Map<String, Object> staffMap = staff == null || staff.isBlank()
+          ? new java.util.LinkedHashMap<>()
+          : new com.fasterxml.jackson.databind.ObjectMapper()
+              .readValue(staff, new com.fasterxml.jackson.core.type.TypeReference<>() {});
+      if (classTeacherId != null) staffMap.put("classTeacher", classTeacherId);
+      if (principalId != null) staffMap.put("principal", principalId);
+      return pdfGenerationService.generateSingleReportCardFromExcel(
+          userId(authentication), file.getBytes(), templateId, templateType, standardId, studentId, staffMap);
+    } catch (java.io.IOException exception) {
+      throw new ResponseStatusException(
+          org.springframework.http.HttpStatus.BAD_REQUEST,
+          "Could not read uploaded report card sheet or staff data");
+    }
+  }
+
   @PostMapping("/id-cards/bulk")
   public ApiResponseDto<Map<String, Object>> generateClassIdCards(
       Authentication authentication, @jakarta.validation.Valid @RequestBody PdfTemplateRequestDto request) {

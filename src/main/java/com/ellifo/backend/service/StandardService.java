@@ -7,6 +7,7 @@ import com.ellifo.backend.dto.StandardDeleteResponseDto;
 import com.ellifo.backend.entity.AcademicYear;
 import com.ellifo.backend.entity.Organization;
 import com.ellifo.backend.entity.Standard;
+import com.ellifo.backend.entity.Subject;
 import com.ellifo.backend.entity.User;
 import com.ellifo.backend.repository.StandardRepository;
 import com.ellifo.backend.repository.StudentStandardRepository;
@@ -16,6 +17,10 @@ import com.ellifo.backend.repository.TeacherStandardSubjectRepository;
 import com.ellifo.backend.security.RequiresPermission;
 import java.time.Instant;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -74,6 +79,111 @@ public class StandardService {
   @Transactional
   public ApiResponseDto<StandardDeleteResponseDto> deleteForUser(Integer userId, Integer standardId) {
     return delete(currentUserService.organizationId(), standardId);
+  }
+
+  @Transactional
+  public ApiResponseDto<?> applySetup(List<?> requestedClasses) {
+    if (requestedClasses == null || requestedClasses.isEmpty())
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Select at least one class to create");
+    Integer organizationId = currentUserService.organizationId();
+    Integer yearId = currentUserService.academicYearId();
+    if (yearId == null)
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Set up an academic year first");
+    AcademicYear year = entityManager.getReference(AcademicYear.class, yearId);
+    Organization organization = entityManager.getReference(Organization.class, organizationId);
+    int standardsCreated = 0, standardsSkipped = 0, subjectsCreated = 0, subjectsSkipped = 0;
+    List<Map<String, Object>> createdStandards = new ArrayList<>();
+
+    for (Object rawClass : requestedClasses) {
+      if (!(rawClass instanceof Map<?, ?> entry)) continue;
+      String className = text(entry.get("class_name"));
+      if (className == null) continue;
+      String section = text(entry.get("section"));
+      String stream = text(entry.get("stream"));
+      String room = text(entry.get("room_name"));
+      List<Standard> existingStandards = standardRepository
+          .findAllByOrganization_IdAndAcademicYear_Id(organizationId, yearId);
+      Standard standard = existingStandards.stream()
+          .filter(s -> className.equals(s.getClassName())
+              && Objects.equals(section, s.getSection())
+              && Objects.equals(stream, s.getStream()))
+          .findFirst().orElse(null);
+      if (standard == null) {
+        standard = new Standard();
+        standard.setOrganization(organization);
+        standard.setAcademicYear(year);
+        standard.setClassName(className);
+        standard.setSection(section);
+        standard.setStream(stream);
+        standard.setRoomName(room);
+        standard.setCreatedAt(Instant.now());
+        standard.setUpdatedAt(Instant.now());
+        standard = standardRepository.saveAndFlush(standard);
+        standardsCreated++;
+        Map<String, Object> created = new LinkedHashMap<>();
+        created.put("id", standard.getId());
+        created.put("class_name", className);
+        created.put("section", section);
+        created.put("stream", stream);
+        createdStandards.add(created);
+      } else {
+        standardsSkipped++;
+      }
+
+      Object rawSubjects = entry.get("subjects");
+      if (!(rawSubjects instanceof List<?> requestedSubjects)) continue;
+      Integer standardId = standard.getId();
+      List<Subject> existingSubjects = subjectRepository
+          .findAllByOrganization_IdAndAcademicYear_Id(organizationId, yearId);
+      for (Object rawSubject : requestedSubjects) {
+        if (!(rawSubject instanceof Map<?, ?> subjectData)) continue;
+        String name = text(subjectData.get("name"));
+        if (name == null) continue;
+        String code = text(subjectData.get("code"));
+        boolean duplicate = existingSubjects.stream()
+            .filter(s -> s.getStandard() != null
+                && Objects.equals(s.getStandard().getId(), standardId))
+            .anyMatch(s -> code != null
+                ? code.equalsIgnoreCase(Objects.toString(s.getCode(), "").trim())
+                : name.equalsIgnoreCase(Objects.toString(s.getName(), "").trim()));
+        if (duplicate) {
+          subjectsSkipped++;
+          continue;
+        }
+        boolean codeUsedElsewhere = code != null && existingSubjects.stream()
+            .anyMatch(s -> (s.getStandard() == null
+                || !Objects.equals(s.getStandard().getId(), standardId))
+                && code.equalsIgnoreCase(Objects.toString(s.getCode(), "").trim()));
+        Subject subject = new Subject();
+        subject.setOrganization(organization);
+        subject.setStandard(standard);
+        subject.setAcademicYear(year);
+        subject.setName(name);
+        subject.setCode(codeUsedElsewhere ? null : code);
+        subject.setDescription(text(subjectData.get("description")));
+        subject.setActive(true);
+        subject.setElective(Boolean.TRUE.equals(subjectData.get("is_elective")));
+        subject.setCreatedAt(Instant.now());
+        subject.setUpdatedAt(Instant.now());
+        subjectRepository.save(subject);
+        existingSubjects.add(subject);
+        subjectsCreated++;
+      }
+    }
+
+    Map<String, Object> result = new LinkedHashMap<>();
+    result.put("standards_created", standardsCreated);
+    result.put("standards_skipped", standardsSkipped);
+    result.put("subjects_created", subjectsCreated);
+    result.put("subjects_skipped", subjectsSkipped);
+    result.put("created_standards", createdStandards);
+    String message = "Created " + standardsCreated + " classes and " + subjectsCreated + " subjects";
+    return ApiResponseDto.success(message, result);
+  }
+
+  private String text(Object value) {
+    String result = value == null ? null : value.toString().trim();
+    return result == null || result.isEmpty() ? null : result;
   }
 
   @Transactional(readOnly = true)

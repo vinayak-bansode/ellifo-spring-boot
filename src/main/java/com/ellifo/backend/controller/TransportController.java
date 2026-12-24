@@ -26,8 +26,9 @@ public class TransportController {
   private final TransportManagementService service;
 
   @GetMapping("/my-transport")
-  public ApiResponseDto<?> family() {
-    return service.family();
+  public ApiResponseDto<?> family(
+      @RequestParam(name = "path", defaultValue = "true") boolean withPath) {
+    return service.family(withPath);
   }
 
   @GetMapping("/driver/today")
@@ -43,14 +44,20 @@ public class TransportController {
 
   @GetMapping("/geocode")
   @RequiresAnyPermission({"VIEW_TRANSPORT", "EDIT_TRANSPORT", "ADD_TRANSPORT"})
-  public ApiResponseDto<?> geocode(@RequestParam(required = false) String q) {
-    return service.geocode(q);
+  public ApiResponseDto<?> geocode(
+      @RequestParam(required = false) String q,
+      @RequestParam(required = false) Double lat,
+      @RequestParam(required = false) Double lng,
+      @RequestParam(required = false) String session) {
+    return service.geocode(q, lat, lng, session);
   }
 
   @GetMapping("/place-details")
   @RequiresAnyPermission({"VIEW_TRANSPORT", "EDIT_TRANSPORT", "ADD_TRANSPORT"})
-  public ApiResponseDto<?> placeDetails(@RequestParam(name = "place_id") String placeId) {
-    return service.placeDetails(placeId);
+  public ApiResponseDto<?> placeDetails(
+      @RequestParam(name = "place_id") String placeId,
+      @RequestParam(required = false) String session) {
+    return service.placeDetails(placeId, session);
   }
 
   @PostMapping("/routes/preview-path")

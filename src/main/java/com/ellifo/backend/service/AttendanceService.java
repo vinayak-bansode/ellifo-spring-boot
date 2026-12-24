@@ -616,10 +616,16 @@ public class AttendanceService {
         .findByIdAndOrganization_Id(studentId, organizationId)
         .orElseThrow(
             () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found"));
-    String email = currentUserService.email();
-    if (email == null
-        || (!email.equalsIgnoreCase(student.getEmail())
-            && !email.equalsIgnoreCase(student.getParentEmail()))) {
+    var user = currentUserService.requireUser(currentUserService.userId());
+    boolean allowed = "STUDENT".equalsIgnoreCase(role)
+        ? sameContact(user.getEmail(), student.getEmail())
+        : sameContact(user.getEmail(), student.getParentEmail())
+            || sameContact(user.getEmail(), student.getFatherEmail())
+            || sameContact(user.getEmail(), student.getMotherEmail())
+            || com.ellifo.backend.util.FamilyUtils.samePhone(user.getPhone(), student.getParentPhone())
+            || com.ellifo.backend.util.FamilyUtils.samePhone(user.getPhone(), student.getFatherPhone())
+            || com.ellifo.backend.util.FamilyUtils.samePhone(user.getPhone(), student.getMotherPhone());
+    if (!allowed) {
       throw new ResponseStatusException(
           HttpStatus.FORBIDDEN, "You can only view attendance for your own student account");
     }
@@ -804,31 +810,20 @@ public class AttendanceService {
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> subjectAttendanceForStudent(Integer studentId) {
+    assertStudentOwnData(studentId);
     Integer organizationId = currentUserService.organizationId();
-    var user = userService.requireInOrganization(currentUserService.userId(), organizationId);
-    if (!"STUDENT".equalsIgnoreCase(user.getRole()) && !"PARENT".equalsIgnoreCase(user.getRole())) {
-      throw new ResponseStatusException(
-          HttpStatus.FORBIDDEN, "Only students and parents can use this endpoint");
-    }
-    var student = studentRepository
-        .findByIdAndOrganization_Id(studentId, organizationId)
-        .orElseThrow(
-            () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found"));
-    String email = user.getEmail();
-    boolean ownsStudent = email != null
-        && (email.equalsIgnoreCase(student.getEmail())
-            || email.equalsIgnoreCase(student.getParentEmail()));
-    if (!ownsStudent) {
-      throw new ResponseStatusException(
-          HttpStatus.FORBIDDEN, "You can only view attendance for your own student account");
-    }
-    List<AttendanceResponseDto> data = subjectAttendanceRepository
-        .findAllByOrganization_IdAndStudent_IdOrderByAttendanceDateDesc(
-            organizationId, studentId)
+    Integer yearId = currentUserService.academicYearId();
+    List<AttendanceResponseDto> data = yearId == null ? List.of() : subjectAttendanceRepository
+        .findAllByOrganization_IdAndStudent_IdAndAcademicYear_IdOrderByAttendanceDateDesc(
+            organizationId, studentId, yearId)
         .stream()
         .map(this::subjectAttendanceMap)
         .toList();
     return toAttendanceListResponse(data);
+  }
+
+  private boolean sameContact(String first, String second) {
+    return first != null && second != null && first.trim().equalsIgnoreCase(second.trim());
   }
 
   private SubjectAttendance subjectAttendance(Integer attendanceId) {

@@ -118,10 +118,14 @@ public class ReportsService {
     }
 
     private void validateReportFilters(Map<String, Object> metadata, ReportDownloadQueryDto query) {
-        for (String key : ((String) metadata.get("required")).split(","))
-            if (!key.isBlank() && !query.hasValue(key))
+        for (Object rawFilter : (List<?>) metadata.get("filters")) {
+            if (!(rawFilter instanceof Map<?, ?> filter)
+                    || !Boolean.TRUE.equals(filter.get("required"))) continue;
+            String key = String.valueOf(filter.get("key"));
+            if (!query.hasValue(key))
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST, "Missing required filter: " + key);
+        }
     }
 
     private void writeReportHeader(org.apache.poi.ss.usermodel.Row header, List<String> columns) {

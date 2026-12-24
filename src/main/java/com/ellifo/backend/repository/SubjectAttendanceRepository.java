@@ -35,6 +35,10 @@ public interface SubjectAttendanceRepository extends JpaRepository<SubjectAttend
   List<SubjectAttendance> findAllByOrganization_IdAndStudent_IdOrderByAttendanceDateDesc(
       Integer organizationId, Integer studentId);
 
+  @EntityGraph(attributePaths = {"student", "organization", "standard", "academicYear", "subject"})
+  List<SubjectAttendance> findAllByOrganization_IdAndStudent_IdAndAcademicYear_IdOrderByAttendanceDateDesc(
+      Integer organizationId, Integer studentId, Integer academicYearId);
+
   long deleteAllByOrganization_IdAndStandard_IdAndSubject_IdAndAcademicYear_IdAndAttendanceDate(
       Integer organizationId,
       Integer standardId,

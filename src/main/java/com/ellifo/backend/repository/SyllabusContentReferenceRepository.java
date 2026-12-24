@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface SyllabusContentReferenceRepository
     extends JpaRepository<SyllabusContentReference, Integer> {
+  List<SyllabusContentReference> findAllByOrganizationIdAndReferrerTypeAndReferrerId(
+      Integer organizationId, String referrerType, Integer referrerId);
   List<SyllabusContentReference> findAllByOrganizationIdAndMappingId(
       Integer organizationId, Integer mappingId);
 

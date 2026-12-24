@@ -12,15 +12,18 @@ import com.ellifo.backend.dto.HomeworkDueDateRequestDto;
 import com.ellifo.backend.dto.DriveConfigurationRequestDto;
 import com.ellifo.backend.entity.*;
 import com.ellifo.backend.repository.*;
+import com.ellifo.backend.security.PermissionEvaluator;
 import jakarta.persistence.EntityManager;
 import java.nio.file.*;
 import java.time.*;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
-import org.springframework.core.io.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -40,6 +43,8 @@ public class HomeworkService {
   private final OrganizationRepository orgs;
   private final OrganizationConfigurationRepository configs;
   private final EntityManager entityManager;
+  private final TeacherStandardSubjectRepository teacherAssignments;
+  private final PermissionEvaluator permissionEvaluator;
 
   @org.springframework.beans.factory.annotation.Value("${GOOGLE_CLIENT_ID:}")
   private String googleClientId;
@@ -67,10 +72,20 @@ public class HomeworkService {
     Integer y = current.academicYearId();
     if (y == null) return ApiResponseDto.success(List.of());
     Set<Integer> visible = familyStandards(y);
+    Set<Integer> visibleSubjects = null;
+    if (visible == null && !"ADMIN".equalsIgnoreCase(current.role())) {
+      HomeworkViewScope scope = homeworkViewScope();
+      visible = scope.standardIds();
+      visibleSubjects = scope.subjectIds();
+    }
     if (visible != null && visible.isEmpty()) return ApiResponseDto.success(List.of());
     List<Homework> rows = homeworks.findVisibleForYear(
         currentOrganizationId(), y, standard, visible != null,
         visible == null ? List.of(-1) : List.copyOf(visible));
+    if (visibleSubjects != null) {
+      Set<Integer> subjectIds = visibleSubjects;
+      rows = rows.stream().filter(row -> subjectIds.contains(row.getSubjectId())).toList();
+    }
     List<Map<String, Object>> data = homeworkResponses(rows);
     return ApiResponseDto.success(data);
   }
@@ -79,6 +94,7 @@ public class HomeworkService {
   public ApiResponseDto<?> create(HomeworkRequestDto b) {
     Integer y = b.getAcademicYearId();
     Integer standard = b.getStandardId(), subject = b.getSubjectId();
+    validateWriteScope("ADD", standard, subject, null);
     String title = b.getTitle();
     Homework h = new Homework();
     h.setOrganizationId(currentOrganizationId());
@@ -93,12 +109,20 @@ public class HomeworkService {
     h.setSubmissionType(b.getSubmissionType() == null
         ? HomeworkSubmissionType.HARD_SUBMISSION : b.getSubmissionType());
     h.setStatus(b.getStatus() == null ? HomeworkStatus.PUBLISHED : b.getStatus());
-    return ApiResponseDto.success("Homework created successfully", homeworkResponse(homeworks.save(h)));
+    Map<String, Object> response = homeworkResponse(homeworks.save(h));
+    return ApiResponseDto.success("Homework created successfully", response)
+        .withExtra("homework", response);
   }
 
   @Transactional
   public ApiResponseDto<?> update(Integer id, HomeworkRequestDto b) {
     Homework h = requireHomework(id);
+    validateWriteScope("EDIT", h.getStandardId(), h.getSubjectId(), h.getTeacherId());
+    if (!submissions.findAllByHomeworkId(id).isEmpty()) {
+      throw new ResponseStatusException(
+          HttpStatus.CONFLICT,
+          "Homework details cannot be edited after a student submission exists.");
+    }
     if (b.getTitle() != null) h.setTitle(java.util.Objects.toString(b.getTitle(), null));
     if (b.getDescription() != null) h.setDescription(java.util.Objects.toString(b.getDescription(), null));
     if (b.getDueDate() != null) h.setDueDate(datetime(b.getDueDate()));
@@ -111,6 +135,7 @@ public class HomeworkService {
   @Transactional
   public ApiResponseDto<?> delete(Integer id) {
     Homework h = requireHomework(id);
+    validateWriteScope("DELETE", h.getStandardId(), h.getSubjectId(), h.getTeacherId());
     submissions.deleteAll(submissions.findAllByHomeworkId(id));
     homeworks.delete(h);
     return ApiResponseDto.success("Homework deleted successfully", new com.ellifo.backend.dto.IdResponseDto(id));
@@ -119,6 +144,7 @@ public class HomeworkService {
   @Transactional
   public ApiResponseDto<?> dueDate(Integer id, HomeworkDueDateRequestDto b) {
     Homework h = requireHomework(id);
+    validateWriteScope("EDIT", h.getStandardId(), h.getSubjectId(), h.getTeacherId());
     h.setDueDate(datetime(b.getDueDate()));
     return ApiResponseDto.success("Due date updated successfully", homeworkResponse(homeworks.save(h)));
   }
@@ -171,6 +197,7 @@ public class HomeworkService {
     Homework h = requireHomework(s.getHomeworkId());
     if (!Objects.equals(h.getOrganizationId(), currentOrganizationId()))
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Submission not found");
+    validateWriteScope("EDIT", h.getStandardId(), h.getSubjectId(), h.getTeacherId());
     s.setMarksObtained(b.getMarksObtained());
     s.setFeedback(java.util.Objects.toString(b.getFeedback(), null));
     s.setStatus(b.getStatus() == null ? HomeworkSubmissionStatus.APPROVED : b.getStatus());
@@ -279,6 +306,7 @@ public class HomeworkService {
   @Transactional
   public ApiResponseDto<?> reminder(Integer id) {
     Homework h = requireHomework(id);
+    validateWriteScope("EDIT", h.getStandardId(), h.getSubjectId(), h.getTeacherId());
     var enrolled =
         enrollments.findAllByStandard_IdAndOrganization_IdAndAcademicYear_Id(
             h.getStandardId(), currentOrganizationId(), h.getAcademicYearId());
@@ -427,6 +455,86 @@ public class HomeworkService {
         .collect(java.util.stream.Collectors.toSet());
   }
 
+  private HomeworkViewScope homeworkViewScope() {
+    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    String scope = permissionEvaluator.classSubjectScope(authentication, "VIEW", "HOMEWORK");
+    Set<Integer> standardIds = null;
+    Set<Integer> subjectIds = null;
+    if ("CLASS".equals(scope) || "SUBJECT".equals(scope)) {
+      boolean subjectScope = "SUBJECT".equals(scope);
+      List<TeacherStandardSubject> assignments = currentAssignments();
+      standardIds = assignments.stream()
+          .filter(a -> !subjectScope || "SUBJECT_TEACHER".equalsIgnoreCase(a.getType()))
+          .map(a -> a.getStandard() == null ? null : a.getStandard().getId())
+          .filter(Objects::nonNull).collect(java.util.stream.Collectors.toSet());
+      if (subjectScope) {
+        subjectIds = assignments.stream()
+            .filter(a -> "SUBJECT_TEACHER".equalsIgnoreCase(a.getType()))
+            .map(a -> a.getSubject() == null ? null : a.getSubject().getId())
+            .filter(Objects::nonNull).collect(java.util.stream.Collectors.toSet());
+      }
+    } else if (!"ALL".equals(scope)) {
+      standardIds = Set.of(-1);
+    }
+
+    String standardScope = permissionEvaluator.standardViewScope(authentication);
+    if (!"ALL".equals(standardScope)) {
+      Set<Integer> cap = currentAssignments().stream()
+          .filter(a -> !"SUBJECT".equals(standardScope)
+              || "SUBJECT_TEACHER".equalsIgnoreCase(a.getType()))
+          .map(a -> a.getStandard() == null ? null : a.getStandard().getId())
+          .filter(Objects::nonNull).collect(java.util.stream.Collectors.toSet());
+      if (standardScope == null) cap = Set.of(-1);
+      if (standardIds == null) standardIds = cap;
+      else {
+        Set<Integer> finalCap = cap;
+        standardIds = standardIds.stream().filter(finalCap::contains)
+            .collect(java.util.stream.Collectors.toSet());
+      }
+    }
+    return new HomeworkViewScope(standardIds, subjectIds);
+  }
+
+  private void validateWriteScope(
+      String action, Integer standardId, Integer subjectId, Integer createdById) {
+    if ("ADMIN".equalsIgnoreCase(current.role())) return;
+    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    String scope = permissionEvaluator.classSubjectScope(authentication, action, "HOMEWORK");
+    if (scope == null) throw new AccessDeniedException("Homework write scope is not granted");
+    if ("OWN".equals(scope)) {
+      if (createdById != null && createdById.equals(current.userId())) return;
+      throw new AccessDeniedException("Homework is outside the caller's own scope");
+    }
+    if (standardId == null) throw new AccessDeniedException("A class is required for scoped homework writes");
+    boolean subjectScope = "SUBJECT".equals(scope);
+    if (!"ALL".equals(scope) && !hasTeacherAssignment(standardId, subjectId, subjectScope))
+      throw new AccessDeniedException("Class or subject is outside the caller's homework scope");
+
+    String standardScope = permissionEvaluator.standardViewScope(authentication);
+    if (!"ALL".equals(standardScope)
+        && (standardScope == null
+            || !hasTeacherAssignment(standardId, null, "SUBJECT".equals(standardScope))))
+      throw new AccessDeniedException("Class is outside the caller's standard access scope");
+  }
+
+  private boolean hasTeacherAssignment(Integer standardId, Integer subjectId, boolean subjectScope) {
+    return currentAssignments().stream()
+        .filter(a -> a.getStandard() != null && standardId.equals(a.getStandard().getId()))
+        .anyMatch(a -> !subjectScope
+            || "SUBJECT_TEACHER".equalsIgnoreCase(a.getType())
+                && (subjectId == null || a.getSubject() != null
+                    && subjectId.equals(a.getSubject().getId())));
+  }
+
+  private List<TeacherStandardSubject> currentAssignments() {
+    Integer yearId = current.academicYearId();
+    return teacherAssignments.findForUser(current.userId(), currentOrganizationId()).stream()
+        .filter(a -> yearId == null || a.getAcademicYear() != null
+            && yearId.equals(a.getAcademicYear().getId())).toList();
+  }
+
+  private record HomeworkViewScope(Set<Integer> standardIds, Set<Integer> subjectIds) {}
+
   private Map<String, Object> homeworkResponse(Homework homework) {
     return homeworkResponses(List.of(homework)).get(0);
   }
@@ -515,13 +623,7 @@ public class HomeworkService {
   }
 
 
-  private Integer parseInteger(Object x) {
-    try {
-      return x == null ? null : Integer.valueOf(String.valueOf(x));
-    } catch (Exception e) {
-      return null;
-    }
-  }
+
 
   private LocalDateTime datetime(Object x) {
     try {

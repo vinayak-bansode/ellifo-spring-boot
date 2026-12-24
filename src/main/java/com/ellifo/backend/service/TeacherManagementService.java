@@ -8,6 +8,7 @@ import com.ellifo.backend.repository.TeacherRepository;
 import com.ellifo.backend.repository.TeacherStandardSubjectRepository;
 import com.ellifo.backend.repository.TimetableRepository;
 import com.ellifo.backend.repository.UserRepository;
+import com.ellifo.backend.repository.RefreshTokenRepository;
 import com.ellifo.backend.security.PermissionEvaluator;
 import java.time.*;
 import java.util.*;
@@ -25,6 +26,7 @@ public class TeacherManagementService {
   private final TeacherStandardSubjectRepository assignments;
   private final TimetableRepository timetables;
   private final PermissionEvaluator permissions;
+  private final RefreshTokenRepository refreshTokens;
 
   public Integer currentUserId() {
     return current.userId();
@@ -32,9 +34,13 @@ public class TeacherManagementService {
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> list() {
-    List<Map<String, Object>> data = teachers
-        .findAllByOrganization_IdOrderByUser_FirstNameAsc(current.organizationId()).stream()
-        .map(this::toTeacherResponse).toList();
+    Map<Integer, Teacher> profiles = new HashMap<>();
+    teachers.findAllByOrganization_Id(current.organizationId())
+        .forEach(profile -> profiles.put(profile.getUser().getId(), profile));
+    List<Map<String, Object>> data = users
+        .findAllByOrganization_IdAndRoleIgnoreCase(current.organizationId(), "TEACHER").stream()
+        .sorted(Comparator.comparing(User::getFirstName, Comparator.nullsFirst(String::compareToIgnoreCase)))
+        .map(user -> toTeacherResponse(user, profiles.get(user.getId()))).toList();
     return ApiResponseDto.success(data);
   }
 
@@ -43,18 +49,15 @@ public class TeacherManagementService {
     if (permissionRequired)
       permissions.require(
           SecurityContextHolder.getContext().getAuthentication(), "VIEW_TEACHER", false);
-    return ApiResponseDto.success(toTeacherResponse(requireTeacher(id)));
+    User user = requireTeacherUser(id);
+    return ApiResponseDto.success(toTeacherResponse(
+        user, teachers.findByUser_IdAndOrganization_Id(id, current.organizationId()).orElse(null)));
   }
 
   @Transactional
   public ApiResponseDto<?> update(Integer id, TeacherRequestDto body) {
-    Teacher t = requireTeacher(id);
-    if (t.getUser() == null || !"TEACHER".equals(t.getUser().getRole()))
-      throw new IllegalArgumentException("Teacher not found");
-    if (t.getGender() == null && t.getCreatedAt() == null) {
-      t.setOrganization(t.getUser().getOrganization());
-      t.setCreatedAt(Instant.now());
-    }
+    User user = requireTeacherUser(id);
+    Teacher t = findOrCreateTeacher(user);
     if (body.getGender() != null) t.setGender(java.util.Objects.toString(body.getGender(), null));
     if (body.getAddress() != null) t.setAddress(java.util.Objects.toString(body.getAddress(), null));
     if (body.getDateOfBirth() != null) t.setDateOfBirth(body.getDateOfBirth());
@@ -62,25 +65,46 @@ public class TeacherManagementService {
     if (body.getActive() != null) t.setActive(body.getActive());
     t.setUpdatedAt(Instant.now());
     teachers.save(t);
-    return ApiResponseDto.success("Teacher profile updated successfully", toTeacherResponse(t));
+    return ApiResponseDto.success("Teacher profile updated successfully", toTeacherResponse(user, t));
   }
 
   @Transactional
   public ApiResponseDto<?> exit(Integer id, TeacherRequestDto body) {
-    Teacher t = requireTeacher(id);
-    User user = t.getUser();
-    if (user == null || !"TEACHER".equals(user.getRole()))
+    User user = users.findByIdAndOrganization_Id(id, current.organizationId())
+        .orElseThrow(() -> new IllegalArgumentException("Teacher not found"));
+    if ("ADMIN".equalsIgnoreCase(user.getRole()))
+      throw new IllegalArgumentException("An admin cannot be exited");
+    if (current.userId().equals(id))
+      throw new IllegalArgumentException("You cannot exit yourself");
+    if (!"TEACHER".equalsIgnoreCase(user.getRole()))
       throw new IllegalArgumentException("Teacher not found");
+    Teacher t = findOrCreateTeacher(user);
     LocalDate exitDate = body.getExitDate() == null ? LocalDate.now() : body.getExitDate();
     User replacement = replacementTeacher(body.getReplacementUserId());
-    int movedAssignments = 0;
+    AssignmentTransfer assignmentTransfer = new AssignmentTransfer(0, 0);
     TimetableTransfer timetableTransfer = new TimetableTransfer(0, List.of());
     if (replacement != null) {
-      movedAssignments = transferTeacherAssignments(user, replacement);
+      assignmentTransfer = transferTeacherAssignments(user, replacement);
       timetableTransfer = transferTeacherPeriods(user, replacement, exitDate);
     }
     recordTeacherExit(t, user, replacement, exitDate, body.getReason());
-    return teacherExitResponse(t, movedAssignments, timetableTransfer);
+    Map<String, Integer> pending = replacement == null ? pendingTeacherWork(user, exitDate) : Map.of();
+    return teacherExitResponse(user, t, assignmentTransfer, timetableTransfer, pending);
+  }
+
+  private Map<String, Integer> pendingTeacherWork(User user, LocalDate exitDate) {
+    Integer yearId = current.academicYearId();
+    if (yearId == null) return Map.of();
+    int pendingAssignments = (int) assignments.findForUser(user.getId(), current.organizationId()).stream()
+        .filter(row -> row.getAcademicYear() != null && yearId.equals(row.getAcademicYear().getId()))
+        .count();
+    int pendingPeriods = (int) timetables
+        .findAllByOrganization_IdAndAcademicYear_Id(current.organizationId(), yearId).stream()
+        .filter(row -> row.getUser() != null && user.getId().equals(row.getUser().getId()))
+        .filter(row -> row.isActive())
+        .filter(row -> row.getSpecificDate() == null || !row.getSpecificDate().isBefore(exitDate))
+        .count();
+    return Map.of("assignments", pendingAssignments, "periods", pendingPeriods);
   }
 
   /** Finds the requested replacement and enforces that it is an active teacher in this school. */
@@ -95,14 +119,27 @@ public class TeacherManagementService {
   }
 
   /** Reassigns all teacher-subject rows in one save operation. */
-  private int transferTeacherAssignments(User exitingTeacher, User replacement) {
+  private AssignmentTransfer transferTeacherAssignments(User exitingTeacher, User replacement) {
     var assignmentRows = assignments.findForUser(exitingTeacher.getId(), current.organizationId());
-    assignmentRows.forEach(assignment -> {
-      assignment.setUser(replacement);
-      assignment.setUpdatedAt(Instant.now());
-    });
-    if (!assignmentRows.isEmpty()) assignments.saveAll(assignmentRows);
-    return assignmentRows.size();
+    int moved = 0;
+    int merged = 0;
+    for (var assignment : assignmentRows) {
+      var existing = assignments.findMatchingAssignment(
+          current.organizationId(), replacement.getId(), assignment.getType(),
+          assignment.getStandard() == null ? null : assignment.getStandard().getId(),
+          assignment.getSubject() == null ? null : assignment.getSubject().getId(),
+          assignment.getAcademicYear() == null ? null : assignment.getAcademicYear().getId());
+      if (existing.isPresent()) {
+        assignments.delete(assignment);
+        merged++;
+      } else {
+        assignment.setUser(replacement);
+        assignment.setUpdatedAt(Instant.now());
+        assignments.save(assignment);
+        moved++;
+      }
+    }
+    return new AssignmentTransfer(moved, merged);
   }
 
   /** Moves future timetable periods and reports any replacement schedule conflicts. */
@@ -161,27 +198,35 @@ public class TeacherManagementService {
     teacher.setUpdatedAt(Instant.now());
     teachers.save(teacher);
     users.save(user);
+    refreshTokens.deleteAllByUser_Id(user.getId());
   }
 
   private ApiResponseDto<?> teacherExitResponse(
-      Teacher teacher, int movedAssignments, TimetableTransfer timetableTransfer) {
-    Map<String, Object> result = new LinkedHashMap<>(toTeacherResponse(teacher));
-    result.put("assignments_moved", movedAssignments);
-    result.put("assignments_merged", 0);
+      User user, Teacher teacher, AssignmentTransfer assignmentTransfer,
+      TimetableTransfer timetableTransfer, Map<String, Integer> pending) {
+    Map<String, Object> result = new LinkedHashMap<>(toTeacherResponse(user, teacher));
+    result.put("assignments_moved", assignmentTransfer.moved());
+    result.put("assignments_merged", assignmentTransfer.merged());
     result.put("periods_moved", timetableTransfer.movedCount());
     result.put("clashes", timetableTransfer.clashes());
+    result.put("pending", pending);
     String message =
         timetableTransfer.clashes().isEmpty()
-            ? "Teacher exited"
+            ? assignmentTransfer.moved() + assignmentTransfer.merged() + timetableTransfer.movedCount() > 0
+                ? "Teacher exited. " + (assignmentTransfer.moved() + assignmentTransfer.merged())
+                    + " assignment(s) and " + timetableTransfer.movedCount() + " period(s) handed over."
+                : "Teacher exited"
             : "Teacher exited. Some periods clash for the replacement and need reassigning.";
     return ApiResponseDto.success(message, result);
   }
 
   private record TimetableTransfer(int movedCount, List<Map<String, Object>> clashes) {}
+  private record AssignmentTransfer(int moved, int merged) {}
 
   @Transactional
   public ApiResponseDto<?> rejoin(Integer id) {
-    Teacher t = requireTeacher(id);
+    User user = requireTeacherUser(id);
+    Teacher t = findOrCreateTeacher(user);
     t.setActive(true);
     t.setExitDate(null);
     t.setExitReason(null);
@@ -193,15 +238,28 @@ public class TeacherManagementService {
     return ApiResponseDto.success("Teacher rejoined", null);
   }
 
-  private Teacher requireTeacher(Integer id) {
-    return teachers
-        .findByUser_IdAndOrganization_Id(id, current.organizationId())
+  private User requireTeacherUser(Integer id) {
+    return users.findByIdAndOrganization_Id(id, current.organizationId())
+        .filter(user -> "TEACHER".equalsIgnoreCase(user.getRole()))
         .orElseThrow(() -> new IllegalArgumentException("Teacher not found"));
   }
 
-  private Map<String, Object> toTeacherResponse(Teacher t) {
+  private Teacher findOrCreateTeacher(User user) {
+    return teachers.findByUser_IdAndOrganization_Id(user.getId(), current.organizationId())
+        .orElseGet(() -> {
+          Teacher created = new Teacher();
+          created.setUser(user);
+          created.setOrganization(user.getOrganization());
+          created.setActive(true);
+          Instant now = Instant.now();
+          created.setCreatedAt(now);
+          created.setUpdatedAt(now);
+          return teachers.save(created);
+        });
+  }
+
+  private Map<String, Object> toTeacherResponse(User u, Teacher t) {
     Map<String, Object> m = new LinkedHashMap<>();
-    User u = t.getUser();
     m.put("id", u.getId());
     m.put("first_name", u.getFirstName());
     m.put("last_name", u.getLastName());
@@ -209,6 +267,10 @@ public class TeacherManagementService {
     m.put("phone", u.getPhone());
     m.put("avatar_url", u.getAvatarUrl());
     m.put("is_active", u.isActive());
+    if (t == null) {
+      m.put("teacher_profile", null);
+      return m;
+    }
     Map<String, Object> p = new LinkedHashMap<>();
     p.put("id", t.getId());
     p.put("user_id", u.getId());

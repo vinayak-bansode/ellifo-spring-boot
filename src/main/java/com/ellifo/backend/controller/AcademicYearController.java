@@ -7,6 +7,8 @@ import com.ellifo.backend.security.RequiresRole;
 import com.ellifo.backend.service.AcademicYearService;
 import com.ellifo.backend.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -72,8 +74,9 @@ public class AcademicYearController {
 
   @PostMapping("/{id}/clone-next")
   @RequiresRole({"ADMIN"})
-  public ApiResponseDto<?> cloneNext(Authentication auth, @PathVariable Integer id) {
-    return service.cloneNext(
-        currentUserService.organizationId(auth), Integer.valueOf(auth.getName()));
+  public ResponseEntity<ApiResponseDto<?>> cloneNext(Authentication auth, @PathVariable String id) {
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body(service.cloneNext(
+            currentUserService.organizationId(auth), Integer.valueOf(auth.getName())));
   }
 }

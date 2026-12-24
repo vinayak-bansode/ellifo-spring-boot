@@ -44,7 +44,7 @@ public class SkillResultController {
     return service.publish(body);
   }
 
-  @GetMapping
+  @GetMapping({"", "/"})
   public ApiResponseDto<?> list(@jakarta.validation.Valid @ModelAttribute SkillResultListQueryDto query) {
     return service.list(query);
   }

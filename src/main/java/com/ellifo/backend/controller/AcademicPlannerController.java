@@ -10,7 +10,6 @@ import com.ellifo.backend.security.RequiresRole;
 import com.ellifo.backend.service.AcademicPlannerService;
 import com.ellifo.backend.service.CurrentUserService;
 import java.util.List;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;

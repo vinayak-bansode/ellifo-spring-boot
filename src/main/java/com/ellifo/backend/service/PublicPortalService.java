@@ -123,6 +123,8 @@ public class PublicPortalService {
   private List<Map<String, Object>> formFields(Integer organizationId, String type) {
     return configurations
         .findByOrganization_IdAndConfigType(organizationId, type)
+        .or(() -> configurations.findByOrganization_IdAndConfigType(organizationId,
+            "ENQUIRY_FORM".equals(type) ? "enquiry_form_config" : "admission_form_config"))
         .filter(configuration -> configuration.isActive())
         .map(
             configuration -> {

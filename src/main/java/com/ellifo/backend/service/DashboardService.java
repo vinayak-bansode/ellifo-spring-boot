@@ -4,15 +4,22 @@ import com.ellifo.backend.entity.TeacherStandardSubject;
 import com.ellifo.backend.dto.DashboardResponseDto;
 import com.ellifo.backend.entity.User;
 import com.ellifo.backend.entity.Standard;
+import com.ellifo.backend.entity.Student;
 import com.ellifo.backend.entity.Subject;
 import com.ellifo.backend.repository.FeePaymentRepository;
+import com.ellifo.backend.repository.AttendanceRepository;
+import com.ellifo.backend.repository.AcademicPlannerRepository;
+import com.ellifo.backend.repository.StandardRepository;
 import com.ellifo.backend.repository.StudentFeeRepository;
 import com.ellifo.backend.repository.StudentRepository;
+import com.ellifo.backend.repository.StudentStandardRepository;
 import com.ellifo.backend.repository.SubjectRepository;
 import com.ellifo.backend.repository.TeacherStandardSubjectRepository;
 import com.ellifo.backend.repository.UserRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -32,6 +39,12 @@ public class DashboardService {
   private final TeacherStandardSubjectRepository assignmentRepository;
   private final StudentFeeRepository studentFeeRepository;
   private final FeePaymentRepository feePaymentRepository;
+  private final AttendanceRepository attendanceRepository;
+  private final StudentStandardRepository studentStandardRepository;
+  private final FamilyService familyService;
+  private final TimetableService timetableService;
+  private final AcademicPlannerRepository plannerRepository;
+  private final StandardRepository standardRepository;
   private final CurrentUserService currentUserService;
 
   @Transactional(readOnly = true)
@@ -50,18 +63,191 @@ public class DashboardService {
 
     Map<String, Object> calendar = new LinkedHashMap<>();
     calendar.put("date", targetDate);
-    calendar.put("is_holiday", false);
-    calendar.put("all", List.of());
-    calendar.put("events", List.of());
-    calendar.put("holidays", List.of());
-    calendar.put("announcements", List.of());
-    calendar.put("others", List.of());
+    List<Map<String, Object>> calendarEntries = plannerRepository.findPublishedIntersecting(
+            organizationId, currentUserService.academicYearId(), null,
+            Instant.parse(targetDate + "T00:00:00Z"), Instant.parse(targetDate + "T23:59:59.999999Z"))
+        .stream().map(this::plannerEntry).toList();
+    List<Map<String, Object>> calendarEvents = calendarEntries.stream()
+        .filter(item -> "Event".equals(Objects.toString(item.get("type"), null))).toList();
+    List<Map<String, Object>> calendarHolidays = calendarEntries.stream()
+        .filter(item -> "Holiday".equals(Objects.toString(item.get("type"), null))).toList();
+    List<Map<String, Object>> calendarAnnouncements = calendarEntries.stream()
+        .filter(item -> "Announcement".equals(Objects.toString(item.get("type"), null))).toList();
+    List<Map<String, Object>> calendarOthers = calendarEntries.stream()
+        .filter(item -> "Other".equals(Objects.toString(item.get("type"), null))).toList();
+    calendar.put("is_holiday", !calendarHolidays.isEmpty());
+    calendar.put("all", calendarEntries); calendar.put("events", calendarEvents);
+    calendar.put("holidays", calendarHolidays); calendar.put("announcements", calendarAnnouncements);
+    calendar.put("others", calendarOthers);
 
     Map<String, Object> birthdays = Map.of("students", List.of(), "teachers", List.of());
+    Integer academicYearId = currentUserService.academicYearId();
+    Map<String, Object> studentSummary = null;
+    Map<String, Object> todaysAttendance = null;
+    List<Map<String, Object>> studentTimetable = List.of();
+    List<Map<String, Object>> children = List.of();
+    Map<String, Object> studentFeeStats = null;
+    if ("TEACHER".equalsIgnoreCase(role)) {
+      studentTimetable = teacherTimetable(user.getId(), academicYearId, targetDate);
+    } else if ("ADMIN".equalsIgnoreCase(role) || "CO_ORDINATOR".equalsIgnoreCase(role)) {
+      studentTimetable = schoolTimetable(organizationId, academicYearId, targetDate);
+    }
+    if ("STUDENT".equalsIgnoreCase(role)) {
+      Student student = studentRepository.findFirstByOrganization_IdAndEmailIgnoreCase(
+          organizationId, user.getEmail()).orElse(null);
+      if (student != null) {
+        studentSummary = studentSummary(student, organizationId, academicYearId);
+        todaysAttendance = todaysAttendance(student, academicYearId, targetDate);
+        studentTimetable = studentTimetable(student, targetDate);
+        studentFeeStats = getStudentFeeStats(organizationId, student.getId());
+      }
+    } else if ("PARENT".equalsIgnoreCase(role)) {
+      children = familyService.studentsForCurrentUser().stream()
+          .map(child -> {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("student", studentSummary(child, organizationId, academicYearId));
+            item.put("subjects", studentSubjects(child, organizationId, academicYearId));
+            item.put("todays_attendance", todaysAttendance(child, academicYearId, targetDate));
+            item.put("todays_timetable", studentTimetable(child, targetDate));
+            item.put("fee_stats", getStudentFeeStats(organizationId, child.getId()));
+            return item;
+          }).toList();
+    }
+    List<Map<String, Object>> dashboardSubjects = "STUDENT".equalsIgnoreCase(role)
+        && studentSummary != null
+        ? studentRepository.findFirstByOrganization_IdAndEmailIgnoreCase(organizationId, user.getEmail())
+            .map(student -> studentSubjects(student, organizationId, academicYearId)).orElse(List.of())
+        : getSubjects(organizationId);
+    Map<String, Object> dashboardFees = studentFeeStats != null ? studentFeeStats
+        : !children.isEmpty() && children.get(0).get("fee_stats") instanceof Map<?, ?> stats
+            ? (Map<String, Object>) stats : getFeeStats(organizationId);
     return new DashboardResponseDto(
-        role, targetDate, studentCount, teacherCount, List.of(),
-        getAssignedSubjects(user, organizationId), getSubjects(organizationId), List.of(), calendar,
-        birthdays, birthdays, List.of(), List.of(), getFeeStats(organizationId));
+        role, targetDate, "STUDENT".equalsIgnoreCase(role) || "PARENT".equalsIgnoreCase(role) ? null : studentCount,
+        "STUDENT".equalsIgnoreCase(role) || "PARENT".equalsIgnoreCase(role) ? null : teacherCount, studentTimetable,
+        getAssignedSubjects(user, organizationId), dashboardSubjects, children, calendar,
+        birthdays, birthdays, List.of(), List.of(), dashboardFees, studentSummary,
+        todaysAttendance);
+  }
+
+  private List<Map<String, Object>> schoolTimetable(Integer organizationId, Integer yearId, String date) {
+    if (yearId == null) return List.of();
+    List<Integer> standardIds = standardRepository.findAllByOrganization_IdAndAcademicYear_Id(
+            organizationId, yearId).stream().map(Standard::getId).toList();
+    if (standardIds.isEmpty()) return List.of();
+    return timetableRows(timetableService.byStandard(standardIds,
+        new com.ellifo.backend.dto.TimetableQueryDto(yearId, date, null, null, null, false, null, null)).data());
+  }
+
+  private List<Map<String, Object>> teacherTimetable(Integer teacherId, Integer yearId, String date) {
+    if (yearId == null) return List.of();
+    return timetableRows(timetableService.byTeacher(List.of(teacherId),
+        new com.ellifo.backend.dto.TimetableQueryDto(yearId, date, null, null, null, false, null, null)).data());
+  }
+
+  private List<Map<String, Object>> timetableRows(List<com.ellifo.backend.dto.TimetableResponseDto> rows) {
+    return rows.stream().map(row -> {
+      Map<String, Object> item = new LinkedHashMap<>();
+      item.put("id", row.id()); item.put("organization_id", row.organizationId());
+      item.put("academic_year_id", row.academicYearId()); item.put("standard_id", row.standardId());
+      item.put("subject_id", row.subjectId()); item.put("user_id", row.userId());
+      item.put("specific_date", row.specificDate()); item.put("day_of_week", row.dayOfWeek());
+      item.put("start_time", row.startTime()); item.put("end_time", row.endTime());
+      item.put("period_name", row.periodName()); item.put("type", row.type());
+      item.put("room_info", row.roomInfo()); item.put("is_active", row.active());
+      item.put("override_of_id", row.overrideOfId()); item.put("override_date", row.overrideDate());
+      item.put("is_cancelled", row.cancelled()); item.put("Standard", row.standard());
+      item.put("Subject", row.subject()); item.put("User", row.user());
+      return item;
+    }).toList();
+  }
+
+  private Map<String, Object> plannerEntry(com.ellifo.backend.entity.AcademicPlanner planner) {
+    Map<String, Object> item = new LinkedHashMap<>();
+    item.put("id", planner.getId()); item.put("organization_id", planner.getOrganization().getId());
+    item.put("created_by", planner.getCreator() == null ? 0 : planner.getCreator().getId());
+    item.put("type", planner.getType()); item.put("title", planner.getTitle()); item.put("body", planner.getBody());
+    item.put("start_date", planner.getStartDate()); item.put("end_date", planner.getEndDate());
+    item.put("location", planner.getLocation()); item.put("priority", planner.getPriority());
+    item.put("status", planner.getStatus()); item.put("attachments", planner.getAttachments() == null ? List.of() : planner.getAttachments());
+    item.put("is_recurring", planner.isRecurring()); item.put("recurrence_rule", planner.getRecurrenceRule());
+    item.put("target_audience", planner.getTargetAudience() == null ? List.of() : planner.getTargetAudience());
+    item.put("color_code", planner.getColorCode() == null ? "#4F46E5" : planner.getColorCode());
+    item.put("created_at", planner.getCreatedAt()); item.put("updated_at", planner.getUpdatedAt());
+    item.put("creator_name", planner.getCreator() == null ? null : planner.getCreator().getFirstName()
+        + " " + planner.getCreator().getLastName());
+    item.put("creator_avatar", planner.getCreator() == null ? null : planner.getCreator().getAvatarUrl());
+    return item;
+  }
+
+  private Map<String, Object> getStudentFeeStats(Integer organizationId, Integer studentId) {
+    List<com.ellifo.backend.entity.StudentFee> fees = studentFeeRepository
+        .findAllByOrganization_IdAndStudent_Id(organizationId, studentId);
+    List<com.ellifo.backend.entity.FeePayment> payments = feePaymentRepository
+        .findAllByOrganization_IdAndStudentFee_Student_Id(organizationId, studentId);
+    return Map.of("overview", feeOverview(fees), "collection", feeCollection(payments));
+  }
+
+  private List<Map<String, Object>> studentTimetable(Student student, String date) {
+    return timetableService.byStudent(student.getId(), date).data().stream().map(row -> {
+      Map<String, Object> item = new LinkedHashMap<>();
+      item.put("id", row.id()); item.put("organization_id", row.organizationId());
+      item.put("academic_year_id", row.academicYearId()); item.put("standard_id", row.standardId());
+      item.put("subject_id", row.subjectId()); item.put("user_id", row.userId());
+      item.put("specific_date", row.specificDate()); item.put("day_of_week", row.dayOfWeek());
+      item.put("start_time", row.startTime()); item.put("end_time", row.endTime());
+      item.put("period_name", row.periodName()); item.put("type", row.type());
+      item.put("room_info", row.roomInfo()); item.put("is_active", row.active());
+      item.put("override_of_id", row.overrideOfId()); item.put("override_date", row.overrideDate());
+      item.put("is_cancelled", row.cancelled()); item.put("Standard", row.standard());
+      item.put("Subject", row.subject()); item.put("User", row.user());
+      return item;
+    }).toList();
+  }
+
+  private Map<String, Object> studentSummary(Student student, Integer organizationId, Integer yearId) {
+    Map<String, Object> result = new LinkedHashMap<>();
+    result.put("id", student.getId());
+    result.put("name", (Objects.toString(student.getFirstName(), "") + " "
+        + Objects.toString(student.getLastName(), "")).trim());
+    result.put("roll_number", student.getRollNumber());
+    var enrollment = yearId == null ? java.util.Optional.<com.ellifo.backend.entity.StudentStandard>empty()
+        : studentStandardRepository.findByStudent_IdAndOrganization_IdAndAcademicYear_Id(
+            student.getId(), organizationId, yearId);
+    result.put("standard", enrollment.map(row -> Map.<String, Object>of(
+        "id", row.getStandard().getId(), "class_name", row.getStandard().getClassName(),
+        "section", Objects.toString(row.getStandard().getSection(), ""),
+        "stream", Objects.toString(row.getStandard().getStream(), ""))).orElse(null));
+    return result;
+  }
+
+  private List<Map<String, Object>> studentSubjects(Student student, Integer organizationId, Integer yearId) {
+    var enrollment = yearId == null ? java.util.Optional.<com.ellifo.backend.entity.StudentStandard>empty()
+        : studentStandardRepository.findByStudent_IdAndOrganization_IdAndAcademicYear_Id(
+            student.getId(), organizationId, yearId);
+    if (enrollment.isEmpty()) return List.of();
+    return subjectRepository.findAllByOrganization_IdAndStandard_IdAndAcademicYear_Id(
+            organizationId, enrollment.get().getStandard().getId(), yearId).stream()
+        .map(subject -> {
+          Map<String, Object> item = new LinkedHashMap<>();
+          item.put("id", subject.getId()); item.put("name", subject.getName());
+          item.put("code", subject.getCode()); item.put("standard_id", subject.getStandard().getId());
+          item.put("academic_year_id", yearId); return item;
+        }).toList();
+  }
+
+  private Map<String, Object> todaysAttendance(Student student, Integer yearId, String dateText) {
+    Map<String, Object> result = new LinkedHashMap<>();
+    result.put("date", dateText); result.put("marked", false);
+    result.put("status", "NOT_MARKED"); result.put("reason", null);
+    if (yearId == null) return result;
+    LocalDate date = LocalDate.parse(dateText);
+    attendanceRepository.findAllByOrganization_IdAndStudent_IdAndAcademicYear_IdOrderByAttendanceDateDesc(
+            currentOrganizationId(), student.getId(), yearId).stream()
+        .filter(row -> date.equals(row.getAttendanceDate())).findFirst().ifPresent(row -> {
+          result.put("marked", true); result.put("status", row.isPresent() ? "PRESENT" : "ABSENT");
+          result.put("reason", row.getReason());
+        });
+    return result;
   }
 
   private List<Map<String, Object>> getSubjects(Integer organizationId) {

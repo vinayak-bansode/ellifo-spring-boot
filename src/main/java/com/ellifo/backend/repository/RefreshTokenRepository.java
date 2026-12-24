@@ -6,4 +6,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Integer> {
   Optional<RefreshToken> findByTokenAndRevokedFalse(String token);
+  long deleteAllByUser_Id(Integer userId);
 }

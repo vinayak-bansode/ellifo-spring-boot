@@ -85,12 +85,22 @@ public class SecurityConfig {
   @Bean
   CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration configuration = new CorsConfiguration();
-    configuration.setAllowedOrigins(
+    configuration.setAllowedOriginPatterns(
         List.of(
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
-            "http://localhost:5000",
-            "http://127.0.0.1:5000"));
+            "http://localhost",
+            "http://localhost:*",
+            "https://localhost",
+            "https://localhost:*",
+            "http://127.0.0.1",
+            "http://127.0.0.1:*",
+            "https://127.0.0.1",
+            "https://127.0.0.1:*",
+            "http://*.localhost",
+            "http://*.localhost:*",
+            "https://*.localhost",
+            "https://*.localhost:*",
+            "https://ellifo.com",
+            "https://*.ellifo.com"));
     configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
     configuration.setAllowedHeaders(
         List.of(

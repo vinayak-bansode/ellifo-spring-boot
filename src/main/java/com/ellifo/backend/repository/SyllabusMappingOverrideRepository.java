@@ -11,4 +11,7 @@ public interface SyllabusMappingOverrideRepository
 
   List<SyllabusMappingOverride> findAllByOrganizationIdAndMappingIdIn(
       Integer organizationId, List<Integer> mappingIds);
+
+  java.util.Optional<SyllabusMappingOverride> findByOrganizationIdAndMappingIdAndEntityTypeAndSourceId(
+      Integer organizationId, Integer mappingId, String entityType, Integer sourceId);
 }

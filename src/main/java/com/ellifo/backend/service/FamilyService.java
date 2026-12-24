@@ -10,6 +10,7 @@ import com.ellifo.backend.util.FamilyUtils;
 import java.nio.file.*;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.*;
@@ -26,6 +27,8 @@ public class FamilyService {
     private final GeneratedDocumentRepository documentRepository;
     private final AttendanceRepository attendanceRepository;
     private final AcademicYearService academicYearService;
+    @Value("${app.family-upload-dir:uploads}")
+    private String uploadDirectory;
 
     public ApiResponseDto<?> children(Integer year) {
         List<Map<String, Object>> out = new ArrayList<>();
@@ -108,7 +111,7 @@ public class FamilyService {
         String filename = d.getFilename() == null
                 ? d.getTemplateType().toLowerCase() + "-" + id + ".pdf"
                 : d.getFilename();
-        Path root = Path.of("uploads").toAbsolutePath().normalize();
+        Path root = Path.of(uploadDirectory).toAbsolutePath().normalize();
         Path file = root.resolve(path.replaceFirst("^/uploads/?", "")).normalize();
         if (!file.startsWith(root) || !Files.isRegularFile(file))
             throw new ResponseStatusException(
@@ -184,6 +187,11 @@ public class FamilyService {
                 HttpStatus.FORBIDDEN, "Only students and parents can use family services");
     }
 
+    /** Students linked to the authenticated student or parent using the same guardian contacts as family APIs. */
+    public List<Student> studentsForCurrentUser() {
+        return family();
+    }
+
     private void requireFamilyStudent(Integer id) {
         if (family().stream().noneMatch(s -> s.getId().equals(id)))
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found");
@@ -191,8 +199,10 @@ public class FamilyService {
 
     private List<Map<String, Object>> guardians(Student s) {
         List<Map<String, Object>> a = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
         addGuardian(
                 a,
+                seen,
                 "Father",
                 s.getFatherName(),
                 s.getFatherPhone(),
@@ -200,6 +210,7 @@ public class FamilyService {
                 s.getFatherOccupation());
         addGuardian(
                 a,
+                seen,
                 "Mother",
                 s.getMotherName(),
                 s.getMotherPhone(),
@@ -207,6 +218,7 @@ public class FamilyService {
                 s.getMotherOccupation());
         addGuardian(
                 a,
+                seen,
                 "Guardian",
                 s.getParentName(),
                 s.getParentPhone(),
@@ -217,12 +229,20 @@ public class FamilyService {
 
     private void addGuardian(
             List<Map<String, Object>> out,
+            Set<String> seen,
             String relation,
             String name,
             String phone,
             String email,
             String occupation) {
         if (name == null && phone == null && email == null)
+            return;
+        String normalizedPhone = phone == null ? "" : phone.replaceAll("\\D", "");
+        String phoneSuffix = normalizedPhone.length() > 10
+                ? normalizedPhone.substring(normalizedPhone.length() - 10)
+                : normalizedPhone;
+        String key = (name == null ? "" : name.trim().toLowerCase(Locale.ROOT)) + "|" + phoneSuffix;
+        if (!seen.add(key))
             return;
         Map<String, Object> g = new LinkedHashMap<>();
         g.put("relation", relation);

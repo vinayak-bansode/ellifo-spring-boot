@@ -4,6 +4,7 @@ import com.ellifo.backend.dto.*;
 import com.ellifo.backend.security.RequiresPermission;
 import com.ellifo.backend.service.AdmissionService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -32,6 +33,7 @@ public class AdmissionController {
   }
 
   @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
   @RequiresPermission("ADD_ADMISSION")
   public ApiResponseDto<?> create(
       @org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody AdmissionRequestDto d) {

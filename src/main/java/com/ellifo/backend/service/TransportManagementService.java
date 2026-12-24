@@ -44,41 +44,74 @@ public class TransportManagementService {
   @Value("${app.transport.google-maps-api-key:}")
   private String mapsApiKey;
 
-  public ApiResponseDto<?> geocode(String q) {
+  public ApiResponseDto<?> geocode(String q, Double lat, Double lng, String session) {
     String text = Objects.requireNonNullElse(q, "").trim();
-    if (text.isEmpty()) return ApiResponseDto.success(List.of());
-    String uri =
-        UriComponentsBuilder.fromUriString("https://nominatim.openstreetmap.org/search")
-            .queryParam("format", "jsonv2")
-            .queryParam("limit", 8)
-            .queryParam("q", text)
-            .build()
-            .encode()
-            .toUriString();
-    List<Map<String, Object>> raw =
-        RestClient.create()
-            .get()
-            .uri(uri)
-            .header("User-Agent", "Ellifo-School-ERP/1.0")
+    if (text.length() < 3) return ApiResponseDto.success(List.of());
+    if (mapsApiKey != null && !mapsApiKey.isBlank()) {
+      try {
+        Map<String, Object> request = new java.util.LinkedHashMap<>();
+        request.put("input", text);
+        request.put("languageCode", "en");
+        if (session != null && !session.isBlank()) request.put("sessionToken", session);
+        if (validPlaceCoordinates(lat, lng))
+          request.put("locationBias", Map.of("circle", Map.of(
+              "center", Map.of("latitude", lat, "longitude", lng), "radius", 50000)));
+        Map<?, ?> response = RestClient.create()
+            .post()
+            .uri("https://places.googleapis.com/v1/places:autocomplete")
+            .header("X-Goog-Api-Key", mapsApiKey)
+            .header("X-Goog-FieldMask",
+                "suggestions.placePrediction.placeId,suggestions.placePrediction.text,suggestions.placePrediction.structuredFormat")
+            .body(request)
             .retrieve()
-            .body(new org.springframework.core.ParameterizedTypeReference<>() {});
-    return ApiResponseDto.success(raw == null ? List.of() : raw);
+            .body(Map.class);
+        return ApiResponseDto.success(TransportPlaceMapper.googleAutocomplete(response, text));
+      } catch (Exception ignored) {
+        // The Node implementation falls back to OpenStreetMap when Google search fails.
+      }
+    }
+    UriComponentsBuilder builder = UriComponentsBuilder
+        .fromUriString("https://nominatim.openstreetmap.org/search")
+        .queryParam("format", "jsonv2")
+        .queryParam("limit", 8)
+        .queryParam("q", text);
+    if (validPlaceCoordinates(lat, lng))
+      builder.queryParam("viewbox", (lng - 0.5) + "," + (lat + 0.5) + "," + (lng + 0.5) + "," + (lat - 0.5));
+    String uri = builder.build().encode().toUriString();
+    try {
+      List<Map<String, Object>> raw = RestClient.create()
+          .get().uri(uri).header("User-Agent", "Ellifo-School-ERP/1.0")
+          .retrieve().body(new org.springframework.core.ParameterizedTypeReference<>() {});
+      return ApiResponseDto.success(TransportPlaceMapper.nominatim(raw));
+    } catch (Exception ignored) {
+      // Node returns an empty result after its provider fallbacks are exhausted.
+      return ApiResponseDto.success(List.of());
+    }
   }
 
-  public ApiResponseDto<?> placeDetails(String placeId) {
-    if (placeId == null || placeId.isBlank())
+  public ApiResponseDto<?> placeDetails(String placeId, String session) {
+    if (placeId == null || !placeId.matches("[A-Za-z0-9_-]+"))
       throw new IllegalArgumentException("place_id is required");
     if (mapsApiKey == null || mapsApiKey.isBlank())
       throw new IllegalArgumentException("Place details need Google Maps on the server");
-    Map<?, ?> out =
-        RestClient.create()
+    UriComponentsBuilder builder = UriComponentsBuilder
+        .fromUriString("https://places.googleapis.com/v1/places/" + placeId)
+        .queryParam("languageCode", "en");
+    if (session != null && !session.isBlank()) builder.queryParam("sessionToken", session);
+    Map<?, ?> out = RestClient.create()
             .get()
-            .uri("https://places.googleapis.com/v1/places/" + placeId)
+            .uri(builder.build().encode().toUri())
             .header("X-Goog-Api-Key", mapsApiKey)
-            .header("X-Goog-FieldMask", "id,displayName,formattedAddress,location")
+            .header("X-Goog-FieldMask", "formattedAddress,location")
             .retrieve()
             .body(Map.class);
-    return ApiResponseDto.success(out);
+    return ApiResponseDto.success(TransportPlaceMapper.googleDetails(out, placeId));
+  }
+
+  private boolean validPlaceCoordinates(Double latitude, Double longitude) {
+    return latitude != null && longitude != null
+        && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180
+        && !(latitude == 0 && longitude == 0);
   }
 
   public ApiResponseDto<?> previewPath(TransportPathPreviewRequestDto b) {
@@ -665,7 +698,7 @@ public class TransportManagementService {
     return ApiResponseDto.success(cancel ? "Trip cancelled" : "Trip ended", tripView(t, true));
   }
 
-  public ApiResponseDto<?> family() {
+  public ApiResponseDto<?> family(boolean withPath) {
     User u = current.requireUser(current.userId());
     if (!Set.of("STUDENT", "PARENT").contains(current.role()))
       throw new org.springframework.security.access.AccessDeniedException(
@@ -700,7 +733,7 @@ public class TransportManagementService {
     for (Student st : kids) {
       children.add(familyChild(
           st, assignmentsByStudent.get(st.getId()), routesById,
-          vehiclesById, driversById, todaysTripsByRoute, stopsByRoute, tripViewById));
+          vehiclesById, driversById, todaysTripsByRoute, stopsByRoute, tripViewById, withPath));
     }
     return ApiResponseDto.success(Map.of("children", children));
   }
@@ -736,7 +769,8 @@ public class TransportManagementService {
       Map<Integer, User> driversById,
       Map<Integer, List<TransportTrip>> todaysTripsByRoute,
       Map<Integer, List<RouteStop>> stopsByRoute,
-      Map<Integer, Map<String, Object>> tripViewById) {
+      Map<Integer, Map<String, Object>> tripViewById,
+      boolean withPath) {
     Map<String, Object> child = new LinkedHashMap<>();
     child.put("student", studentView(student));
     child.put("assigned", assignment != null);
@@ -748,8 +782,10 @@ public class TransportManagementService {
     Vehicle vehicle = route == null ? null : vehiclesById.get(route.getVehicleId());
     User driver = route == null ? null : driversById.get(route.getDriverId());
     child.put("trip_type", assignment.getTripType());
-    child.put("route", route == null ? null : routeView(
-        route, true, stopsByRoute.getOrDefault(route.getId(), List.of())));
+    Map<String, Object> familyRoute = route == null ? null : routeView(
+        route, true, stopsByRoute.getOrDefault(route.getId(), List.of()));
+    if (familyRoute != null && !withPath) familyRoute.remove("path_geometry");
+    child.put("route", familyRoute);
     child.put("stop", stop == null ? null : stopView(stop));
     child.put("vehicle", vehicle == null ? null : vehicleView(vehicle));
     child.put("driver", driver == null ? null : userView(driver));

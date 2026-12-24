@@ -1,6 +1,7 @@
 package com.ellifo.backend.controller;
 
 import com.ellifo.backend.dto.ApiResponseDto;
+import com.ellifo.backend.exception.ApiContractException;
 import jakarta.validation.ConstraintViolationException;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +24,16 @@ import org.springframework.web.server.ResponseStatusException;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+  @ExceptionHandler(ApiContractException.class)
+  public ResponseEntity<java.util.Map<String, Object>> apiContract(ApiContractException exception) {
+    java.util.Map<String, Object> body = new java.util.LinkedHashMap<>();
+    body.put("success", false);
+    body.put("message", exception.getMessage());
+    if (exception.code() != null) body.put("code", exception.code());
+    if (!exception.data().isEmpty()) body.put("data", exception.data());
+    return ResponseEntity.status(exception.status()).body(body);
+  }
 
   @ExceptionHandler(ResponseStatusException.class)
   public ResponseEntity<ApiResponseDto<Void>> responseStatus(ResponseStatusException exception) {

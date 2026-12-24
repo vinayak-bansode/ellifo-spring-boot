@@ -7,8 +7,8 @@ import java.util.Map;
 public record DashboardResponseDto(
     String role,
     String date,
-    @JsonProperty("student_count") long studentCount,
-    @JsonProperty("teacher_count") long teacherCount,
+    @JsonProperty("student_count") Long studentCount,
+    @JsonProperty("teacher_count") Long teacherCount,
     @JsonProperty("todays_timetable") List<Map<String, Object>> todaysTimetable,
     @JsonProperty("assigned_subjects") List<Map<String, Object>> assignedSubjects,
     List<Map<String, Object>> subjects,
@@ -18,4 +18,6 @@ public record DashboardResponseDto(
     @JsonProperty("tomorrows_birthdays") Map<String, Object> tomorrowsBirthdays,
     @JsonProperty("todays_exams") List<Map<String, Object>> todaysExams,
     @JsonProperty("tomorrows_exams") List<Map<String, Object>> tomorrowsExams,
-    @JsonProperty("fee_stats") Map<String, Object> feeStats) {}
+    @JsonProperty("fee_stats") Map<String, Object> feeStats,
+    Map<String, Object> student,
+    @JsonProperty("todays_attendance") Map<String, Object> todaysAttendance) {}

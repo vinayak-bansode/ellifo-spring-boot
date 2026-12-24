@@ -57,6 +57,7 @@ public class TimetableService {
   private final OrganizationConfigurationRepository organizationConfigurationRepository;
   private final TeacherStandardSubjectRepository teacherAssignments;
   private final PermissionEvaluator permissionEvaluator;
+  private final FamilyService familyService;
 
   @Transactional(readOnly = true)
   public ApiResponseDto<List<TimetableResponseDto>> byStandard(
@@ -143,9 +144,7 @@ public class TimetableService {
             HttpStatus.FORBIDDEN, "Students can only view their own timetable");
     }
     if ("PARENT".equalsIgnoreCase(currentUserService.role())) {
-      var user = currentUserService.requireUser(currentUserService.userId());
-      boolean child = studentRepository
-          .findAllByOrganization_IdAndParentEmailIgnoreCase(org, user.getEmail())
+      boolean child = familyService.studentsForCurrentUser()
           .stream()
           .anyMatch(s -> s.getId().equals(studentId));
       if (!child)

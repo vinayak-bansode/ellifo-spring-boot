@@ -12,6 +12,7 @@ import com.ellifo.backend.dto.UserPermissionsRequestDto;
 import com.ellifo.backend.dto.FcmTokenRequestDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ellifo.backend.dto.UserProfileResponse;
+import com.ellifo.backend.exception.ApiContractException;
 import com.ellifo.backend.entity.Organization;
 import com.ellifo.backend.entity.OrganizationConfiguration;
 import com.ellifo.backend.entity.User;
@@ -81,6 +82,7 @@ public class UserService {
   private final RolePermissionDefaults rolePermissionDefaults;
   private final OrganizationRepository organizationRepository;
   private final EntityManager entityManager;
+  private final StaffHistoryService staffHistoryService;
 
   @Transactional
   public User getOrCreateHiddenSuperAdmin(Integer organizationId) {
@@ -195,6 +197,17 @@ public class UserService {
   @Transactional
   public ApiResponseDto<IdResponseDto> delete(Integer id, Integer organizationId) {
     User user = requireInOrganization(id, organizationId);
+    if (currentUserService.userId().equals(id))
+      throw new ApiContractException(HttpStatus.BAD_REQUEST, null, "You cannot delete yourself", Map.of());
+    if ("ADMIN".equalsIgnoreCase(user.getRole()))
+      throw new ApiContractException(HttpStatus.BAD_REQUEST, null, "An admin cannot be deleted", Map.of());
+    List<Map<String, Object>> blockers = staffHistoryService.blockers(id);
+    if (!blockers.isEmpty())
+      throw new ApiContractException(
+          HttpStatus.CONFLICT,
+          "HAS_HISTORY",
+          user.getFirstName() + " has records in the school and cannot be deleted. Exit the teacher instead to keep the records.",
+          Map.of("blockers", blockers));
     userRepository.delete(user);
     return ApiResponseDto.success("User deleted successfully", new IdResponseDto(id));
   }

@@ -12,6 +12,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import java.time.LocalDate;
 import jakarta.validation.Valid;
 
 @RestController
@@ -27,7 +28,9 @@ public class LessonPlanController {
     "EDIT_LESSON_PLAN",
     "DELETE_LESSON_PLAN"
   })
-  public ApiResponseDto<?> coverageSummary(@jakarta.validation.Valid @ModelAttribute LessonPlanCoverageQueryDto q) {
+  public ApiResponseDto<?> coverageSummary(@RequestParam(name = "mapping_id") Integer mappingId) {
+    LessonPlanCoverageQueryDto q = new LessonPlanCoverageQueryDto();
+    q.setMappingId(mappingId);
     return service.coverageSummary(q);
   }
 
@@ -44,11 +47,35 @@ public class LessonPlanController {
     "EDIT_LESSON_PLAN",
     "DELETE_LESSON_PLAN"
   })
-  public ApiResponseDto<?> list(@Valid @ModelAttribute LessonPlanListQueryDto q) {
+  public ApiResponseDto<?> list(
+      @RequestParam(name = "academic_year_id", required = false) Integer academicYearId,
+      @RequestParam(name = "standard_id", required = false) Integer standardId,
+      @RequestParam(name = "subject_id", required = false) Integer subjectId,
+      @RequestParam(name = "teacher_id", required = false) Integer teacherId,
+      @RequestParam(name = "timetable_id", required = false) Integer timetableId,
+      @RequestParam(required = false) String status,
+      @RequestParam(name = "start_date", required = false) LocalDate startDate,
+      @RequestParam(name = "end_date", required = false) LocalDate endDate,
+      @RequestParam(required = false) String search,
+      @RequestParam(defaultValue = "1") Integer page,
+      @RequestParam(defaultValue = "20") Integer limit) {
+    LessonPlanListQueryDto q = new LessonPlanListQueryDto();
+    q.setAcademicYearId(academicYearId);
+    q.setStandardId(standardId);
+    q.setSubjectId(subjectId);
+    q.setTeacherId(teacherId);
+    q.setTimetableId(timetableId);
+    q.setStatus(status);
+    q.setStartDate(startDate);
+    q.setEndDate(endDate);
+    q.setSearch(search);
+    q.setPage(page);
+    q.setLimit(limit);
     return service.list(q);
   }
 
   @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
   @RequiresAnyPermission({"ADD_LESSON_PLAN"})
   public ApiResponseDto<?> create(
       @org.springframework.validation.annotation.Validated(ValidationGroups.Create.class)

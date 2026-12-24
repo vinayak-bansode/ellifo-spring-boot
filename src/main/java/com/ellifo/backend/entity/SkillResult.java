@@ -39,7 +39,7 @@ public class SkillResult {
   @Column(length = 100)
   private String term;
 
-  @Column(length = 255)
+  @Column(name = "\"value\"", length = 255)
   private String value;
 
   @JdbcTypeCode(SqlTypes.JSON)

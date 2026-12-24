@@ -67,6 +67,8 @@ public class LessonPlanRequestDto {
     @JsonProperty("file_name") private String fileName;
     @JsonProperty("file_type") private String fileType;
     @JsonProperty("file_size") private Integer fileSize;
+    @JsonProperty("video_id") private String videoId;
+    @JsonProperty("syllabus_block_id") private Integer syllabusBlockId;
     private LessonPlanVisibility visibility = LessonPlanVisibility.EVERYONE;
     @JsonProperty("sort_order") private Integer sortOrder;
   }

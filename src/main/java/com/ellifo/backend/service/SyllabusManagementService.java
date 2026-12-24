@@ -185,6 +185,7 @@ public class SyllabusManagementService {
   @Transactional
   public ApiResponseDto<?> moveItem(Integer id, Integer itemId, com.ellifo.backend.dto.SyllabusRequestDto b) {
     SyllabusItem item = requireSyllabusItem(id, itemId);
+    requireConcurrencyStamp(item.getConcurrencyStamp(), b.getConcurrencyStamp());
     Integer parent = b.getParentId();
     validateLibraryHierarchy(id, item.getItemType(), parent);
     item.setParentId(parent);
@@ -320,13 +321,29 @@ public class SyllabusManagementService {
   }
 
   @Transactional
-  public ApiResponseDto<?> retireMapping(Integer id) {
+  public ApiResponseDto<?> retireMapping(Integer id, boolean confirm) {
     SyllabusMapping m = mapping(id);
+    if ("RETIRED".equalsIgnoreCase(m.getStatus()))
+      return ApiResponseDto.success("Syllabus mapping retired", mappingView(m));
+    List<SyllabusContentReference> refs =
+        contentReferences.findAllByOrganizationIdAndMappingId(current.organizationId(), id);
+    long historical = refs.stream().filter(SyllabusContentReference::isHistorical).count();
+    if (!refs.isEmpty() && !confirm) {
+      throw new com.ellifo.backend.exception.ApiContractException(
+          org.springframework.http.HttpStatus.CONFLICT,
+          "CONFIRMATION_REQUIRED",
+          refs.size() + " lesson plan link(s) use this class's syllabus. They are kept and stay readable, but the class will no longer show this syllabus. Confirm to retire.",
+          Map.of("reference_count", refs.size(), "historical_reference_count", historical));
+    }
     m.setStatus("RETIRED");
+    m.setActiveSlot(null);
     m.setRetiredAt(java.time.Instant.now());
     m.setRetiredBy(current.userId());
+    m.setUpdatedBy(current.userId());
     mappings.save(m);
-    return ApiResponseDto.success("Syllabus mapping retired", mappingView(m));
+    Map<String, Object> response = new LinkedHashMap<>(mappingView(m));
+    response.put("reference_count", refs.size());
+    return ApiResponseDto.success("Syllabus mapping retired", response);
   }
 
   @Transactional(readOnly = true)
@@ -638,11 +655,37 @@ public class SyllabusManagementService {
       List<Map<String, Object>> skipped) {}
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<?> list(String status) {
-    List<Syllabus> rows = status == null
-        ? syllabi.findAllByOrganizationId(current.organizationId())
-        : syllabi.findAllByOrganizationIdAndStatusIgnoreCase(current.organizationId(), status);
-    return ApiResponseDto.success(rows.stream().map(this::toSyllabusResponse).toList());
+  public ApiResponseDto<?> list(
+      String search, String status, String className, int requestedPage, int requestedLimit) {
+    int page = Math.max(requestedPage, 1);
+    int limit = Math.min(Math.max(requestedLimit, 1), 100);
+    String normalizedStatus = status == null ? "" : status.trim().toUpperCase(Locale.ROOT);
+    String normalizedClass = className == null ? "" : className.trim();
+    String normalizedSearch = search == null ? "" : search.trim().toLowerCase(Locale.ROOT);
+
+    List<Syllabus> matching = syllabi.findAllByOrganizationId(current.organizationId()).stream()
+        .filter(s -> !normalizedStatus.equals("ACTIVE") && !normalizedStatus.equals("ARCHIVED")
+            || normalizedStatus.equalsIgnoreCase(s.getStatus()))
+        .filter(s -> normalizedClass.isEmpty() || normalizedClass.equals(s.getClassName()))
+        .filter(s -> normalizedSearch.isEmpty()
+            || containsIgnoreCase(s.getTitle(), normalizedSearch)
+            || containsIgnoreCase(s.getSubjectName(), normalizedSearch)
+            || containsIgnoreCase(s.getClassName(), normalizedSearch)
+            || containsIgnoreCase(s.getBoard(), normalizedSearch))
+        .sorted(Comparator.comparing(Syllabus::getUpdatedAt,
+                Comparator.nullsLast(Comparator.reverseOrder()))
+            .thenComparing(Syllabus::getId, Comparator.reverseOrder()))
+        .toList();
+    int offset = Math.min((page - 1) * limit, matching.size());
+    List<Map<String, Object>> rows = matching.stream().skip(offset).limit(limit)
+        .map(this::toSyllabusResponse).toList();
+    return ApiResponseDto.success(rows).withExtra("pagination", Map.of(
+        "page", page, "limit", limit, "total", matching.size(),
+        "total_pages", (int) Math.ceil((double) matching.size() / limit)));
+  }
+
+  private boolean containsIgnoreCase(String value, String search) {
+    return value != null && value.toLowerCase(Locale.ROOT).contains(search);
   }
 
   @Transactional
@@ -663,6 +706,7 @@ public class SyllabusManagementService {
   @Transactional
   public ApiResponseDto<?> update(Integer id, com.ellifo.backend.dto.SyllabusRequestDto b) {
     Syllabus s = requireSyllabus(id);
+    requireConcurrencyStamp(s.getConcurrencyStamp(), b.getConcurrencyStamp());
     applySyllabusRequest(s, b);
     s.setUpdatedBy(current.userId());
     s.setConcurrencyStamp(s.getConcurrencyStamp() + 1);
@@ -691,8 +735,7 @@ public class SyllabusManagementService {
     } else if (!canViewLibrary())
       throw new org.springframework.security.access.AccessDeniedException(
           "A class mapping is required to view this syllabus");
-    List<SyllabusItem> active = items.findAllByOrganizationIdAndSyllabusId(
-        current.organizationId(), id).stream()
+    List<SyllabusItem> active = visibleItems(id, mapping).stream()
         .filter(i -> "ACTIVE".equals(i.getStatus()))
         .sorted(Comparator.comparing(SyllabusItem::getSortOrder)
             .thenComparing(SyllabusItem::getId))
@@ -719,6 +762,25 @@ public class SyllabusManagementService {
     data.put("mapping", mapping == null ? null : mappingView(mapping));
     data.put("items", its);
     return ApiResponseDto.success(data);
+  }
+
+  private List<SyllabusItem> visibleItems(Integer syllabusId, SyllabusMapping mapping) {
+    List<SyllabusItem> all = items.findAllByOrganizationIdAndSyllabusId(current.organizationId(), syllabusId);
+    if (mapping == null) return all.stream().filter(item -> item.getOriginMappingId() == null).toList();
+    Map<Integer, SyllabusItem> visible = all.stream()
+        .filter(item -> item.getOriginMappingId() == null
+            || mapping.getId().equals(item.getOriginMappingId()))
+        .collect(java.util.stream.Collectors.toMap(SyllabusItem::getId, item -> item));
+    for (SyllabusMappingOverride override : overrides.findAllByOrganizationIdAndMappingId(
+        current.organizationId(), mapping.getId())) {
+      if (!"ITEM".equals(override.getEntityType())) continue;
+      visible.remove(override.getSourceId());
+      if (override.getReplacementId() != null) {
+        all.stream().filter(item -> item.getId().equals(override.getReplacementId()))
+            .findFirst().ifPresent(item -> visible.put(item.getId(), item));
+      }
+    }
+    return new ArrayList<>(visible.values());
   }
 
   private Map<String, Object> nestedItemView(
@@ -777,10 +839,14 @@ public class SyllabusManagementService {
   @Transactional
   public ApiResponseDto<?> addItem(Integer id, com.ellifo.backend.dto.SyllabusRequestDto b) {
     Syllabus s = requireSyllabus(id);
+    SyllabusMapping mapping = b.getMappingId() == null ? null : mapping(b.getMappingId());
+    if (mapping != null && !mapping.getSyllabusId().equals(id))
+      throw new IllegalArgumentException("Syllabus mapping not found");
     SyllabusItem i = new SyllabusItem();
     i.setOrganizationId(current.organizationId());
     i.setSyllabusId(id);
     i.setCreatedBy(current.userId());
+    i.setOriginMappingId(mapping == null ? null : mapping.getId());
     String itemType = b.getItemType() == null ? "CHAPTER" : b.getItemType().toUpperCase(Locale.ROOT);
     validateLibraryHierarchy(id, itemType, b.getParentId());
     i.setItemType(itemType);
@@ -803,19 +869,65 @@ public class SyllabusManagementService {
   @Transactional
   public ApiResponseDto<?> editItem(Integer id, Integer itemId, com.ellifo.backend.dto.SyllabusRequestDto b) {
     SyllabusItem i = requireSyllabusItem(id, itemId);
+    requireConcurrencyStamp(i.getConcurrencyStamp(), b.getConcurrencyStamp());
+    SyllabusMapping mapping = b.getMappingId() == null ? null : mapping(b.getMappingId());
+    if (mapping != null && !mapping.getSyllabusId().equals(id))
+      throw new IllegalArgumentException("Syllabus mapping not found");
+    if (mapping != null && !mapping.getId().equals(i.getOriginMappingId())) {
+      SyllabusItem copy = new SyllabusItem();
+      copy.setOrganizationId(i.getOrganizationId());
+      copy.setSyllabusId(i.getSyllabusId());
+      copy.setParentId(i.getParentId());
+      copy.setItemType(i.getItemType());
+      copy.setTitle(i.getTitle());
+      copy.setDescription(i.getDescription());
+      copy.setLearningObjectives(i.getLearningObjectives());
+      copy.setLearningOutcomes(i.getLearningOutcomes());
+      copy.setEstimatedMinutes(i.getEstimatedMinutes());
+      copy.setSortOrder(i.getSortOrder());
+      copy.setOriginMappingId(mapping.getId());
+      copy.setSourceItemId(i.getId());
+      copy.setCreatedBy(current.userId());
+      applyItemChanges(copy, b);
+      copy.setConcurrencyStamp(0);
+      items.saveAndFlush(copy);
+      SyllabusMappingOverride override = overrides
+          .findByOrganizationIdAndMappingIdAndEntityTypeAndSourceId(
+              current.organizationId(), mapping.getId(), "ITEM", i.getId())
+          .orElseGet(SyllabusMappingOverride::new);
+      override.setOrganizationId(current.organizationId());
+      override.setMappingId(mapping.getId());
+      override.setEntityType("ITEM");
+      override.setSourceId(i.getId());
+      override.setReplacementId(copy.getId());
+      override.setReason("EDIT");
+      override.setCreatedBy(current.userId());
+      override.setUpdatedBy(current.userId());
+      overrides.save(override);
+      return ApiResponseDto.success("Syllabus item updated", Map.of(
+          "item", itemView(copy), "strategy", "MAPPING_COPY", "isolated", true,
+          "previous_id", i.getId()));
+    }
     validateLibraryHierarchy(id, Objects.requireNonNullElse(b.getItemType(), i.getItemType()),
         b.getParentId() == null ? i.getParentId() : b.getParentId());
-    if (b.getTitle() != null) i.setTitle(b.getTitle());
-    if (b.getItemType() != null) i.setItemType(b.getItemType().toUpperCase(Locale.ROOT));
-    if (b.getParentId() != null) i.setParentId(b.getParentId());
-    if (b.getDescription() != null) i.setDescription(b.getDescription());
-    if (b.getLearningObjectives() != null) i.setLearningObjectives(b.getLearningObjectives());
-    if (b.getLearningOutcomes() != null) i.setLearningOutcomes(b.getLearningOutcomes());
-    if (b.getSortOrder() != null) i.setSortOrder(b.getSortOrder());
+    applyItemChanges(i, b);
     i.setUpdatedBy(current.userId());
     i.setConcurrencyStamp(i.getConcurrencyStamp() + 1);
     items.save(i);
-    return ApiResponseDto.success("Syllabus item updated", itemView(i));
+    return ApiResponseDto.success(
+        "Syllabus item updated",
+        Map.of("item", itemView(i), "strategy", "IN_PLACE", "isolated", false));
+  }
+
+  private void applyItemChanges(SyllabusItem item, com.ellifo.backend.dto.SyllabusRequestDto b) {
+    if (b.getTitle() != null) item.setTitle(b.getTitle());
+    if (b.getItemType() != null) item.setItemType(b.getItemType().toUpperCase(Locale.ROOT));
+    if (b.getParentId() != null) item.setParentId(b.getParentId());
+    if (b.getDescription() != null) item.setDescription(b.getDescription());
+    if (b.getLearningObjectives() != null) item.setLearningObjectives(b.getLearningObjectives());
+    if (b.getLearningOutcomes() != null) item.setLearningOutcomes(b.getLearningOutcomes());
+    if (b.getSortOrder() != null) item.setSortOrder(b.getSortOrder());
+    item.setUpdatedBy(current.userId());
   }
 
   @Transactional
@@ -1096,6 +1208,7 @@ public class SyllabusManagementService {
   @Transactional
   public ApiResponseDto<?> editBlock(Integer id, Integer blockId, com.ellifo.backend.dto.SyllabusRequestDto b) {
     SyllabusContentBlock x = block(id, blockId);
+    requireConcurrencyStamp(x.getConcurrencyStamp(), b.getConcurrencyStamp());
     if (b.getBlockType() != null) x.setBlockType(b.getBlockType());
     if (b.getPurpose() != null) x.setPurpose(b.getPurpose());
     if (b.getTitle() != null) x.setTitle(b.getTitle());
@@ -1107,6 +1220,23 @@ public class SyllabusManagementService {
     x.setUpdatedBy(current.userId());
     blocks.save(x);
     return ApiResponseDto.success("Content block updated", blockView(x));
+  }
+
+  private void requireConcurrencyStamp(Integer currentStamp, Integer requestedStamp) {
+    if (requestedStamp == null) {
+      throw new com.ellifo.backend.exception.ApiContractException(
+          org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY,
+          null,
+          "concurrency_stamp is required",
+          Map.of());
+    }
+    if (!requestedStamp.equals(currentStamp)) {
+      throw new com.ellifo.backend.exception.ApiContractException(
+          org.springframework.http.HttpStatus.CONFLICT,
+          "STALE",
+          "This was changed by someone else since you opened it. Reload to see the latest version.",
+          Map.of());
+    }
   }
 
   @Transactional

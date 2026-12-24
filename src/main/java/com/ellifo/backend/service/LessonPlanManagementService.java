@@ -18,6 +18,7 @@ import java.nio.file.*;
 import java.time.*;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.*;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,8 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 @RequiredArgsConstructor
 public class LessonPlanManagementService {
+  @Value("${app.lesson-plan-upload-dir:uploads/lesson-plans}")
+  private String uploadDirectory;
   private final LessonPlanRepository plans;
   private final LessonPlanItemRepository items;
   private final LessonPlanAttachmentRepository attachments;
@@ -36,19 +39,30 @@ public class LessonPlanManagementService {
   private final StandardRepository standards;
   private final SubjectRepository subjects;
   private final UserRepository users;
+  private final SyllabusMappingRepository syllabusMappings;
+  private final SyllabusItemRepository syllabusItems;
+  private final TimetableRepository timetables;
+  private final AcademicYearRepository academicYears;
+  private final SyllabusContentBlockRepository syllabusBlocks;
+  private final SyllabusContentReferenceRepository contentReferences;
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> list(LessonPlanListQueryDto q) {
     String statusValue = java.util.Objects.toString(q.getStatus(), null);
     LessonPlanStatus status = statusValue == null || "ALL".equalsIgnoreCase(statusValue)
         ? null : LessonPlanStatus.valueOf(statusValue.toUpperCase(Locale.ROOT));
-    int page = q.getPage(), limit = q.getLimit();
+    int page = Math.max(1, q.getPage());
+    int limit = Math.min(100, Math.max(1, q.getLimit()));
+    boolean studentOrParent = isStudentOrParent();
+    List<Integer> accessibleStandards = current.accessibleStandardIds();
+    if (accessibleStandards.isEmpty()) accessibleStandards = List.of(-1);
     LocalDate from = q.getStartDate() != null ? q.getStartDate() : q.getFromDate();
     LocalDate to = q.getEndDate() != null ? q.getEndDate() : q.getToDate();
-    var rows = plans.findFilteredByOrganization(current.organizationId(), status, q.getStandardId(),
-        q.getSubjectId(), q.getTeacherId(), from, to, q.getSearch(),
+    var rows = plans.findFilteredByOrganization(current.organizationId(), q.getAcademicYearId(), status, q.getStandardId(),
+        studentOrParent, accessibleStandards, studentOrParent, q.getSubjectId(), q.getTeacherId(), q.getTimetableId(), from, to, q.getSearch(),
         org.springframework.data.domain.PageRequest.of(page - 1, limit));
-    List<Map<String, Object>> data = lessonPlanListResponses(rows.getContent());
+    List<Map<String, Object>> data = lessonPlanListResponses(rows.getContent()).stream()
+        .map(this::sanitizeForStudentOrParent).toList();
     return ApiResponseDto.success(data)
         .withExtra(
             "pagination",
@@ -68,12 +82,23 @@ public class LessonPlanManagementService {
     User u = current.requireUser(current.userId());
     LessonPlan p = new LessonPlan();
     p.setOrganizationId(current.organizationId());
-    p.setAcademicYearId(current.academicYearId());
+    Integer academicYearId = b.getAcademicYearId() == null ? null
+        : academicYears.findByIdAndOrganization_Id(b.getAcademicYearId(), current.organizationId())
+            .map(AcademicYear::getId).orElse(null);
+    p.setAcademicYearId(academicYearId == null ? current.academicYearId() : academicYearId);
     p.setTeacherId(u.getId());
     p.setCreatedBy(u.getId());
+    p.setConcurrencyStamp(1);
     applyLessonPlanRequest(p, b, true);
+    if ("ADMIN".equals(current.role()) && b.getTeacherId() != null) {
+      User selectedTeacher = users.findByIdAndOrganization_Id(b.getTeacherId(), current.organizationId())
+          .orElseThrow(() -> new IllegalArgumentException("Teacher not found"));
+      p.setTeacherId(selectedTeacher.getId());
+    }
+    validateTimetableAssignment(p);
     plans.save(p);
     replaceItems(p, b.getItems());
+    syncSyllabusReferences(p);
     saveAttachments(p, b.getAttachments());
     saveReferences(p, b.getReferences());
     saveNotes(p, b.getNotes());
@@ -82,14 +107,43 @@ public class LessonPlanManagementService {
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> get(Integer id) {
-    return ApiResponseDto.success(toLessonPlanResponse(requireLessonPlan(id), true));
+    LessonPlan plan = requireLessonPlan(id);
+    if (isStudentOrParent() && plan.getStatus() == LessonPlanStatus.DRAFT)
+      throw new org.springframework.security.access.AccessDeniedException("Draft lesson plans are not accessible");
+    return ApiResponseDto.success(sanitizeForStudentOrParent(toLessonPlanResponse(plan, true)));
+  }
+
+  private boolean isStudentOrParent() {
+    return "STUDENT".equals(current.role()) || "PARENT".equals(current.role());
+  }
+
+  @SuppressWarnings("unchecked")
+  private Map<String, Object> sanitizeForStudentOrParent(Map<String, Object> response) {
+    if (!isStudentOrParent()) return response;
+    for (String key : List.of("notes", "attachments", "references")) {
+      List<Map<String, Object>> rows = (List<Map<String, Object>>) response.getOrDefault(key, List.of());
+      String visibleValue = "notes".equals(key) ? "STUDENT_PARENT" : "EVERYONE";
+      response.put(key, rows.stream()
+          .filter(row -> visibleValue.equals(Objects.toString(row.get("visibility"), ""))).toList());
+    }
+    List<Map<String, Object>> planItems = (List<Map<String, Object>>) response.getOrDefault("items", List.of());
+    for (Map<String, Object> item : planItems) {
+      item.remove("teacher_notes");
+      for (String key : List.of("notes", "attachments", "references")) {
+        List<Map<String, Object>> rows = (List<Map<String, Object>>) item.getOrDefault(key, List.of());
+        String visibleValue = "notes".equals(key) ? "STUDENT_PARENT" : "EVERYONE";
+        item.put(key, rows.stream()
+            .filter(row -> visibleValue.equals(Objects.toString(row.get("visibility"), ""))).toList());
+      }
+    }
+    return response;
   }
 
   @Transactional
   public ApiResponseDto<?> update(Integer id, LessonPlanRequestDto b) {
     LessonPlan p = requireLessonPlan(id);
     checkOwner(p);
-    if (!"DRAFT".equals(p.getStatus()))
+    if (p.getStatus() != LessonPlanStatus.DRAFT)
       throw new IllegalArgumentException("Only draft lesson plans can be edited");
     applyLessonPlanRequest(p, b, false);
     p.setUpdatedBy(current.userId());
@@ -101,7 +155,12 @@ public class LessonPlanManagementService {
     if (b.getAttachments() != null) saveAttachments(p, b.getAttachments());
     if (b.getReferences() != null) saveReferences(p, b.getReferences());
     if (b.getNotes() != null) saveNotes(p, b.getNotes());
-    if (b.getItems() != null) replaceItems(p, b.getItems());
+    if (b.getItems() != null) {
+      contentReferences.deleteAll(contentReferences.findAllByOrganizationIdAndReferrerTypeAndReferrerId(
+          current.organizationId(), "LESSON_PLAN", p.getId()));
+      replaceItems(p, b.getItems());
+      syncSyllabusReferences(p);
+    }
     return ApiResponseDto.success("Lesson plan updated successfully", toLessonPlanResponse(p, true));
   }
 
@@ -144,6 +203,8 @@ public class LessonPlanManagementService {
             current.organizationId(), id));
     notes.deleteAll(
         notes.findAllByOrganizationIdAndLessonPlanIdOrderByCreatedAt(current.organizationId(), id));
+    contentReferences.deleteAll(contentReferences.findAllByOrganizationIdAndReferrerTypeAndReferrerId(
+        current.organizationId(), "LESSON_PLAN", id));
     plans.delete(p);
     return ApiResponseDto.success("Lesson plan deleted successfully", null);
   }
@@ -159,9 +220,9 @@ public class LessonPlanManagementService {
             .orElseThrow(() -> new IllegalArgumentException("Lesson plan item not found"));
     i.setCoverageStatus(b.getCoverageStatus() == null
         ? LessonPlanCoverageStatus.IN_PROGRESS : b.getCoverageStatus());
-    i.setCoveredMinutes(b.getCoveredMinutes());
-    i.setCoverageNotes(b.getCoverageNotes());
-    i.setCoveredAt(Instant.now());
+    if (b.getCoveredMinutes() != null) i.setCoveredMinutes(b.getCoveredMinutes());
+    if (b.getCoverageNotes() != null && !b.getCoverageNotes().isBlank()) i.setCoverageNotes(b.getCoverageNotes());
+    i.setCoveredAt(b.getCoveredAt() == null ? Instant.now() : b.getCoveredAt());
     i.setUpdatedBy(current.userId());
     items.save(i);
     return ApiResponseDto.success("Teaching coverage recorded successfully", toLessonPlanResponse(p, true));
@@ -169,6 +230,14 @@ public class LessonPlanManagementService {
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> coverageSummary(LessonPlanCoverageQueryDto q) {
+    if (q.getMappingId() == null) throw new IllegalArgumentException("mapping_id is required");
+    SyllabusMapping mapping = syllabusMappings.findByIdAndOrganizationId(q.getMappingId(), current.organizationId())
+        .orElseThrow(() -> new IllegalArgumentException("Syllabus mapping not found"));
+    List<SyllabusItem> topicRows = syllabusItems.findAllByOrganizationIdAndSyllabusId(
+        current.organizationId(), mapping.getSyllabusId()).stream()
+        .filter(item -> "ACTIVE".equals(item.getStatus()))
+        .filter(item -> "TOPIC".equals(item.getItemType()) || "CHAPTER".equals(item.getItemType())).toList();
+    int totalTopics = topicRows.size();
     List<LessonPlan> rows =
         plans.findAllByOrganizationIdOrderByPlannedDateDesc(current.organizationId());
     List<LessonPlanItem> allItems = rows.isEmpty()
@@ -188,13 +257,38 @@ public class LessonPlanManagementService {
     }
     Map<Integer, List<LessonPlanItem>> itemsByPlan = allItems.stream()
         .collect(java.util.stream.Collectors.groupingBy(LessonPlanItem::getLessonPlanId));
-    long total = allItems.size();
-    long covered = allItems.stream()
-        .filter(item -> LessonPlanCoverageStatus.FULLY_COVERED == item.getCoverageStatus())
-        .count();
-    List<Map<String, Object>> result = fullLessonPlanResponses(rows, itemsByPlan);
-    return ApiResponseDto.success(
-        Map.of("plans", result, "total_items", total, "covered_items", covered));
+    Map<Integer, LessonPlanCoverageStatus> statusBySyllabusItem = new HashMap<>();
+    for (LessonPlanItem item : allItems) {
+      if (!Objects.equals(item.getSyllabusMappingId(), q.getMappingId()) || item.getSyllabusItemId() == null) continue;
+      LessonPlanCoverageStatus previous = statusBySyllabusItem.get(item.getSyllabusItemId());
+      LessonPlanCoverageStatus next = item.getCoverageStatus();
+      if (coverageRank(next) > coverageRank(previous)) statusBySyllabusItem.put(item.getSyllabusItemId(), next);
+    }
+    long fullyCovered = statusBySyllabusItem.values().stream().filter(s -> s == LessonPlanCoverageStatus.FULLY_COVERED).count();
+    long partiallyCovered = statusBySyllabusItem.values().stream().filter(s -> s == LessonPlanCoverageStatus.PARTIALLY_COVERED).count();
+    long inProgress = statusBySyllabusItem.values().stream().filter(s -> s == LessonPlanCoverageStatus.IN_PROGRESS).count();
+    Map<String, Object> mappingView = new LinkedHashMap<>();
+    mappingView.put("id", mapping.getId());
+    standards.findByIdAndOrganization_Id(mapping.getStandardId(), current.organizationId()).ifPresent(s -> mappingView.put("standard", Map.of("id", s.getId(), "class_name", s.getClassName(), "section", Objects.toString(s.getSection(), ""))));
+    subjects.findByIdAndOrganization_Id(mapping.getSubjectId(), current.organizationId()).ifPresent(s -> mappingView.put("subject", Map.of("id", s.getId(), "name", s.getName())));
+    Map<String, Object> summary = new LinkedHashMap<>();
+    summary.put("total_syllabus_topics", totalTopics);
+    summary.put("fully_covered_topics", fullyCovered);
+    summary.put("partially_covered_topics", partiallyCovered);
+    summary.put("in_progress_topics", inProgress);
+    summary.put("uncovered_topics", Math.max(0, totalTopics - fullyCovered - partiallyCovered - inProgress));
+    summary.put("coverage_percentage", totalTopics == 0 ? 0 : Math.round((fullyCovered + partiallyCovered * 0.5) * 100.0 / totalTopics));
+    return ApiResponseDto.success(Map.of("mapping", mappingView, "summary", summary));
+  }
+
+  private int coverageRank(LessonPlanCoverageStatus status) {
+    if (status == null) return 0;
+    return switch (status) {
+      case IN_PROGRESS -> 1;
+      case PARTIALLY_COVERED -> 2;
+      case FULLY_COVERED -> 3;
+      default -> 0;
+    };
   }
 
   @Transactional
@@ -205,7 +299,7 @@ public class LessonPlanManagementService {
     String original = Objects.requireNonNullElse(file.getOriginalFilename(), "attachment");
     String key = UUID.randomUUID() + "-" + Path.of(original).getFileName();
     Path root =
-        Path.of("uploads", "lesson-plans", String.valueOf(current.organizationId()))
+        Path.of(uploadDirectory, String.valueOf(current.organizationId()))
             .toAbsolutePath()
             .normalize();
     try {
@@ -224,18 +318,24 @@ public class LessonPlanManagementService {
   }
 
   public ResponseEntity<Resource> file(Integer id, Integer attachmentId) {
+    LessonPlan plan = requireLessonPlan(id);
+    if (isStudentOrParent() && plan.getStatus() == LessonPlanStatus.DRAFT)
+      throw new org.springframework.security.access.AccessDeniedException("Draft lesson plans are not accessible");
     LessonPlanAttachment a =
         attachments
             .findByIdAndOrganizationIdAndLessonPlanId(attachmentId, current.organizationId(), id)
-            .orElseThrow(() -> new IllegalArgumentException("Attachment not found"));
-    if (a.getFileKey() == null) throw new IllegalArgumentException("Attachment file not found");
+            .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Attachment not found"));
+    if (isStudentOrParent() && a.getVisibility() != LessonPlanVisibility.EVERYONE)
+      throw new org.springframework.web.server.ResponseStatusException(HttpStatus.NOT_FOUND, "Attachment not found");
+    if (a.getFileKey() == null) throw new org.springframework.web.server.ResponseStatusException(HttpStatus.NOT_FOUND, "Attachment file not found");
     Path root =
-        Path.of("uploads", "lesson-plans", String.valueOf(current.organizationId()))
+        Path.of(uploadDirectory, String.valueOf(current.organizationId()))
             .toAbsolutePath()
             .normalize();
     Path path = root.resolve(a.getFileKey()).normalize();
     if (!path.startsWith(root) || !Files.isRegularFile(path))
-      throw new IllegalArgumentException("Attachment file not found");
+      throw new org.springframework.web.server.ResponseStatusException(HttpStatus.NOT_FOUND, "Attachment file not found");
     return ResponseEntity.ok()
         .contentType(
             MediaType.parseMediaType(
@@ -286,6 +386,26 @@ public class LessonPlanManagementService {
     p.setUpdatedAt(Instant.now());
   }
 
+  private void validateTimetableAssignment(LessonPlan plan) {
+    if (plan.getTimetableId() == null) return;
+    Timetable timetable = timetables.findById(plan.getTimetableId())
+        .filter(row -> row.getOrganization().getId().equals(current.organizationId()))
+        .orElseThrow(() -> new IllegalArgumentException("Selected timetable entry not found"));
+    if (!timetable.getStandard().getId().equals(plan.getStandardId()))
+      throw new IllegalArgumentException("Timetable entry does not match selected class/standard");
+    if (plan.getSubjectId() != null && timetable.getSubject() != null
+        && !timetable.getSubject().getId().equals(plan.getSubjectId()))
+      throw new IllegalArgumentException("Timetable entry does not match selected subject");
+    if ("TEACHER".equals(current.role()) && timetable.getUser() != null
+        && !timetable.getUser().getId().equals(current.userId()))
+      throw new org.springframework.security.access.AccessDeniedException(
+          "You are not assigned to this timetable entry");
+    if (plan.getStartTime() == null) plan.setStartTime(timetable.getStartTime());
+    if (plan.getEndTime() == null) plan.setEndTime(timetable.getEndTime());
+    if (plan.getPlannedDate() == null) plan.setPlannedDate(timetable.getSpecificDate() == null
+        ? LocalDate.now() : timetable.getSpecificDate());
+  }
+
   private void replaceItems(
       LessonPlan p, List<LessonPlanRequestDto.LessonPlanItemRequestDto> list) {
     if (list == null) return;
@@ -295,6 +415,25 @@ public class LessonPlanManagementService {
     List<LessonPlanItem> pending = new ArrayList<>();
     for (int x = 0; x < list.size(); x++) {
       LessonPlanRequestDto.LessonPlanItemRequestDto b = list.get(x);
+      if (b.getSourceType() == LessonPlanSourceType.SYLLABUS) {
+        if (b.getSyllabusMappingId() == null || b.getSyllabusItemId() == null)
+          throw new IllegalArgumentException("Syllabus lesson items require a mapping and syllabus item");
+        SyllabusMapping mapping = syllabusMappings.findByIdAndOrganizationId(
+            b.getSyllabusMappingId(), current.organizationId())
+            .orElseThrow(() -> new IllegalArgumentException("Syllabus mapping not found"));
+        if (!mapping.getStandardId().equals(p.getStandardId())
+            || !Objects.equals(mapping.getSubjectId(), p.getSubjectId())
+            || !mapping.getAcademicYearId().equals(p.getAcademicYearId()))
+          throw new IllegalArgumentException("Syllabus mapping does not match the lesson plan class, subject, or academic year");
+        SyllabusItem syllabusItem = syllabusItems.findAllByOrganizationIdAndSyllabusId(
+            current.organizationId(), mapping.getSyllabusId()).stream()
+            .filter(row -> row.getId().equals(b.getSyllabusItemId()) && "ACTIVE".equals(row.getStatus()))
+            .findFirst().orElseThrow(() -> new IllegalArgumentException("Active syllabus item not found"));
+        if (b.getTitle() == null || b.getTitle().isBlank()) b.setTitle(syllabusItem.getTitle());
+        if (b.getDescription() == null) b.setDescription(syllabusItem.getDescription());
+        if (b.getLearningObjectives() == null) b.setLearningObjectives(syllabusItem.getLearningObjectives());
+        if (b.getLearningOutcomes() == null) b.setLearningOutcomes(syllabusItem.getLearningOutcomes());
+      }
       LessonPlanItem i = new LessonPlanItem();
       i.setOrganizationId(current.organizationId());
       i.setLessonPlanId(p.getId());
@@ -315,6 +454,25 @@ public class LessonPlanManagementService {
       pending.add(i);
     }
     items.saveAll(pending);
+  }
+
+  private void syncSyllabusReferences(LessonPlan plan) {
+    List<LessonPlanItem> planItems = items.findAllByOrganizationIdAndLessonPlanIdOrderBySortOrder(
+        current.organizationId(), plan.getId());
+    List<SyllabusContentReference> pending = new ArrayList<>();
+    for (LessonPlanItem item : planItems) {
+      if (item.getSourceType() != LessonPlanSourceType.SYLLABUS || item.getSyllabusMappingId() == null) continue;
+      SyllabusContentReference reference = new SyllabusContentReference();
+      reference.setOrganizationId(current.organizationId());
+      reference.setMappingId(item.getSyllabusMappingId());
+      reference.setItemId(item.getSyllabusItemId());
+      reference.setReferrerType("LESSON_PLAN");
+      reference.setReferrerId(plan.getId());
+      reference.setHistorical(false);
+      reference.setCreatedBy(current.userId());
+      pending.add(reference);
+    }
+    contentReferences.saveAll(pending);
   }
 
   private void saveAttachments(
@@ -339,6 +497,17 @@ public class LessonPlanManagementService {
       a.setFileName(b.getFileName());
       a.setFileType(b.getFileType());
       a.setFileSize(b.getFileSize());
+      a.setVideoId(b.getVideoId());
+      if (a.getFileKey() == null && b.getSyllabusBlockId() != null) {
+        syllabusBlocks.findByIdAndOrganizationId(b.getSyllabusBlockId(), current.organizationId())
+            .filter(block -> "ATTACHMENT".equals(block.getBlockType()) && block.getFileKey() != null)
+            .ifPresent(block -> {
+              a.setFileKey(block.getFileKey());
+              if (a.getFileName() == null) a.setFileName(block.getFileName());
+              if (a.getFileType() == null) a.setFileType(block.getFileType());
+              if (a.getFileSize() == null) a.setFileSize(block.getFileSize());
+            });
+      }
       a.setVisibility(b.getVisibility());
       a.setSortOrder(b.getSortOrder() == null ? 0 : b.getSortOrder());
       a.setCreatedBy(current.userId());
@@ -403,6 +572,8 @@ public class LessonPlanManagementService {
     Map<String, Object> m = new LinkedHashMap<>();
     addLessonPlanFields(m, p);
     addLessonPlanRelatedNames(m, p);
+    addLessonPlanLifecycleNames(m, p);
+    addLessonPlanTimetable(m, p);
     if (full) addLessonPlanDetails(m, p);
     return m;
   }
@@ -441,21 +612,7 @@ public class LessonPlanManagementService {
   }
 
   private List<Map<String, Object>> lessonPlanListResponses(List<LessonPlan> lessonPlans) {
-    if (lessonPlans.isEmpty()) return List.of();
-    RelatedLessonPlanEntities related = loadRelatedLessonPlanEntities(lessonPlans);
-    return lessonPlans.stream()
-        .map(
-            plan -> {
-              Map<String, Object> response = new LinkedHashMap<>();
-              addLessonPlanFields(response, plan);
-              addLessonPlanRelatedNames(
-                  response,
-                  related.standards().get(plan.getStandardId()),
-                  related.subjects().get(plan.getSubjectId()),
-                  related.teachers().get(plan.getTeacherId()));
-              return response;
-            })
-        .toList();
+    return fullLessonPlanResponses(lessonPlans, null);
   }
 
   private RelatedLessonPlanEntities loadRelatedLessonPlanEntities(List<LessonPlan> lessonPlans) {
@@ -500,6 +657,8 @@ public class LessonPlanManagementService {
     Map<String, Object> response = new LinkedHashMap<>();
     addLessonPlanFields(response, plan);
     addLessonPlanRelatedNames(response, standard, subject, teacher);
+    addLessonPlanLifecycleNames(response, plan);
+    addLessonPlanTimetable(response, plan);
     addLessonPlanDetails(response, planItems, planAttachments, planReferences, planNotes);
     return response;
   }
@@ -566,6 +725,29 @@ public class LessonPlanManagementService {
     }
   }
 
+  private void addLessonPlanLifecycleNames(Map<String, Object> response, LessonPlan plan) {
+    if (plan.getPublishedBy() != null) users.findByIdAndOrganization_Id(plan.getPublishedBy(), current.organizationId())
+        .ifPresent(user -> response.put("Publisher", Map.of("id", user.getId(), "first_name", user.getFirstName(), "last_name", user.getLastName())));
+    if (plan.getCompletedBy() != null) users.findByIdAndOrganization_Id(plan.getCompletedBy(), current.organizationId())
+        .ifPresent(user -> response.put("Completer", Map.of("id", user.getId(), "first_name", user.getFirstName(), "last_name", user.getLastName())));
+  }
+
+  private void addLessonPlanTimetable(Map<String, Object> response, LessonPlan plan) {
+    if (plan.getTimetableId() == null) return;
+    timetables.findById(plan.getTimetableId())
+        .filter(row -> row.getOrganization().getId().equals(current.organizationId()))
+        .ifPresent(row -> {
+          Map<String, Object> view = new LinkedHashMap<>();
+          view.put("id", row.getId());
+          view.put("period_name", row.getPeriodName());
+          view.put("start_time", row.getStartTime());
+          view.put("end_time", row.getEndTime());
+          view.put("type", row.getType());
+          view.put("day_of_week", row.getDayOfWeek());
+          response.put("Timetable", view);
+        });
+  }
+
   /** Loads the ordered child resources for a full lesson plan response. */
   private void addLessonPlanDetails(Map<String, Object> response, LessonPlan p) {
     addLessonPlanDetails(
@@ -582,13 +764,17 @@ public class LessonPlanManagementService {
       List<LessonPlanAttachment> planAttachments,
       List<LessonPlanReference> planReferences,
       List<LessonPlanNote> planNotes) {
-    response.put("items", planItems.stream().map(this::itemView).toList());
-    response.put("attachments", planAttachments.stream().map(this::attachmentView).toList());
-    response.put("references", planReferences.stream().map(this::referenceView).toList());
-    response.put("notes", planNotes.stream().map(this::noteView).toList());
+    response.put("items", planItems.stream().map(item -> itemView(item,
+        planAttachments.stream().filter(row -> Objects.equals(row.getLessonPlanItemId(), item.getId())).toList(),
+        planReferences.stream().filter(row -> Objects.equals(row.getLessonPlanItemId(), item.getId())).toList(),
+        planNotes.stream().filter(row -> Objects.equals(row.getLessonPlanItemId(), item.getId())).toList())).toList());
+    response.put("attachments", planAttachments.stream().filter(row -> row.getLessonPlanItemId() == null).map(this::attachmentView).toList());
+    response.put("references", planReferences.stream().filter(row -> row.getLessonPlanItemId() == null).map(this::referenceView).toList());
+    response.put("notes", planNotes.stream().filter(row -> row.getLessonPlanItemId() == null).map(this::noteView).toList());
   }
 
-  private Map<String, Object> itemView(LessonPlanItem i) {
+  private Map<String, Object> itemView(LessonPlanItem i, List<LessonPlanAttachment> itemAttachments,
+      List<LessonPlanReference> itemReferences, List<LessonPlanNote> itemNotes) {
     Map<String, Object> m = new LinkedHashMap<>();
     m.put("id", i.getId());
     m.put("source_type", i.getSourceType());
@@ -608,6 +794,9 @@ public class LessonPlanManagementService {
     m.put("covered_minutes", i.getCoveredMinutes());
     m.put("covered_at", i.getCoveredAt());
     m.put("coverage_notes", i.getCoverageNotes());
+    m.put("attachments", itemAttachments.stream().map(this::attachmentView).toList());
+    m.put("references", itemReferences.stream().map(this::referenceView).toList());
+    m.put("notes", itemNotes.stream().map(this::noteView).toList());
     return m;
   }
 
@@ -627,6 +816,7 @@ public class LessonPlanManagementService {
     m.put("file_type", a.getFileType());
     m.put("file_size", a.getFileSize());
     m.put("sort_order", a.getSortOrder());
+    m.put("visibility", a.getVisibility());
     return m;
   }
 

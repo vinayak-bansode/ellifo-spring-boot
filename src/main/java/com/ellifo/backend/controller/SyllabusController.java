@@ -11,6 +11,7 @@ import com.ellifo.backend.service.CurrentUserService;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -43,6 +44,7 @@ public class SyllabusController {
   }
 
   @PostMapping("/mappings")
+  @ResponseStatus(HttpStatus.CREATED)
   @RequiresAnyPermission({"MANAGE_SYLLABUS_MAPPING"})
   public ApiResponseDto<?> createMappings(@org.springframework.validation.annotation.Validated(SyllabusRequestDto.MappingCreate.class) @RequestBody SyllabusRequestDto b) {
     if (b.getAcademicYearId() == null) b.setAcademicYearId(currentUserService.academicYearId());
@@ -72,11 +74,14 @@ public class SyllabusController {
 
   @PostMapping("/mappings/{mappingId}/retire")
   @RequiresAnyPermission({"MANAGE_SYLLABUS_MAPPING"})
-  public ApiResponseDto<?> retireMapping(@PathVariable Integer mappingId) {
-    return service.retireMapping(mappingId);
+  public ApiResponseDto<?> retireMapping(
+      @PathVariable Integer mappingId,
+      @RequestParam(name = "confirm", defaultValue = "false") boolean confirm) {
+    return service.retireMapping(mappingId, confirm);
   }
 
   @PostMapping("/class-courses")
+  @ResponseStatus(HttpStatus.CREATED)
   @RequiresAnyPermission({"MANAGE_SYLLABUS_MAPPING"})
   public ApiResponseDto<?> addCourse(@org.springframework.validation.annotation.Validated(SyllabusRequestDto.CourseCreate.class) @RequestBody SyllabusRequestDto b) {
     if (b.getAcademicYearId() == null) b.setAcademicYearId(currentUserService.academicYearId());
@@ -115,11 +120,17 @@ public class SyllabusController {
     "DELETE_SYLLABUS",
     "MANAGE_SYLLABUS_MAPPING"
   })
-  public ApiResponseDto<?> list(@RequestParam(required = false) String status) {
-    return service.list(status);
+  public ApiResponseDto<?> list(
+      @RequestParam(required = false) String search,
+      @RequestParam(required = false) String status,
+      @RequestParam(name = "class_name", required = false) String className,
+      @RequestParam(defaultValue = "1") int page,
+      @RequestParam(defaultValue = "20") int limit) {
+    return service.list(search, status, className, page, limit);
   }
 
   @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
   @RequiresAnyPermission({"ADD_SYLLABUS"})
   public ApiResponseDto<?> create(@org.springframework.validation.annotation.Validated(SyllabusRequestDto.SyllabusCreate.class) @RequestBody SyllabusRequestDto b) {
     return service.create(b);
@@ -183,6 +194,7 @@ public class SyllabusController {
   }
 
   @PostMapping("/{id}/items")
+  @ResponseStatus(HttpStatus.CREATED)
   @RequiresAnyPermission({"ADD_SYLLABUS", "EDIT_SYLLABUS"})
   public ApiResponseDto<?> addItem(@PathVariable Integer id, @org.springframework.validation.annotation.Validated(SyllabusRequestDto.ItemCreate.class) @RequestBody SyllabusRequestDto b) {
     return service.addItem(id, b);
@@ -238,12 +250,14 @@ public class SyllabusController {
   }
 
   @PostMapping("/{id}/blocks")
+  @ResponseStatus(HttpStatus.CREATED)
   @RequiresAnyPermission({"ADD_SYLLABUS", "EDIT_SYLLABUS"})
   public ApiResponseDto<?> addBlock(@PathVariable Integer id, @org.springframework.validation.annotation.Validated(SyllabusRequestDto.BlockCreate.class) @RequestBody SyllabusRequestDto b) {
     return service.addBlock(id, b);
   }
 
   @PostMapping("/{id}/blocks/attachment")
+  @ResponseStatus(HttpStatus.CREATED)
   @RequiresAnyPermission({"ADD_SYLLABUS", "EDIT_SYLLABUS"})
   public ApiResponseDto<?> uploadBlock(
       @PathVariable Integer id,

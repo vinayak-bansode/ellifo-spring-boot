@@ -22,7 +22,20 @@ public class ReportsController {
 
   @GetMapping("/download/{reportKey}")
   public ResponseEntity<byte[]> download(
-      @PathVariable String reportKey, @jakarta.validation.Valid @ModelAttribute ReportDownloadQueryDto query) throws Exception {
+      @PathVariable String reportKey,
+      @RequestParam(name = "academic_year_id", required = false) Integer academicYearId,
+      @RequestParam(name = "standard_id", required = false) Integer standardId,
+      @RequestParam(required = false) Integer month,
+      @RequestParam(required = false) Integer year,
+      @RequestParam(name = "date_from", required = false) String dateFrom,
+      @RequestParam(name = "date_to", required = false) String dateTo) throws Exception {
+    ReportDownloadQueryDto query = new ReportDownloadQueryDto();
+    query.setAcademicYearId(academicYearId);
+    query.setStandardId(standardId);
+    query.setMonth(month);
+    query.setYear(year);
+    query.setDateFrom(dateFrom);
+    query.setDateTo(dateTo);
     return service.download(reportKey, query);
   }
 }

@@ -41,6 +41,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.springframework.beans.factory.annotation.Value;
 import lombok.RequiredArgsConstructor;
 import org.apache.pdfbox.io.IOUtils;
 import org.apache.pdfbox.io.RandomAccessReadBuffer;
@@ -69,6 +70,49 @@ public class PdfGenerationService {
   private final ReportDataProviderService reportDataProviderService;
   private final IdCardDataProvider idCardDataProvider;
   private final Handlebars handlebars = new Handlebars();
+  @Value("${app.pdf-upload-dir:uploads}")
+  private String pdfUploadDirectory;
+
+  @Transactional
+  public ApiResponseDto<?> generateSingleReportCardFromExcel(
+      Integer userId,
+      byte[] fileBytes,
+      Integer templateId,
+      String templateType,
+      Integer standardId,
+      Integer studentId,
+      Map<String, Object> staff) {
+    if (fileBytes == null || fileBytes.length == 0 || templateId == null
+        || standardId == null || studentId == null)
+      throw new ResponseStatusException(BAD_REQUEST,
+          "Upload the filled marks sheet and provide templateId, standardId, and studentId");
+    if (!"REPORT_CARD".equalsIgnoreCase(templateType))
+      throw new ResponseStatusException(BAD_REQUEST, "Only report cards accept an Excel marks sheet");
+
+    Integer organizationId = currentUserService.organizationId();
+    Integer yearId = currentUserService.academicYearId();
+    ReportCardSetup setup = reportCardSetup(organizationId, yearId, studentId, standardId, templateId);
+    if (!takesExcelMarks(setup.template()))
+      throw new ResponseStatusException(BAD_REQUEST, "This report card does not use an Excel marks sheet");
+    ExcelMarks parsed = readReportCardExcelMarks(fileBytes, organizationId, yearId, standardId);
+    Map<String, Object> data = parsed.records().stream()
+        .filter(row -> Objects.equals(parseInteger(objectMap(row.get("student")).get("id")), studentId))
+        .findFirst()
+        .orElseThrow(() -> new ResponseStatusException(
+            NOT_FOUND, "Selected student not found in uploaded marks sheet"));
+    if (staff != null && !staff.isEmpty()) data.put("staff", staff);
+
+    PdfTemplateRequestDto request = new PdfTemplateRequestDto();
+    request.setTemplateId(templateId);
+    request.setTemplateType(templateType);
+    request.setStandardId(standardId);
+    request.setStudentId(studentId);
+    request.setConfig(Map.of("staff", staff == null ? Map.of() : staff));
+    String templateKey = reportCardTemplatePath(setup.template().getTitle());
+    return saveSingleReportCard(
+        userId, organizationId, yearId, studentId, templateId, request, templateKey, data,
+        setup.existingDocuments());
+  }
 
   @Transactional(readOnly = true)
   public ApiResponseDto<Map<String, Object>> generateClassIdCards(
@@ -200,7 +244,7 @@ public class PdfGenerationService {
   }
 
   private void writeGeneratedPdf(String filename, byte[] pdf) throws IOException {
-    java.nio.file.Path root = java.nio.file.Path.of("uploads").toAbsolutePath().normalize();
+    java.nio.file.Path root = java.nio.file.Path.of(pdfUploadDirectory).toAbsolutePath().normalize();
     java.nio.file.Files.createDirectories(root);
     java.nio.file.Files.write(root.resolve(filename).normalize(), pdf);
   }

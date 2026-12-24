@@ -36,6 +36,7 @@ public class SyllabusRequestDto {
   @JsonProperty("description") private String description;
   @JsonProperty("learning_objectives") private String learningObjectives;
   @JsonProperty("status") private String status;
+  @JsonProperty("concurrency_stamp") private Integer concurrencyStamp;
   @JsonProperty("notes") private String notes;
   @Valid @NotEmpty(groups = MappingCreate.class) @JsonProperty("assignments") private List<MappingAssignment> assignments;
   @NotEmpty(groups = Reorder.class) @JsonProperty("ordered_ids") private List<@Positive Integer> orderedIds;

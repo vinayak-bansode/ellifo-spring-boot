@@ -1,0 +1,1488 @@
+{
+  "version": 1,
+  "note": "Seed data offered to an admin when their organization has no classes yet. Edit this file to change what is proposed - the apps read it from GET /standards/setup-templates and need no release of their own. Each class becomes a Standard, each subject under it a Subject of that Standard. Presentation-only fields: board.recommended / board.badge, class.stage (drives the wing filter chips), class.description, class.badges[], subject.tag (label shown instead of 'elective'). 'stream' is optional and only used where a class is split.",
+  "boards": [
+    {
+      "id": "cbse",
+      "name": "CBSE",
+      "description": "Central Board of Secondary Education",
+      "classes": [
+        {
+          "class_name": "Nursery",
+          "stage": "Foundational Stage",
+          "description": "Play-based foundational curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Numbers",
+              "code": "NUM"
+            },
+            {
+              "name": "Environmental Awareness",
+              "code": "EVA"
+            },
+            {
+              "name": "Art & Craft",
+              "code": "ART"
+            }
+          ]
+        },
+        {
+          "class_name": "LKG",
+          "stage": "Foundational Stage",
+          "description": "Play-based foundational curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Environmental Studies",
+              "code": "EVS"
+            },
+            {
+              "name": "Art & Craft",
+              "code": "ART"
+            }
+          ]
+        },
+        {
+          "class_name": "UKG",
+          "stage": "Foundational Stage",
+          "description": "Play-based foundational curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Environmental Studies",
+              "code": "EVS"
+            },
+            {
+              "name": "Art & Craft",
+              "code": "ART"
+            }
+          ]
+        },
+        {
+          "class_name": "1",
+          "stage": "Primary Wing",
+          "description": "Core primary curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Hindi",
+              "code": "HIN"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Environmental Studies",
+              "code": "EVS"
+            },
+            {
+              "name": "Computer Science",
+              "code": "CS"
+            },
+            {
+              "name": "Art Education",
+              "code": "ART"
+            }
+          ]
+        },
+        {
+          "class_name": "2",
+          "stage": "Primary Wing",
+          "description": "Core primary curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Hindi",
+              "code": "HIN"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Environmental Studies",
+              "code": "EVS"
+            },
+            {
+              "name": "Computer Science",
+              "code": "CS"
+            },
+            {
+              "name": "Art Education",
+              "code": "ART"
+            }
+          ]
+        },
+        {
+          "class_name": "3",
+          "stage": "Primary Wing",
+          "description": "Core primary curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Hindi",
+              "code": "HIN"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Environmental Studies",
+              "code": "EVS"
+            },
+            {
+              "name": "Computer Science",
+              "code": "CS"
+            },
+            {
+              "name": "General Knowledge",
+              "code": "GK"
+            }
+          ]
+        },
+        {
+          "class_name": "4",
+          "stage": "Primary Wing",
+          "description": "Core primary curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Hindi",
+              "code": "HIN"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Environmental Studies",
+              "code": "EVS"
+            },
+            {
+              "name": "Computer Science",
+              "code": "CS"
+            },
+            {
+              "name": "General Knowledge",
+              "code": "GK"
+            }
+          ]
+        },
+        {
+          "class_name": "5",
+          "stage": "Primary Wing",
+          "description": "Core primary curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Hindi",
+              "code": "HIN"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Environmental Studies",
+              "code": "EVS"
+            },
+            {
+              "name": "Computer Science",
+              "code": "CS"
+            },
+            {
+              "name": "General Knowledge",
+              "code": "GK"
+            }
+          ]
+        },
+        {
+          "class_name": "6",
+          "stage": "Middle Wing",
+          "description": "Middle school curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Hindi",
+              "code": "HIN"
+            },
+            {
+              "name": "Sanskrit",
+              "code": "SAN",
+              "is_elective": true
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Science",
+              "code": "SCI"
+            },
+            {
+              "name": "Social Science",
+              "code": "SST"
+            },
+            {
+              "name": "Computer Science",
+              "code": "CS"
+            }
+          ]
+        },
+        {
+          "class_name": "7",
+          "stage": "Middle Wing",
+          "description": "Middle school curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Hindi",
+              "code": "HIN"
+            },
+            {
+              "name": "Sanskrit",
+              "code": "SAN",
+              "is_elective": true
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Science",
+              "code": "SCI"
+            },
+            {
+              "name": "Social Science",
+              "code": "SST"
+            },
+            {
+              "name": "Computer Science",
+              "code": "CS"
+            }
+          ]
+        },
+        {
+          "class_name": "8",
+          "stage": "Middle Wing",
+          "description": "Middle school curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Hindi",
+              "code": "HIN"
+            },
+            {
+              "name": "Sanskrit",
+              "code": "SAN",
+              "is_elective": true
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Science",
+              "code": "SCI"
+            },
+            {
+              "name": "Social Science",
+              "code": "SST"
+            },
+            {
+              "name": "Computer Science",
+              "code": "CS"
+            }
+          ]
+        },
+        {
+          "class_name": "9",
+          "stage": "Secondary Wing",
+          "description": "Secondary curriculum leading to the board examination",
+          "badges": [
+            "Pre-Board Track"
+          ],
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Hindi",
+              "code": "HIN"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Science",
+              "code": "SCI"
+            },
+            {
+              "name": "Social Science",
+              "code": "SST"
+            },
+            {
+              "name": "Information Technology",
+              "code": "IT",
+              "is_elective": true
+            }
+          ]
+        },
+        {
+          "class_name": "10",
+          "stage": "Secondary Wing",
+          "description": "Secondary curriculum leading to the board examination",
+          "badges": [
+            "Board Exam Cohort"
+          ],
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Hindi",
+              "code": "HIN"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Science",
+              "code": "SCI"
+            },
+            {
+              "name": "Social Science",
+              "code": "SST"
+            },
+            {
+              "name": "Information Technology",
+              "code": "IT",
+              "is_elective": true
+            }
+          ]
+        },
+        {
+          "class_name": "11",
+          "stage": "Senior Secondary",
+          "description": "Higher secondary specialised disciplines and electives",
+          "stream": "Science",
+          "subjects": [
+            {
+              "name": "English Core",
+              "code": "ENG"
+            },
+            {
+              "name": "Physics",
+              "code": "PHY"
+            },
+            {
+              "name": "Chemistry",
+              "code": "CHE"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Biology",
+              "code": "BIO",
+              "is_elective": true
+            },
+            {
+              "name": "Computer Science",
+              "code": "CS",
+              "is_elective": true
+            },
+            {
+              "name": "Physical Education",
+              "code": "PED",
+              "is_elective": true
+            }
+          ]
+        },
+        {
+          "class_name": "11",
+          "stage": "Senior Secondary",
+          "description": "Higher secondary specialised disciplines and electives",
+          "stream": "Commerce",
+          "subjects": [
+            {
+              "name": "English Core",
+              "code": "ENG"
+            },
+            {
+              "name": "Accountancy",
+              "code": "ACC"
+            },
+            {
+              "name": "Business Studies",
+              "code": "BST"
+            },
+            {
+              "name": "Economics",
+              "code": "ECO"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT",
+              "is_elective": true
+            },
+            {
+              "name": "Informatics Practices",
+              "code": "IP",
+              "is_elective": true
+            }
+          ]
+        },
+        {
+          "class_name": "11",
+          "stage": "Senior Secondary",
+          "description": "Higher secondary specialised disciplines and electives",
+          "stream": "Humanities",
+          "subjects": [
+            {
+              "name": "English Core",
+              "code": "ENG"
+            },
+            {
+              "name": "History",
+              "code": "HIS"
+            },
+            {
+              "name": "Political Science",
+              "code": "POL"
+            },
+            {
+              "name": "Geography",
+              "code": "GEO"
+            },
+            {
+              "name": "Economics",
+              "code": "ECO",
+              "is_elective": true
+            },
+            {
+              "name": "Psychology",
+              "code": "PSY",
+              "is_elective": true
+            }
+          ]
+        },
+        {
+          "class_name": "12",
+          "stage": "Senior Secondary",
+          "description": "Higher secondary specialised disciplines and electives",
+          "badges": [
+            "Board Exam Cohort"
+          ],
+          "stream": "Science",
+          "subjects": [
+            {
+              "name": "English Core",
+              "code": "ENG"
+            },
+            {
+              "name": "Physics",
+              "code": "PHY"
+            },
+            {
+              "name": "Chemistry",
+              "code": "CHE"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Biology",
+              "code": "BIO",
+              "is_elective": true
+            },
+            {
+              "name": "Computer Science",
+              "code": "CS",
+              "is_elective": true
+            },
+            {
+              "name": "Physical Education",
+              "code": "PED",
+              "is_elective": true
+            }
+          ]
+        },
+        {
+          "class_name": "12",
+          "stage": "Senior Secondary",
+          "description": "Higher secondary specialised disciplines and electives",
+          "badges": [
+            "Board Exam Cohort"
+          ],
+          "stream": "Commerce",
+          "subjects": [
+            {
+              "name": "English Core",
+              "code": "ENG"
+            },
+            {
+              "name": "Accountancy",
+              "code": "ACC"
+            },
+            {
+              "name": "Business Studies",
+              "code": "BST"
+            },
+            {
+              "name": "Economics",
+              "code": "ECO"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT",
+              "is_elective": true
+            },
+            {
+              "name": "Informatics Practices",
+              "code": "IP",
+              "is_elective": true
+            }
+          ]
+        },
+        {
+          "class_name": "12",
+          "stage": "Senior Secondary",
+          "description": "Higher secondary specialised disciplines and electives",
+          "badges": [
+            "Board Exam Cohort"
+          ],
+          "stream": "Humanities",
+          "subjects": [
+            {
+              "name": "English Core",
+              "code": "ENG"
+            },
+            {
+              "name": "History",
+              "code": "HIS"
+            },
+            {
+              "name": "Political Science",
+              "code": "POL"
+            },
+            {
+              "name": "Geography",
+              "code": "GEO"
+            },
+            {
+              "name": "Economics",
+              "code": "ECO",
+              "is_elective": true
+            },
+            {
+              "name": "Psychology",
+              "code": "PSY",
+              "is_elective": true
+            }
+          ]
+        }
+      ],
+      "recommended": true
+    },
+    {
+      "id": "icse",
+      "name": "ICSE / ISC",
+      "description": "Council for the Indian School Certificate Examinations",
+      "classes": [
+        {
+          "class_name": "1",
+          "stage": "Primary Wing",
+          "description": "Core primary curriculum",
+          "subjects": [
+            {
+              "name": "English Language",
+              "code": "ENGL"
+            },
+            {
+              "name": "English Literature",
+              "code": "ENGT"
+            },
+            {
+              "name": "Second Language",
+              "code": "SL"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Environmental Studies",
+              "code": "EVS"
+            },
+            {
+              "name": "Computer Studies",
+              "code": "CS"
+            }
+          ]
+        },
+        {
+          "class_name": "2",
+          "stage": "Primary Wing",
+          "description": "Core primary curriculum",
+          "subjects": [
+            {
+              "name": "English Language",
+              "code": "ENGL"
+            },
+            {
+              "name": "English Literature",
+              "code": "ENGT"
+            },
+            {
+              "name": "Second Language",
+              "code": "SL"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Environmental Studies",
+              "code": "EVS"
+            },
+            {
+              "name": "Computer Studies",
+              "code": "CS"
+            }
+          ]
+        },
+        {
+          "class_name": "3",
+          "stage": "Primary Wing",
+          "description": "Core primary curriculum",
+          "subjects": [
+            {
+              "name": "English Language",
+              "code": "ENGL"
+            },
+            {
+              "name": "English Literature",
+              "code": "ENGT"
+            },
+            {
+              "name": "Second Language",
+              "code": "SL"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Science",
+              "code": "SCI"
+            },
+            {
+              "name": "History & Civics",
+              "code": "HC"
+            },
+            {
+              "name": "Geography",
+              "code": "GEO"
+            },
+            {
+              "name": "Computer Studies",
+              "code": "CS"
+            }
+          ]
+        },
+        {
+          "class_name": "4",
+          "stage": "Primary Wing",
+          "description": "Core primary curriculum",
+          "subjects": [
+            {
+              "name": "English Language",
+              "code": "ENGL"
+            },
+            {
+              "name": "English Literature",
+              "code": "ENGT"
+            },
+            {
+              "name": "Second Language",
+              "code": "SL"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Science",
+              "code": "SCI"
+            },
+            {
+              "name": "History & Civics",
+              "code": "HC"
+            },
+            {
+              "name": "Geography",
+              "code": "GEO"
+            },
+            {
+              "name": "Computer Studies",
+              "code": "CS"
+            }
+          ]
+        },
+        {
+          "class_name": "5",
+          "stage": "Primary Wing",
+          "description": "Core primary curriculum",
+          "subjects": [
+            {
+              "name": "English Language",
+              "code": "ENGL"
+            },
+            {
+              "name": "English Literature",
+              "code": "ENGT"
+            },
+            {
+              "name": "Second Language",
+              "code": "SL"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Science",
+              "code": "SCI"
+            },
+            {
+              "name": "History & Civics",
+              "code": "HC"
+            },
+            {
+              "name": "Geography",
+              "code": "GEO"
+            },
+            {
+              "name": "Computer Studies",
+              "code": "CS"
+            }
+          ]
+        },
+        {
+          "class_name": "6",
+          "stage": "Middle Wing",
+          "description": "Middle school curriculum",
+          "subjects": [
+            {
+              "name": "English Language",
+              "code": "ENGL"
+            },
+            {
+              "name": "English Literature",
+              "code": "ENGT"
+            },
+            {
+              "name": "Second Language",
+              "code": "SL"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Physics",
+              "code": "PHY"
+            },
+            {
+              "name": "Chemistry",
+              "code": "CHE"
+            },
+            {
+              "name": "Biology",
+              "code": "BIO"
+            },
+            {
+              "name": "History & Civics",
+              "code": "HC"
+            },
+            {
+              "name": "Geography",
+              "code": "GEO"
+            },
+            {
+              "name": "Computer Applications",
+              "code": "CA"
+            }
+          ]
+        },
+        {
+          "class_name": "7",
+          "stage": "Middle Wing",
+          "description": "Middle school curriculum",
+          "subjects": [
+            {
+              "name": "English Language",
+              "code": "ENGL"
+            },
+            {
+              "name": "English Literature",
+              "code": "ENGT"
+            },
+            {
+              "name": "Second Language",
+              "code": "SL"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Physics",
+              "code": "PHY"
+            },
+            {
+              "name": "Chemistry",
+              "code": "CHE"
+            },
+            {
+              "name": "Biology",
+              "code": "BIO"
+            },
+            {
+              "name": "History & Civics",
+              "code": "HC"
+            },
+            {
+              "name": "Geography",
+              "code": "GEO"
+            },
+            {
+              "name": "Computer Applications",
+              "code": "CA"
+            }
+          ]
+        },
+        {
+          "class_name": "8",
+          "stage": "Middle Wing",
+          "description": "Middle school curriculum",
+          "subjects": [
+            {
+              "name": "English Language",
+              "code": "ENGL"
+            },
+            {
+              "name": "English Literature",
+              "code": "ENGT"
+            },
+            {
+              "name": "Second Language",
+              "code": "SL"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Physics",
+              "code": "PHY"
+            },
+            {
+              "name": "Chemistry",
+              "code": "CHE"
+            },
+            {
+              "name": "Biology",
+              "code": "BIO"
+            },
+            {
+              "name": "History & Civics",
+              "code": "HC"
+            },
+            {
+              "name": "Geography",
+              "code": "GEO"
+            },
+            {
+              "name": "Computer Applications",
+              "code": "CA"
+            }
+          ]
+        },
+        {
+          "class_name": "9",
+          "stage": "Secondary Wing",
+          "description": "Secondary curriculum leading to the board examination",
+          "badges": [
+            "Pre-Board Track"
+          ],
+          "subjects": [
+            {
+              "name": "English Language",
+              "code": "ENGL"
+            },
+            {
+              "name": "English Literature",
+              "code": "ENGT"
+            },
+            {
+              "name": "Second Language",
+              "code": "SL"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Physics",
+              "code": "PHY"
+            },
+            {
+              "name": "Chemistry",
+              "code": "CHE"
+            },
+            {
+              "name": "Biology",
+              "code": "BIO"
+            },
+            {
+              "name": "History & Civics",
+              "code": "HC"
+            },
+            {
+              "name": "Geography",
+              "code": "GEO"
+            },
+            {
+              "name": "Computer Applications",
+              "code": "CA",
+              "is_elective": true
+            }
+          ]
+        },
+        {
+          "class_name": "10",
+          "stage": "Secondary Wing",
+          "description": "Secondary curriculum leading to the board examination",
+          "badges": [
+            "Board Exam Cohort"
+          ],
+          "subjects": [
+            {
+              "name": "English Language",
+              "code": "ENGL"
+            },
+            {
+              "name": "English Literature",
+              "code": "ENGT"
+            },
+            {
+              "name": "Second Language",
+              "code": "SL"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Physics",
+              "code": "PHY"
+            },
+            {
+              "name": "Chemistry",
+              "code": "CHE"
+            },
+            {
+              "name": "Biology",
+              "code": "BIO"
+            },
+            {
+              "name": "History & Civics",
+              "code": "HC"
+            },
+            {
+              "name": "Geography",
+              "code": "GEO"
+            },
+            {
+              "name": "Computer Applications",
+              "code": "CA",
+              "is_elective": true
+            }
+          ]
+        },
+        {
+          "class_name": "11",
+          "stage": "Senior Secondary",
+          "description": "Higher secondary specialised disciplines and electives",
+          "stream": "Science",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Physics",
+              "code": "PHY"
+            },
+            {
+              "name": "Chemistry",
+              "code": "CHE"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Biology",
+              "code": "BIO",
+              "is_elective": true
+            },
+            {
+              "name": "Computer Science",
+              "code": "CS",
+              "is_elective": true
+            }
+          ]
+        },
+        {
+          "class_name": "11",
+          "stage": "Senior Secondary",
+          "description": "Higher secondary specialised disciplines and electives",
+          "stream": "Commerce",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Accounts",
+              "code": "ACC"
+            },
+            {
+              "name": "Commerce",
+              "code": "COM"
+            },
+            {
+              "name": "Economics",
+              "code": "ECO"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT",
+              "is_elective": true
+            }
+          ]
+        },
+        {
+          "class_name": "12",
+          "stage": "Senior Secondary",
+          "description": "Higher secondary specialised disciplines and electives",
+          "badges": [
+            "Board Exam Cohort"
+          ],
+          "stream": "Science",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Physics",
+              "code": "PHY"
+            },
+            {
+              "name": "Chemistry",
+              "code": "CHE"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Biology",
+              "code": "BIO",
+              "is_elective": true
+            },
+            {
+              "name": "Computer Science",
+              "code": "CS",
+              "is_elective": true
+            }
+          ]
+        },
+        {
+          "class_name": "12",
+          "stage": "Senior Secondary",
+          "description": "Higher secondary specialised disciplines and electives",
+          "badges": [
+            "Board Exam Cohort"
+          ],
+          "stream": "Commerce",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Accounts",
+              "code": "ACC"
+            },
+            {
+              "name": "Commerce",
+              "code": "COM"
+            },
+            {
+              "name": "Economics",
+              "code": "ECO"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT",
+              "is_elective": true
+            }
+          ]
+        }
+      ],
+      "badge": null
+    },
+    {
+      "id": "state",
+      "name": "State Board",
+      "description": "Common state board structure - Classes 1 to 10",
+      "classes": [
+        {
+          "class_name": "1",
+          "stage": "Primary Wing",
+          "description": "Core primary curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Regional Language",
+              "code": "RL"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Environmental Studies",
+              "code": "EVS"
+            }
+          ]
+        },
+        {
+          "class_name": "2",
+          "stage": "Primary Wing",
+          "description": "Core primary curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Regional Language",
+              "code": "RL"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Environmental Studies",
+              "code": "EVS"
+            }
+          ]
+        },
+        {
+          "class_name": "3",
+          "stage": "Primary Wing",
+          "description": "Core primary curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Regional Language",
+              "code": "RL"
+            },
+            {
+              "name": "Hindi",
+              "code": "HIN"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Environmental Studies",
+              "code": "EVS"
+            }
+          ]
+        },
+        {
+          "class_name": "4",
+          "stage": "Primary Wing",
+          "description": "Core primary curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Regional Language",
+              "code": "RL"
+            },
+            {
+              "name": "Hindi",
+              "code": "HIN"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Environmental Studies",
+              "code": "EVS"
+            }
+          ]
+        },
+        {
+          "class_name": "5",
+          "stage": "Primary Wing",
+          "description": "Core primary curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Regional Language",
+              "code": "RL"
+            },
+            {
+              "name": "Hindi",
+              "code": "HIN"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Environmental Studies",
+              "code": "EVS"
+            }
+          ]
+        },
+        {
+          "class_name": "6",
+          "stage": "Middle Wing",
+          "description": "Middle school curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Regional Language",
+              "code": "RL"
+            },
+            {
+              "name": "Hindi",
+              "code": "HIN"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Science",
+              "code": "SCI"
+            },
+            {
+              "name": "Social Science",
+              "code": "SST"
+            }
+          ]
+        },
+        {
+          "class_name": "7",
+          "stage": "Middle Wing",
+          "description": "Middle school curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Regional Language",
+              "code": "RL"
+            },
+            {
+              "name": "Hindi",
+              "code": "HIN"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Science",
+              "code": "SCI"
+            },
+            {
+              "name": "Social Science",
+              "code": "SST"
+            }
+          ]
+        },
+        {
+          "class_name": "8",
+          "stage": "Middle Wing",
+          "description": "Middle school curriculum",
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Regional Language",
+              "code": "RL"
+            },
+            {
+              "name": "Hindi",
+              "code": "HIN"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Science",
+              "code": "SCI"
+            },
+            {
+              "name": "Social Science",
+              "code": "SST"
+            }
+          ]
+        },
+        {
+          "class_name": "9",
+          "stage": "Secondary Wing",
+          "description": "Secondary curriculum leading to the board examination",
+          "badges": [
+            "Pre-Board Track"
+          ],
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Regional Language",
+              "code": "RL"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Science",
+              "code": "SCI"
+            },
+            {
+              "name": "Social Science",
+              "code": "SST"
+            }
+          ]
+        },
+        {
+          "class_name": "10",
+          "stage": "Secondary Wing",
+          "description": "Secondary curriculum leading to the board examination",
+          "badges": [
+            "Board Exam Cohort"
+          ],
+          "subjects": [
+            {
+              "name": "English",
+              "code": "ENG"
+            },
+            {
+              "name": "Regional Language",
+              "code": "RL"
+            },
+            {
+              "name": "Mathematics",
+              "code": "MAT"
+            },
+            {
+              "name": "Science",
+              "code": "SCI"
+            },
+            {
+              "name": "Social Science",
+              "code": "SST"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

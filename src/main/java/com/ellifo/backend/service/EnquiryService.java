@@ -96,20 +96,28 @@ public class EnquiryService {
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> formConfig() {
-    return ApiResponseDto.success(enquiryFormFields("ENQUIRY_FORM"));
+    return ApiResponseDto.success(formFields("enquiry_form_config", "ENQUIRY_FORM"));
   }
 
   @Transactional
   public ApiResponseDto<?> updateFormConfig(FormConfigurationRequestDto d) {
-    saveConfig("ENQUIRY_FORM", d);
-    return ApiResponseDto.success("Enquiry form configuration saved", enquiryFormFields("ENQUIRY_FORM"));
+    saveConfig("enquiry_form_config", d, Set.of("first_name", "last_name", "phone"));
+    return ApiResponseDto.success("Enquiry form configuration saved", formFields("enquiry_form_config", "ENQUIRY_FORM"));
   }
 
-  private List<Map<String, Object>> enquiryFormFields(String type) {
-    return com.ellifo.backend.constants.PublicFormFieldDefaults.enquiryFields();
+  private List<Map<String, Object>> formFields(String type, String legacyType) {
+    return configs.findByOrganization_IdAndConfigType(current.organizationId(), type)
+        .or(() -> configs.findByOrganization_IdAndConfigType(current.organizationId(), legacyType))
+        .filter(OrganizationConfiguration::isActive)
+        .map(configuration -> configuration.getConfigData().get("fields"))
+        .filter(List.class::isInstance)
+        .map(fields -> (List<Map<String, Object>>) fields)
+        .orElseGet(com.ellifo.backend.constants.PublicFormFieldDefaults::enquiryFields);
   }
 
-  private void saveConfig(String type, FormConfigurationRequestDto d) {
+  private void saveConfig(String type, FormConfigurationRequestDto d, Set<String> coreFields) {
+    if (d.fields().stream().anyMatch(f -> coreFields.contains(f.name()) && Boolean.FALSE.equals(f.enabled())))
+      throw new IllegalArgumentException("Required form fields cannot be disabled");
     var c =
         configs
             .findByOrganization_IdAndConfigType(current.organizationId(), type)
