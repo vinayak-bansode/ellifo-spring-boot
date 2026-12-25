@@ -233,6 +233,7 @@ class ApplicationIntegrationTest {
         ResponseEntity<String> legacyDashboard = http.exchange("/product/dashboard", HttpMethod.GET,
                 new HttpEntity<>(browserHeaders), String.class);
         ResponseEntity<String> assets = http.getForEntity("/product/assets/product.css", String.class);
+        ResponseEntity<String> controls = http.getForEntity("/product/assets/product-controls.css", String.class);
         ResponseEntity<byte[]> authBackground = http.getForEntity("/product/assets/auth/flutter-auth-background.png", byte[].class);
         ResponseEntity<byte[]> googleLogo = http.getForEntity("/product/assets/auth/google.png", byte[].class);
         ResponseEntity<byte[]> authIcons = http.getForEntity("/product/assets/auth/flutter-iconsax.woff2", byte[].class);
@@ -245,7 +246,7 @@ class ApplicationIntegrationTest {
                 .contains("Sign in to Ellifo", "data-api-url=\"/api/auth/login\"", "_csrf", "data-password-toggle", "data-google-signin", "Real-Time Campus Pulse", "/product/assets/auth/google.png");
         assertThat(registration.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(registration.getBody())
-                .contains("digital campus", "data-api-url=\"/api/auth/register\"", "enrollmentTier", "udiseCode", "data-register-send-otp", "MASTER ADMIN ACCOUNT");
+                .contains("digital campus", "data-api-url=\"/api/auth/register\"", "enrollmentTier", "udiseCode", "data-register-send-otp", "MASTER ADMIN ACCOUNT", "product-controls.css", "class=\"ui-select\"", "Institution category", "Over 5,000 students");
         assertThat(directLogin.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(directLogin.getBody()).contains("Sign in to Ellifo");
         assertThat(directRegistration.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -256,6 +257,8 @@ class ApplicationIntegrationTest {
         assertThat(legacyDashboard.getBody()).contains("Sign in to Ellifo");
         assertThat(assets.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(assets.getBody()).contains("--teal", "/product/assets/auth/flutter-auth-background.png");
+        assertThat(controls.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(controls.getBody()).contains("appearance: none", "border-radius: 12px", "background-position: right 14px center", "#006a61");
         assertThat(authBackground.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(authBackground.getBody()).isNotEmpty();
         assertThat(googleLogo.getStatusCode()).isEqualTo(HttpStatus.OK);

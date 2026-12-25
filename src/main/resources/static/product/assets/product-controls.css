@@ -1,0 +1,59 @@
+/* Shared controls for login, registration, and every server-rendered product page. */
+.ui-select,
+.auth-page select,
+.app-page select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 42px 0 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  outline: none;
+  background-color: #f8fafc;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  color: #0f172a;
+  font: 500 13px/1.3 Inter, Arial, sans-serif;
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.ui-select:hover,
+.auth-page select:hover,
+.app-page select:hover {
+  border-color: #94a3b8;
+  background-color: #fff;
+}
+.ui-select:focus,
+.ui-select:focus-visible,
+.auth-page select:focus,
+.auth-page select:focus-visible,
+.app-page select:focus,
+.app-page select:focus-visible {
+  border-color: #006a61;
+  outline: none;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgba(0, 106, 97, .12);
+}
+.ui-select:disabled,
+.auth-page select:disabled,
+.app-page select:disabled {
+  color: #94a3b8;
+  background-color: #f1f5f9;
+  cursor: not-allowed;
+}
+.ui-select option,
+.auth-page select option,
+.app-page select option {
+  padding: 10px 12px;
+  background: #fff;
+  color: #0f172a;
+  font-family: Inter, Arial, sans-serif;
+}
+@media (max-width: 600px) {
+  .ui-select,
+  .auth-page select,
+  .app-page select { height: 46px; }
+}
