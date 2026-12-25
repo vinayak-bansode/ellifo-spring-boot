@@ -1,58 +1,36 @@
 package com.ellifo.backend.controller.uicontroller;
 
-import com.ellifo.backend.dto.ApiResponseDto;
-import com.ellifo.backend.dto.StandardRequestDto;
-import com.ellifo.backend.dto.SubjectRequestDto;
-import com.ellifo.backend.dto.SubjectCopyRequestDto;
-import com.ellifo.backend.dto.SubjectListItemResponseDto;
-import com.ellifo.backend.dto.StandardResponseDto;
-import com.ellifo.backend.dto.TeacherStandardSubjectResponseDto;
-import com.ellifo.backend.dto.TeacherStandardSubjectRequestDto;
-import com.ellifo.backend.dto.UserListItemResponseDto;
+import com.ellifo.backend.dto.*;
 import com.ellifo.backend.repository.AcademicYearRepository;
 import com.ellifo.backend.repository.OrganizationRepository;
 import com.ellifo.backend.security.RequiresPermission;
-import com.ellifo.backend.service.CurrentUserService;
-import com.ellifo.backend.service.StandardService;
-import com.ellifo.backend.service.SubjectService;
-import com.ellifo.backend.service.TeacherStandardSubjectService;
-import com.ellifo.backend.service.UserService;
+import com.ellifo.backend.service.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import java.util.List;
-import java.util.Collection;
-import java.util.Map;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
+import java.util.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Controller;
-import org.springframework.http.HttpStatus;
 import org.springframework.ui.Model;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.server.ResponseStatusException;
 
-/**
- * Server-rendered class and subject pages backed by the same scoped services as the API.
- */
+/** Server-rendered class pages and class-scoped actions. */
 @Controller
 @Validated
 @RequiredArgsConstructor
-public class ProductAcademicUiController {
+public class ClassUiController {
     private final StandardService standardService;
     private final SubjectService subjectService;
+    private final StudentImportExportService studentImportExportService;
     private final TeacherStandardSubjectService assignmentService;
-  private final UserService userService;
+    private final UserService userService;
     private final CurrentUserService currentUserService;
     private final OrganizationRepository organizationRepository;
     private final AcademicYearRepository academicYearRepository;
@@ -87,12 +65,16 @@ public class ProductAcademicUiController {
                 .filter(assignment -> assignmentsByClass.containsKey(assignment.standardId()))
                 .forEach(assignment -> assignmentsByClass.get(assignment.standardId()).add(assignment));
         Map<Integer, String> classTeacherNames = new HashMap<>();
+        Map<Integer, Integer> classTeacherIds = new HashMap<>();
         Map<Integer, String> classSubtitles = new HashMap<>();
         Map<Integer, Long> teacherCountsByClass = new HashMap<>();
         assignmentsByClass.forEach((classId, rows) -> {
             rows.stream().filter(TeacherStandardSubjectResponseDto::classTeacher)
                     .map(TeacherStandardSubjectResponseDto::teacherName).filter(java.util.Objects::nonNull)
                     .findFirst().ifPresent(name -> classTeacherNames.put(classId, name));
+            rows.stream().filter(TeacherStandardSubjectResponseDto::classTeacher)
+                    .map(TeacherStandardSubjectResponseDto::userId).filter(java.util.Objects::nonNull)
+                    .findFirst().ifPresent(id -> classTeacherIds.put(classId, id));
             teacherCountsByClass.put(classId, rows.stream().map(TeacherStandardSubjectResponseDto::userId)
                     .filter(java.util.Objects::nonNull).distinct().count());
         });
@@ -136,6 +118,7 @@ public class ProductAcademicUiController {
         model.addAttribute("copySourcesByClass", copySourcesByClass);
         model.addAttribute("assignmentsByClass", assignmentsByClass);
         model.addAttribute("classTeacherNames", classTeacherNames);
+        model.addAttribute("classTeacherIds", classTeacherIds);
         model.addAttribute("classSubtitles", classSubtitles);
         model.addAttribute("teacherCountsByClass", teacherCountsByClass);
         model.addAttribute("pendingSubjectsByClass", pendingSubjectsByClass);
@@ -154,66 +137,16 @@ public class ProductAcademicUiController {
                 || hasExactPermission(authentication, "EDIT_SUBJECT")
                 || hasExactPermission(authentication, "DELETE_SUBJECT")
                 || hasExactPermission(authentication, "ADD_TEACHER_ASSIGNMENT"));
-        return "product/classes/classes";
-    }
-
-    @GetMapping("/subjects/manage")
-    public String subjects(Authentication authentication,
-                           @RequestParam(required = false) Integer classId, Model model) {
-        if (!(authentication instanceof JwtAuthenticationToken jwtAuthentication)) return "redirect:/login";
-        Integer organizationId = currentUserService.organizationId();
-        addPageContext(model, jwtAuthentication.getToken(), organizationId, "Subjects", "Subjects by class and teacher");
-        List<StandardResponseDto> classes = standardService.listForUser(Integer.valueOf(authentication.getName())).data();
-        model.addAttribute("classes", classes);
-        model.addAttribute("selectedClassId", classId == null ? "" : classId.toString());
-        List<SubjectListItemResponseDto> subjects = subjectService.listByOrganization(organizationId).data();
-        model.addAttribute("subjects", subjects);
-        String role = jwtAuthentication.getToken().getClaimAsString("role");
-        List<TeacherStandardSubjectResponseDto> teacherAssignments = "ADMIN".equalsIgnoreCase(role)
-                ? assignmentService.listForCurrentOrganization().data()
-                : assignmentService.listForUser().data();
-        model.addAttribute("teacherAssignments", teacherAssignments);
-        Map<Integer, List<TeacherStandardSubjectResponseDto>> assignmentsBySubject = new HashMap<>();
-        teacherAssignments.forEach(assignment -> {
-            if (assignment.subjectId() != null) {
-                assignmentsBySubject.computeIfAbsent(assignment.subjectId(), ignored -> new java.util.ArrayList<>())
-                        .add(assignment);
-            } else if (assignment.classTeacher() && assignment.standardId() != null) {
-                subjects.stream().filter(subject -> assignment.standardId().equals(subject.standardId()))
-                        .forEach(subject -> assignmentsBySubject.computeIfAbsent(
-                                subject.id(), ignored -> new java.util.ArrayList<>()).add(assignment));
-            }
-        });
-        model.addAttribute("assignmentsBySubject", assignmentsBySubject);
-        Map<Integer, List<SubjectListItemResponseDto>> subjectsByClass = new HashMap<>();
-        classes.forEach(schoolClass -> subjectsByClass.put(schoolClass.id(), new java.util.ArrayList<>()));
-        subjects.stream()
-                .filter(subject -> subject.standardId() != null)
-                .filter(subject -> subjectsByClass.containsKey(subject.standardId()))
-                .forEach(subject -> subjectsByClass.get(subject.standardId()).add(subject));
-        model.addAttribute("subjectsByClass", subjectsByClass);
-        Map<Integer, String> teacherIdsBySubject = new HashMap<>();
-        assignmentsBySubject.forEach((subjectId, rows) -> teacherIdsBySubject.put(subjectId,
-                rows.stream().map(TeacherStandardSubjectResponseDto::userId)
-                        .filter(java.util.Objects::nonNull).distinct().map(String::valueOf)
-                        .collect(java.util.stream.Collectors.joining(","))));
-        model.addAttribute("teacherIdsBySubject", teacherIdsBySubject);
-        List<UserListItemResponseDto> availableTeachers = userService.listByOrganization(organizationId).data()
-                .stream().filter(UserListItemResponseDto::active)
+        model.addAttribute("activeTeachers", userService.listByOrganization(organizationId).data().stream()
+                .filter(UserListItemResponseDto::active)
                 .sorted(java.util.Comparator.comparing(user -> firstNonBlank(
                         user.firstName() + " " + user.lastName(), "Teacher " + user.id()),
                         String.CASE_INSENSITIVE_ORDER))
-                .toList();
-        Map<Integer, String> teacherOptions = new LinkedHashMap<>();
-        availableTeachers.forEach(user -> teacherOptions.put(user.id(), firstNonBlank(
-                user.firstName() + " " + user.lastName(), "Teacher " + user.id())));
-        model.addAttribute("teacherOptions", teacherOptions);
-        model.addAttribute("canAssignTeacher", hasExactPermission(authentication, "ADD_TEACHER_ASSIGNMENT"));
-        model.addAttribute("canDeleteAssignment", hasExactPermission(authentication, "DELETE_TEACHER_ASSIGNMENT"));
-        model.addAttribute("canAddSubject", hasExactPermission(authentication, "ADD_SUBJECT"));
-        model.addAttribute("canEditSubject", hasExactPermission(authentication, "EDIT_SUBJECT"));
-        model.addAttribute("canDeleteSubject", hasExactPermission(authentication, "DELETE_SUBJECT"));
-        return "product/subjects/subjects";
+                .toList());
+        model.addAttribute("canAssignClassTeacher", hasExactPermission(authentication, "ADD_TEACHER_ASSIGNMENT"));
+        model.addAttribute("canAddStudent", hasExactPermission(authentication, "ADD_STUDENT"));
+        model.addAttribute("canViewStudents", hasExactPermission(authentication, "VIEW_STUDENT"));
+        return "product/classes/classes";
     }
 
     @PostMapping("/classes/save")
@@ -249,37 +182,42 @@ public class ProductAcademicUiController {
         return "redirect:/classes";
     }
 
-    @PostMapping("/subjects/manage/save")
-    public String saveSubject(
-            Authentication authentication, @Valid @ModelAttribute SubjectForm form,
+    @PostMapping("/classes/class-teacher/save")
+    @RequiresPermission("ADD_TEACHER_ASSIGNMENT")
+    public String assignClassTeacher(
+            @Valid @ModelAttribute ClassTeacherForm form,
             RedirectAttributes redirectAttributes) {
         try {
-            SubjectRequestDto request = new SubjectRequestDto();
-            request.setName(form.name());
-            request.setCode(form.code());
-            request.setDescription(form.description());
+            standardService.requireInOrganization(form.standardId(), currentUserService.organizationId());
+            TeacherStandardSubjectRequestDto request = new TeacherStandardSubjectRequestDto();
+            request.setUserId(form.userId());
             request.setStandardId(form.standardId());
-            request.setAcademicYearId(currentUserService.academicYearId());
-            request.setActive(form.active());
-            request.setElective(form.elective());
-            if (form.id() == null) subjectService.create(request);
-            else subjectService.update(form.id(), request);
-            redirectAttributes.addFlashAttribute("successMessage", "Subject saved.");
+            request.setType("CLASS_TEACHER");
+            request.setClassTeacher(true);
+            assignmentService.create(request);
+            redirectAttributes.addFlashAttribute("successMessage", "Class teacher assigned successfully.");
         } catch (ResponseStatusException exception) {
             redirectAttributes.addFlashAttribute("errorMessage", exception.getReason());
         }
-        return "redirect:/subjects/manage";
+        return "redirect:/classes";
     }
 
-    @PostMapping("/subjects/manage/{id}/delete")
-    public String deleteSubject(@PathVariable Integer id, RedirectAttributes redirectAttributes) {
+    @PostMapping("/classes/{id}/students/import")
+    @RequiresPermission("ADD_STUDENT")
+    public String importStudentsToClass(
+            @PathVariable Integer id,
+            @RequestParam("file") org.springframework.web.multipart.MultipartFile file,
+            RedirectAttributes redirectAttributes) {
         try {
-            ApiResponseDto<?> result = subjectService.delete(id);
-            redirectAttributes.addFlashAttribute("successMessage", result.message());
+            Map<String, Object> result = studentImportExportService.importForCurrentOrganization(id, file);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Import complete: " + result.get("created_count") + " students added, "
+                            + result.get("duplicate_count") + " duplicates skipped, "
+                            + result.get("error_count") + " row errors.");
         } catch (ResponseStatusException exception) {
             redirectAttributes.addFlashAttribute("errorMessage", exception.getReason());
         }
-        return "redirect:/subjects/manage";
+        return "redirect:/classes";
     }
 
     @PostMapping("/classes/{id}/subjects/quick-add")
@@ -298,72 +236,6 @@ public class ProductAcademicUiController {
             redirectAttributes.addFlashAttribute("errorMessage", exception.getReason());
         }
         return "redirect:/classes";
-    }
-
-    @PostMapping("/subjects/manage/copy")
-    public String copySubjects(@Valid @ModelAttribute CopySubjectsForm form,
-                               RedirectAttributes redirectAttributes) {
-        try {
-            SubjectCopyRequestDto request = new SubjectCopyRequestDto();
-            request.setFromStandardId(form.fromStandardId());
-            request.setToStandardId(form.toStandardId());
-            var result = subjectService.copyToStandard(request);
-            redirectAttributes.addFlashAttribute("successMessage", result.message());
-        } catch (ResponseStatusException exception) {
-            redirectAttributes.addFlashAttribute("errorMessage", exception.getReason());
-        }
-        return "redirect:/" + ("classes".equals(form.returnTo()) ? "classes" : "subjects/manage");
-    }
-
-    @PostMapping("/subjects/manage/assign")
-    public String assignTeacher(
-            @Valid @ModelAttribute AssignTeacherForm form,
-            RedirectAttributes redirectAttributes) {
-        try {
-            Integer organizationId = currentUserService.organizationId();
-            standardService.requireInOrganization(form.standardId(), organizationId);
-            var subject = subjectService.requireInOrganization(form.subjectId(), organizationId);
-            if (subject.getStandard() == null || !form.standardId().equals(subject.getStandard().getId())) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "Subject does not belong to the selected class");
-            }
-            TeacherStandardSubjectRequestDto request = new TeacherStandardSubjectRequestDto();
-            request.setUserId(form.userId());
-            request.setStandardId(form.standardId());
-            request.setSubjectId(form.subjectId());
-            request.setType("SUBJECT_TEACHER");
-            request.setClassTeacher(false);
-            assignmentService.create(request);
-            redirectAttributes.addFlashAttribute("successMessage", "Teacher assigned to subject.");
-        } catch (ResponseStatusException exception) {
-            redirectAttributes.addFlashAttribute("errorMessage", exception.getReason());
-        }
-        return "redirect:/subjects/manage";
-    }
-
-    @PostMapping("/subjects/manage/assignments/{id}/delete")
-    @RequiresPermission("DELETE_TEACHER_ASSIGNMENT")
-    public String removeTeacherAssignment(
-            @PathVariable Integer id,
-            @RequestParam(required = false) Integer standardId,
-            @RequestParam Integer subjectId,
-            RedirectAttributes redirectAttributes) {
-        try {
-            Integer organizationId = currentUserService.organizationId();
-            if (standardId != null) standardService.requireInOrganization(standardId, organizationId);
-            subjectService.requireInOrganization(subjectId, organizationId);
-            TeacherStandardSubjectResponseDto assignment = assignmentService.getById(id).data();
-            if (!java.util.Objects.equals(standardId, assignment.standardId())
-                    || (assignment.subjectId() != null && !subjectId.equals(assignment.subjectId()))) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Teacher assignment not found");
-            }
-            assignmentService.delete(id);
-            redirectAttributes.addFlashAttribute("successMessage", "Teacher removed from the subject.");
-        } catch (ResponseStatusException exception) {
-            redirectAttributes.addFlashAttribute("errorMessage", exception.getReason());
-        }
-        return standardId == null ? "redirect:/subjects/manage"
-                : "redirect:/subjects/manage?classId=" + standardId;
     }
 
     private void addPageContext(Model model, Jwt jwt, Integer organizationId, String title, String subtitle) {
@@ -414,21 +286,7 @@ public class ProductAcademicUiController {
         return fallback;
     }
 
-    public record ClassForm(Integer id, @NotBlank String className, String section, String stream, String roomName) {
-    }
-
-    public record SubjectForm(Integer id, Integer standardId, @NotBlank String name,
-                              String code, String description, Boolean active, Boolean elective) {
-    }
-
-    public record QuickSubjectForm(@NotBlank String name) {
-    }
-
-    public record CopySubjectsForm(@NotNull Integer fromStandardId, @NotNull Integer toStandardId, String returnTo) {
-    }
-
-    public record AssignTeacherForm(@NotNull Integer userId,
-                                    @NotNull Integer standardId,
-                                    @NotNull Integer subjectId) {
-    }
+    public record ClassForm(Integer id, @NotBlank String className, @NotBlank String section, String stream, String roomName) {}
+    public record ClassTeacherForm(@NotNull Integer standardId, @NotNull Integer userId) {}
+    public record QuickSubjectForm(@NotBlank String name) {}
 }

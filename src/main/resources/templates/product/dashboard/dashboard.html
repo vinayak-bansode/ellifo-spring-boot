@@ -6,114 +6,597 @@
     <meta name="theme-color" content="#f5f7fb" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <title>Dashboard Â· Ellifo</title>
     <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
-    <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
-    <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
-    <link rel="stylesheet" th:href="@{/product/assets/dashboard/dashboard.css}" />
+    <link
+      rel="stylesheet"
+      th:href="@{/product/assets/shared/product-shell.css}"
+    />
+    <link
+      rel="stylesheet"
+      th:href="@{/product/assets/shared/product-controls.css}"
+    />
+    <link
+      rel="stylesheet"
+      th:href="@{/product/page-assets/dashboard/dashboard.css}"
+    />
   </head>
   <body class="app-page">
     <div class="app-frame">
       <div class="sidebar-scrim" data-sidebar-close></div>
-      <aside th:replace="~{product/fragments/shell :: sidebar('overview')}"></aside>
+      <aside
+        th:replace="~{product/fragments/shell :: sidebar('overview')}"
+      ></aside>
       <main class="app-main">
-        <header th:replace="~{product/fragments/shell :: topbar('Dashboard', 'Your school at a glance')}"></header>
+        <header
+          th:replace="~{product/fragments/shell :: topbar('Dashboard', 'Your school at a glance')}"
+        ></header>
         <div class="dashboard-content live-dashboard">
-          <section class="metric-grid" aria-label="Dashboard summary" th:if="${dashboard.role != 'STUDENT' and dashboard.role != 'PARENT'}">
-            <article class="metric-card"><div class="metric-top"><span class="metric-icon teal">ST</span><span class="metric-label">ACTIVE STUDENTS</span></div><strong th:text="${dashboard.studentCount != null ? dashboard.studentCount : 'â€”'}">â€”</strong><p>Students in this organization</p></article>
-            <article class="metric-card"><div class="metric-top"><span class="metric-icon violet">TC</span><span class="metric-label">TEACHERS</span></div><strong th:text="${dashboard.teacherCount != null ? dashboard.teacherCount : 'â€”'}">â€”</strong><p>Active teaching staff</p></article>
-            <article class="metric-card"><div class="metric-top"><span class="metric-icon amber">AS</span><span class="metric-label">ASSIGNMENTS</span></div><strong th:text="${#lists.size(dashboard.assignedSubjects)}">0</strong><p>Class and subject assignments</p></article>
-            <article class="metric-card" th:if="${dashboard.feeStats != null}"><div class="metric-top"><span class="metric-icon blue">INR</span><span class="metric-label">COLLECTED THIS MONTH</span></div><strong th:text="${'INR ' + dashboard.feeStats['collection']['this_month']['total']}">INR 0</strong><p>Recorded fee payments</p></article>
+          <section
+            class="metric-grid"
+            aria-label="Dashboard summary"
+            th:if="${dashboard.role != 'STUDENT' and dashboard.role != 'PARENT'}"
+          >
+            <article class="metric-card">
+              <div class="metric-top">
+                <span class="metric-icon teal">ST</span
+                ><span class="metric-label">ACTIVE STUDENTS</span>
+              </div>
+              <strong
+                th:text="${dashboard.studentCount != null ? dashboard.studentCount : 'â€”'}"
+                >â€”</strong
+              >
+              <p>Students in this organization</p>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top">
+                <span class="metric-icon violet">TC</span
+                ><span class="metric-label">TEACHERS</span>
+              </div>
+              <strong
+                th:text="${dashboard.teacherCount != null ? dashboard.teacherCount : 'â€”'}"
+                >â€”</strong
+              >
+              <p>Active teaching staff</p>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top">
+                <span class="metric-icon amber">AS</span
+                ><span class="metric-label">ASSIGNMENTS</span>
+              </div>
+              <strong th:text="${#lists.size(dashboard.assignedSubjects)}"
+                >0</strong
+              >
+              <p>Class and subject assignments</p>
+            </article>
+            <article class="metric-card" th:if="${dashboard.feeStats != null}">
+              <div class="metric-top">
+                <span class="metric-icon blue">INR</span
+                ><span class="metric-label">COLLECTED THIS MONTH</span>
+              </div>
+              <strong
+                th:text="${'INR ' + dashboard.feeStats['collection']['this_month']['total']}"
+                >INR 0</strong
+              >
+              <p>Recorded fee payments</p>
+            </article>
           </section>
 
-          <section class="metric-grid student-metrics" th:if="${dashboard.role == 'STUDENT'}">
-            <article class="metric-card"><div class="metric-top"><span class="metric-icon teal">ME</span><span class="metric-label">STUDENT</span></div><strong class="metric-text" th:text="${dashboard.student != null ? dashboard.student['name'] : displayName}">Student</strong><p th:if="${dashboard.student != null and dashboard.student['standard'] != null}" th:text="${dashboard.student['standard']['class_name'] + (dashboard.student['standard']['section'] != '' ? ' Â· ' + dashboard.student['standard']['section'] : '')}">Class</p><p th:if="${dashboard.student == null or dashboard.student['standard'] == null}">Your student profile</p></article>
-            <article class="metric-card"><div class="metric-top"><span class="metric-icon violet">AT</span><span class="metric-label">TODAY'S ATTENDANCE</span></div><strong class="metric-text" th:text="${dashboard.todaysAttendance != null ? dashboard.todaysAttendance['status'] : 'Not available'}">Not available</strong><p th:text="${dashboard.todaysAttendance != null and dashboard.todaysAttendance['reason'] != null ? dashboard.todaysAttendance['reason'] : dashboard.date}">Date</p></article>
-            <article class="metric-card" th:if="${dashboard.feeStats != null}"><div class="metric-top"><span class="metric-icon blue">INR</span><span class="metric-label">FEE PENDING</span></div><strong th:text="${'INR ' + dashboard.feeStats['overview']['total_pending']}">INR 0</strong><p>Outstanding balance</p></article>
+          <section
+            class="metric-grid student-metrics"
+            th:if="${dashboard.role == 'STUDENT'}"
+          >
+            <article class="metric-card">
+              <div class="metric-top">
+                <span class="metric-icon teal">ME</span
+                ><span class="metric-label">STUDENT</span>
+              </div>
+              <strong
+                class="metric-text"
+                th:text="${dashboard.student != null ? dashboard.student['name'] : displayName}"
+                >Student</strong
+              >
+              <p
+                th:if="${dashboard.student != null and dashboard.student['standard'] != null}"
+                th:text="${dashboard.student['standard']['class_name'] + (dashboard.student['standard']['section'] != '' ? ' Â· ' + dashboard.student['standard']['section'] : '')}"
+              >
+                Class
+              </p>
+              <p
+                th:if="${dashboard.student == null or dashboard.student['standard'] == null}"
+              >
+                Your student profile
+              </p>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top">
+                <span class="metric-icon violet">AT</span
+                ><span class="metric-label">TODAY'S ATTENDANCE</span>
+              </div>
+              <strong
+                class="metric-text"
+                th:text="${dashboard.todaysAttendance != null ? dashboard.todaysAttendance['status'] : 'Not available'}"
+                >Not available</strong
+              >
+              <p
+                th:text="${dashboard.todaysAttendance != null and dashboard.todaysAttendance['reason'] != null ? dashboard.todaysAttendance['reason'] : dashboard.date}"
+              >
+                Date
+              </p>
+            </article>
+            <article class="metric-card" th:if="${dashboard.feeStats != null}">
+              <div class="metric-top">
+                <span class="metric-icon blue">INR</span
+                ><span class="metric-label">FEE PENDING</span>
+              </div>
+              <strong
+                th:text="${'INR ' + dashboard.feeStats['overview']['total_pending']}"
+                >INR 0</strong
+              >
+              <p>Outstanding balance</p>
+            </article>
           </section>
 
-          <section class="chart-grid" th:if="${dashboard.role != 'PARENT' and (dashboard.genderCount != null or dashboard.feeStats != null)}">
-            <article class="panel-card chart-card demographics-card" th:if="${dashboard.genderCount != null}">
-              <div class="panel-heading"><div><span class="eyebrow">STUDENT DEMOGRAPHICS</span><h3>Gender distribution</h3></div><span class="muted-label" th:text="${(dashboard.genderCount['male'] + dashboard.genderCount['female'] + dashboard.genderCount['other']) + ' enrolled'}">0 enrolled</span></div>
+          <section
+            class="chart-grid"
+            th:if="${dashboard.role != 'PARENT' and (dashboard.genderCount != null or dashboard.feeStats != null)}"
+          >
+            <article
+              class="panel-card chart-card demographics-card"
+              th:if="${dashboard.genderCount != null}"
+            >
+              <div class="panel-heading">
+                <div>
+                  <span class="eyebrow">STUDENT DEMOGRAPHICS</span>
+                  <h3>Gender distribution</h3>
+                </div>
+                <span
+                  class="muted-label"
+                  th:text="${(dashboard.genderCount['male'] + dashboard.genderCount['female'] + dashboard.genderCount['other']) + ' enrolled'}"
+                  >0 enrolled</span
+                >
+              </div>
               <div class="demographics-content">
-                <div class="demographics-donut" th:with="total=${dashboard.genderCount['male'] + dashboard.genderCount['female'] + dashboard.genderCount['other']}" th:style="|--male-pct: ${total > 0 ? dashboard.genderCount['male'] * 100.0 / total : 0}%; --female-pct: ${total > 0 ? dashboard.genderCount['female'] * 100.0 / total : 0}%;|"><div><b th:text="${total}">0</b><span>Students</span></div></div>
-                <div class="gender-legend"><div><span class="legend-dot male"></span><span>Boys (Male)</span><b th:text="${dashboard.genderCount['male']}">0</b></div><div><span class="legend-dot female"></span><span>Girls (Female)</span><b th:text="${dashboard.genderCount['female']}">0</b></div><div><span class="legend-dot other"></span><span>Other / unspecified</span><b th:text="${dashboard.genderCount['other']}">0</b></div></div>
+                <div
+                  class="demographics-donut"
+                  th:with="total=${dashboard.genderCount['male'] + dashboard.genderCount['female'] + dashboard.genderCount['other']}"
+                  th:style="|--male-pct: ${total > 0 ? dashboard.genderCount['male'] * 100.0 / total : 0}%; --female-pct: ${total > 0 ? dashboard.genderCount['female'] * 100.0 / total : 0}%;|"
+                >
+                  <div><b th:text="${total}">0</b><span>Students</span></div>
+                </div>
+                <div class="gender-legend">
+                  <div>
+                    <span class="legend-dot male"></span><span>Boys (Male)</span
+                    ><b th:text="${dashboard.genderCount['male']}">0</b>
+                  </div>
+                  <div>
+                    <span class="legend-dot female"></span
+                    ><span>Girls (Female)</span
+                    ><b th:text="${dashboard.genderCount['female']}">0</b>
+                  </div>
+                  <div>
+                    <span class="legend-dot other"></span
+                    ><span>Other / unspecified</span
+                    ><b th:text="${dashboard.genderCount['other']}">0</b>
+                  </div>
+                </div>
               </div>
             </article>
-            <article class="panel-card chart-card fee-chart-card" th:if="${dashboard.feeStats != null}">
-              <div class="panel-heading"><div><span class="eyebrow">FEES</span><h3>Collection overview</h3></div><span class="muted-label">INR</span></div>
-              <div class="fee-chart-summary"><span><i class="fee-dot collected"></i>Collected <b th:text="${dashboard.feeStats['overview']['total_collected']}">0</b></span><span><i class="fee-dot pending"></i>Pending <b th:text="${dashboard.feeStats['overview']['total_pending']}">0</b></span></div>
-              <div class="fee-bar-chart" role="img" aria-label="Fee billed, collected, pending and overdue comparison">
-                <div class="fee-bar-column" th:each="bar : ${ {'Billed', 'Collected', 'Pending', 'Overdue'} }" th:with="value=${bar == 'Billed' ? dashboard.feeStats['overview']['total_billed'] : (bar == 'Collected' ? dashboard.feeStats['overview']['total_collected'] : (bar == 'Pending' ? dashboard.feeStats['overview']['total_pending'] : dashboard.feeStats['overview']['total_overdue']))}">
-                  <span class="fee-bar-value" th:text="${value}">0</span><div class="fee-bar-track"><i class="fee-bar" th:classappend="${' ' + #strings.toLowerCase(bar)}" th:attr="data-value=${value}"></i></div><b th:text="${bar}">Billed</b>
+            <article
+              class="panel-card chart-card fee-chart-card"
+              th:if="${dashboard.feeStats != null}"
+            >
+              <div class="panel-heading">
+                <div>
+                  <span class="eyebrow">FEES</span>
+                  <h3>Collection overview</h3>
+                </div>
+                <span class="muted-label">INR</span>
+              </div>
+              <div class="fee-chart-summary">
+                <span
+                  ><i class="fee-dot collected"></i>Collected
+                  <b
+                    th:text="${dashboard.feeStats['overview']['total_collected']}"
+                    >0</b
+                  ></span
+                ><span
+                  ><i class="fee-dot pending"></i>Pending
+                  <b
+                    th:text="${dashboard.feeStats['overview']['total_pending']}"
+                    >0</b
+                  ></span
+                >
+              </div>
+              <div
+                class="fee-bar-chart"
+                role="img"
+                aria-label="Fee billed, collected, pending and overdue comparison"
+              >
+                <div
+                  class="fee-bar-column"
+                  th:each="bar : ${ {'Billed', 'Collected', 'Pending', 'Overdue'} }"
+                  th:with="value=${bar == 'Billed' ? dashboard.feeStats['overview']['total_billed'] : (bar == 'Collected' ? dashboard.feeStats['overview']['total_collected'] : (bar == 'Pending' ? dashboard.feeStats['overview']['total_pending'] : dashboard.feeStats['overview']['total_overdue']))}"
+                >
+                  <span class="fee-bar-value" th:text="${value}">0</span>
+                  <div class="fee-bar-track">
+                    <i
+                      class="fee-bar"
+                      th:classappend="${' ' + #strings.toLowerCase(bar)}"
+                      th:attr="data-value=${value}"
+                    ></i>
+                  </div>
+                  <b th:text="${bar}">Billed</b>
                 </div>
               </div>
             </article>
           </section>
 
-          <section class="panel-card subject-panel" th:if="${dashboard.role == 'STUDENT' and !#lists.isEmpty(dashboard.subjects)}">
-            <div class="panel-heading"><div><span class="eyebrow">MY LEARNING</span><h3>Subjects</h3></div><span class="muted-label" th:text="${#lists.size(dashboard.subjects) + ' subjects'}">0 subjects</span></div>
-            <div class="assignment-grid"><article class="assignment-card" th:each="subject : ${dashboard.subjects}"><b th:text="${subject['name']}">Subject</b><span th:text="${subject['code'] != null ? subject['code'] : 'Course'}">Code</span></article></div>
+          <section
+            class="panel-card subject-panel"
+            th:if="${dashboard.role == 'STUDENT' and !#lists.isEmpty(dashboard.subjects)}"
+          >
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">MY LEARNING</span>
+                <h3>Subjects</h3>
+              </div>
+              <span
+                class="muted-label"
+                th:text="${#lists.size(dashboard.subjects) + ' subjects'}"
+                >0 subjects</span
+              >
+            </div>
+            <div class="assignment-grid">
+              <article
+                class="assignment-card"
+                th:each="subject : ${dashboard.subjects}"
+              >
+                <b th:text="${subject['name']}">Subject</b
+                ><span
+                  th:text="${subject['code'] != null ? subject['code'] : 'Course'}"
+                  >Code</span
+                >
+              </article>
+            </div>
           </section>
 
           <section class="dashboard-lower">
             <article class="panel-card activity-panel">
-              <div class="panel-heading"><div><span class="eyebrow">TODAY</span><h3>Timetable</h3></div><span class="muted-label" th:text="${dashboard.date}">Date</span></div>
-              <div class="dashboard-list" th:if="${!#lists.isEmpty(dashboard.todaysTimetable)}">
-                <div class="dashboard-row" th:each="item : ${dashboard.todaysTimetable}">
-                  <span class="row-time"><b th:text="${item['start_time']}">09:00</b><small th:text="${item['end_time']}">09:45</small></span>
-                  <span class="row-main"><b th:text="${item['Subject'] != null ? item['Subject']['name'] : item['period_name']}">Class</b><small><span th:if="${item['Standard'] != null}" th:text="${item['Standard']['className'] + (item['Standard']['section'] != null ? ' | ' + item['Standard']['section'] : '')}">Class</span><span th:if="${item['User'] != null}" th:text="${' | ' + item['User']['firstName'] + ' ' + item['User']['lastName']}">Teacher</span></small></span>
-                  <span class="row-tag" th:text="${item['room_info'] != null ? item['room_info'] : item['type']}">Period</span>
+              <div class="panel-heading">
+                <div>
+                  <span class="eyebrow">TODAY</span>
+                  <h3>Timetable</h3>
+                </div>
+                <span class="muted-label" th:text="${dashboard.date}"
+                  >Date</span
+                >
+              </div>
+              <div
+                class="dashboard-list"
+                th:if="${!#lists.isEmpty(dashboard.todaysTimetable)}"
+              >
+                <div
+                  class="dashboard-row"
+                  th:each="item : ${dashboard.todaysTimetable}"
+                >
+                  <span class="row-time"
+                    ><b th:text="${item['start_time']}">09:00</b
+                    ><small th:text="${item['end_time']}">09:45</small></span
+                  >
+                  <span class="row-main"
+                    ><b
+                      th:text="${item['Subject'] != null ? item['Subject']['name'] : item['period_name']}"
+                      >Class</b
+                    ><small
+                      ><span
+                        th:if="${item['Standard'] != null}"
+                        th:text="${item['Standard']['className'] + (item['Standard']['section'] != null ? ' | ' + item['Standard']['section'] : '')}"
+                        >Class</span
+                      ><span
+                        th:if="${item['User'] != null}"
+                        th:text="${' | ' + item['User']['firstName'] + ' ' + item['User']['lastName']}"
+                        >Teacher</span
+                      ></small
+                    ></span
+                  >
+                  <span
+                    class="row-tag"
+                    th:text="${item['room_info'] != null ? item['room_info'] : item['type']}"
+                    >Period</span
+                  >
                 </div>
               </div>
-              <div class="empty-state compact-empty" th:if="${#lists.isEmpty(dashboard.todaysTimetable)}"><strong>No timetable entries for today</strong><p>The dashboard API returned no classes for this role and date.</p></div>
+              <div
+                class="empty-state compact-empty"
+                th:if="${#lists.isEmpty(dashboard.todaysTimetable)}"
+              >
+                <strong>No timetable entries for today</strong>
+                <p>
+                  The dashboard API returned no classes for this role and date.
+                </p>
+              </div>
             </article>
 
             <article class="panel-card calendar-panel">
-              <div class="panel-heading"><div><span class="eyebrow">SCHOOL CALENDAR</span><h3>Events and notices</h3></div><span class="holiday-label" th:if="${dashboard.todaysCalendar['is_holiday']}">Holiday</span></div>
-              <div class="dashboard-list" th:if="${dashboard.todaysCalendar != null and !#lists.isEmpty(dashboard.todaysCalendar['all'])}">
-                <div class="dashboard-row calendar-row" th:each="item : ${dashboard.todaysCalendar['all']}"><span class="calendar-type" th:text="${item['type']}">Event</span><span class="row-main"><b th:text="${item['title']}">Title</b><small th:text="${item['location'] != null ? item['location'] : item['body']}">Details</small></span><span class="row-tag" th:text="${item['start_date']}">Date</span></div>
+              <div class="panel-heading">
+                <div>
+                  <span class="eyebrow">SCHOOL CALENDAR</span>
+                  <h3>Events and notices</h3>
+                </div>
+                <span
+                  class="holiday-label"
+                  th:if="${dashboard.todaysCalendar['is_holiday']}"
+                  >Holiday</span
+                >
               </div>
-              <div class="empty-state compact-empty" th:if="${dashboard.todaysCalendar == null or #lists.isEmpty(dashboard.todaysCalendar['all'])}"><strong>No events or notices for today</strong><p>Published calendar entries will appear here.</p></div>
+              <div
+                class="dashboard-list"
+                th:if="${dashboard.todaysCalendar != null and !#lists.isEmpty(dashboard.todaysCalendar['all'])}"
+              >
+                <div
+                  class="dashboard-row calendar-row"
+                  th:each="item : ${dashboard.todaysCalendar['all']}"
+                >
+                  <span class="calendar-type" th:text="${item['type']}"
+                    >Event</span
+                  ><span class="row-main"
+                    ><b th:text="${item['title']}">Title</b
+                    ><small
+                      th:text="${item['location'] != null ? item['location'] : item['body']}"
+                      >Details</small
+                    ></span
+                  ><span class="row-tag" th:text="${item['start_date']}"
+                    >Date</span
+                  >
+                </div>
+              </div>
+              <div
+                class="empty-state compact-empty"
+                th:if="${dashboard.todaysCalendar == null or #lists.isEmpty(dashboard.todaysCalendar['all'])}"
+              >
+                <strong>No events or notices for today</strong>
+                <p>Published calendar entries will appear here.</p>
+              </div>
             </article>
           </section>
 
-          <section class="dashboard-lower detail-lower" th:if="${dashboard.role == 'PARENT'}">
-            <article class="panel-card activity-panel"><div class="panel-heading"><div><span class="eyebrow">LINKED STUDENTS</span><h3>Your children</h3></div><span class="muted-label" th:text="${#lists.size(dashboard.children) + ' linked'}">0 linked</span></div>
-              <div class="child-grid" th:if="${!#lists.isEmpty(dashboard.children)}">
-                <article class="child-card" th:each="child : ${dashboard.children}">
-                  <div class="child-card-heading"><span class="child-avatar" th:text="${#strings.substring(child['student']['name'], 0, 1).toUpperCase()}">S</span><span class="row-main"><b th:text="${child['student']['name']}">Student</b><small th:text="${child['student']['standard'] != null ? child['student']['standard']['class_name'] : 'Class not assigned'}">Class</small></span><span class="row-tag" th:text="${child['todays_attendance']['status']}">Attendance</span></div>
-                  <div class="child-subjects" th:if="${!#lists.isEmpty(child['subjects'])}"><b>Subjects</b><span th:each="subject : ${child['subjects']}" th:text="${subject['name']}">Subject</span></div>
-                  <div class="child-schedule" th:if="${!#lists.isEmpty(child['todays_timetable'])}"><b>Today's timetable</b><span th:each="period : ${child['todays_timetable']}" th:text="${period['start_time'] + '  ' + (period['Subject'] != null ? period['Subject']['name'] : period['period_name'])}">Period</span></div>
-                  <p class="child-fees" th:if="${child['fee_stats'] != null}" th:text="${'Fee pending: INR ' + child['fee_stats']['overview']['total_pending']}">Fee pending</p>
+          <section
+            class="dashboard-lower detail-lower"
+            th:if="${dashboard.role == 'PARENT'}"
+          >
+            <article class="panel-card activity-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="eyebrow">LINKED STUDENTS</span>
+                  <h3>Your children</h3>
+                </div>
+                <span
+                  class="muted-label"
+                  th:text="${#lists.size(dashboard.children) + ' linked'}"
+                  >0 linked</span
+                >
+              </div>
+              <div
+                class="child-grid"
+                th:if="${!#lists.isEmpty(dashboard.children)}"
+              >
+                <article
+                  class="child-card"
+                  th:each="child : ${dashboard.children}"
+                >
+                  <div class="child-card-heading">
+                    <span
+                      class="child-avatar"
+                      th:text="${#strings.substring(child['student']['name'], 0, 1).toUpperCase()}"
+                      >S</span
+                    ><span class="row-main"
+                      ><b th:text="${child['student']['name']}">Student</b
+                      ><small
+                        th:text="${child['student']['standard'] != null ? child['student']['standard']['class_name'] : 'Class not assigned'}"
+                        >Class</small
+                      ></span
+                    ><span
+                      class="row-tag"
+                      th:text="${child['todays_attendance']['status']}"
+                      >Attendance</span
+                    >
+                  </div>
+                  <div
+                    class="child-subjects"
+                    th:if="${!#lists.isEmpty(child['subjects'])}"
+                  >
+                    <b>Subjects</b
+                    ><span
+                      th:each="subject : ${child['subjects']}"
+                      th:text="${subject['name']}"
+                      >Subject</span
+                    >
+                  </div>
+                  <div
+                    class="child-schedule"
+                    th:if="${!#lists.isEmpty(child['todays_timetable'])}"
+                  >
+                    <b>Today's timetable</b
+                    ><span
+                      th:each="period : ${child['todays_timetable']}"
+                      th:text="${period['start_time'] + '  ' + (period['Subject'] != null ? period['Subject']['name'] : period['period_name'])}"
+                      >Period</span
+                    >
+                  </div>
+                  <p
+                    class="child-fees"
+                    th:if="${child['fee_stats'] != null}"
+                    th:text="${'Fee pending: INR ' + child['fee_stats']['overview']['total_pending']}"
+                  >
+                    Fee pending
+                  </p>
                 </article>
               </div>
-              <div class="empty-state compact-empty" th:if="${#lists.isEmpty(dashboard.children)}"><strong>No linked students found</strong><p>There are no students linked to this parent account.</p></div>
+              <div
+                class="empty-state compact-empty"
+                th:if="${#lists.isEmpty(dashboard.children)}"
+              >
+                <strong>No linked students found</strong>
+                <p>There are no students linked to this parent account.</p>
+              </div>
             </article>
           </section>
 
-          <section class="panel-card assignment-panel" th:if="${dashboard.role == 'ADMIN' or dashboard.role == 'CO_ORDINATOR' or dashboard.role == 'COORDINATOR' or dashboard.role == 'TEACHER'}">
-            <div class="panel-heading"><div><span class="eyebrow" th:text="${dashboard.role == 'TEACHER' ? 'MY TEACHING LOAD' : 'ACADEMIC STRUCTURE'}">ACADEMIC STRUCTURE</span><h3 th:text="${dashboard.role == 'TEACHER' ? 'My classes and subjects' : 'Class and subject assignments'}">Assignments</h3></div><span class="muted-label" th:text="${#lists.size(dashboard.assignedSubjects) + ' assignments'}">0 assignments</span></div>
-            <div class="assignment-grid" th:if="${!#lists.isEmpty(dashboard.assignedSubjects)}"><article class="assignment-card" th:each="assignment : ${dashboard.assignedSubjects}"><b th:text="${assignment['Subject'] != null ? assignment['Subject']['name'] : (assignment['class_teacher'] ? 'Class teacher' : 'Subject assignment')}">Subject</b><span th:text="${assignment['Standard'] != null ? assignment['Standard']['class_name'] + (assignment['Standard']['section'] != '' ? ' Â· ' + assignment['Standard']['section'] : '') : 'No class assigned'}">Class</span><small th:if="${assignment['User'] != null}" th:text="${assignment['User']['first_name'] + ' ' + assignment['User']['last_name']}">Teacher</small></article></div>
-            <div class="empty-state compact-empty" th:if="${#lists.isEmpty(dashboard.assignedSubjects)}"><strong>No class or subject assignments</strong><p>No assignments were returned for this account.</p></div>
+          <section
+            class="panel-card assignment-panel"
+            th:if="${dashboard.role == 'ADMIN' or dashboard.role == 'CO_ORDINATOR' or dashboard.role == 'COORDINATOR' or dashboard.role == 'TEACHER'}"
+          >
+            <div class="panel-heading">
+              <div>
+                <span
+                  class="eyebrow"
+                  th:text="${dashboard.role == 'TEACHER' ? 'MY TEACHING LOAD' : 'ACADEMIC STRUCTURE'}"
+                  >ACADEMIC STRUCTURE</span
+                >
+                <h3
+                  th:text="${dashboard.role == 'TEACHER' ? 'My classes and subjects' : 'Class and subject assignments'}"
+                >
+                  Assignments
+                </h3>
+              </div>
+              <span
+                class="muted-label"
+                th:text="${#lists.size(dashboard.assignedSubjects) + ' assignments'}"
+                >0 assignments</span
+              >
+            </div>
+            <div
+              class="assignment-grid"
+              th:if="${!#lists.isEmpty(dashboard.assignedSubjects)}"
+            >
+              <article
+                class="assignment-card"
+                th:each="assignment : ${dashboard.assignedSubjects}"
+              >
+                <b
+                  th:text="${assignment['Subject'] != null ? assignment['Subject']['name'] : (assignment['class_teacher'] ? 'Class teacher' : 'Subject assignment')}"
+                  >Subject</b
+                ><span
+                  th:text="${assignment['Standard'] != null ? assignment['Standard']['class_name'] + (assignment['Standard']['section'] != '' ? ' Â· ' + assignment['Standard']['section'] : '') : 'No class assigned'}"
+                  >Class</span
+                ><small
+                  th:if="${assignment['User'] != null}"
+                  th:text="${assignment['User']['first_name'] + ' ' + assignment['User']['last_name']}"
+                  >Teacher</small
+                >
+              </article>
+            </div>
+            <div
+              class="empty-state compact-empty"
+              th:if="${#lists.isEmpty(dashboard.assignedSubjects)}"
+            >
+              <strong>No class or subject assignments</strong>
+              <p>No assignments were returned for this account.</p>
+            </div>
           </section>
 
-          <section class="panel-card subject-panel" th:if="${dashboard.role != 'STUDENT' and dashboard.role != 'PARENT' and !#lists.isEmpty(dashboard.subjects)}">
-            <div class="panel-heading"><div><span class="eyebrow">CURRENT ACADEMIC YEAR</span><h3>Subjects</h3></div><span class="muted-label" th:text="${#lists.size(dashboard.subjects) + ' subjects'}">0 subjects</span></div>
-            <div class="assignment-grid"><article class="assignment-card" th:each="subject : ${dashboard.subjects}"><b th:text="${subject['name']}">Subject</b><span th:text="${subject['code'] != null ? subject['code'] : 'Course'}">Code</span><small th:if="${subject['Standard'] != null}" th:text="${subject['Standard']['class_name']}">Class</small></article></div>
+          <section
+            class="panel-card subject-panel"
+            th:if="${dashboard.role != 'STUDENT' and dashboard.role != 'PARENT' and !#lists.isEmpty(dashboard.subjects)}"
+          >
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">CURRENT ACADEMIC YEAR</span>
+                <h3>Subjects</h3>
+              </div>
+              <span
+                class="muted-label"
+                th:text="${#lists.size(dashboard.subjects) + ' subjects'}"
+                >0 subjects</span
+              >
+            </div>
+            <div class="assignment-grid">
+              <article
+                class="assignment-card"
+                th:each="subject : ${dashboard.subjects}"
+              >
+                <b th:text="${subject['name']}">Subject</b
+                ><span
+                  th:text="${subject['code'] != null ? subject['code'] : 'Course'}"
+                  >Code</span
+                ><small
+                  th:if="${subject['Standard'] != null}"
+                  th:text="${subject['Standard']['class_name']}"
+                  >Class</small
+                >
+              </article>
+            </div>
           </section>
 
-          <section class="panel-card finance-panel" th:if="${dashboard.feeStats != null}">
-            <div class="panel-heading"><div><span class="eyebrow">FEES</span><h3>Collection and balance</h3></div><span class="muted-label">INR</span></div>
-            <div class="finance-grid"><article><small>Total billed</small><b th:text="${dashboard.feeStats['overview']['total_billed']}">0</b></article><article><small>Total collected</small><b th:text="${dashboard.feeStats['overview']['total_collected']}">0</b></article><article><small>Pending</small><b th:text="${dashboard.feeStats['overview']['total_pending']}">0</b></article><article><small>Overdue</small><b th:text="${dashboard.feeStats['overview']['total_overdue']}">0</b></article><article><small>Collected today</small><b th:text="${dashboard.feeStats['collection']['today']['total']}">0</b></article><article><small>Collected this month</small><b th:text="${dashboard.feeStats['collection']['this_month']['total']}">0</b></article></div>
+          <section
+            class="panel-card finance-panel"
+            th:if="${dashboard.feeStats != null}"
+          >
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">FEES</span>
+                <h3>Collection and balance</h3>
+              </div>
+              <span class="muted-label">INR</span>
+            </div>
+            <div class="finance-grid">
+              <article>
+                <small>Total billed</small
+                ><b th:text="${dashboard.feeStats['overview']['total_billed']}"
+                  >0</b
+                >
+              </article>
+              <article>
+                <small>Total collected</small
+                ><b
+                  th:text="${dashboard.feeStats['overview']['total_collected']}"
+                  >0</b
+                >
+              </article>
+              <article>
+                <small>Pending</small
+                ><b th:text="${dashboard.feeStats['overview']['total_pending']}"
+                  >0</b
+                >
+              </article>
+              <article>
+                <small>Overdue</small
+                ><b th:text="${dashboard.feeStats['overview']['total_overdue']}"
+                  >0</b
+                >
+              </article>
+              <article>
+                <small>Collected today</small
+                ><b
+                  th:text="${dashboard.feeStats['collection']['today']['total']}"
+                  >0</b
+                >
+              </article>
+              <article>
+                <small>Collected this month</small
+                ><b
+                  th:text="${dashboard.feeStats['collection']['this_month']['total']}"
+                  >0</b
+                >
+              </article>
+            </div>
           </section>
 
-          <footer class="app-footer"><span>Ellifo | School operations</span></footer>
+          <footer class="app-footer">
+            <span>Ellifo | School operations</span>
+          </footer>
         </div>
       </main>
     </div>
     <script th:src="@{/product/assets/shared/product.js}" defer></script>
-    <script th:src="@{/product/assets/dashboard/dashboard.js}" defer></script>
+    <script
+      th:src="@{/product/page-assets/dashboard/dashboard.js}"
+      defer
+    ></script>
   </body>
 </html>

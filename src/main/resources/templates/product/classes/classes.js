@@ -15,6 +15,43 @@
   document.querySelectorAll('[data-close-dialog]').forEach((button) => {
     button.addEventListener('click', () => classDialog?.close());
   });
+  const classTeacherDialog = document.querySelector('[data-class-teacher-dialog]');
+  const classImportDialog = document.querySelector('[data-class-import-dialog]');
+  document.querySelectorAll('[data-open-class-teacher]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const menu = button.closest('.class-actions')?.querySelector('.class-menu');
+      menu?.classList.remove('open');
+      const form = classTeacherDialog?.querySelector('form');
+      if (!form || !classTeacherDialog) return;
+      form.elements.standardId.value = button.dataset.standardId || '';
+      form.elements.userId.value = button.dataset.currentTeacherId || '';
+      form.elements.standardId.dispatchEvent(new Event('change', { bubbles: true }));
+      form.elements.userId.dispatchEvent(new Event('change', { bubbles: true }));
+      const currentTeacherNote = classTeacherDialog.querySelector('[data-current-teacher-note]');
+      currentTeacherNote.textContent = button.dataset.currentTeacherName
+        ? `Current class teacher: ${button.dataset.currentTeacherName}`
+        : 'No class teacher is assigned yet.';
+      classTeacherDialog.showModal();
+    });
+  });
+  document.querySelectorAll('[data-close-class-teacher]').forEach((button) => {
+    button.addEventListener('click', () => classTeacherDialog?.close());
+  });
+  document.querySelectorAll('[data-open-class-import]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const menu = button.closest('.class-actions')?.querySelector('.class-menu');
+      menu?.classList.remove('open');
+      const form = classImportDialog?.querySelector('[data-class-import-form]');
+      if (!form || !classImportDialog) return;
+      form.action = `${form.dataset.importBase}/${button.dataset.classId}/students/import`;
+      classImportDialog.querySelector('[data-import-class-name]').textContent = button.dataset.className || 'Selected class';
+      form.reset();
+      classImportDialog.showModal();
+    });
+  });
+  document.querySelectorAll('[data-close-class-import]').forEach((button) => {
+    button.addEventListener('click', () => classImportDialog?.close());
+  });
 
   const copyDialog = document.querySelector('[data-class-copy-dialog]');
   const copyTarget = copyDialog?.querySelector('[data-copy-target]');
@@ -63,7 +100,8 @@
     form.elements.section.value = classDetails?.section || '';
     form.elements.stream.value = classDetails?.stream || '';
     form.elements.roomName.value = classDetails?.room || '';
-    classDialog.querySelector('[data-dialog-title]').textContent = classDetails ? 'Edit class' : 'New class';
+    classDialog.querySelector('[data-dialog-title]').textContent = classDetails ? 'Edit Class' : 'New Class';
+    classDialog.querySelector('[data-class-submit-label]').textContent = classDetails ? 'Update Class' : 'Create Class';
     classDialog.showModal();
   }
 
@@ -74,7 +112,8 @@
     let classesWithoutSubjects = 0;
     classCards.forEach((card) => {
       const matchesQuery = (card.dataset.search || '').toLowerCase().includes(query);
-      const matchesStream = !selectedStream || (card.dataset.stream || '').toLowerCase() === selectedStream.toLowerCase();
+      const cardStream = (card.dataset.stream || '').trim().toLowerCase();
+      const matchesStream = !selectedStream || cardStream === selectedStream;
       const matches = matchesQuery && matchesStream;
       card.hidden = !matches;
       if (matches) {
@@ -86,11 +125,12 @@
     if (resultCount) resultCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'class' : 'classes'}`;
     const emptyClassCount = document.querySelector('[data-empty-class-count]');
     if (emptyClassCount) emptyClassCount.textContent = classesWithoutSubjects;
-    document.querySelector('[data-class-no-results]').hidden = visibleCount !== 0 || classCards.length === 0;
+    const noResults = document.querySelector('[data-class-no-results]');
+    if (noResults) noResults.hidden = visibleCount !== 0 || classCards.length === 0;
   }
   classSearch?.addEventListener('input', filterClasses);
   streamFilters.forEach((button) => button.addEventListener('click', () => {
-    selectedStream = button.dataset.streamFilter || '';
+    selectedStream = (button.dataset.streamFilter || '').trim().toLowerCase();
     streamFilters.forEach((filter) => filter.classList.toggle('active', filter === button));
     filterClasses();
   }));

@@ -1,11 +1,19 @@
 # Product page files
 
-Each page keeps its own styles and browser behavior in a named folder:
+Page-specific files are kept together with their Thymeleaf page under
+`templates/product/<page>/`:
 
-- `auth/` contains login and registration styles and registration-specific interactions.
-- `dashboard/` contains the dashboard charts and refresh behavior.
-- `classes/` contains class search, card actions, and the class form dialog.
-- `subjects/` contains subject search, filtering, sorting, paging, and the subject form dialog.
-- `shared/` contains the navigation shell, shared controls, and common product styles.
+- `auth/` contains `login.html`, `register.html`, and their shared auth CSS and JS.
+- `dashboard/` contains `dashboard.html`, `dashboard.css`, and `dashboard.js`.
+- `classes/` contains `classes.html`, `classes.css`, and `classes.js`.
+- `subjects/` contains `subjects.html`, `subjects.css`, and `subjects.js`.
 
-The matching Thymeleaf pages are under `templates/product/<page>/`. Page routes and form handlers are in `ProductAcademicUiController`; API and persistence rules stay in the existing service classes.
+Spring serves only `.css` and `.js` files from these view folders through
+`/product/page-assets/**`. The page templates themselves remain server-rendered
+and are not exposed as static resources.
+
+Site-wide styles, scripts, fonts, and images stay under `static/product/assets/`.
+The `shared/` folder contains the navigation shell, shared controls, and common
+product styles. Page routes and form handlers are in
+`ProductAcademicUiController`; API and persistence rules stay in the existing
+service classes.

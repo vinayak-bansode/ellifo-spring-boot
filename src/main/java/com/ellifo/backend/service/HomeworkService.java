@@ -46,13 +46,13 @@ public class HomeworkService {
   private final TeacherStandardSubjectRepository teacherAssignments;
   private final PermissionEvaluator permissionEvaluator;
 
-  @org.springframework.beans.factory.annotation.Value("${GOOGLE_CLIENT_ID:}")
+  @org.springframework.beans.factory.annotation.Value("${app.google.client-id:}")
   private String googleClientId;
 
-  @org.springframework.beans.factory.annotation.Value("${GOOGLE_CLIENT_SECRET:}")
+  @org.springframework.beans.factory.annotation.Value("${app.google.client-secret:}")
   private String googleClientSecret;
 
-  @org.springframework.beans.factory.annotation.Value("${GOOGLE_REDIRECT_URI:}")
+  @org.springframework.beans.factory.annotation.Value("${app.google.redirect-uri:}")
   private String googleRedirectUri;
 
   private Integer currentOrganizationId() {

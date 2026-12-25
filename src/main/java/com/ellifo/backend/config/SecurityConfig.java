@@ -132,6 +132,8 @@ public class SecurityConfig {
                     .permitAll()
                     .requestMatchers(HttpMethod.GET, "/product/assets/**")
                     .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/product/page-assets/**")
+                    .permitAll()
                     .requestMatchers(HttpMethod.GET, "/")
                     .permitAll()
                     .requestMatchers(HttpMethod.GET, "/login", "/register")

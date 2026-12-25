@@ -48,3 +48,29 @@
 .register-layout .register-card{max-width:1150px;margin:0 auto}.register-mobile-brand{display:none}.register-layout .register-card form{display:block}.registration-columns{display:grid;grid-template-columns:minmax(0,6fr) 1px minmax(0,5fr);gap:28px;align-items:start}.registration-campus,.registration-admin{min-width:0;display:grid;align-content:start;gap:13px}.registration-divider{width:1px;min-height:640px;background:#e2e8f0}.register-layout .registration-campus .form-section-label,.register-layout .registration-admin .form-section-label{margin:0 0 4px}.register-layout .registration-campus .field-grid,.register-layout .registration-admin .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.registration-admin .otp-row{margin-top:-2px}.register-layout .registration-admin .otp-row .secondary-button{font-family:Inter,Arial,sans-serif;font-size:11px}.register-layout .registration-admin .full-button{margin-top:3px}.register-layout .terms-note{margin:0}.register-layout .register-card .register-divider{min-height:0;width:auto}
 @media(max-width:950px){.registration-columns{grid-template-columns:1fr;gap:24px}.registration-divider{width:auto;height:1px;min-height:1px}.register-mobile-brand{display:inline-flex;margin:0 0 12px}.register-layout .register-card .field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.register-layout .register-card{padding:16px}.register-layout .register-hero{font-size:22px}.register-layout .register-card .field-grid{grid-template-columns:1fr}.register-layout .register-card .register-otp-row{align-items:stretch}.registration-admin .otp-row{align-items:flex-start;flex-direction:column}}
+
+/* Keep product scrollbars light and subtle across pages and nested tables. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.26) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-color: rgba(100, 116, 139, 0.22);
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(100, 116, 139, 0.38);
+}

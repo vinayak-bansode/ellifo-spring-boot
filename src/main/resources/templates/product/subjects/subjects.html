@@ -10,7 +10,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
-  <link rel="stylesheet" th:href="@{/product/assets/subjects/subjects.css}" />
+  <link rel="stylesheet" th:href="@{/product/page-assets/subjects/subjects.css}" />
 </head>
 <body class="app-page" th:attr="data-selected-class-id=${selectedClassId}">
 <div class="app-frame">
@@ -30,7 +30,13 @@
             <button type="button" class="clear-filter-button" data-clear-subject-filters hidden aria-label="Clear filters" title="Clear filters"><i class="iconsax icon-close-circle" aria-hidden="true"></i></button>
             <div class="subject-toolbar-actions">
               <button type="button" class="secondary-button subject-refresh" data-refresh-subjects aria-label="Refresh subjects" title="Refresh"><i class="iconsax icon-refresh" aria-hidden="true"></i></button>
-              <button type="button" class="secondary-button copy-subjects-button" data-open-copy-dialog th:if="${canAddSubject}"><i class="iconsax icon-copy" aria-hidden="true"></i>Copy from class</button>
+              <div class="subject-toolbar-overflow">
+                <button type="button" class="secondary-button subject-toolbar-menu-trigger" data-subject-toolbar-toggle aria-expanded="false" aria-label="More subject actions" title="More actions"><i class="iconsax icon-more-vertical" aria-hidden="true"></i></button>
+                <div class="subject-toolbar-menu" data-subject-toolbar-menu hidden>
+                  <button type="button" data-export-subjects th:attr="data-export-url=@{/subjects/manage/export}" aria-label="Export filtered subjects to Excel" title="Export all subjects matching the current filters to an Excel workbook"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="M10 2.5v9m0 0 3.5-3.5M10 11.5 6.5 8M3 13.5v3h14v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Export Excel</span></button>
+                  <button type="button" data-open-copy-dialog th:if="${canAddSubject}"><i class="iconsax icon-copy" aria-hidden="true"></i><span>Copy from class</span></button>
+                </div>
+              </div>
               <button type="button" class="primary-button add-subject-button" data-open-subject-form th:if="${canAddSubject}"><i class="iconsax icon-add" aria-hidden="true"></i>Add Subject</button>
             </div>
           </div>
@@ -57,16 +63,19 @@
   </main>
 </div>
 
-<dialog class="edit-dialog" data-subject-dialog>
-  <form th:action="@{/subjects/manage/save}" method="post" class="edit-form">
+<dialog class="edit-dialog subject-form-dialog" data-subject-dialog>
+  <form th:action="@{/subjects/manage/save}" method="post" class="edit-form subject-form-form">
     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/><input type="hidden" name="id" data-form-id/>
-    <div class="dialog-heading"><div><span class="eyebrow">SUBJECT DETAILS</span><h2 data-dialog-title>Add subject</h2></div><button type="button" class="dialog-close" data-close-dialog aria-label="Close">&#215;</button></div>
-    <label>Class<select name="standardId" required><option value="">Select a class</option><option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}" th:selected="${selectedClassId == schoolClass.id.toString()}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">Class</option></select></label>
-    <label>Subject name<input name="name" required maxlength="150" placeholder="For example, Mathematics"/></label>
-    <label>Subject code<input name="code" maxlength="80" placeholder="Optional code"/></label>
-    <label>Description<textarea name="description" rows="3" maxlength="1000" placeholder="Optional details"></textarea></label>
-    <div class="switch-row"><input type="hidden" name="elective" value="false" data-elective-value/><label><input type="checkbox" value="true" data-elective-toggle/> Elective subject</label><input type="hidden" name="active" value="true" data-active-value/><label><input type="checkbox" value="true" checked data-active-toggle/> Active</label></div>
-    <div class="dialog-actions"><button type="button" class="secondary-button" data-close-dialog>Cancel</button><button type="submit" class="primary-button">Save subject</button></div>
+    <div class="subject-form-heading"><i class="iconsax icon-book" aria-hidden="true"></i><h2 data-dialog-title>New Subject</h2></div>
+    <label class="subject-dialog-field">Class<span class="subject-dialog-control"><i class="iconsax icon-building" aria-hidden="true"></i><select name="standardId" required><option value="">Select class</option><option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">Class</option></select></span></label>
+    <label class="subject-dialog-field">Subject Name<span class="subject-dialog-control"><i class="iconsax icon-book" aria-hidden="true"></i><input name="name" required maxlength="150" placeholder="e.g., Mathematics"/></span></label>
+    <label class="subject-dialog-field">Subject Code (Optional)<span class="subject-dialog-control"><span class="subject-field-symbol" aria-hidden="true">#</span><input name="code" maxlength="80" placeholder="e.g., MATH101"/></span></label>
+    <label class="subject-dialog-field">Description (Optional)<span class="subject-dialog-control subject-description-control"><svg class="subject-description-icon" aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="M5 2.75h6l4 4v10.5H5zM11 2.75v4h4M7.5 10h5M7.5 12.75h5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg><textarea name="description" rows="3" maxlength="1000" placeholder="Brief description of the subject"></textarea></span></label>
+    <input type="hidden" name="elective" value="false" data-elective-value/>
+    <section class="subject-elective-card"><label class="subject-elective-label"><span><strong>Elective (optional) subject</strong><small>Only students you assign will take this subject</small></span><input type="checkbox" value="true" data-elective-toggle/><span class="subject-switch" aria-hidden="true"></span></label></section>
+    <input type="hidden" name="active" value="true" data-active-value/>
+    <label class="subject-active-setting" data-active-setting hidden><input type="checkbox" value="true" data-active-toggle/> Active</label>
+    <div class="dialog-actions"><button type="button" class="secondary-button" data-close-dialog>Cancel</button><button type="submit" class="primary-button" data-submit-label>Create Subject</button></div>
   </form>
 </dialog>
 
@@ -81,6 +90,6 @@
   </form>
 </dialog>
 <script th:src="@{/product/assets/shared/product.js}" defer></script>
-<script th:src="@{/product/assets/subjects/subjects.js}" defer></script>
+<script th:src="@{/product/page-assets/subjects/subjects.js}" defer></script>
 </body>
 </html>
