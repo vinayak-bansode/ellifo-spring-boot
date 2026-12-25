@@ -188,7 +188,7 @@
             th:data-api-url="${productApiBaseUrl + '/auth/login'}"
             th:data-google-api-url="${productApiBaseUrl + '/auth/signinwithgoogle'}"
             th:data-session-url="@{/session}"
-            th:data-csrf-header="${_csrf.headerName}"
+            th:data-csrf-header="${_csrf?.headerName}"
             method="post"
             data-async-form
             data-auth-mode="login"

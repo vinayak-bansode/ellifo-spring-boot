@@ -640,6 +640,11 @@
   });
 
   document.addEventListener("click", (event) => {
+    document.querySelectorAll("details[open]").forEach((details) => {
+      if (!details.contains(event.target)) {
+        details.removeAttribute("open");
+      }
+    });
     enhancedDropdowns.forEach((dropdown) => {
       if (dropdown.active && !dropdown.wrapper.contains(event.target) && !dropdown.panel.contains(event.target)) {
         closeDropdown(dropdown);

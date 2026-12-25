@@ -11,7 +11,7 @@
         <a class="nav-link" th:classappend="${active == 'overview'} ? ' active'" th:href="@{/dashboard}"><i class="iconsax nav-icon">&#xeb97;</i><span class="nav-label">Dashboard</span><b class="active-rail"></b></a>
         <a class="nav-link" th:classappend="${active == 'classes'} ? ' active'" th:href="@{/classes}"><i class="iconsax nav-icon">&#xea24;</i><span class="nav-label">Classes</span><b class="active-rail"></b></a>
         <a class="nav-link" th:classappend="${active == 'subjects'} ? ' active'" th:href="@{/subjects/manage}"><i class="iconsax nav-icon">&#xe9eb;</i><span class="nav-label">Subjects</span><b class="active-rail"></b></a>
-        <a class="nav-link" href="#" aria-disabled="true"><i class="iconsax nav-icon">&#xefe5;</i><span class="nav-label">Teachers</span></a>
+        <a class="nav-link" th:classappend="${active == 'teachers'} ? ' active'" th:href="@{/teachers}"><i class="iconsax nav-icon">&#xefe5;</i><span class="nav-label">Teachers</span><b class="active-rail"></b></a>
         <a class="nav-link" href="#" aria-disabled="true"><i class="iconsax nav-icon">&#xea47;</i><span class="nav-label">Teacher Leave</span></a>
         <div class="nav-group"><button type="button" class="nav-group-toggle" aria-expanded="false"><i class="iconsax nav-icon">&#xee7d;</i><span class="nav-label">Students</span><i class="nav-chevron"></i></button><div class="nav-children"><a href="#" aria-disabled="true">Students Directory</a><a href="#" aria-disabled="true">Import / Export</a><a href="#" aria-disabled="true">Move / Shift</a><a href="#" aria-disabled="true">Add Student</a><a href="#" aria-disabled="true">Elective Subjects</a></div></div>
         <div class="nav-group"><button type="button" class="nav-group-toggle" aria-expanded="false"><i class="iconsax nav-icon">&#xea47;</i><span class="nav-label">Attendance</span><i class="nav-chevron"></i></button><div class="nav-children"><a href="#" aria-disabled="true">Class Attendance</a><a href="#" aria-disabled="true">Subject Attendance</a><a href="#" aria-disabled="true">Reports</a></div></div>
@@ -27,7 +27,6 @@
         <div class="nav-group"><button type="button" class="nav-group-toggle" aria-expanded="false"><i class="iconsax nav-icon">&#xedc8;</i><span class="nav-label">Fee Management</span><i class="nav-chevron"></i></button><div class="nav-children"><a href="#" aria-disabled="true">Fees</a><a href="#" aria-disabled="true">Assign Fee</a><a href="#" aria-disabled="true">Collect Fee</a></div></div>
         <div class="nav-group"><button type="button" class="nav-group-toggle" aria-expanded="false"><i class="iconsax nav-icon">&#xea2f;</i><span class="nav-label">Transport</span><i class="nav-chevron"></i></button><div class="nav-children"><a href="#" aria-disabled="true">Live Tracking</a><a href="#" aria-disabled="true">Routes</a><a href="#" aria-disabled="true">Vehicles</a><a href="#" aria-disabled="true">Trips</a><a href="#" aria-disabled="true">Student Transport</a></div></div>
         <div class="nav-group"><button type="button" class="nav-group-toggle" aria-expanded="false"><i class="iconsax nav-icon">&#xeb60;</i><span class="nav-label">Documents</span><i class="nav-chevron"></i></button><div class="nav-children"><a href="#" aria-disabled="true">Progress Cards / Marksheets</a><a href="#" aria-disabled="true">ID Cards</a><a href="#" aria-disabled="true">Leaving Certificates</a><a href="#" aria-disabled="true">Bonafide</a><a href="#" aria-disabled="true">Certificates</a><a href="#" aria-disabled="true">Generated Documents</a><a href="#" aria-disabled="true">Excel Reports</a></div></div>
-        <div class="nav-group"><button type="button" class="nav-group-toggle" aria-expanded="false"><i class="iconsax nav-icon">&#xef46;</i><span class="nav-label">Settings</span><i class="nav-chevron"></i></button><div class="nav-children"><a href="#" aria-disabled="true">Organization</a><a href="#" aria-disabled="true">Academic Year</a><a href="#" aria-disabled="true">Migration</a><a href="#" aria-disabled="true">Configs</a><a href="#" aria-disabled="true">Access Control</a></div></div>
       </nav>
     </aside>
 
@@ -38,7 +37,27 @@
       </div>
       <div class="topbar-actions">
         <div class="academic-pill"><span class="academic-dot"></span><span th:text="${academicYear}">Academic year</span><span class="academic-chevron" aria-hidden="true"></span></div>
-        <button class="icon-button notification-button" type="button" aria-label="Notifications"><i class="iconsax icon-notification" aria-hidden="true"></i><b></b></button>
+        <details class="settings-menu">
+          <summary class="icon-button settings-button" aria-label="Open settings menu" title="Settings">
+            <i class="iconsax" aria-hidden="true">&#xef46;</i>
+          </summary>
+          <section class="settings-popover" aria-label="Settings options">
+            <div class="settings-popover-heading">
+              <i class="iconsax" aria-hidden="true">&#xef46;</i>
+              <div>
+                <b>Settings</b>
+                <small>System and organization preferences</small>
+              </div>
+            </div>
+            <nav class="settings-nav">
+              <a th:href="@{/configs}" class="settings-item"><i class="iconsax" aria-hidden="true">&#xea24;</i><span>Organization</span></a>
+              <a th:href="@{/academic-years}" class="settings-item"><i class="iconsax" aria-hidden="true">&#xea47;</i><span>Academic Year</span></a>
+              <a th:href="@{/migration}" class="settings-item"><i class="iconsax" aria-hidden="true">&#xe972;</i><span>Migration</span></a>
+              <a th:href="@{/configs}" class="settings-item"><i class="iconsax" aria-hidden="true">&#xef46;</i><span>Configs</span></a>
+              <a th:href="@{/access-control}" class="settings-item"><i class="iconsax" aria-hidden="true">&#xf06b;</i><span>Access Control</span></a>
+            </nav>
+          </section>
+        </details>
         <details class="profile-menu">
           <summary class="profile-chip" aria-label="Open account menu">
             <span class="avatar" th:text="${#strings.substring(displayName, 0, 1).toUpperCase()}">A</span>

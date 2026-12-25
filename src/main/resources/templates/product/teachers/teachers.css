@@ -1,0 +1,873 @@
+/* --- Page Container --- */
+.team-page-container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 28px 40px;
+}
+
+/* --- Top Header: Title & KPI Chips (Matches Flutter!) --- */
+.team-top-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.header-title-group .title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.header-title-group h1 {
+  margin: 0;
+  color: #0b1b50;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+}
+.active-count-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid rgba(8, 109, 101, 0.25);
+  border-radius: 20px;
+  background: #e6f7f3;
+  color: #086d65;
+  font-size: 11px;
+  font-weight: 700;
+}
+.green-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #086d65;
+}
+
+.header-kpi-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.kpi-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+.kpi-chip .kpi-icon-box {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  font-size: 18px;
+}
+.kpi-chip.purple .kpi-icon-box { background: #f3e8ff; color: #7e22ce; }
+.kpi-chip.teal .kpi-icon-box { background: #e6f7f3; color: #086d65; }
+.kpi-text small { display: block; color: #94a3b8; font-size: 9px; font-weight: 800; letter-spacing: 0.5px; }
+.kpi-text b { color: #0b1b50; font-size: 13px; font-weight: 800; }
+
+/* --- 2-Column Split Layout --- */
+.team-layout-grid {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+/* --- LEFT SIDEBAR - Profile Details --- */
+.team-details-sidebar {
+  width: 400px;
+  flex: none;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 24px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.03);
+}
+
+.empty-selection-card {
+  padding: 120px 32px;
+  text-align: center;
+}
+.empty-circle-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f8fafc;
+  color: #cbd5e1;
+  font-size: 36px;
+}
+.empty-selection-card h3 {
+  margin: 0 0 8px;
+  color: #0b1b50;
+  font-size: 18px;
+  font-weight: 900;
+}
+.empty-selection-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.premium-profile-view {
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.avatar-ring-container {
+  padding: 4px;
+  border-radius: 50%;
+  border: 2px solid rgba(8, 109, 101, 0.2);
+}
+.circle-avatar-lg {
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(8, 109, 101, 0.08);
+  color: #086d65;
+  font-size: 32px;
+  font-weight: 900;
+}
+.profile-name-heading {
+  margin: 20px 0 6px;
+  color: #0b1b50;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  text-align: center;
+}
+.role-chip-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.flutter-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 12px;
+  background: rgba(8, 109, 101, 0.08);
+  color: #086d65;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+.exited-banner {
+  margin-top: 8px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: #fff7ed;
+  color: #c2410c;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.profile-divider {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid #f1f5f9;
+  margin: 24px 0;
+}
+
+.profile-section {
+  width: 100%;
+  display: grid;
+  gap: 12px;
+}
+.section-eyebrow {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.section-title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.section-title-bar.sub-header {
+  margin-top: 12px;
+}
+.sub-section-eyebrow {
+  margin: 0;
+  color: #0b1b50;
+  font-size: 13px;
+  font-weight: 800;
+}
+.link-btn-edit, .link-btn-ct, .link-btn-subject {
+  border: 0;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0;
+}
+.link-btn-edit { color: #086d65; }
+.link-btn-ct { color: #4f46e5; }
+.link-btn-subject { color: #086d65; }
+.link-btn-edit:hover, .link-btn-ct:hover, .link-btn-subject:hover { text-decoration: underline; }
+
+.modern-detail-list { display: grid; gap: 12px; }
+.modern-detail-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.detail-icon-box {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #f1f5f9;
+  color: #94a3b8;
+  font-size: 16px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+.detail-text-col small { display: block; color: #94a3b8; font-size: 10px; font-weight: 800; }
+.detail-text-col b { color: #0b1b50; font-size: 13px; font-weight: 800; }
+
+/* --- Teacher Profile Cards Grid (Matches Flutter!) --- */
+.profile-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.profile-info-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  display: grid;
+  gap: 4px;
+}
+.profile-info-card.full-width {
+  grid-column: span 2;
+}
+.profile-info-card small { color: #94a3b8; font-size: 10px; font-weight: 800; }
+.profile-info-card b { color: #0b1b50; font-size: 12px; font-weight: 800; }
+.profile-info-card b.active-val { color: #16a34a; }
+
+/* --- Class Teacher Incharge Card (Matches Flutter!) --- */
+.ct-incharge-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(99, 102, 241, 0.08);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+.ct-badge-icon {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(99, 102, 241, 0.15);
+  color: #4f46e5;
+  font-size: 16px;
+}
+.ct-info { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.ct-info small { color: #4f46e5; font-size: 9px; font-weight: 800; letter-spacing: 0.5px; }
+.ct-info b { color: #0b1b50; font-size: 14px; font-weight: 900; }
+
+.assignments-chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+.assignment-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  font-size: 11px;
+}
+.chip-dot { width: 6px; height: 6px; border-radius: 50%; background: #086d65; flex: none; }
+.chip-title { color: #0b1b50; font-weight: 700; }
+.remove-assignment-btn {
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 2px;
+}
+.remove-assignment-btn:hover { color: #be123c; }
+
+.flutter-signature-box {
+  width: 100%;
+  height: 100px;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.no-sig-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 600;
+}
+.no-sig-view i { font-size: 24px; color: #cbd5e1; }
+.sig-preview-img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.signature-btn-wrap { margin-top: 8px; }
+.upload-sig-btn {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 0;
+  background: rgba(8, 109, 101, 0.08);
+  color: #086d65;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+.upload-sig-btn:hover { background: rgba(8, 109, 101, 0.15); }
+
+.profile-actions-footer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+.outlined-profile-btn {
+  flex: 1;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #0b1b50;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.outlined-profile-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+.icon-exit-btn {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid #ffe4e6;
+  background: #fff1f2;
+  color: #be123c;
+  font-size: 18px;
+  cursor: pointer;
+}
+.icon-exit-btn:hover { background: #ffe4e6; }
+
+/* --- RIGHT DIRECTORY --- */
+.team-directory-main {
+  flex: 1;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  padding: 24px;
+}
+.directory-card-box { display: grid; gap: 24px; }
+.directory-toolbar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.toolbar-title-col h2 {
+  margin: 0;
+  color: #0b1b50;
+  font-size: 20px;
+  font-weight: 900;
+}
+.toolbar-title-col p {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 500;
+}
+.toolbar-actions-row { display: flex; align-items: center; gap: 12px; }
+
+.icon-refresh-btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #475569;
+  cursor: pointer;
+}
+.icon-refresh-btn:hover { background: #f8fafc; color: #0b1b50; }
+.outlined-action-btn {
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #0b1b50;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.outlined-action-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+.filled-primary-btn {
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 0;
+  background: #ffb800;
+  color: #0b1b50;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(255, 184, 0, 0.25);
+}
+.filled-primary-btn:hover { background: #f5b000; }
+
+.toolbar-search-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.flutter-search-container {
+  flex: 5;
+  min-width: 220px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+.flutter-search-container i { color: #94a3b8; font-size: 16px; }
+.flutter-search-container input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: #0b1b50;
+  font-size: 13px;
+  font-weight: 600;
+}
+.flutter-search-container input:focus { outline: none; }
+.clear-search-icon { border: 0; background: transparent; color: #cbd5e1; cursor: pointer; }
+
+.flutter-role-pills {
+  flex: 6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+}
+.flutter-pill {
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.flutter-pill.active, .flutter-pill:hover {
+  background: #086d65;
+  border-color: #086d65;
+  color: #fff;
+}
+
+.directory-cards-list { display: grid; gap: 10px; }
+.flutter-teacher-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid #f1f5f9;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  position: relative;
+}
+.flutter-teacher-row:hover { border-color: #cbd5e1; background: #f8fafc; }
+.flutter-teacher-row.selected {
+  border-color: #e2e8f0;
+  background: #f0fdfa;
+}
+.flutter-teacher-row.selected::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: #086d65;
+}
+.row-avatar {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(8, 109, 101, 0.08);
+  color: #086d65;
+  font-size: 14px;
+  font-weight: 800;
+}
+.row-center-info { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.row-name-line { display: flex; align-items: center; gap: 10px; }
+.row-member-name { color: #0b1b50; font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-role-badge { padding: 4px 10px; border-radius: 8px; font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; }
+.row-role-badge.teacher { background: rgba(8, 109, 101, 0.08); color: #086d65; }
+.row-role-badge.admin { background: #f3e8ff; color: #7e22ce; }
+.row-exited-badge { padding: 4px 10px; border-radius: 8px; background: #ffe4e6; color: #be123c; font-size: 9px; font-weight: 900; }
+.row-email-sub { color: #64748b; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-meta-right { text-align: right; margin-right: 8px; }
+.row-chevron { color: #cbd5e1; font-size: 16px; }
+
+.flutter-empty-view {
+  padding: 80px 20px;
+  text-align: center;
+  color: #64748b;
+}
+.flutter-empty-view i { font-size: 48px; color: #cbd5e1; margin-bottom: 12px; }
+.flutter-empty-view h3 { margin: 0 0 6px; color: #0b1b50; font-size: 18px; font-weight: 900; }
+
+/* --- FLUTTER MODAL DIALOGS (Matches Screenshots 1, 2, 3, 4!) --- */
+dialog.edit-dialog {
+  border: none !important;
+  border-radius: 24px !important;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25) !important;
+  padding: 0 !important;
+  background: #ffffff !important;
+}
+dialog.edit-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.4) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+/* 420px Assign Dialogs (Screenshots 1 & 2) */
+dialog.flutter-modal-dialog {
+  width: min(420px, calc(100vw - 32px)) !important;
+}
+.flutter-modal-form {
+  padding: 32px;
+  display: grid;
+  gap: 24px;
+}
+.flutter-modal-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.modal-icon-box {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  font-size: 24px;
+}
+.modal-icon-box.teal-tint { background: #e6f7f3; color: #086d65; }
+.modal-icon-box.purple-tint { background: #f3e8ff; color: #7e22ce; }
+.modal-icon-box.red-tint { background: #ffe4e6; color: #be123c; }
+
+.modal-header-text h2 { margin: 0; color: #0b1b50; font-size: 20px; font-weight: 900; letter-spacing: -0.5px; }
+.modal-header-text p { margin: 4px 0 0; color: #64748b; font-size: 12px; font-weight: 500; }
+
+.flutter-field-group { display: grid; gap: 12px; }
+.flutter-field-label { color: #94a3b8; font-size: 10px; font-weight: 900; letter-spacing: 1px; display: block; }
+.flutter-select-wrap { position: relative; width: 100%; }
+.flutter-select {
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #0b1b50;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 36px 0 14px;
+  appearance: none;
+  cursor: pointer;
+}
+.flutter-select:focus { border-color: #086d65; outline: none; }
+.select-chevron { position: absolute; right: 14px; top: 16px; color: #94a3b8; pointer-events: none; font-size: 16px; }
+
+.flutter-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+.modal-cancel-btn {
+  flex: 1;
+  padding: 14px 20px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #0b1b50;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.modal-cancel-btn:hover { background: #f8fafc; }
+.modal-submit-btn {
+  flex: 1;
+  padding: 14px 20px;
+  border-radius: 12px;
+  border: 0;
+  background: #086d65;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.modal-submit-btn:hover { background: #065751; }
+.modal-submit-btn.purple-btn { background: #4f46e5; }
+.modal-submit-btn.purple-btn:hover { background: #4338ca; }
+
+/* --- 2-Column Onboarding Modal (Screenshots 3 & 4!) --- */
+dialog.flutter-onboarding-modal {
+  width: min(860px, calc(100vw - 32px)) !important;
+  max-height: calc(100vh - 40px);
+}
+.onboarding-modal-container {
+  display: flex;
+  align-items: stretch;
+  min-height: 520px;
+  overflow: hidden;
+  border-radius: 24px;
+}
+.onboarding-sidebar {
+  width: 280px;
+  flex: none;
+  background: linear-gradient(135deg, #086d65, #0a8177);
+  padding: 36px 28px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+.onboarding-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  align-self: flex-start;
+}
+.onboarding-icon-circle {
+  width: 52px;
+  height: 52px;
+  margin-top: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 26px;
+}
+.onboarding-sidebar h2 {
+  margin: 16px 0 6px;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+.onboarding-sub {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+}
+.roster-pill-badge {
+  margin-top: 20px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.15);
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.roster-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; }
+
+.onboarding-feature-list {
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.9);
+}
+.onboarding-feature-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.onboarding-feature-list i { font-size: 16px; color: #4ade80; flex: none; }
+
+.onboarding-form-body {
+  flex: 1;
+  min-width: 0;
+  padding: 32px;
+  background: #fff;
+  overflow-y: auto;
+}
+.onboarding-form-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.title-with-badge { display: flex; align-items: center; gap: 10px; }
+.title-with-badge h2 { margin: 0; color: #0b1b50; font-size: 22px; font-weight: 900; }
+.modal-role-badge { padding: 3px 8px; border-radius: 6px; background: #e6f7f3; color: #086d65; font-size: 10px; font-weight: 800; }
+.onboarding-form-header p { margin: 4px 0 0; color: #64748b; font-size: 12px; }
+.close-modal-btn { border: 0; background: #f1f5f9; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; color: #64748b; cursor: pointer; }
+.close-modal-btn:hover { background: #e2e8f0; }
+
+.form-section-block { display: grid; gap: 14px; margin-bottom: 24px; }
+.form-block-eyebrow { margin: 0; color: #0b1b50; font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.form-block-eyebrow i { color: #086d65; }
+
+.form-input-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.flutter-input-label { color: #0b1b50; font-size: 12px; font-weight: 700; display: grid; gap: 6px; }
+.flutter-input-label small { color: #94a3b8; font-weight: 500; }
+.input-wrap {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+.input-wrap i { color: #94a3b8; font-size: 16px; }
+.input-wrap input { flex: 1; border: 0; background: transparent; color: #0b1b50; font-size: 13px; font-weight: 600; }
+.input-wrap input:focus { outline: none; }
+
+.role-selector-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.role-card-item input { display: none; }
+.role-card-inner {
+  padding: 14px;
+  border-radius: 16px;
+  border: 2px solid #e2e8f0;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.role-card-item input:checked + .role-card-inner {
+  border-color: #086d65;
+  background: #f0fdfa;
+}
+.role-icon-box {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 18px;
+}
+.role-icon-box.purple { background: #f3e8ff; color: #7e22ce; }
+.role-icon-box.teal { background: #e6f7f3; color: #086d65; }
+.role-card-text b { display: block; color: #0b1b50; font-size: 13px; font-weight: 800; }
+.role-card-text small { color: #64748b; font-size: 10px; }
+
+.onboarding-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid #f1f5f9;
+}
+.footer-note-text { color: #94a3b8; font-size: 11px; display: flex; align-items: center; gap: 6px; }
+.footer-btn-row { display: flex; align-items: center; gap: 12px; }
+.gold-submit-btn {
+  padding: 14px 20px;
+  border-radius: 12px;
+  border: 0;
+  background: #ffb800;
+  color: #0b1b50;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(255, 184, 0, 0.25);
+}
+.gold-submit-btn:hover { background: #f5b000; }
+
+@media (max-width: 1000px) {
+  .team-layout-grid { flex-direction: column; }
+  .team-details-sidebar { width: 100%; }
+  .onboarding-modal-container { flex-direction: column; }
+  .onboarding-sidebar { width: 100%; }
+}

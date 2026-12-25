@@ -100,6 +100,22 @@ body.app-page, body.auth-page {
 .icon-button { display: inline-grid; place-items: center; border: 1px solid transparent; color: #475569; font-size: 17px; transition: background .15s ease, border-color .15s ease, color .15s ease; }
 .icon-button:hover { color: #006a61; background: #f0fdfa; border-color: #ccfbf1; }
 .notification-button b { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border: 1px solid #fff; border-radius: 50%; background: #f97360; }
+.settings-menu { position: relative; }
+.settings-menu > summary { list-style: none; cursor: pointer; }
+.settings-menu > summary::-webkit-details-marker { display: none; }
+.settings-button { width: 38px; height: 38px; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; color: #475569; }
+.settings-menu[open] .settings-button, .settings-button:hover { background: #f0fdfa; border-color: #99d8cd; color: #086d65; }
+.settings-popover { position: absolute; z-index: 30; top: calc(100% + 9px); right: 0; width: min(230px, calc(100vw - 24px)); padding: 12px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; box-shadow: 0 18px 45px rgba(15,23,42,.16); }
+.settings-popover-heading { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid #eef2f4; }
+.settings-popover-heading .iconsax { font-size: 18px; color: #086d65; }
+.settings-popover-heading > div { display: grid; min-width: 0; gap: 2px; }
+.settings-popover-heading b { color: #0f172a; font-size: 13px; font-weight: 700; }
+.settings-popover-heading small { color: #64748b; font-size: 10px; }
+.settings-nav { display: grid; gap: 3px; margin-top: 8px; }
+.settings-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: #334155; font-size: 12px; font-weight: 600; text-decoration: none; transition: all .15s ease; }
+.settings-item:hover { background: #e6f7f3; color: #086d65; }
+.settings-item .iconsax { font-size: 16px; color: #64748b; transition: color .15s ease; }
+.settings-item:hover .iconsax { color: #086d65; }
 .avatar { background: #e6f7f3; color: #086d65; font-family: Inter, Arial, sans-serif; }
 .profile-copy b { color: #0f172a; font-size: 11px; font-weight: 600; }
 .profile-copy small { color: #64748b; font-size: 10px; }

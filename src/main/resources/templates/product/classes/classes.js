@@ -37,6 +37,32 @@
   document.querySelectorAll('[data-close-class-teacher]').forEach((button) => {
     button.addEventListener('click', () => classTeacherDialog?.close());
   });
+
+  // Handle Class Teacher Assign Form via AJAX
+  classTeacherDialog?.querySelector('form')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Assigning...';
+    try {
+      const formData = new FormData(form);
+      const response = await fetch(form.action, { method: 'POST', body: formData });
+      if (response.ok) {
+        classTeacherDialog?.close();
+        window.location.reload();
+      } else {
+        alert('Class teacher assignment failed. Please try again.');
+      }
+    } catch (_) {
+      alert('Network error. Please try again.');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+    }
+  });
+
   document.querySelectorAll('[data-open-class-import]').forEach((button) => {
     button.addEventListener('click', () => {
       const menu = button.closest('.class-actions')?.querySelector('.class-menu');
@@ -51,6 +77,31 @@
   });
   document.querySelectorAll('[data-close-class-import]').forEach((button) => {
     button.addEventListener('click', () => classImportDialog?.close());
+  });
+
+  // Handle Student Import Form via AJAX
+  classImportDialog?.querySelector('[data-class-import-form]')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Uploading & Importing...';
+    try {
+      const formData = new FormData(form);
+      const response = await fetch(form.action, { method: 'POST', body: formData });
+      if (response.ok) {
+        classImportDialog?.close();
+        window.location.reload();
+      } else {
+        alert('Import failed. Please check the Excel file format.');
+      }
+    } catch (_) {
+      alert('Network error during import.');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+    }
   });
 
   const copyDialog = document.querySelector('[data-class-copy-dialog]');
@@ -161,9 +212,90 @@
     }
   });
 
-  document.querySelectorAll('[data-confirm-delete]').forEach((button) => {
-    button.addEventListener('click', (event) => {
-      if (!window.confirm(button.dataset.confirmDelete)) event.preventDefault();
+  function showToast(message, type = 'success') {
+    let toastContainer = document.querySelector('[data-toast-container]');
+    if (!toastContainer) {
+      toastContainer = document.createElement('div');
+      toastContainer.dataset.toastContainer = 'true';
+      toastContainer.style.cssText = 'position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:380px;pointer-events:none;';
+      document.body.appendChild(toastContainer);
+    }
+    const toast = document.createElement('div');
+    toast.className = `page-alert ${type}`;
+    toast.style.cssText = 'pointer-events:auto;box-shadow:0 10px 25px rgba(0,0,0,0.12);margin:0;font-weight:600;font-size:12px;padding:12px 16px;border-radius:10px;transition:all 0.3s ease;';
+    toast.textContent = message;
+    toastContainer.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      setTimeout(() => toast.remove(), 300);
+    }, 4000);
+  }
+
+  document.querySelectorAll('[data-delete-class]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const id = button.dataset.id;
+      const name = button.dataset.name || 'this class';
+      if (!window.confirm(`Delete "${name}"?`)) return;
+
+      const card = button.closest('.class-card');
+      const originalOpacity = card ? card.style.opacity : '1';
+      if (card) card.style.opacity = '0.5';
+
+      try {
+        const response = await fetch(`/standards/${id}`, {
+          method: 'DELETE',
+          headers: { 'Accept': 'application/json' }
+        });
+        const data = await response.json().catch(() => ({}));
+        if (response.ok && data.success !== false) {
+          showToast(data.message || `Class "${name}" deleted successfully.`, 'success');
+          if (card) {
+            card.style.transition = 'all 0.3s ease';
+            card.style.transform = 'scale(0.9)';
+            card.style.opacity = '0';
+            setTimeout(() => {
+              card.remove();
+              filterClasses();
+            }, 300);
+          } else {
+            window.location.reload();
+          }
+        } else {
+          if (card) card.style.opacity = originalOpacity;
+          const errorMsg = data.message || data.reason || `Cannot delete "${name}". It may hold student or subject records.`;
+          showToast(errorMsg, 'error');
+        }
+      } catch (_) {
+        if (card) card.style.opacity = originalOpacity;
+        showToast(`Could not delete "${name}". Network error.`, 'error');
+      }
+    });
+  });
+
+  // Download Template & Export Students Excel downloads via AJAX fetch / Blob
+  document.querySelectorAll('a[href*="/student-import-export/"]').forEach((link) => {
+    link.addEventListener('click', async (event) => {
+      event.preventDefault();
+      try {
+        const response = await fetch(link.href);
+        if (!response.ok) throw new Error('Download failed.');
+        const blob = await response.blob();
+        const disposition = response.headers.get('content-disposition');
+        let filename = 'students.xlsx';
+        if (disposition && disposition.includes('filename=')) {
+          filename = disposition.split('filename=')[1].replace(/"/g, '');
+        }
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(blobUrl);
+      } catch (_) {
+        alert('Could not download file. Please try again.');
+      }
     });
   });
 })();

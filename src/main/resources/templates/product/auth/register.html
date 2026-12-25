@@ -27,12 +27,12 @@
         <form th:action="@{/register}"
           th:data-api-url="${productApiBaseUrl + '/auth/register'}"
           th:data-session-url="@{/session}"
-          th:data-csrf-header="${_csrf.headerName}"
+          th:data-csrf-header="${_csrf?.headerName}"
           th:data-otp-url="${productApiBaseUrl + '/auth/send-otp'}"
           th:data-verify-otp-url="${productApiBaseUrl + '/auth/verify-otp'}"
           th:data-countries-url="${productApiBaseUrl + '/public/locations/countries'}"
           method="post" data-async-form data-auth-mode="register">
-          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+          <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
           <div class="registration-columns">
             <section class="registration-campus" aria-labelledby="campusDetailsHeading">
               <h2 id="campusDetailsHeading" class="registration-section-badge"><i class="iconsax" aria-hidden="true">&#xea27;</i> 1. Campus &amp; Institution Details</h2>
