@@ -3118,7 +3118,8 @@ class ApplicationIntegrationTest {
         ResponseEntity<Map> uploaded = http.exchange("/students/" + student.getId() + "/photo", HttpMethod.POST,
                 new HttpEntity<>(multipart, headers), Map.class);
 
-        assertThat(uploaded.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(uploaded.getStatusCode()).as("photo upload response: %s", uploaded.getBody())
+                .isEqualTo(HttpStatus.OK);
         assertThat(uploaded.getBody()).containsEntry("success", true);
         Map<String, Object> data = (Map<String, Object>) uploaded.getBody().get("data");
         String url = (String) data.get("url");
@@ -3127,8 +3128,12 @@ class ApplicationIntegrationTest {
         assertThat(persisted.getPhotoUrl()).isEqualTo(url);
         assertThat(persisted.getProfileImage()).isEqualTo(url);
 
-        ResponseEntity<byte[]> downloaded = http.exchange(url, HttpMethod.GET,
-                new HttpEntity<>(headers), byte[].class);
+        String filename = url.substring(url.lastIndexOf('/') + 1);
+        HttpHeaders downloadHeaders = new HttpHeaders();
+        downloadHeaders.setBearerAuth(headers.getFirst(HttpHeaders.AUTHORIZATION).substring(7));
+        ResponseEntity<byte[]> downloaded = http.exchange("/students/" + student.getId() + "/photo/" + filename,
+                HttpMethod.GET,
+                new HttpEntity<>(downloadHeaders), byte[].class);
         assertThat(downloaded.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(downloaded.getBody()).containsExactly(imageFixture);
     }

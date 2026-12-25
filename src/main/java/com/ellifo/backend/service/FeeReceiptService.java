@@ -35,6 +35,10 @@ public class FeeReceiptService {
   private final JavaMailSender mailSender;
   @Value("${spring.mail.username:}")
   private String senderAddress;
+  @Value("${app.public-api-base-url:http://localhost:3000/api}")
+  private String publicApiBaseUrl;
+  @Value("${app.storage.fee-receipts-dir:uploads/fee-receipts}")
+  private String receiptDirectory;
 
   public void ensureReceipt(FeePayment payment, boolean emailAfterCommit) {
     if (payment.getReceiptPdfUrl() != null && !payment.getReceiptPdfUrl().isBlank()) return;
@@ -51,13 +55,14 @@ public class FeeReceiptService {
     byte[] pdf = pdfComponent.generate(renderReceipt(payment, values), Map.of());
     String filename = UUID.randomUUID() + ".pdf";
     try {
-      Path directory = Path.of("uploads", "fee-receipts");
+      Path directory = Path.of(receiptDirectory).toAbsolutePath().normalize();
       Files.createDirectories(directory);
       Files.write(directory.resolve(filename), pdf);
     } catch (IOException ex) {
       throw new IllegalStateException("Unable to store fee receipt", ex);
     }
-    payment.setReceiptPdfUrl("http://localhost:3000/api/uploads/fee-receipts/" + filename);
+    String baseUrl = publicApiBaseUrl == null ? "" : publicApiBaseUrl.trim().replaceAll("/+$", "");
+    payment.setReceiptPdfUrl(baseUrl + "/uploads/fee-receipts/" + filename);
     payments.save(payment);
     if (emailAfterCommit) {
       if (TransactionSynchronizationManager.isSynchronizationActive()) {
@@ -107,10 +112,13 @@ public class FeeReceiptService {
           .getInputStream().readAllBytes(), StandardCharsets.UTF_8);
       Handlebars handlebars = new Handlebars();
       handlebars.registerHelper("eq", (value, options) ->
-          java.util.Objects.equals(String.valueOf(value), String.valueOf(options.param(0)))
+          java.util.Objects.equals(
+              java.util.Objects.toString(value, null),
+              java.util.Objects.toString(options.param(0), null))
               ? options.fn() : options.inverse());
       handlebars.registerHelper("gt", (value, options) ->
-          Double.parseDouble(String.valueOf(value)) > Double.parseDouble(String.valueOf(options.param(0)))
+          Double.parseDouble(java.util.Objects.toString(value))
+              > Double.parseDouble(java.util.Objects.toString(options.param(0)))
               ? options.fn() : options.inverse());
       return handlebars.compileInline(source).apply(context);
     } catch (Exception ex) {

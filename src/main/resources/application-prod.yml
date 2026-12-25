@@ -18,6 +18,7 @@ spring:
     password: ${MAIL_PASSWORD:${EMAIL_PASS}}
 
 app:
+  public-api-base-url: ${PUBLIC_API_BASE_URL:https://ellifo.com/api}
   jwt:
     secret: ${JWT_SECRET}
     issuer: ${JWT_ISSUER:ellifo-backend}
