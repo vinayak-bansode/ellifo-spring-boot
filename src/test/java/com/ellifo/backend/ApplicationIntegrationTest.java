@@ -240,13 +240,14 @@ class ApplicationIntegrationTest {
         ResponseEntity<String> website = http.getForEntity("/", String.class);
         ResponseEntity<String> websitePage = http.getForEntity("/pricing.html", String.class);
         ResponseEntity<String> apiHealth = http.getForEntity("/api/auth/health", String.class);
+        ResponseEntity<String> publicCountries = http.getForEntity("/api/public/locations/countries", String.class);
 
         assertThat(login.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(login.getBody())
                 .contains("Sign in to Ellifo", "data-api-url=\"/api/auth/login\"", "_csrf", "data-password-toggle", "data-google-signin", "Real-Time Campus Pulse", "/product/assets/auth/google.png");
         assertThat(registration.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(registration.getBody())
-                .contains("digital campus", "data-api-url=\"/api/auth/register\"", "enrollmentTier", "udiseCode", "data-register-send-otp", "MASTER ADMIN ACCOUNT", "product-controls.css", "class=\"ui-select\"", "Institution category", "Over 5,000 students");
+                .contains("digital campus", "data-api-url=\"/api/auth/register\"", "enrollmentTier", "udiseCode", "data-register-send-otp", "Master Administrator Credentials", "product-controls.css", "register.css", "register.js", "data-country-select", "data-state-select", "data-phone-code-select", "value=\"SCHOOL\"", "value=\"VOCATIONAL\"", "value=\"DISTRICT\"", "value=\"tier-1\"", "value=\"tier-2\"", "Estimated Student Enrollment", "registration-testimonial", "Privacy Policy");
         assertThat(directLogin.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(directLogin.getBody()).contains("Sign in to Ellifo");
         assertThat(directRegistration.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -265,6 +266,8 @@ class ApplicationIntegrationTest {
         assertThat(googleLogo.getBody()).isNotEmpty();
         assertThat(authIcons.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(authIcons.getBody()).isNotEmpty();
+        assertThat(publicCountries.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(publicCountries.getBody()).contains("India", "iso2");
         assertThat(website.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(website.getBody()).contains("School Management System", "/product/register");
         assertThat(websitePage.getStatusCode()).isEqualTo(HttpStatus.OK);

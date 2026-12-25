@@ -19,6 +19,32 @@ class WebsiteUiControllerTest {
       new WebsiteUiController(new TenantHostResolver("localhost"), organizations);
 
   @Test
+  void validTenantRootShowsThatOrganizationsLoginPage() {
+    Organization school = new Organization();
+    school.setId(28);
+    school.setName("APS School");
+    when(organizations.findBySlugIgnoreCaseAndActiveTrueAndDeletedAtIsNull("aps"))
+        .thenReturn(Optional.of(school));
+    MockHttpServletRequest request = new MockHttpServletRequest();
+    request.setServerName("aps.localhost");
+    ConcurrentModel model = new ConcurrentModel();
+
+    assertThat(controller.home(request, null, model)).isEqualTo("product/login");
+    assertThat(model).containsEntry("tenantOrganizationId", 28)
+        .containsEntry("tenantOrganizationName", "APS School");
+  }
+
+  @Test
+  void unknownTenantRootFallsBackToThePublicWebsite() {
+    when(organizations.findBySlugIgnoreCaseAndActiveTrueAndDeletedAtIsNull("missing-school"))
+        .thenReturn(Optional.empty());
+    MockHttpServletRequest request = new MockHttpServletRequest();
+    request.setServerName("missing-school.localhost");
+
+    assertThat(controller.home(request, null, new ConcurrentModel())).isEqualTo("forward:/index.html");
+  }
+
+  @Test
   void validTenantLoginUsesSchoolContextAndTenantRegistrationReturnsToLogin() {
     Organization school = new Organization();
     school.setId(27);

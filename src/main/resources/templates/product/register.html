@@ -1,52 +1,149 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8fafc"><title>Create your school &middot; Ellifo</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" th:href="@{/product/assets/product.css}">
-  <link rel="stylesheet" th:href="@{/product/assets/product-controls.css}">
-</head>
-<body class="auth-page">
-<main class="register-layout">
-  <section class="register-card flutter-register-card">
-    <a class="register-mobile-brand brand" th:href="@{/}"><img class="brand-logo" th:src="@{/assets/logo_small.png}" alt=""><span>ellifo</span></a>
-    <span class="auth-form-kicker register-kicker"><i class="iconsax" aria-hidden="true">&#xf06b;</i> ELLIFO 2025 &middot; FAST-TRACK SETUP</span>
-    <h1 class="register-hero">Deploy your institution's <em>digital campus</em> in minutes.</h1>
-    <p class="auth-intro register-intro">Unify administrative operations, high-speed admissions, biometric attendance, smart fees, and automated gradebooks on a single platform.</p>
-    <div class="register-divider"></div>
-    <div class="form-alert" data-form-alert role="alert" aria-live="polite" hidden></div>
-    <form th:action="@{/register}" th:data-api-url="${productApiBaseUrl + '/auth/register'}" th:data-session-url="@{/session}" th:data-csrf-header="${_csrf.headerName}" th:data-otp-url="${productApiBaseUrl + '/auth/send-otp'}" th:data-verify-otp-url="${productApiBaseUrl + '/auth/verify-otp'}" method="post" data-async-form data-auth-mode="register">
-      <div class="registration-columns">
-        <section class="registration-campus">
-          <div class="form-section-label"><i class="iconsax" aria-hidden="true">&#xea27;</i> 1. CAMPUS &amp; INSTITUTION DETAILS</div>
-          <label>Legal institution name<input name="organizationName" autocomplete="organization" required maxlength="255" placeholder="Your school or college"></label>
-          <label>Campus portal subdomain<div class="slug-input"><input name="organizationSlug" autocomplete="off" required pattern="[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?" maxlength="63" placeholder="your-school"><span th:text="'.' + ${tenantDomainSuffix}">.localhost</span></div><small class="field-help">Your portal address: <b data-tenant-preview>your-school.localhost</b></small></label>
-          <div class="field-grid"><label>Institution category<select class="ui-select" name="organizationType" required><option value="school">School</option><option value="college">College</option><option value="coaching">Coaching institute</option><option value="other">Other</option></select></label><label>Enrollment capacity<select class="ui-select" name="enrollmentTier"><option value="under_500">Under 500 students</option><option value="500_1500">500-1,500 students</option><option value="1500_5000">1,500-5,000 students</option><option value="over_5000">Over 5,000 students</option></select></label></div>
-          <div class="field-grid"><label>Country<input name="country" autocomplete="country-name" maxlength="100" placeholder="India"></label><label>State / province<input name="state" autocomplete="address-level1" maxlength="100"></label></div>
-          <div class="field-grid"><label>City<input name="city" autocomplete="address-level2" maxlength="100"></label><label>Postal code<input name="postalCode" autocomplete="postal-code" maxlength="20"></label></div>
-          <div class="field-grid"><label>Campus website <span>(optional)</span><input type="url" name="website" placeholder="https://school.edu" maxlength="500"></label><label>UDISE / affiliation number <span>(optional)</span><input name="udiseCode" maxlength="50"></label></div>
-        </section>
-        <div class="registration-divider" aria-hidden="true"></div>
-        <section class="registration-admin">
-          <div class="form-section-label"><i class="iconsax" aria-hidden="true">&#xf057;</i> 2. MASTER ADMIN ACCOUNT &amp; LAUNCH</div>
-          <div class="field-grid"><label>First name<input name="firstName" autocomplete="given-name" required maxlength="100"></label><label>Last name<input name="lastName" autocomplete="family-name" required maxlength="100"></label></div>
-          <label>Mobile number <span>(optional)</span><input type="tel" name="phone" autocomplete="tel" maxlength="20" placeholder="+91 98765 43210"></label>
-          <label>Registration email<input type="email" name="email" autocomplete="email" required maxlength="255" placeholder="you@school.edu"></label>
-          <div class="otp-row"><button type="button" class="secondary-button" data-register-send-otp>Send email code</button><span data-register-otp-status role="status">Verify your email before creating the workspace.</span></div>
-          <div class="field-grid register-otp-row"><label>Email verification code<input inputmode="numeric" autocomplete="one-time-code" name="registrationOtp" maxlength="8"></label><button type="button" class="secondary-button otp-verify" data-register-verify-otp>Verify email</button></div>
-          <label>Master password <span>(at least 8 characters)</span><span class="password-field"><input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required><button type="button" class="password-toggle" aria-label="Show password" data-password-toggle><span data-password-toggle-label>Show</span></button></span></label>
-          <div class="password-strength" data-password-strength aria-live="polite">Use at least 8 characters.</div>
-          <button class="primary-button full-button" type="submit"><span>Launch dedicated campus tenant</span><span aria-hidden="true">&rarr;</span></button>
-          <p class="terms-note">By continuing, you create an administrator account for this institution.</p>
-        </section>
-      </div>
-    </form>
-    <noscript><p class="auth-note">JavaScript must be enabled to create an account securely.</p></noscript>
-    <p class="auth-switch">Already have an account? <a th:href="@{/login}">Sign in</a></p>
-    <p class="auth-security"><i class="iconsax" aria-hidden="true">&#xf06b;</i>Protected institution registration</p>
-  </section>
-</main>
-<script th:src="@{/product/assets/product.js}" defer></script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8fbff" />
+    <title>Create your school · Ellifo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" th:href="@{/product/assets/product.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/product-controls.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/register.css}" />
+  </head>
+  <body class="auth-page registration-page">
+    <main class="registration-page-content">
+      <section class="register-card flutter-register-card" aria-labelledby="registrationTitle">
+        <a class="register-mobile-brand brand" th:href="@{/}" aria-label="Ellifo home">
+          <img class="brand-logo" th:src="@{/assets/logo_small.png}" alt="" /><span>ellifo</span>
+        </a>
+        <span class="auth-form-kicker register-kicker"><i class="iconsax" aria-hidden="true">&#xf06b;</i> ELLIFO 2025 · FAST-TRACK SETUP</span>
+        <h1 id="registrationTitle" class="register-hero">Deploy your institution's <em>digital campus</em> in minutes.</h1>
+        <p class="register-intro">Unify administrative operations, high-speed admissions, biometric attendance, smart fees, and automated gradebooks on a single platform.</p>
+        <div class="register-divider" aria-hidden="true"></div>
+        <div class="form-alert" data-form-alert role="alert" aria-live="polite" hidden></div>
+
+        <form th:action="@{/register}"
+          th:data-api-url="${productApiBaseUrl + '/auth/register'}"
+          th:data-session-url="@{/session}"
+          th:data-csrf-header="${_csrf.headerName}"
+          th:data-otp-url="${productApiBaseUrl + '/auth/send-otp'}"
+          th:data-verify-otp-url="${productApiBaseUrl + '/auth/verify-otp'}"
+          th:data-countries-url="${productApiBaseUrl + '/public/locations/countries'}"
+          method="post" data-async-form data-auth-mode="register">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+          <div class="registration-columns">
+            <section class="registration-campus" aria-labelledby="campusDetailsHeading">
+              <h2 id="campusDetailsHeading" class="registration-section-badge"><i class="iconsax" aria-hidden="true">&#xea27;</i> 1. Campus &amp; Institution Details</h2>
+              <label class="registration-field">Legal Institution Name <b>*</b>
+                <span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xea27;</i><input name="organizationName" autocomplete="organization" required maxlength="255" placeholder="e.g. Model Public School / Success Academy" /></span>
+                <small>Legal institutional title</small>
+              </label>
+              <div class="registration-field-pair">
+                <label class="registration-field">Campus Portal Subdomain <b>*</b>
+                  <span class="registration-input-wrap slug-control"><i class="iconsax" aria-hidden="true">&#xea27;</i><input name="organizationSlug" autocomplete="off" required minlength="3" pattern="[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])?" maxlength="63" placeholder="your-subdomain" /><span class="slug-suffix" th:text="${tenantDomainSuffix}">.localhost</span></span>
+                  <small class="portal-preview"><i class="iconsax" aria-hidden="true">&#xed1e;</i> Portal URL: <b data-tenant-preview>your-subdomain.localhost</b></small>
+                </label>
+                <label class="registration-field">Institution Category <b>*</b>
+                  <select class="ui-select registration-select" name="organizationType" required>
+                    <option value="SCHOOL" selected>K-12 School / Academy</option>
+                    <option value="COLLEGE">College &amp; University</option>
+                    <option value="VOCATIONAL">Coaching &amp; Academy</option>
+                    <option value="DISTRICT">Multi-Campus Trust</option>
+                  </select>
+                </label>
+              </div>
+              <h3 class="registration-subheading">Campus Location &amp; City Details</h3>
+              <div class="registration-field-pair">
+                <label class="registration-field">Country <b>*</b>
+                  <select class="ui-select registration-select" name="country" data-country-select required>
+                    <option value="">Loading countries…</option>
+                  </select>
+                </label>
+                <label class="registration-field">State / Province <b>*</b>
+                  <select class="ui-select registration-select" name="state" data-state-select required disabled>
+                    <option value="">Choose a country first</option>
+                  </select>
+                </label>
+              </div>
+              <div class="registration-field-pair">
+                <label class="registration-field">City <b>*</b>
+                  <span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xed26;</i><input name="city" autocomplete="address-level2" required maxlength="100" placeholder="e.g. Mumbai, New York" /></span>
+                </label>
+                <label class="registration-field">ZIP Code / PIN Code
+                  <span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xea6b;</i><input name="postalCode" autocomplete="postal-code" maxlength="20" placeholder="e.g. 413001" /></span>
+                </label>
+              </div>
+              <div class="registration-field-pair">
+                <label class="registration-field">Campus Website URL
+                  <span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xed1e;</i><input type="url" name="website" autocomplete="url" maxlength="500" placeholder="e.g. https://www.myschool.edu.in" /></span>
+                </label>
+                <label class="registration-field">UDISE Code / Affiliation No.
+                  <span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xeb76;</i><input name="udiseCode" maxlength="50" placeholder="e.g. 27300508102" /></span>
+                </label>
+              </div>
+              <fieldset class="enrollment-fieldset">
+                <legend>Estimated Student Enrollment <b>*</b></legend>
+                <div class="enrollment-tier-grid">
+                  <label class="enrollment-tier"><input type="radio" name="enrollmentTier" value="tier-1" /><span><strong>Under 500</strong><small>Single campus</small></span><i></i></label>
+                  <label class="enrollment-tier selected"><input type="radio" name="enrollmentTier" value="tier-2" checked required /><span><strong>500 – 2.5K <b>Popular</b></strong><small>Mid-size campus</small></span><i></i></label>
+                  <label class="enrollment-tier"><input type="radio" name="enrollmentTier" value="tier-3" /><span><strong>2.5K – 10K</strong><small>Large network</small></span><i></i></label>
+                  <label class="enrollment-tier"><input type="radio" name="enrollmentTier" value="tier-4" /><span><strong>10K+</strong><small>University network</small></span><i></i></label>
+                </div>
+              </fieldset>
+            </section>
+
+            <div class="registration-divider" aria-hidden="true"></div>
+
+            <section class="registration-admin" aria-labelledby="adminDetailsHeading">
+              <h2 id="adminDetailsHeading" class="registration-section-badge admin-badge"><i class="iconsax" aria-hidden="true">&#xf057;</i> 2. Master Administrator Credentials</h2>
+              <div class="registration-field-pair">
+                <label class="registration-field">First Name <b>*</b>
+                  <span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xf057;</i><input name="firstName" autocomplete="given-name" required maxlength="100" placeholder="e.g. Rahul" /></span>
+                </label>
+                <label class="registration-field">Last Name <b>*</b>
+                  <span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xf057;</i><input name="lastName" autocomplete="family-name" required maxlength="100" placeholder="e.g. Sharma" /></span>
+                </label>
+              </div>
+              <label class="registration-field">Mobile Number <b>*</b>
+                <span class="mobile-number-row">
+                  <select class="ui-select registration-select phone-code-select" name="phoneCountryCode" data-phone-code-select aria-label="Phone country code"><option value="+91" selected>+91</option></select>
+                  <span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xea4d;</i><input type="tel" name="phone" autocomplete="tel-national" inputmode="tel" required maxlength="20" placeholder="98765 43210" /></span>
+                </span>
+              </label>
+              <div class="email-otp-section">
+                <label class="registration-field">Official Work Email <b>*</b>
+                  <span class="email-otp-row"><span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xef99;</i><input type="email" name="email" autocomplete="email" required maxlength="255" placeholder="principal@email.com" /></span><button type="button" class="secondary-button otp-send-button" data-register-send-otp>Send code</button></span>
+                </label>
+                <p class="otp-status" data-register-otp-status role="status" aria-live="polite">Verify your personal email address using OTP.</p>
+                <div class="registration-field-pair otp-verify-row">
+                  <label class="registration-field">Email Verification Code
+                    <span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xf06b;</i><input inputmode="numeric" autocomplete="one-time-code" name="registrationOtp" maxlength="8" placeholder="Enter email code" /></span>
+                  </label>
+                  <button type="button" class="secondary-button otp-verify-button" data-register-verify-otp>Verify email</button>
+                </div>
+              </div>
+              <label class="registration-field">Master Password <span class="field-hint">(at least 8 characters)</span> <b>*</b>
+                <span class="registration-input-wrap password-field"><i class="iconsax" aria-hidden="true">&#xed34;</i><input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="Create a secure password" /><button type="button" class="password-toggle" aria-label="Show password" data-password-toggle><i class="iconsax eye-visible">&#xebc7;</i><i class="iconsax eye-hidden">&#xebc9;</i></button></span>
+                <small class="password-strength" data-password-strength aria-live="polite">Use at least 8 characters.</small>
+              </label>
+              <button class="primary-button full-button register-submit" type="submit"><span>🚀 LAUNCH DEDICATED CAMPUS TENANT</span></button>
+              <p class="register-login-prompt">Already institution? <a th:href="@{/login}">Login your campus →</a></p>
+              <p class="auth-security"><i class="iconsax" aria-hidden="true">&#xf06b;</i> Encrypted with 256-bit TLS · FERPA &amp; SOC-2 Compliant</p>
+            </section>
+          </div>
+        </form>
+        <noscript><p class="auth-note">JavaScript must be enabled to create an account securely.</p></noscript>
+      </section>
+
+      <section class="registration-trust" aria-label="Security and customer assurance">
+        <div class="trust-credentials"><span><i class="iconsax">&#xf06b;</i>256-bit TLS Encrypted</span><b>·</b><span><i class="iconsax">&#xee81;</i>SOC-2 &amp; FERPA Compliant</span><b>·</b><span><i class="iconsax">&#xeabd;</i>99.98% Cloud Uptime</span></div>
+        <blockquote class="registration-testimonial"><span class="testimonial-icon">⌂</span><div><p>“Ellifo eliminated paper chaos across our campuses with instant online admissions &amp; automated parent alerts.”</p><cite>— Yede Sir · Headmaster, ZP Prathmik Shala</cite></div></blockquote>
+      </section>
+      <footer class="registration-footer"><span>© 2025–2026 Ellifo Technologies Inc. · All rights reserved. Master Institution ERP &amp; Unified LMS Enterprise OS.</span><nav aria-label="Legal"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Security &amp; Compliance</a><a href="#">ISO 27001 &amp; FERPA</a></nav></footer>
+    </main>
+    <script th:src="@{/product/assets/product.js}" defer></script>
+    <script th:src="@{/product/assets/register.js}" defer></script>
+  </body>
+</html>

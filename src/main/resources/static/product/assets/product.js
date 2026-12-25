@@ -6,7 +6,7 @@
     return data;
   };
   const showAlert = (form, message) => {
-    const box = form?.closest('.auth-card')?.querySelector('[data-form-alert]');
+    const box = form?.closest('.auth-card, .register-card')?.querySelector('[data-form-alert]');
     if (box) { box.textContent = message; box.hidden = false; }
   };
   const establishSession = async (form, result, rememberMe = false) => {
@@ -50,7 +50,7 @@
         const savedEmail = localStorage.getItem('ellifo.saved-login-email');
         if (savedEmail && !form.elements.email.value) form.elements.email.value = savedEmail;
       }
-      const alert = form.closest('.auth-card')?.querySelector('[data-form-alert]');
+      const alert = form.closest('.auth-card, .register-card')?.querySelector('[data-form-alert]');
       if (alert) { alert.hidden = true; alert.textContent = ''; }
       if (submit) { submit.disabled = true; submit.textContent = 'Working…'; }
       try {
@@ -61,7 +61,7 @@
         } else {
           if (form.dataset.emailVerified !== 'true') throw new Error('Verify your registration email before creating the workspace.');
           payload = {
-            user: {first_name: values.get('firstName'), last_name: values.get('lastName'), email: values.get('email'), password: values.get('password'), phone: values.get('phone') || null, user_type: 'SCHOOL'},
+            user: {first_name: values.get('firstName'), last_name: values.get('lastName'), email: values.get('email'), password: values.get('password'), phone: values.get('phone') ? `${values.get('phoneCountryCode')} ${String(values.get('phone')).trim()}` : null, user_type: 'SCHOOL'},
             organization: {name: values.get('organizationName'), slug: values.get('organizationSlug'), website: values.get('website') || null, city: values.get('city') || null, state: values.get('state') || null, country: values.get('country') || null, postal_code: values.get('postalCode') || null, udise_code: values.get('udiseCode') || null, organization_type: values.get('organizationType'), extra_data: {enrollment_tier: values.get('enrollmentTier')}}
           };
         }
