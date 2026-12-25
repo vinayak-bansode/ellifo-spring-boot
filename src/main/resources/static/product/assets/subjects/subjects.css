@@ -71,7 +71,17 @@
 .subject-action-popover form button { color: #b44045; }
 .subject-action-popover .assign-teacher-form button { color: #087e73; }
 .subject-action-popover .iconsax { font-size: 13px; }
-.table-empty { min-height: 180px; border: 0; border-radius: 0; box-shadow: none; }
+.table-empty {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  min-height: 180px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
 .table-empty>.iconsax { color: #8ca0af; font-size: 24px; }
 .table-empty h3 { margin: 8px 0 4px; color: #293f51; font-size: 13px; }
 .table-empty p { margin: 0 0 12px; color: #8795a4; font-size: 10px; }
