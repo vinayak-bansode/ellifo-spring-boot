@@ -8,7 +8,11 @@
   let sortColumn = 'name';
   let sortAscending = true;
   const selectedClassId = document.body.dataset.selectedClassId || '';
-  if (selectedClassId && classFilter) classFilter.value = selectedClassId;
+  if (selectedClassId && classFilter) {
+    classFilter.value = selectedClassId;
+    // Keep the shared dropdown trigger in sync with the class-scoped URL.
+    classFilter.dispatchEvent(new Event('change', { bubbles: true }));
+  }
 
   function filteredRows() {
     const query = (searchInput?.value || '').trim().toLowerCase();
@@ -78,6 +82,26 @@
     if (clearButton) clearButton.hidden = !searchInput?.value.trim() && !classFilter?.value && !teacherFilter?.value;
     const noResults = document.querySelector('[data-subject-no-results]');
     if (noResults) noResults.hidden = visibleRows.length !== 0 || rows.length === 0;
+    if (noResults && visibleRows.length === 0 && rows.length > 0) {
+      const query = searchInput?.value.trim() || '';
+      const selectedClass = Boolean(classFilter?.value);
+      const selectedTeacher = Boolean(teacherFilter?.value);
+      const title = document.querySelector('[data-subject-empty-title]');
+      const message = document.querySelector('[data-subject-empty-message]');
+      if (query) {
+        if (title) title.textContent = 'No matching subjects';
+        if (message) message.textContent = 'No subjects match your search and selected filters.';
+      } else if (selectedClass && selectedTeacher) {
+        if (title) title.textContent = 'No subjects match these filters';
+        if (message) message.textContent = 'Try a different class or teacher, or clear the filters.';
+      } else if (selectedClass) {
+        if (title) title.textContent = 'No subjects in this class';
+        if (message) message.textContent = 'This class has no subjects yet. Choose another class or clear the class filter.';
+      } else if (selectedTeacher) {
+        if (title) title.textContent = 'No subjects assigned to this teacher';
+        if (message) message.textContent = 'Choose another teacher or clear the teacher filter.';
+      }
+    }
   }
 
   [searchInput, classFilter, teacherFilter].forEach((control) => {

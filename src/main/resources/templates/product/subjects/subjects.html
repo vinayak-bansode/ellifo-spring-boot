@@ -49,7 +49,7 @@
           </table>
         </div>
         <div class="table-empty empty-panel" th:if="${#lists.isEmpty(subjects)}"><i class="iconsax icon-book" aria-hidden="true"></i><h3>No subjects yet</h3><p>Add a subject and map it to a class to get started.</p><button type="button" class="primary-button" data-open-subject-form th:if="${canAddSubject}">Add first subject</button></div>
-        <div class="table-empty empty-panel" data-subject-no-results hidden><i class="iconsax icon-search" aria-hidden="true"></i><h3>No matching subjects</h3><p>Change the search text or class and teacher filters.</p></div>
+        <div class="table-empty empty-panel" data-subject-no-results hidden><i class="iconsax icon-search" aria-hidden="true"></i><h3 data-subject-empty-title>No matching subjects</h3><p data-subject-empty-message>Change the search text or class and teacher filters.</p></div>
         <footer class="table-footer" data-subject-pagination hidden><span data-subject-page-label></span><div class="page-buttons"><button type="button" class="page-arrow" aria-label="Previous page" data-page-previous><i class="iconsax icon-arrow-left" aria-hidden="true"></i></button><nav aria-label="Subject table pages" data-page-numbers></nav><button type="button" class="page-arrow" aria-label="Next page" data-page-next><i class="iconsax icon-arrow-right" aria-hidden="true"></i></button></div></footer>
       </section>
       <footer class="app-footer"><span>Ellifo | Academic setup</span></footer>
