@@ -19,6 +19,7 @@
 .icon-edit::before { content: "\eb8c"; }
 .icon-logout::before { content: "\ed3e"; }
 .icon-more::before { content: "\ede4"; }
+.icon-more-vertical::before { content: "\22ee"; font-family: Arial, sans-serif !important; font-size: 19px; font-weight: 700; }
 .icon-notification::before { content: "\ee27"; }
 .icon-people::before { content: "\ee7d"; }
 .icon-refresh::before { content: "\eed9"; }
