@@ -139,3 +139,27 @@
 .class-empty-icon .iconsax { font-size:20px; }
 .class-empty-state .class-panel-copy { min-height:34px; padding:0 12px; border-color:rgba(11,129,119,.4); background:#fff; font-size:11px; font-weight:800; }
 .class-empty-state .class-panel-copy:hover { background:#f1faf7; }
+.class-card { border-color:#dfe7f1; box-shadow:0 2px 8px rgba(26,53,72,.045); }
+.class-card-title h3 { color:#0b1b50; font-size:17px; }
+.class-card-title p { color:#64748b; font-size:12px; }
+.class-section { border-color:#dbe4ef; background:#f1f5f9; color:#475569; font-size:10px; }
+.class-tabs button { color:#64748b; font-size:13px; }
+.class-tabs button.active { color:#0b1b50; }
+.class-tabs button span { background:#e2e8f0; color:#475569; font-size:10px; }
+.class-tabs button.active span { background:#d9f2ec; color:#087e73; }
+.class-subject-row { min-height:64px; gap:10px; padding:10px 8px; border-color:#dfe7f1; background:#f8fafc; }
+.class-subject-row.pending { border-color:#fecdd3; background:#fff1f2; }
+.class-subject-info b { color:#0b1b50; font-size:14px; }
+.class-subject-info small { color:#64748b; font-size:11px; }
+.class-subject-row.pending .class-subject-info b { color:#be123c; }
+.class-subject-row.pending .class-subject-info small { color:#e11d48; }
+.elective-pill { padding:3px 7px; border:1px solid #c7d2fe; border-radius:6px; background:#eef2ff; color:#4338ca; font-size:10px; font-weight:600; }
+.assignment-pill { padding:4px 9px; border:1px solid #a7f3d0; border-radius:7px; background:#ecfdf5; color:#047857; font-size:11px; font-weight:600; }
+.assignment-pill.pending { border-color:#fecdd3; background:#ffe4e6; color:#be123c; }
+.class-subject-more { width:24px; height:28px; flex:none; display:grid; place-items:center; border-radius:6px; color:#94a3b8; text-decoration:none; }
+.class-subject-more:hover,.class-subject-more:focus-visible { outline:0; background:#e8eef5; color:#475569; }
+.class-subject-more .iconsax { font-size:16px; }
+.class-empty-icon { width:54px; height:54px; }
+.class-empty-state { gap:12px; }
+.class-empty-state .class-panel-copy { width:min(246px,100%); min-height:50px; justify-content:center; gap:10px; padding:0 14px; font-size:13px; }
+.class-empty-state .class-panel-copy .iconsax { font-size:17px; }

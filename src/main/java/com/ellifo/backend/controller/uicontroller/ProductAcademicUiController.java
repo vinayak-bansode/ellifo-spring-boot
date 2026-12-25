@@ -149,6 +149,10 @@ public class ProductAcademicUiController {
         model.addAttribute("canEditClass", hasExactPermission(authentication, "EDIT_STANDARD"));
         model.addAttribute("canDeleteClass", hasExactPermission(authentication, "DELETE_STANDARD"));
         model.addAttribute("canAddSubject", hasExactPermission(authentication, "ADD_SUBJECT"));
+        model.addAttribute("canManageSubject", hasExactPermission(authentication, "ADD_SUBJECT")
+                || hasExactPermission(authentication, "EDIT_SUBJECT")
+                || hasExactPermission(authentication, "DELETE_SUBJECT")
+                || hasExactPermission(authentication, "ADD_TEACHER_ASSIGNMENT"));
         return "product/classes/classes";
     }
 
