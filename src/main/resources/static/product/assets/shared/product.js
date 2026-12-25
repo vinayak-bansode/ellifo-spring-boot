@@ -499,7 +499,7 @@
     panelHost.append(panel);
     panel.addEventListener("click", (event) => event.stopPropagation());
 
-    const dropdown = { wrapper, select, trigger, panel, search, options, active: false };
+    const dropdown = { wrapper, select, trigger, panel, search, options, active: false, showInvalid: false };
     enhancedDropdowns.push(dropdown);
     function renderOptions() {
       const query = search.value.trim().toLocaleLowerCase();
@@ -546,8 +546,9 @@
       trigger.disabled = select.disabled;
       trigger.setAttribute("aria-label", fieldLabel ? `${fieldLabel}: ${label}` : label);
       trigger.setAttribute("aria-required", String(select.required));
-      trigger.setAttribute("aria-invalid", String(!select.validity.valid && select.required));
-      wrapper.classList.toggle("ellifo-dropdown-invalid", !select.validity.valid && select.required);
+      const showInvalid = dropdown.showInvalid && !select.validity.valid && select.required;
+      trigger.setAttribute("aria-invalid", String(showInvalid));
+      wrapper.classList.toggle("ellifo-dropdown-invalid", showInvalid);
       if (dropdown.active) renderOptions();
     }
     function positionPanel() {
@@ -615,9 +616,14 @@
         trigger.focus();
       }
     });
-    select.addEventListener("change", syncValue);
+    select.addEventListener("change", () => {
+      if (select.validity.valid) dropdown.showInvalid = false;
+      syncValue();
+    });
     select.addEventListener("invalid", (event) => {
       event.preventDefault();
+      dropdown.showInvalid = true;
+      trigger.setAttribute("aria-invalid", "true");
       wrapper.classList.add("ellifo-dropdown-invalid");
       trigger.focus();
       openDropdown();

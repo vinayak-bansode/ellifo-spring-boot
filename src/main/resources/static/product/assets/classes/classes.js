@@ -19,11 +19,18 @@
   const copyDialog = document.querySelector('[data-class-copy-dialog]');
   const copyTarget = copyDialog?.querySelector('[data-copy-target]');
   const copySource = copyDialog?.querySelector('[data-copy-source]');
+  const copyTargetLabel = copyDialog?.querySelector('[data-copy-target-label]');
+  const copySubmit = copyDialog?.querySelector('[data-copy-submit]');
   document.querySelectorAll('[data-open-class-copy]').forEach((button) => {
     button.addEventListener('click', () => {
       if (!copyDialog || !copyTarget || !copySource) return;
       copyTarget.value = button.dataset.targetClass || '';
+      const card = button.closest('.class-card');
+      const className = card?.querySelector('.class-card-title h3')?.textContent.trim() || 'Selected class';
+      const section = card?.querySelector('.class-section')?.textContent.trim();
+      if (copyTargetLabel) copyTargetLabel.textContent = section ? `${className} · ${section}` : className;
       copySource.value = '';
+      if (copySubmit) copySubmit.disabled = true;
       [...copySource.options].forEach((option) => {
         option.disabled = option.value !== '' && option.value === copyTarget.value;
       });
@@ -33,6 +40,9 @@
   });
   document.querySelectorAll('[data-close-class-copy]').forEach((button) => {
     button.addEventListener('click', () => copyDialog?.close());
+  });
+  copySource?.addEventListener('change', () => {
+    if (copySubmit) copySubmit.disabled = !copySource.value;
   });
   copyDialog?.querySelector('form')?.addEventListener('submit', (event) => {
     if (copySource?.value && copySource.value === copyTarget?.value) {

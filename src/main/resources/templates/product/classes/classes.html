@@ -77,9 +77,10 @@
         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
         <input type="hidden" name="returnTo" value="classes" />
         <input type="hidden" name="toStandardId" data-copy-target />
-        <div class="dialog-heading"><div><span class="eyebrow">SUBJECT SETUP</span><h2>Copy subjects</h2><p class="dialog-description">Existing subject names are skipped. Teacher assignments are not copied.</p></div><button type="button" class="dialog-close" data-close-class-copy aria-label="Close">&#215;</button></div>
-        <label>Copy from<select name="fromStandardId" required data-copy-source><option value="">Select a class with subjects</option><option th:each="schoolClass : ${classesWithSubjects}" th:value="${schoolClass.id}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '') + ' (' + #lists.size(subjectsByClass[schoolClass.id]) + ' subjects)'}">Source class</option></select></label>
-        <div class="dialog-actions"><button type="button" class="secondary-button" data-close-class-copy>Cancel</button><button type="submit" class="primary-button">Copy subjects</button></div>
+        <div class="dialog-heading"><div><span class="eyebrow">SUBJECT SETUP</span><h2>Copy subjects</h2><p class="dialog-description">Create the subjects of another class here. Existing subjects are skipped; teachers are not copied.</p></div><button type="button" class="dialog-close" data-close-class-copy aria-label="Close">&#215;</button></div>
+        <div class="copy-target-field"><span>Copy into</span><strong data-copy-target-label></strong></div>
+        <label>Copy from<select name="fromStandardId" required data-copy-source><option value="">Select the class that has subjects</option><option th:each="schoolClass : ${classesWithSubjects}" th:value="${schoolClass.id}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '') + ' (' + #lists.size(subjectsByClass[schoolClass.id]) + ' subjects)'}">Source class</option></select></label>
+        <div class="dialog-actions"><button type="button" class="secondary-button" data-close-class-copy>Cancel</button><button type="submit" class="primary-button" data-copy-submit disabled><i class="iconsax icon-copy" aria-hidden="true"></i>Copy subjects</button></div>
       </form>
     </dialog>
     <script th:src="@{/product/assets/shared/product.js}" defer></script>
