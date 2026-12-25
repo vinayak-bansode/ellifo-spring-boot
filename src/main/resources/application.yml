@@ -49,6 +49,9 @@ spring:
           writetimeout: 5000
 
 app:
+  product:
+    api-base-url: ${PRODUCT_API_BASE_URL:/api}
+    tenant-domain-suffix: ${PRODUCT_TENANT_DOMAIN_SUFFIX:localhost}
   public-api-base-url: ${PUBLIC_API_BASE_URL:http://localhost:3000/api}
   jwt:
     secret: ${JWT_SECRET}

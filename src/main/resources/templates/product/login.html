@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb"><title>Sign in &middot; Ellifo</title>
+  <link rel="stylesheet" th:href="@{/product/assets/product.css}">
+</head>
+<body class="auth-page">
+<main class="auth-layout flutter-auth-layout login-layout">
+  <section class="auth-story">
+    <a class="brand brand-light" th:href="@{/}"><img class="brand-logo" th:src="@{/assets/logo_small.png}" alt=""><span>ellifo</span></a>
+    <div class="story-content">
+      <span class="auth-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.2 5.1L20 10l-5.8 1.9L12 17l-2.2-5.1L4 10l5.8-1.9L12 3Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg><span th:if="${tenantOrganizationName != null}" th:text="${tenantOrganizationName}">YOUR SCHOOL</span><span th:unless="${tenantOrganizationName != null}">NEXT-GENERATION INSTITUTIONAL INTELLIGENCE</span></span>
+      <h1 th:if="${tenantOrganizationName != null}">Your campus,<br><em>in clear view.</em></h1>
+      <h1 th:unless="${tenantOrganizationName != null}">Make room for<br><em>better learning.</em></h1>
+      <p>One connected workspace for your people, academics and everyday school operations.</p>
+      <div class="auth-pulse-card"><div class="pulse-title"><span class="pulse-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg></span><span><b>Real-Time Campus Pulse</b><small>Your school, moving together</small></span><i class="pulse-live"><span></span> LIVE</i></div><div class="pulse-metrics"><span><b>Connected</b><small>People &amp; classrooms</small></span><span><b>In sync</b><small>Daily operations</small></span></div></div>
+      <div class="story-trust"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.9 8 7 10 4.1-2 7-5.3 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>Secure school workspace</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7"/></svg>Built for everyday progress</span></div>
+    </div>
+    <div class="story-foot"><span>Built for the work behind every great classroom.</span><span>&copy; Ellifo</span></div>
+  </section>
+  <section class="auth-main">
+    <div class="auth-card flutter-auth-card">
+      <a class="mobile-brand brand" th:href="@{/}"><img class="brand-logo" th:src="@{/assets/logo_small.png}" alt=""><span>ellifo</span></a>
+      <span class="auth-form-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-6v-6h-4v6H4v-9.5Z"/></svg> ACADEMIC GATEWAY</span><h2>Sign in to Ellifo</h2>
+      <p class="auth-intro" th:if="${tenantOrganizationName != null}" th:text="'Continue to ' + ${tenantOrganizationName}">Use your school account to continue.</p>
+      <p class="auth-intro" th:unless="${tenantOrganizationName != null}">Use your school account to continue.</p>
+      <div class="form-alert" data-form-alert role="alert" aria-live="polite" hidden></div>
+      <button class="google-button" type="button" data-google-signin><img class="google-logo" th:src="@{/product/assets/auth/google.png}" alt="">Continue with Google Workspace</button>
+      <div class="form-divider"><span>OR CONTINUE WITH INSTITUTIONAL EMAIL</span></div>
+      <form th:action="@{/login}" th:data-api-url="${productApiBaseUrl + '/auth/login'}" th:data-google-api-url="${productApiBaseUrl + '/auth/signinwithgoogle'}" th:data-session-url="@{/session}" th:data-csrf-header="${_csrf.headerName}" method="post" data-async-form data-auth-mode="login">
+        <input th:if="${tenantOrganizationId != null}" type="hidden" name="organizationId" th:value="${tenantOrganizationId}">
+        <label><span class="input-label">INSTITUTIONAL EMAIL</span><span class="icon-input"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><input type="email" name="email" autocomplete="username" placeholder="you@school.edu" required maxlength="255"></span></label>
+        <label><span class="input-label">PASSWORD <button type="button" class="text-button" data-forgot-open>Forgot password?</button></span><span class="icon-input password-input"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span class="password-field"><input type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required maxlength="72"><button type="button" class="password-toggle" aria-label="Show password" data-password-toggle><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button></span></span></label>
+        <label class="optional-org" th:unless="${tenantOrganizationId != null}">Organization ID <span>(only if requested)</span><input type="number" name="organizationId" min="1" placeholder="Leave blank for most accounts"></label>
+        <div class="login-options"><label class="check-label"><input type="checkbox" name="rememberMe">Remember me on this workstation</label></div>
+        <button class="primary-button full-button" type="submit"><span>Sign in securely</span><span aria-hidden="true">&rarr;</span></button>
+      </form>
+      <section class="forgot-panel" data-forgot-panel hidden aria-live="polite">
+        <h3>Reset your password</h3><p>We'll email a verification code to your account.</p>
+        <label>Email address<input type="email" data-reset-email autocomplete="email" placeholder="you@school.edu"></label>
+        <div class="forgot-otp" data-forgot-otp hidden><label>Verification code<input inputmode="numeric" autocomplete="one-time-code" data-reset-otp maxlength="8"></label><label>New password<span class="password-field"><input type="password" data-reset-password minlength="8" maxlength="72"><button type="button" class="password-toggle" data-password-toggle aria-label="Show password">Show</button></span></label></div>
+        <div class="forgot-actions"><button type="button" class="text-button" data-forgot-close>Back to sign in</button><button type="button" class="primary-button" data-forgot-action>Send code</button></div>
+      </section>
+      <noscript><p class="auth-note">JavaScript must be enabled to sign in securely.</p></noscript>
+      <p class="auth-switch" th:unless="${tenantOrganizationId != null}">New to Ellifo? <a th:href="@{/register}">Create a school account</a></p>
+      <p class="auth-security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.9 8 7 10 4.1-2 7-5.3 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>Protected institutional sign-in</p>
+    </div>
+  </section>
+</main>
+<script th:src="@{/product/assets/product.js}" defer></script>
+</body></html>

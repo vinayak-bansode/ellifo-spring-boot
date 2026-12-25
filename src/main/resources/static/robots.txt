@@ -1,0 +1,20 @@
+User-agent: *
+Allow: /
+
+# Keep public search and assistant crawlers discoverable. Training preference
+# only; this is not an access control mechanism.
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+
+Sitemap: https://ellifo.com/sitemap.xml

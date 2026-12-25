@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb"><title>Create your school · Ellifo</title>
+  <link rel="stylesheet" th:href="@{/product/assets/product.css}">
+</head>
+<body class="auth-page">
+<main class="auth-layout flutter-auth-layout register-layout">
+  <section class="auth-story">
+    <a class="brand brand-light" th:href="@{/}"><img class="brand-logo" th:src="@{/assets/logo_small.png}" alt=""><span>ellifo</span></a>
+    <div class="story-content"><span class="auth-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V8l7-5 7 5v12M9 20v-6h6v6"/></svg> YOUR SCHOOL, ONE WORKSPACE</span><h1>Start with a<br><em>clearer view.</em></h1><p>Create your organization and administrator account. Your dedicated school workspace is ready to grow with you.</p><div class="register-story-card"><span class="register-story-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 4l9 6M5 9v10h14V9M9 19v-6h6v6"/></svg></span><span><b>Your campus portal</b><small>One secure place for your school community</small></span></div><div class="story-trust"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.9 8 7 10 4.1-2 7-5.3 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>Secure workspace</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7"/></svg>Ready to grow</span></div></div>
+    <div class="story-foot"><span>Built for the work behind every great classroom.</span><span>© Ellifo</span></div>
+  </section>
+  <section class="auth-main auth-main-register">
+    <div class="auth-card register-card flutter-register-card">
+      <a class="mobile-brand brand" th:href="@{/}"><img class="brand-logo" th:src="@{/assets/logo_small.png}" alt=""><span>ellifo</span></a>
+      <span class="auth-form-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V8l7-5 7 5v12M9 20v-6h6v6"/></svg> INSTITUTIONAL PORTAL</span><h2>Register your institution</h2><p class="auth-intro">Create your school or college workspace.</p>
+      <div class="form-alert" data-form-alert role="alert" aria-live="polite" hidden></div>
+      <form th:action="@{/register}" th:data-api-url="${productApiBaseUrl + '/auth/register'}" th:data-session-url="@{/session}" th:data-csrf-header="${_csrf.headerName}" th:data-otp-url="${productApiBaseUrl + '/auth/send-otp'}" th:data-verify-otp-url="${productApiBaseUrl + '/auth/verify-otp'}" method="post" data-async-form data-auth-mode="register">
+        <div class="form-section-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V8l7-5 7 5v12M9 20v-6h6v6"/></svg> INSTITUTION DETAILS</div>
+        <label>Legal institution name<input name="organizationName" autocomplete="organization" required maxlength="255" placeholder="Your school or college"></label>
+        <label>Campus portal subdomain<div class="slug-input"><input name="organizationSlug" autocomplete="off" required pattern="[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?" maxlength="63" placeholder="your-school"><span th:text="'.' + ${tenantDomainSuffix}">.localhost</span></div><small class="field-help">Your portal address: <b data-tenant-preview>your-school.localhost</b></small></label>
+        <div class="field-grid"><label>Institution category<select name="organizationType" required><option value="school">School</option><option value="college">College</option><option value="coaching">Coaching institute</option><option value="other">Other</option></select></label><label>Enrollment capacity<select name="enrollmentTier"><option value="under_500">Under 500 students</option><option value="500_1500">500–1,500 students</option><option value="1500_5000">1,500–5,000 students</option><option value="over_5000">Over 5,000 students</option></select></label></div>
+        <div class="field-grid"><label>Country<input name="country" autocomplete="country-name" maxlength="100" placeholder="India"></label><label>State / province<input name="state" autocomplete="address-level1" maxlength="100"></label></div>
+        <div class="field-grid"><label>City<input name="city" autocomplete="address-level2" maxlength="100"></label><label>Postal code<input name="postalCode" autocomplete="postal-code" maxlength="20"></label></div>
+        <div class="field-grid"><label>Campus website <span>(optional)</span><input type="url" name="website" placeholder="https://school.edu" maxlength="500"></label><label>UDISE / affiliation number <span>(optional)</span><input name="udiseCode" maxlength="50"></label></div>
+        <div class="form-section-label section-spaced"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg> MASTER ADMINISTRATOR</div>
+        <div class="field-grid"><label>First name<input name="firstName" autocomplete="given-name" required maxlength="100"></label><label>Last name<input name="lastName" autocomplete="family-name" required maxlength="100"></label></div>
+        <label>Mobile number <span>(optional)</span><input type="tel" name="phone" autocomplete="tel" maxlength="20" placeholder="+91 98765 43210"></label>
+        <label>Registration email<input type="email" name="email" autocomplete="email" required maxlength="255" placeholder="you@school.edu"></label>
+        <div class="otp-row"><button type="button" class="secondary-button" data-register-send-otp>Send email code</button><span data-register-otp-status role="status">Verify your email before creating the workspace.</span></div>
+        <div class="field-grid register-otp-row"><label>Email verification code<input inputmode="numeric" autocomplete="one-time-code" name="registrationOtp" maxlength="8"></label><button type="button" class="secondary-button otp-verify" data-register-verify-otp>Verify email</button></div>
+        <label>Master password <span>(at least 8 characters)</span><span class="password-field"><input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required><button type="button" class="password-toggle" aria-label="Show password" data-password-toggle>Show</button></span></label>
+        <div class="password-strength" data-password-strength aria-live="polite">Use at least 8 characters.</div>
+        <button class="primary-button full-button" type="submit"><span>Launch dedicated campus tenant</span><span aria-hidden="true">→</span></button>
+        <p class="terms-note">By continuing, you create an administrator account for this institution.</p>
+      </form>
+      <noscript><p class="auth-note">JavaScript must be enabled to create an account securely.</p></noscript>
+      <p class="auth-switch">Already have an account? <a th:href="@{/login}">Sign in</a></p>
+      <p class="auth-security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.9 8 7 10 4.1-2 7-5.3 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>Protected institution registration</p>
+    </div>
+  </section>
+</main>
+<script th:src="@{/product/assets/product.js}" defer></script>
+</body></html>

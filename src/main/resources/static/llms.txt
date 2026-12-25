@@ -1,0 +1,80 @@
+# Ellifo
+
+> Ellifo is cloud school management software (school ERP) for K-12 schools, colleges, coaching institutes and tuition classes in India. It covers admissions, fees, attendance, exams and report cards, timetables, homework, ID cards and certificates, school bus tracking, UDISE+ reporting and a parent, student and teacher mobile app.
+
+Ellifo is built by Ellifo Enterprises (MSME registered), Viman Nagar, Pune, Maharashtra, India. Ellifo is used by ZP School Kettur (about 500 students) and Success Coaching Classes, Karmala (about 300 students). Plans start at ₹2,000 per month for schools with up to 300 students, and every plan starts with a 1-month free trial. Monthly billing has a 6-month minimum, and prices exclude 18% GST. Contact: sales@ellifo.com, +91 77091 96316.
+
+Hosting and integrations: Ellifo runs on Oracle Cloud servers, with uploaded files stored on Cloudflare R2. Built in: Google Drive for soft-submission homework (files saved to the school's own Drive by class, subject and student), Razorpay and Cashfree for online fee payments, GPS bus tracking, push notifications, email, and a shareable online enquiry form that schools can post on their website, Facebook, Instagram or WhatsApp. WhatsApp messages are prepared in Ellifo and sent with one tap; automatic sending through Meta's WhatsApp Business API or SMS providers (MSG91, Twilio), other payment gateways, biometric devices, RFID gates and Tally export can be connected on request.
+
+## Start here
+
+- [School Management System & Software in India](https://ellifo.com/): School management software for Indian schools — admissions, fees, attendance, exams, report cards & parent app. Plans from ₹2,000/month. 1-month free trial.
+
+## Product modules
+
+- [Admission Management System for Schools](https://ellifo.com/admission-management-system.html): Manage enquiries, applications, follow-ups and admissions in one paperless school admission CRM. Give staff a clear view of every applicant.
+- [Bonafide Certificate Generator for Schools](https://ellifo.com/bonafide-certificate-generator.html): Generate verifiable bonafide certificates in minutes with organized student records. Simplify school document creation and keep enrollment details consistent.
+- [Certificate Generator for Schools](https://ellifo.com/certificate-generator-for-schools.html): Create and issue school certificates quickly with consistent templates and student details. Simplify academic awards and document workflows.
+- [Coaching Institute Management Software](https://ellifo.com/coaching-management.html): Ellifo coaching institute software manages batches, students, fees, attendance, test series and parent updates in one app. Plans from ₹2,000/month.
+- [College Management Software & College ERP](https://ellifo.com/college-management.html): Ellifo College ERP manages student records, admissions, semesters, academics, exams, fees and parent communication in one cloud platform for campus teams.
+- [Exam Management System for Schools](https://ellifo.com/exam-management-system.html): Plan exams, manage schedules and marks, and publish results with school exam management software designed to simplify the full exam cycle for staff.
+- [Free School Management Software: 30-Day Trial](https://ellifo.com/free-school-management-software.html): Try Ellifo school management software free for 30 days. All modules included, with no credit card or automatic charge when the trial ends.
+- [Homework Management System for Schools](https://ellifo.com/homework-management-system.html): Assign, collect and track homework online. Ellifo connects teachers, students and parents in a simpler digital classroom workflow for schools.
+- [RFID Smart ID Card Generator for Schools](https://ellifo.com/id-card-generator-for-schools.html): Design school ID cards and manage secure student identification with Ellifo. Create consistent cards for learners, staff and campus communities.
+- [School Invoice Generator](https://ellifo.com/invoice-generator.html): Generate GST-ready school fee receipts and invoices instantly with Ellifo. Smart tax calculation, WhatsApp sharing, and real-time ledger sync.
+- [School Leaving Certificate (TC) Generator](https://ellifo.com/leaving-certificate-generator.html): Prepare school leaving certificates using organized student records and consistent templates. Make transfer document issuance faster and easier.
+- [School Management App for Parents & Teachers](https://ellifo.com/mobile-app.html): Manage campus tasks on the go with the Ellifo mobile app. Keep administrators, teachers, parents and students connected to important school updates.
+- [School Fee Management Software](https://ellifo.com/offline-fee-management-software.html): Track school fees, dues, collections and receipts with a fee management system that supports reliable workflows, including offline operations.
+- [Online Test Maker for Teachers](https://ellifo.com/online-test-management-system.html): Create MCQ tests, share a link and collect student submissions without logins. Get automatic grading and results, with or without Ellifo ERP.
+- [School ERP Modules: 50+ Features in One System](https://ellifo.com/products.html): Explore Ellifo school ERP modules for admissions, fees, attendance, exams, report cards, homework and communication in one campus platform for schools.
+- [School Report Card Generator for CBSE, ICSE & Schools](https://ellifo.com/report-card-generator.html): Prepare, review, and publish school report cards with Ellifo. Automate marks and grade calculations, add remarks, and share approved results with families.
+- [Report Card Management System for Schools](https://ellifo.com/report-card-management-system.html): Manage marks, grades and student results in one report card system. Prepare, review and share school reports with less manual work for staff.
+- [School Bus Tracking System & App with Live GPS](https://ellifo.com/school-bus-tracking-system.html): School bus tracking app with live GPS for parents, a driver app and route planning. Alerts when the bus is 5 min away, boarding records, no GPS device needed.
+- [School Document Templates: Certificates & IDs](https://ellifo.com/school-document-templates.html): Browse practical school document templates for academic and administrative needs. Create consistent documents and save time on routine campus tasks.
+- [School ID Card Generator for Students & Staff](https://ellifo.com/school-id-card-generator.html): Create school ID cards with student details and consistent designs. Simplify card preparation for learners, teachers and staff at your institution.
+- [School ERP Software with 50+ Modules](https://ellifo.com/school-management-software.html): Full school ERP software with 50+ modules — admissions, fees, exams, HR, payroll, transport & parent app. Multi-campus support. Plans from ₹2,000/month.
+- [UDISE & School Reports Management System](https://ellifo.com/school-reports-management-system.html): Prepare UDISE and institutional reports from organized school data. Reduce repetitive entry and keep regulatory reporting workflows together.
+- [Student Management System for Schools](https://ellifo.com/student-management-system.html): Manage student records and key lifecycle information in one student information system, from admission through academics and reporting for your institution.
+- [Study Material Management Software for Schools](https://ellifo.com/study-material.html): Organize school notes, worksheets and reference links by class and subject. Help teachers share learning resources and help students find them by class and subject.
+- [Teacher Leave Management Software for Schools](https://ellifo.com/teacher-leave-management.html): Manage teacher leave requests, review decisions and plan for staff absences in one clear school workflow. Explore the Ellifo teacher leave management module.
+- [School Timetable Management System](https://ellifo.com/timetable-management-system.html): Build and manage school timetables for classes, teachers and rooms. Reduce scheduling clashes and simplify coordination across your institution.
+- [Tuition Class Management Software](https://ellifo.com/tuition-management.html): Simple tuition class software to manage students, fees, classes, attendance and parent updates from your phone or computer. Plans from ₹2,000/month.
+
+## Company & pricing
+
+- [About Ellifo](https://ellifo.com/about.html): Learn how Ellifo builds school and college ERP software to simplify campus operations, support educators and connect institutions with families.
+- [Ellifo School ERP Brochure 2026](https://ellifo.com/brochure.html): Explore Ellifo school ERP modules for admissions, fees, attendance, exams and communication. View the product brochure and plan your next steps.
+- [Ellifo Clients](https://ellifo.com/client-projects.html): Ellifo runs at ZP School Kettur (about 500 students) and Success Coaching Classes, Karmala (about 300 students). See what they use and ask for a reference.
+- [Contact Ellifo](https://ellifo.com/contact.html): Talk with the Ellifo team about school ERP, product questions, implementation or a demo. Contact us to find the right next step for your institution.
+- [School ERP for K-12, Colleges & Coaching](https://ellifo.com/industries.html): Discover Ellifo solutions for schools, colleges, coaching institutes and tuition centers, with workflows tailored to each education setting.
+- [School ERP Software Pricing in India](https://ellifo.com/pricing.html): Ellifo school ERP pricing: Starter ₹2,000/month (up to 300 students), Professional ₹5,000/month (up to 700). 1-month free trial. Prices exclude GST.
+- [School ERP Implementation & Support Services](https://ellifo.com/services.html): Get support for Ellifo school ERP implementation, setup, training and ongoing service. Help your institution make its campus workflows work better.
+- [School Management Solutions by Workflow](https://ellifo.com/solutions.html): Explore Ellifo solutions for school and campus workflows, from admissions and student records to fees, exams and communication across your institution.
+- [Report Card, ID Card & Certificate Templates](https://ellifo.com/template-gallery.html): Browse 75 school templates: CBSE, ICSE, IB and state board report cards, CR-80 ID cards, bonafide and leaving certificates. Use them free for 1 month in Ellifo.
+
+## Guides
+
+- [Automating School Fee Collection: A Guide](https://ellifo.com/blog/automating-school-fee-collection-guide.html): How schools move from cash ledgers and manual receipts to automated, trackable fee collection — and what to watch out for during the transition.
+- [Best School ERP Software in India: 10 Essential Features](https://ellifo.com/blog/best-school-erp-software-india.html): Looking for the best School ERP software in India? Discover 10 essential features: attendance, fees, report cards, mobile access and data security.
+- [Blog](https://ellifo.com/blog/blog.html): Practical guides on school management systems, digital admissions, fee automation, and running a modern school ERP — from the team behind Ellifo.
+- [Cloud School ERP vs. Legacy Software](https://ellifo.com/blog/cloud-based-school-erp-vs-legacy-software.html): Compare desktop school software with cloud ERP and see how access, updates, backups and collaboration change when school operations move online.
+- [Digital Admissions Guide for Schools](https://ellifo.com/blog/digital-admissions-guide-for-schools.html): How to move your school's admission process from paper forms and spreadsheets to a trackable digital pipeline, without losing the personal touch parents expect.
+- [Exam Management Mistakes That Delay Result Day](https://ellifo.com/blog/exam-management-best-practices.html): The exam-cycle mistakes that delay result day — hall tickets, marks entry, scheduling clashes — and how structured exam management prevents them.
+- [Free School Management System: The Real Cost](https://ellifo.com/blog/free-school-management-system.html): Compare free school management systems, open-source tools and free trials. Learn what each option costs and how to evaluate a school ERP before choosing.
+- [How to Choose School Management Software](https://ellifo.com/blog/how-to-choose-school-management-software.html): A practical framework for evaluating school management software: the modules that matter, red flags to avoid, and questions to ask vendors before you sign.
+- [How to Write Report Card Comments](https://ellifo.com/blog/how-to-write-report-card-comments.html): Learn a simple structure for writing specific, honest report card comments parents can use, with practical examples and phrase swaps for teachers.
+- [Managing a Multi-Campus School Group](https://ellifo.com/blog/multi-campus-school-group-management-guide.html): Learn how multi-campus school groups can centralize visibility and reports while letting each branch manage its own fee structure and calendar.
+- [Parent-Teacher Communication Best Practices](https://ellifo.com/blog/parent-teacher-communication-best-practices.html): Unofficial WhatsApp groups create liability and lost information for schools. Here's how a structured parent app fixes the signal-to-noise problem.
+- [50 Report Card Comments for Teachers](https://ellifo.com/blog/report-card-comments-for-teachers.html): Browse report card comments for teachers, organized by strengths, effort, behaviour and improvement areas, with subject examples to adapt for each student.
+- [RFID Smart ID Cards for School Security](https://ellifo.com/blog/rfid-smart-id-cards-for-schools.html): Why laminated photo IDs no longer cut it for campus security, and how RFID, NFC, and encrypted QR cards close the gaps schools keep discovering too late.
+- [Protecting Student Data: A School Guide](https://ellifo.com/blog/school-data-security-guide.html): Use this checklist to evaluate student data security, including encryption, access controls, audit logs, backups and data portability for schools.
+- [School ERP Implementation Checklist](https://ellifo.com/blog/school-erp-implementation-checklist.html): A phase-by-phase checklist for rolling out a school ERP mid-year without disrupting classes, migration, staff training, and a safe go-live window.
+- [5 Ways School Software Saves Admin Time](https://ellifo.com/blog/school-management-system-time-saving-tips.html): See where school administrators lose time each week and how school management software can reduce repetitive work across everyday campus tasks.
+- [Fixing School Timetable Scheduling Conflicts](https://ellifo.com/blog/timetable-scheduling-conflict-guide.html): Why school timetables break mid-term — untracked substitutions, double-booked labs, elective clashes — and how automated conflict detection fixes it.
+- [U-DISE and Government Reporting Guide](https://ellifo.com/blog/udise-government-reporting-compliance-guide.html): Common U-DISE and government reporting headaches for schools, and how pulling reports from live student data avoids re-keying and mismatches.
+
+## Policies
+
+- [Platform Policy & Acceptable Use](https://ellifo.com/policy.html): Review Ellifo platform security, acceptable use and compliance policies. Learn how we approach responsible and secure campus data management.
+- [Ellifo Privacy Policy](https://ellifo.com/privacy.html): Read the Ellifo privacy policy to learn how personal information is collected, used, protected and managed across our school software services.
+- [Terms of Service](https://ellifo.com/terms.html): Review Ellifo terms of service for use of our campus ERP and learning platform, including subscriptions, responsibilities and service conditions.

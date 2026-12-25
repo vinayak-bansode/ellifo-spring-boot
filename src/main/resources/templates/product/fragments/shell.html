@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <aside th:fragment="sidebar(active)" class="sidebar" id="productSidebar">
+      <a class="brand" th:href="@{/dashboard}"
+        ><span class="brand-mark">e</span><span>ellifo</span></a
+      >
+      <div class="side-caption">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a
+          th:classappend="${active == 'overview'} ? ' active'"
+          th:href="@{/dashboard}"
+          ><span class="nav-icon">◫</span>Overview</a
+        >
+        <a href="#" aria-disabled="true"
+          ><span class="nav-icon">▤</span>Academics</a
+        >
+        <a href="#" aria-disabled="true"
+          ><span class="nav-icon">♙</span>Students</a
+        >
+        <a href="#" aria-disabled="true"
+          ><span class="nav-icon">◷</span>Attendance</a
+        >
+        <a href="#" aria-disabled="true"><span class="nav-icon">₹</span>Fees</a>
+        <a href="#" aria-disabled="true"
+          ><span class="nav-icon">▣</span>Reports</a
+        >
+      </nav>
+      <div class="side-footer">
+        <span class="status-dot"></span>Workspace connected
+      </div>
+    </aside>
+
+    <header th:fragment="topbar(title, subtitle)" class="topbar">
+      <div class="topbar-leading">
+        <button
+          class="icon-button sidebar-toggle"
+          type="button"
+          aria-label="Toggle navigation"
+          data-sidebar-toggle
+        >
+          ☰
+        </button>
+        <div class="page-heading">
+          <h1 th:text="${title}">Overview</h1>
+          <p th:text="${subtitle}">Your school at a glance</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="academic-pill">
+          <span class="academic-dot"></span
+          ><span th:text="${academicYear}">Academic year</span
+          ><span class="chevron">⌄</span>
+        </div>
+        <button
+          class="icon-button notification-button"
+          type="button"
+          aria-label="Notifications"
+        >
+          ♧<i></i>
+        </button>
+        <div class="profile-chip">
+          <span
+            class="avatar"
+            th:text="${#strings.substring(displayName, 0, 1).toUpperCase()}"
+            >A</span
+          ><span class="profile-copy"
+            ><b th:text="${displayName}">Administrator</b
+            ><small th:text="${roleLabel}">Admin</small></span
+          >
+        </div>
+      </div>
+    </header>
+  </body>
+</html>

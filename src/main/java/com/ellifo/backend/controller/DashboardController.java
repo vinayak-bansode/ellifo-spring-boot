@@ -5,6 +5,7 @@ import com.ellifo.backend.dto.DashboardResponseDto;
 import com.ellifo.backend.service.DashboardService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -14,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class DashboardController {
   private final DashboardService dashboardService;
 
-  @GetMapping("/dashboard")
+  @GetMapping(value = "/dashboard", produces = MediaType.APPLICATION_JSON_VALUE)
   public ApiResponseDto<DashboardResponseDto> dashboard(
       Authentication authentication, @RequestParam(required = false) String date) {
     return ApiResponseDto.success(

@@ -88,6 +88,7 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.*;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -103,6 +104,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.net.CookieManager;
+import java.net.CookiePolicy;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -125,6 +132,7 @@ import static org.mockito.Mockito.*;
 @ActiveProfiles("test")
 class ApplicationIntegrationTest {
     @Autowired TestRestTemplate http;
+    @LocalServerPort int localPort;
     @Autowired UserRepository users;
     @Autowired OrganizationRepository organizations;
     @Autowired OrganizationConfigurationRepository configurations;
@@ -188,6 +196,7 @@ class ApplicationIntegrationTest {
     void setUp() {
         organization = new Organization();
         organization.setName("Example School");
+        organization.setSlug("example-school");
         organization.setFeatures(Map.of("study_material", false, "ibdp_planner", true));
         organization.setExtraData(Map.of("custom", 42));
         organization = organizations.saveAndFlush(organization);
@@ -209,6 +218,101 @@ class ApplicationIntegrationTest {
         assertThat(health.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(health.getBody()).contains("UP");
         assertThat(http.getForEntity("/users/me", String.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void productLoginAndRegistrationPagesRenderWithSameAppApiRoutes() throws Exception {
+        ResponseEntity<String> login = http.getForEntity("/product/login", String.class);
+        ResponseEntity<String> registration = http.getForEntity("/product/register", String.class);
+        ResponseEntity<String> directLogin = http.getForEntity("/login", String.class);
+        ResponseEntity<String> directRegistration = http.getForEntity("/register", String.class);
+        HttpHeaders browserHeaders = new HttpHeaders();
+        browserHeaders.setAccept(List.of(MediaType.TEXT_HTML));
+        ResponseEntity<String> dashboard = http.exchange("/dashboard", HttpMethod.GET,
+                new HttpEntity<>(browserHeaders), String.class);
+        ResponseEntity<String> legacyDashboard = http.exchange("/product/dashboard", HttpMethod.GET,
+                new HttpEntity<>(browserHeaders), String.class);
+        ResponseEntity<String> assets = http.getForEntity("/product/assets/product.css", String.class);
+        ResponseEntity<byte[]> authBackground = http.getForEntity("/product/assets/auth/flutter-auth-background.png", byte[].class);
+        ResponseEntity<byte[]> googleLogo = http.getForEntity("/product/assets/auth/google.png", byte[].class);
+        ResponseEntity<String> website = http.getForEntity("/", String.class);
+        ResponseEntity<String> websitePage = http.getForEntity("/pricing.html", String.class);
+        ResponseEntity<String> apiHealth = http.getForEntity("/api/auth/health", String.class);
+
+        assertThat(login.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(login.getBody())
+                .contains("Sign in to Ellifo", "data-api-url=\"/api/auth/login\"", "_csrf", "data-password-toggle", "data-google-signin", "Real-Time Campus Pulse", "/product/assets/auth/google.png");
+        assertThat(registration.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(registration.getBody())
+                .contains("Register your institution", "data-api-url=\"/api/auth/register\"", "enrollmentTier", "udiseCode", "data-register-send-otp", "MASTER ADMINISTRATOR");
+        assertThat(directLogin.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(directLogin.getBody()).contains("Sign in to Ellifo");
+        assertThat(directRegistration.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(directRegistration.getBody()).contains("Register your institution");
+        assertThat(dashboard.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(dashboard.getBody()).contains("Sign in to Ellifo");
+        assertThat(legacyDashboard.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(legacyDashboard.getBody()).contains("Sign in to Ellifo");
+        assertThat(assets.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(assets.getBody()).contains("--teal", "/product/assets/auth/flutter-auth-background.png");
+        assertThat(authBackground.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(authBackground.getBody()).isNotEmpty();
+        assertThat(googleLogo.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(googleLogo.getBody()).isNotEmpty();
+        assertThat(website.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(website.getBody()).contains("School Management System", "/product/register");
+        assertThat(websitePage.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(websitePage.getBody()).contains("Ellifo");
+        assertThat(apiHealth.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(apiHealth.getBody()).contains("UP");
+        assertThat(http.getForEntity("/api/users/me", String.class).getStatusCode())
+                .isEqualTo(HttpStatus.UNAUTHORIZED);
+
+    }
+
+    @Test
+    void productLoginSessionOpensDashboardAtUnprefixedUrl() throws Exception {
+        CookieManager cookies = new CookieManager(null, CookiePolicy.ACCEPT_ALL);
+        HttpClient browser = HttpClient.newBuilder()
+                .cookieHandler(cookies)
+                .followRedirects(HttpClient.Redirect.NEVER)
+                .build();
+        URI base = URI.create("http://localhost:" + localPort);
+        HttpResponse<String> loginPage = browser.send(
+                HttpRequest.newBuilder(base.resolve("/login")).header("Accept", "text/html").GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(loginPage.statusCode()).isEqualTo(200);
+        java.util.regex.Matcher csrf = java.util.regex.Pattern
+                .compile("name=\"_csrf\"\\s+value=\"([^\"]+)\"").matcher(loginPage.body());
+        assertThat(csrf.find()).isTrue();
+
+        ResponseEntity<LoginResponse> authenticated = login(PASSWORD);
+        assertThat(authenticated.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(authenticated.getBody()).isNotNull();
+        String sessionJson = objectMapper.writeValueAsString(
+                Map.of("token", authenticated.getBody().accessToken(), "remember_me", false));
+        HttpResponse<String> session = browser.send(
+                HttpRequest.newBuilder(base.resolve("/session"))
+                        .header("Accept", "application/json")
+                        .header("Content-Type", "application/json")
+                        .header("X-CSRF-TOKEN", csrf.group(1))
+                        .POST(HttpRequest.BodyPublishers.ofString(sessionJson)).build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(session.statusCode()).isEqualTo(200);
+        assertThat(session.body()).contains("\"redirect\":\"/dashboard\"");
+        String sessionCookie = cookies.getCookieStore().getCookies().stream()
+                .filter(cookie -> "JSESSIONID".equals(cookie.getName())).map(java.net.HttpCookie::getValue)
+                .findFirst().orElseThrow();
+        HttpResponse<String> dashboard = browser.send(
+                HttpRequest.newBuilder(base.resolve("/dashboard")).header("Accept", "text/html")
+                        .header("Cookie", "JSESSIONID=" + sessionCookie).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(dashboard.statusCode())
+                .as("redirect=%s cookieNames=%s",
+                        dashboard.headers().firstValue("location").orElse("none"),
+                        cookies.getCookieStore().getCookies().stream().map(java.net.HttpCookie::getName).toList())
+                .isEqualTo(200);
+        assertThat(dashboard.body()).contains("Overview", "Good to have you here");
     }
 
     @Test
@@ -480,6 +584,27 @@ class ApplicationIntegrationTest {
         ResponseEntity<byte[]> privateDownload = http.exchange("/lesson-plans/" + planId + "/attachments/" + privateAttachmentId + "/file",
                 HttpMethod.GET, new HttpEntity<>(studentHeaders), byte[].class);
         assertThat(privateDownload.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+
+        for (String restrictedRole : List.of("STUDENT", "PARENT")) {
+            user.setRole(restrictedRole);
+            user.setPermissions(List.of("VIEW_LESSON_PLAN"));
+            users.saveAndFlush(user);
+            HttpHeaders restrictedHeaders = new HttpHeaders();
+            restrictedHeaders.setBearerAuth(login(user, PASSWORD).getBody().accessToken());
+
+            ResponseEntity<Map> deniedCreate = http.exchange("/lesson-plans", HttpMethod.POST,
+                    new HttpEntity<>(createBody, restrictedHeaders), Map.class);
+            ResponseEntity<Map> deniedUpdate = http.exchange("/lesson-plans/" + planId, HttpMethod.PUT,
+                    new HttpEntity<>(Map.of("title", "Unauthorized fixture update"), restrictedHeaders), Map.class);
+            ResponseEntity<Map> deniedDelete = http.exchange("/lesson-plans/" + planId, HttpMethod.DELETE,
+                    new HttpEntity<>(restrictedHeaders), Map.class);
+
+            assertThat(deniedCreate.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+            assertThat(deniedUpdate.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+            assertThat(deniedDelete.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+            assertThat(lessonPlans.findById(planId)).get()
+                    .satisfies(row -> assertThat(row.getTitle()).isEqualTo("Updated Flutter lesson fixture"));
+        }
     }
 
     @Test

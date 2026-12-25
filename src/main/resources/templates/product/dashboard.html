@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <title>Overview · Ellifo</title>
+    <link rel="stylesheet" th:href="@{/product/assets/product.css}" />
+  </head>
+  <body class="app-page">
+    <div class="app-frame">
+      <div class="sidebar-scrim" data-sidebar-close></div>
+      <aside
+        th:replace="~{product/fragments/shell :: sidebar('overview')}"
+      ></aside>
+      <main class="app-main">
+        <header
+          th:replace="~{product/fragments/shell :: topbar('Overview', 'A calm, current view of your workspace')}"
+        ></header>
+        <div class="dashboard-content">
+          <section class="welcome-row">
+            <div>
+              <span class="eyebrow">YOUR SCHOOL WORKSPACE</span>
+              <h2>
+                Good to have you here,
+                <span th:text="${displayName}">Administrator</span>.
+              </h2>
+              <p th:text="${organizationName} + ' · ' + ${academicYear}">
+                Your school · Academic year
+              </p>
+            </div>
+            <button class="secondary-button" type="button">
+              ⌕ <span>Search workspace</span><kbd>⌘ K</kbd>
+            </button>
+          </section>
+          <section class="setup-banner">
+            <div class="setup-icon">✦</div>
+            <div class="setup-copy">
+              <strong>Your workspace is ready for its next step.</strong>
+              <p>
+                Use the sections on the left to continue setting up your school.
+              </p>
+            </div>
+            <button class="banner-close" type="button" aria-label="Dismiss">
+              ×
+            </button>
+          </section>
+          <section class="section-heading">
+            <div>
+              <span class="eyebrow">AT A GLANCE</span>
+              <h3>Workspace overview</h3>
+            </div>
+            <span class="live-badge"><i></i> Live workspace</span>
+          </section>
+          <section class="metric-grid" aria-label="Workspace overview">
+            <article class="metric-card">
+              <div class="metric-top">
+                <span class="metric-icon teal">♙</span
+                ><span class="metric-label">PEOPLE</span>
+              </div>
+              <strong>—</strong>
+              <p>Students and staff</p>
+              <span class="metric-foot"
+                >Connect your school data to see totals</span
+              >
+            </article>
+            <article class="metric-card">
+              <div class="metric-top">
+                <span class="metric-icon violet">▤</span
+                ><span class="metric-label">ACADEMICS</span>
+              </div>
+              <strong>—</strong>
+              <p>Classes and subjects</p>
+              <span class="metric-foot"
+                >Your academic structure at a glance</span
+              >
+            </article>
+            <article class="metric-card">
+              <div class="metric-top">
+                <span class="metric-icon amber">◷</span
+                ><span class="metric-label">TODAY</span>
+              </div>
+              <strong>—</strong>
+              <p>Attendance summary</p>
+              <span class="metric-foot">Daily activity appears here</span>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top">
+                <span class="metric-icon blue">₹</span
+                ><span class="metric-label">FINANCE</span>
+              </div>
+              <strong>—</strong>
+              <p>Fee collection</p>
+              <span class="metric-foot"
+                >Current period collection overview</span
+              >
+            </article>
+          </section>
+          <section class="dashboard-lower">
+            <article class="panel-card activity-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="eyebrow">RECENT ACTIVITY</span>
+                  <h3>What’s happening</h3>
+                </div>
+                <span class="muted-label">Updated as data arrives</span>
+              </div>
+              <div class="empty-state">
+                <span class="empty-state-icon">◌</span
+                ><strong>Your activity will show up here</strong>
+                <p>
+                  Once your workspace has data, this area will bring important
+                  updates together.
+                </p>
+              </div>
+            </article>
+            <article class="panel-card setup-panel">
+              <span class="eyebrow">GETTING STARTED</span>
+              <h3>Set up your workspace</h3>
+              <p>Build a workspace that reflects how your school works.</p>
+              <a href="#">Review school profile <span>→</span></a
+              ><a href="#">Set up academic year <span>→</span></a
+              ><a href="#">Invite your team <span>→</span></a>
+            </article>
+          </section>
+          <footer class="app-footer">
+            <span>Ellifo · School operations</span>
+            <form th:action="@{/logout}" method="post">
+              <input
+                type="hidden"
+                th:name="${_csrf.parameterName}"
+                th:value="${_csrf.token}"
+              /><button type="submit">Sign out</button>
+            </form>
+          </footer>
+        </div>
+      </main>
+    </div>
+    <script th:src="@{/product/assets/product.js}" defer></script>
+  </body>
+</html>

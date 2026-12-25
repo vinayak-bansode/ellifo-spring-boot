@@ -1,0 +1,108 @@
+.demo-request-form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+.demo-request-form select,
+.demo-request-form textarea {
+    width: 100%;
+    min-height: 3.125rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.875rem;
+    background-color: #f8fafc;
+    color: #0b1b50;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+    transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.demo-request-form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):hover,
+.demo-request-form select:hover,
+.demo-request-form textarea:hover {
+    border-color: #94a3b8;
+}
+
+.demo-request-form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):focus,
+.demo-request-form select:focus,
+.demo-request-form textarea:focus {
+    border-color: #0d9488;
+    outline: none;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.16);
+}
+
+.demo-request-form input::placeholder,
+.demo-request-form textarea::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+}
+
+.demo-request-form select {
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230b1b50' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1rem;
+    cursor: pointer;
+}
+
+.demo-request-form textarea {
+    min-height: 7rem;
+    resize: vertical;
+}
+
+/* Keep the shared enquiry section compact across all landing pages. */
+.ellifo-final-cta {
+    padding-block: 3.5rem !important;
+}
+
+.ellifo-final-cta > .max-w-\[1440px\] {
+    gap: 2rem !important;
+}
+
+.ellifo-final-cta > .max-w-\[1440px\] > div:first-child h2 {
+    margin-bottom: 1rem !important;
+    font-size: clamp(1.875rem, 3vw, 2.75rem) !important;
+    line-height: 1.1 !important;
+}
+
+.ellifo-final-cta > .max-w-\[1440px\] > div:first-child p {
+    margin-bottom: 1rem !important;
+}
+
+.ellifo-final-cta > .max-w-\[1440px\] > div:first-child p:nth-last-of-type(2) {
+    margin-bottom: 1.5rem !important;
+}
+
+.ellifo-final-cta .demo-request-form {
+    padding: 1.5rem !important;
+    border-radius: 1.5rem !important;
+}
+
+.ellifo-final-cta .demo-request-form > * + * {
+    margin-top: 0.75rem !important;
+}
+
+.ellifo-final-cta .demo-request-form input,
+.ellifo-final-cta .demo-request-form textarea {
+    min-height: 2.75rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+}
+
+.ellifo-final-cta .demo-request-form textarea {
+    min-height: 5rem;
+}
+
+.ellifo-final-cta .demo-request-form button[type="submit"] {
+    padding-block: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .demo-request-form input,
+    .demo-request-form select,
+    .demo-request-form textarea {
+        transition: none;
+    }
+}

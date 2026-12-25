@@ -21,6 +21,9 @@ import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.core.annotation.Order;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -29,6 +32,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @Configuration
 public class SecurityConfig {
   @Bean
+  @Order(2)
   SecurityFilterChain securityFilterChain(
       HttpSecurity http, MustChangePasswordFilter mustChangePasswordFilter) throws Exception {
     return http.cors(Customizer.withDefaults())
@@ -40,6 +44,12 @@ public class SecurityConfig {
         .authorizeHttpRequests(
             auth ->
                 auth.dispatcherTypeMatchers(DispatcherType.ERROR)
+                    .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/")
+                    .permitAll()
+                    .requestMatchers(HttpMethod.GET,
+                        "/**/*.html", "/assets/**", "/favicon/**",
+                        "/robots.txt", "/sitemap.xml", "/llms.txt")
                     .permitAll()
                     .requestMatchers(HttpMethod.GET, "/auth/health")
                     .permitAll()
@@ -82,6 +92,65 @@ public class SecurityConfig {
         .build();
   }
 
+  /** Server-rendered product pages use a session while the JSON API remains stateless. */
+  @Bean
+  @Order(1)
+  SecurityFilterChain productUiSecurityFilterChain(
+      HttpSecurity http,
+      org.springframework.security.web.context.SecurityContextRepository productSecurityContextRepository,
+      com.ellifo.backend.controller.uicontroller.TenantHostResolver tenantHostResolver)
+      throws Exception {
+    return http.securityMatcher(
+            new OrRequestMatcher(
+                new AntPathRequestMatcher("/product/**"),
+                new AntPathRequestMatcher("/product"),
+                new AntPathRequestMatcher("/login"),
+                new AntPathRequestMatcher("/register"),
+                new AntPathRequestMatcher("/session"),
+                new AntPathRequestMatcher("/logout"),
+                request -> "/dashboard".equals(request.getServletPath())
+                    && request.getHeader("Accept") != null
+                    && request.getHeader("Accept").contains("text/html"),
+                request ->
+                    "/".equals(request.getServletPath())
+                        && tenantHostResolver.tenantSlug(request.getServerName()).isPresent()))
+        .cors(Customizer.withDefaults())
+        .csrf(Customizer.withDefaults())
+        .securityContext(
+            context ->
+                context.securityContextRepository(productSecurityContextRepository)
+                    .requireExplicitSave(true))
+        .sessionManagement(
+            session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+        .authorizeHttpRequests(
+            auth ->
+                auth.dispatcherTypeMatchers(DispatcherType.ERROR)
+                    .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/product/assets/**")
+                    .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/")
+                    .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/login", "/register")
+                    .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/dashboard", "/product", "/product/", "/product/dashboard")
+                    .permitAll()
+                    .requestMatchers("/product/login", "/product/register")
+                    .permitAll()
+                    .requestMatchers(HttpMethod.POST, "/session", "/logout", "/product/session", "/product/logout")
+                    .permitAll()
+                    .anyRequest()
+                    .authenticated())
+        .formLogin(form -> form.disable())
+        .httpBasic(basic -> basic.disable())
+        .build();
+  }
+
+  @Bean
+  org.springframework.security.web.context.SecurityContextRepository
+  productSecurityContextRepository() {
+    return new org.springframework.security.web.context.HttpSessionSecurityContextRepository();
+  }
+
   @Bean
   CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration configuration = new CorsConfiguration();
@@ -116,6 +185,17 @@ public class SecurityConfig {
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", configuration);
     return source;
+  }
+
+  @Bean
+  org.springframework.boot.web.servlet.FilterRegistrationBean<ApiPrefixFilter> apiPrefixFilter() {
+    org.springframework.boot.web.servlet.FilterRegistrationBean<ApiPrefixFilter> registration =
+        new org.springframework.boot.web.servlet.FilterRegistrationBean<>();
+    registration.setFilter(new ApiPrefixFilter());
+    registration.setName("apiPrefixFilter");
+    registration.addUrlPatterns("/*");
+    registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE);
+    return registration;
   }
 
   @Bean
