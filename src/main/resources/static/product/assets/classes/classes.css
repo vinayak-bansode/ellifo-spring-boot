@@ -134,3 +134,11 @@
 .class-panel-copy { min-height:30px; display:inline-flex; align-items:center; gap:6px; padding:0 9px; border:1px solid #cdece5; border-radius:8px; background:#f1faf7; color:#087e73; font:600 10px Inter,Arial,sans-serif; cursor:pointer; }
 .class-panel-copy:hover { border-color:#8ed3c7; background:#e6f7f3; }
 .class-panel-copy .iconsax { font-size:13px; }
+.class-panel { display:flex; flex-direction:column; }
+.class-subject-list { min-height:0; flex:1; align-content:start; }
+.class-empty-state { min-height:0; flex:1; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px; padding:20px; text-align:center; }
+.class-empty-state p { margin:0; color:#64748b; font-size:12px; }
+.class-empty-icon { width:44px; height:44px; display:grid; place-items:center; border-radius:50%; background:#f1f5f9; color:#94a3b8; }
+.class-empty-icon .iconsax { font-size:20px; }
+.class-empty-state .class-panel-copy { min-height:34px; padding:0 12px; border-color:rgba(11,129,119,.4); background:#fff; font-size:11px; font-weight:800; }
+.class-empty-state .class-panel-copy:hover { background:#f1faf7; }
