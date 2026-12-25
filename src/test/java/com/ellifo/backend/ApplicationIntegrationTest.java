@@ -232,8 +232,8 @@ class ApplicationIntegrationTest {
                 new HttpEntity<>(browserHeaders), String.class);
         ResponseEntity<String> legacyDashboard = http.exchange("/product/dashboard", HttpMethod.GET,
                 new HttpEntity<>(browserHeaders), String.class);
-        ResponseEntity<String> assets = http.getForEntity("/product/assets/product.css", String.class);
-        ResponseEntity<String> controls = http.getForEntity("/product/assets/product-controls.css", String.class);
+        ResponseEntity<String> assets = http.getForEntity("/product/assets/shared/product.css", String.class);
+        ResponseEntity<String> controls = http.getForEntity("/product/assets/shared/product-controls.css", String.class);
         ResponseEntity<byte[]> authBackground = http.getForEntity("/product/assets/auth/flutter-auth-background.png", byte[].class);
         ResponseEntity<byte[]> googleLogo = http.getForEntity("/product/assets/auth/google.png", byte[].class);
         ResponseEntity<byte[]> authIcons = http.getForEntity("/product/assets/auth/flutter-iconsax.woff2", byte[].class);
@@ -281,6 +281,20 @@ class ApplicationIntegrationTest {
 
     @Test
     void productLoginSessionOpensDashboardAtUnprefixedUrl() throws Exception {
+        TimetableFixture fixture = createTimetableFixture();
+        Timetable timetable = new Timetable();
+        timetable.setOrganization(organization);
+        timetable.setAcademicYear(fixture.academicYear());
+        timetable.setStandard(fixture.standard());
+        timetable.setUser(user);
+        timetable.setSpecificDate(LocalDate.now());
+        timetable.setDayOfWeek(TimetableDay.valueOf(LocalDate.now().getDayOfWeek().name()));
+        timetable.setStartTime(LocalTime.of(9, 0));
+        timetable.setEndTime(LocalTime.of(9, 45));
+        timetable.setPeriodName("Dashboard HTML fixture period");
+        timetable.setActive(true);
+        timetables.saveAndFlush(timetable);
+
         CookieManager cookies = new CookieManager(null, CookiePolicy.ACCEPT_ALL);
         HttpClient browser = HttpClient.newBuilder()
                 .cookieHandler(cookies)
@@ -321,14 +335,110 @@ class ApplicationIntegrationTest {
                         dashboard.headers().firstValue("location").orElse("none"),
                         cookies.getCookieStore().getCookies().stream().map(java.net.HttpCookie::getName).toList())
                 .isEqualTo(200);
-        assertThat(dashboard.body()).contains("Overview", "Good to have you here", "product-shell.css",
+        assertThat(dashboard.body()).contains("Dashboard", "Your school at a glance", "product-shell.css",
+                "dashboard.css", "dashboard.js", "ACTIVE STUDENTS", "TEACHERS",
+                "COLLECTED THIS MONTH", "Timetable", "Events and notices", "Class and subject assignments",
+                "demographics-donut", "fee-bar-chart",
+                "Dashboard HTML fixture period", "Test | A", "Demo Admin",
                 "Classes", "Subjects", "Teacher Leave", "Students Directory", "Class Attendance", "Lecture Timetable",
                 "Study Material", "Syllabus Library", "Lesson Plans", "Assessments", "Events &amp; Announcements",
                 "Fee Management", "Transport", "Documents", "Access Control", "data-sidebar-toggle", "nav-group-toggle");
-        assertThat(dashboard.body()).contains("aria-disabled=\"true\"").doesNotContain("href=\"/classes\"");
-        ResponseEntity<String> productShellCss = http.getForEntity("/product/assets/product-shell.css", String.class);
+        assertThat(dashboard.body()).contains("aria-disabled=\"true\"", "href=\"/classes\"", "href=\"/subjects/manage\"")
+                .contains("class=\"profile-menu\"", "Account details", user.getEmail(), "Log out")
+                .doesNotContain("sidebar-account");
+        Subject classPageSubject = new Subject();
+        classPageSubject.setOrganization(organization);
+        classPageSubject.setAcademicYear(fixture.academicYear());
+        classPageSubject.setStandard(fixture.standard());
+        classPageSubject.setName("Fixture Math");
+        subjects.saveAndFlush(classPageSubject);
+        TeacherStandardSubject classTeacherAssignment = new TeacherStandardSubject();
+        classTeacherAssignment.setUser(user);
+        classTeacherAssignment.setOrganization(organization);
+        classTeacherAssignment.setAcademicYear(fixture.academicYear());
+        classTeacherAssignment.setStandard(fixture.standard());
+        classTeacherAssignment.setType("CLASS_TEACHER");
+        classTeacherAssignment.setClassTeacher(true);
+        teacherAssignments.saveAndFlush(classTeacherAssignment);
+        TeacherStandardSubject subjectTeacherAssignment = new TeacherStandardSubject();
+        subjectTeacherAssignment.setUser(user);
+        subjectTeacherAssignment.setOrganization(organization);
+        subjectTeacherAssignment.setAcademicYear(fixture.academicYear());
+        subjectTeacherAssignment.setStandard(fixture.standard());
+        subjectTeacherAssignment.setSubject(classPageSubject);
+        subjectTeacherAssignment.setType("SUBJECT_TEACHER");
+        subjectTeacherAssignment.setClassTeacher(false);
+        teacherAssignments.saveAndFlush(subjectTeacherAssignment);
+        HttpResponse<String> classesPage = browser.send(
+                HttpRequest.newBuilder(base.resolve("/classes")).header("Accept", "text/html")
+                        .header("Cookie", "JSESSIONID=" + sessionCookie).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(classesPage.statusCode()).as("class page response: %s", classesPage.body()).isEqualTo(200);
+        assertThat(classesPage.body()).contains("Class and subject setup", "data-class-grid", "New class",
+                "expanded", "href=\"/classes\" class=\" active\"", "Fixture Math",
+                "NEEDS TEACHER", "FACULTY ALLOTTED", "data-class-tab=\"teachers\"",
+                "Search class, section or stream...", "Manage subjects", "Class teacher")
+                .doesNotContain("No subjects assigned", "Â·", "â†", "Ã—");
+        HttpResponse<String> subjectsPage = browser.send(
+                HttpRequest.newBuilder(base.resolve("/subjects/manage")).header("Accept", "text/html")
+                        .header("Cookie", "JSESSIONID=" + sessionCookie).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(subjectsPage.statusCode()).isEqualTo(200);
+        assertThat(subjectsPage.body()).contains("Subject directory", "data-subject-rows", "Add subject",
+                "Fixture Math", user.getFirstName() + " " + user.getLastName());
+        assertThat(subjectsPage.body()).contains("expanded", "href=\"/subjects/manage\" class=\" active\"");
+
+        java.util.regex.Matcher dashboardCsrf = java.util.regex.Pattern
+                .compile("name=\"_csrf\"\\s+value=\"([^\"]+)\"").matcher(dashboard.body());
+        assertThat(dashboardCsrf.find()).isTrue();
+        String csrfToken = dashboardCsrf.group(1);
+        HttpResponse<String> classSave = browser.send(
+                HttpRequest.newBuilder(base.resolve("/classes/save"))
+                        .header("Accept", "text/html")
+                        .header("Content-Type", "application/x-www-form-urlencoded")
+                        .header("X-CSRF-TOKEN", csrfToken)
+                        .header("Cookie", "JSESSIONID=" + sessionCookie)
+                        .POST(HttpRequest.BodyPublishers.ofString("className=Portal+Class&section=A&stream=&roomName=Room+1"))
+                        .build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(classSave.statusCode()).isEqualTo(302);
+        Standard portalClass = standards.findAllByOrganization_IdAndAcademicYear_Id(
+                        organization.getId(), fixture.academicYear().getId()).stream()
+                .filter(row -> "Portal Class".equals(row.getClassName())).findFirst().orElseThrow();
+        HttpResponse<String> subjectSave = browser.send(
+                HttpRequest.newBuilder(base.resolve("/subjects/manage/save"))
+                        .header("Accept", "text/html")
+                        .header("Content-Type", "application/x-www-form-urlencoded")
+                        .header("X-CSRF-TOKEN", csrfToken)
+                        .header("Cookie", "JSESSIONID=" + sessionCookie)
+                        .POST(HttpRequest.BodyPublishers.ofString("standardId=" + portalClass.getId()
+                                + "&name=Portal+Subject&code=PS1&description=Fixture+subject&active=true&elective=false"))
+                        .build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(subjectSave.statusCode()).isEqualTo(302);
+        assertThat(subjects.findAllByOrganization_IdAndAcademicYear_Id(
+                organization.getId(), fixture.academicYear().getId()))
+                .anySatisfy(row -> assertThat(row.getName()).isEqualTo("Portal Subject"));
+        ResponseEntity<String> productShellCss = http.getForEntity("/product/assets/shared/product-shell.css", String.class);
         assertThat(productShellCss.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(productShellCss.getBody()).contains("font-family: Inter", "sidebar.collapsed", "@media (max-width: 1023px)", "linear-gradient(110deg,#006a61");
+        assertThat(productShellCss.getBody()).contains("font-family: Inter", "sidebar.collapsed", "@media (max-width: 1023px)", "linear-gradient(110deg,#006a61", ".profile-popover", ".profile-logout");
+
+        HttpResponse<String> logout = browser.send(
+                HttpRequest.newBuilder(base.resolve("/logout"))
+                        .header("Accept", "text/html")
+                        .header("Content-Type", "application/x-www-form-urlencoded")
+                        .header("X-CSRF-TOKEN", csrfToken)
+                        .header("Cookie", "JSESSIONID=" + sessionCookie)
+                        .POST(HttpRequest.BodyPublishers.ofString("_csrf=" + csrfToken))
+                        .build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(logout.statusCode()).isEqualTo(302);
+        assertThat(logout.headers().firstValue("location"))
+                .hasValueSatisfying(location -> assertThat(location).endsWith("/login?logout"));
+        HttpResponse<String> afterLogout = browser.send(
+                HttpRequest.newBuilder(base.resolve("/dashboard")).header("Accept", "text/html")
+                        .header("Cookie", "JSESSIONID=" + sessionCookie).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(afterLogout.statusCode()).isEqualTo(302);
+        assertThat(afterLogout.headers().firstValue("location"))
+                .hasValueSatisfying(location -> assertThat(location).endsWith("/login"));
     }
 
     @Test

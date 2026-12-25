@@ -1,16 +1,16 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f8fbff" />
-    <title>Create your school · Ellifo</title>
+    <title>Create your school Â· Ellifo</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" th:href="@{/product/assets/product.css}" />
-    <link rel="stylesheet" th:href="@{/product/assets/product-controls.css}" />
-    <link rel="stylesheet" th:href="@{/product/assets/register.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/auth/auth.css}" />
   </head>
   <body class="auth-page registration-page">
     <main class="registration-page-content">
@@ -18,7 +18,7 @@
         <a class="register-mobile-brand brand" th:href="@{/}" aria-label="Ellifo home">
           <img class="brand-logo" th:src="@{/assets/logo_small.png}" alt="" /><span>ellifo</span>
         </a>
-        <span class="auth-form-kicker register-kicker"><i class="iconsax" aria-hidden="true">&#xf06b;</i> ELLIFO 2025 · FAST-TRACK SETUP</span>
+        <span class="auth-form-kicker register-kicker"><i class="iconsax" aria-hidden="true">&#xf06b;</i> ELLIFO 2025 Â· FAST-TRACK SETUP</span>
         <h1 id="registrationTitle" class="register-hero">Deploy your institution's <em>digital campus</em> in minutes.</h1>
         <p class="register-intro">Unify administrative operations, high-speed admissions, biometric attendance, smart fees, and automated gradebooks on a single platform.</p>
         <div class="register-divider" aria-hidden="true"></div>
@@ -58,7 +58,7 @@
               <div class="registration-field-pair">
                 <label class="registration-field">Country <b>*</b>
                   <select class="ui-select registration-select" name="country" data-country-select required>
-                    <option value="">Loading countries…</option>
+                    <option value="">Loading countriesâ€¦</option>
                   </select>
                 </label>
                 <label class="registration-field">State / Province <b>*</b>
@@ -87,8 +87,8 @@
                 <legend>Estimated Student Enrollment <b>*</b></legend>
                 <div class="enrollment-tier-grid">
                   <label class="enrollment-tier"><input type="radio" name="enrollmentTier" value="tier-1" /><span><strong>Under 500</strong><small>Single campus</small></span><i></i></label>
-                  <label class="enrollment-tier selected"><input type="radio" name="enrollmentTier" value="tier-2" checked required /><span><strong>500 – 2.5K <b>Popular</b></strong><small>Mid-size campus</small></span><i></i></label>
-                  <label class="enrollment-tier"><input type="radio" name="enrollmentTier" value="tier-3" /><span><strong>2.5K – 10K</strong><small>Large network</small></span><i></i></label>
+                  <label class="enrollment-tier selected"><input type="radio" name="enrollmentTier" value="tier-2" checked required /><span><strong>500 â€“ 2.5K <b>Popular</b></strong><small>Mid-size campus</small></span><i></i></label>
+                  <label class="enrollment-tier"><input type="radio" name="enrollmentTier" value="tier-3" /><span><strong>2.5K â€“ 10K</strong><small>Large network</small></span><i></i></label>
                   <label class="enrollment-tier"><input type="radio" name="enrollmentTier" value="tier-4" /><span><strong>10K+</strong><small>University network</small></span><i></i></label>
                 </div>
               </fieldset>
@@ -128,9 +128,9 @@
                 <span class="registration-input-wrap password-field"><i class="iconsax" aria-hidden="true">&#xed34;</i><input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="Create a secure password" /><button type="button" class="password-toggle" aria-label="Show password" data-password-toggle><i class="iconsax eye-visible">&#xebc7;</i><i class="iconsax eye-hidden">&#xebc9;</i></button></span>
                 <small class="password-strength" data-password-strength aria-live="polite">Use at least 8 characters.</small>
               </label>
-              <button class="primary-button full-button register-submit" type="submit"><span>🚀 LAUNCH DEDICATED CAMPUS TENANT</span></button>
-              <p class="register-login-prompt">Already institution? <a th:href="@{/login}">Login your campus →</a></p>
-              <p class="auth-security"><i class="iconsax" aria-hidden="true">&#xf06b;</i> Encrypted with 256-bit TLS · FERPA &amp; SOC-2 Compliant</p>
+              <button class="primary-button full-button register-submit" type="submit"><span>ðŸš€ LAUNCH DEDICATED CAMPUS TENANT</span></button>
+              <p class="register-login-prompt">Already institution? <a th:href="@{/login}">Login your campus â†’</a></p>
+              <p class="auth-security"><i class="iconsax" aria-hidden="true">&#xf06b;</i> Encrypted with 256-bit TLS Â· FERPA &amp; SOC-2 Compliant</p>
             </section>
           </div>
         </form>
@@ -138,12 +138,12 @@
       </section>
 
       <section class="registration-trust" aria-label="Security and customer assurance">
-        <div class="trust-credentials"><span><i class="iconsax">&#xf06b;</i>256-bit TLS Encrypted</span><b>·</b><span><i class="iconsax">&#xee81;</i>SOC-2 &amp; FERPA Compliant</span><b>·</b><span><i class="iconsax">&#xeabd;</i>99.98% Cloud Uptime</span></div>
-        <blockquote class="registration-testimonial"><span class="testimonial-icon">⌂</span><div><p>“Ellifo eliminated paper chaos across our campuses with instant online admissions &amp; automated parent alerts.”</p><cite>— Yede Sir · Headmaster, ZP Prathmik Shala</cite></div></blockquote>
+        <div class="trust-credentials"><span><i class="iconsax">&#xf06b;</i>256-bit TLS Encrypted</span><b>Â·</b><span><i class="iconsax">&#xee81;</i>SOC-2 &amp; FERPA Compliant</span><b>Â·</b><span><i class="iconsax">&#xeabd;</i>99.98% Cloud Uptime</span></div>
+        <blockquote class="registration-testimonial"><span class="testimonial-icon">âŒ‚</span><div><p>â€œEllifo eliminated paper chaos across our campuses with instant online admissions &amp; automated parent alerts.â€</p><cite>â€” Yede Sir Â· Headmaster, ZP Prathmik Shala</cite></div></blockquote>
       </section>
-      <footer class="registration-footer"><span>© 2025–2026 Ellifo Technologies Inc. · All rights reserved. Master Institution ERP &amp; Unified LMS Enterprise OS.</span><nav aria-label="Legal"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Security &amp; Compliance</a><a href="#">ISO 27001 &amp; FERPA</a></nav></footer>
+      <footer class="registration-footer"><span>Â© 2025â€“2026 Ellifo Technologies Inc. Â· All rights reserved. Master Institution ERP &amp; Unified LMS Enterprise OS.</span><nav aria-label="Legal"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Security &amp; Compliance</a><a href="#">ISO 27001 &amp; FERPA</a></nav></footer>
     </main>
-    <script th:src="@{/product/assets/product.js}" defer></script>
-    <script th:src="@{/product/assets/register.js}" defer></script>
+    <script th:src="@{/product/assets/shared/product.js}" defer></script>
+    <script th:src="@{/product/assets/auth/auth.js}" defer></script>
   </body>
 </html>

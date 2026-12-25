@@ -1,15 +1,15 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
   <body>
     <aside th:fragment="sidebar(active)" class="sidebar" id="productSidebar">
       <a class="brand" th:href="@{/dashboard}" aria-label="Ellifo dashboard">
         <img class="sidebar-logo" th:src="@{/assets/logo_small.png}" alt="" />
-        <span class="brand-copy"><b th:text="${organizationName}">Ellifo</b><small>© 2024 Ellifo</small></span>
+        <span class="brand-copy"><b th:text="${organizationName}">Ellifo</b><small>&#169; 2024 Ellifo</small></span>
       </a>
       <div class="side-caption">WORKSPACE</div>
       <nav class="side-nav" aria-label="Main navigation">
         <a class="nav-link" th:classappend="${active == 'overview'} ? ' active'" th:href="@{/dashboard}"><i class="iconsax nav-icon">&#xeb97;</i><span class="nav-label">Dashboard</span><b class="active-rail"></b></a>
-        <div class="nav-group"><button type="button" class="nav-group-toggle" aria-expanded="false"><i class="iconsax nav-icon">&#xea24;</i><span class="nav-label">Academics</span><i class="nav-chevron"></i></button><div class="nav-children"><a href="#" aria-disabled="true">Classes</a><a href="#" aria-disabled="true">Subjects</a></div></div>
+        <div class="nav-group" th:classappend="${active == 'classes' or active == 'subjects'} ? ' expanded'"><button type="button" class="nav-group-toggle" th:attr="aria-expanded=${active == 'classes' or active == 'subjects'}" aria-expanded="false"><i class="iconsax nav-icon">&#xea24;</i><span class="nav-label">Academics</span><i class="nav-chevron"></i></button><div class="nav-children"><a th:classappend="${active == 'classes'} ? ' active'" th:href="@{/classes}">Classes</a><a th:classappend="${active == 'subjects'} ? ' active'" th:href="@{/subjects/manage}">Subjects</a></div></div>
         <a class="nav-link" href="#" aria-disabled="true"><i class="iconsax nav-icon">&#xefe5;</i><span class="nav-label">Teachers</span></a>
         <a class="nav-link" href="#" aria-disabled="true"><i class="iconsax nav-icon">&#xea47;</i><span class="nav-label">Teacher Leave</span></a>
         <div class="nav-group"><button type="button" class="nav-group-toggle" aria-expanded="false"><i class="iconsax nav-icon">&#xee7d;</i><span class="nav-label">Students</span><i class="nav-chevron"></i></button><div class="nav-children"><a href="#" aria-disabled="true">Students Directory</a><a href="#" aria-disabled="true">Import / Export</a><a href="#" aria-disabled="true">Move / Shift</a><a href="#" aria-disabled="true">Add Student</a><a href="#" aria-disabled="true">Elective Subjects</a></div></div>
@@ -28,7 +28,6 @@
         <div class="nav-group"><button type="button" class="nav-group-toggle" aria-expanded="false"><i class="iconsax nav-icon">&#xeb60;</i><span class="nav-label">Documents</span><i class="nav-chevron"></i></button><div class="nav-children"><a href="#" aria-disabled="true">Progress Cards / Marksheets</a><a href="#" aria-disabled="true">ID Cards</a><a href="#" aria-disabled="true">Leaving Certificates</a><a href="#" aria-disabled="true">Bonafide</a><a href="#" aria-disabled="true">Certificates</a><a href="#" aria-disabled="true">Generated Documents</a><a href="#" aria-disabled="true">Excel Reports</a></div></div>
         <div class="nav-group"><button type="button" class="nav-group-toggle" aria-expanded="false"><i class="iconsax nav-icon">&#xef46;</i><span class="nav-label">Settings</span><i class="nav-chevron"></i></button><div class="nav-children"><a href="#" aria-disabled="true">Organization</a><a href="#" aria-disabled="true">Academic Year</a><a href="#" aria-disabled="true">Migration</a><a href="#" aria-disabled="true">Configs</a><a href="#" aria-disabled="true">Access Control</a></div></div>
       </nav>
-      <div class="sidebar-account"><span class="sidebar-avatar" th:text="${#strings.substring(displayName, 0, 1).toUpperCase()}">A</span><span class="sidebar-user"><b th:text="${displayName}">Administrator</b><small th:text="${roleLabel}">Admin</small></span><span class="sidebar-user-menu">•••</span></div>
     </aside>
 
     <header th:fragment="topbar(title, subtitle)" class="topbar">
@@ -37,9 +36,20 @@
         <div class="page-heading"><h1 th:text="${title}">Dashboard</h1><p th:text="${subtitle}">Your school at a glance</p></div>
       </div>
       <div class="topbar-actions">
-        <div class="academic-pill"><span class="academic-dot"></span><span th:text="${academicYear}">Academic year</span><span class="chevron">⌄</span></div>
-        <button class="icon-button notification-button" type="button" aria-label="Notifications"><i class="iconsax">&#xee27;</i><b></b></button>
-        <div class="profile-chip"><span class="avatar" th:text="${#strings.substring(displayName, 0, 1).toUpperCase()}">A</span><span class="profile-copy"><b th:text="${displayName}">Administrator</b><small th:text="${roleLabel}">Admin</small></span></div>
+        <div class="academic-pill"><span class="academic-dot"></span><span th:text="${academicYear}">Academic year</span><span class="academic-chevron" aria-hidden="true"></span></div>
+        <button class="icon-button notification-button" type="button" aria-label="Notifications"><i class="iconsax icon-notification" aria-hidden="true"></i><b></b></button>
+        <details class="profile-menu">
+          <summary class="profile-chip" aria-label="Open account menu">
+            <span class="avatar" th:text="${#strings.substring(displayName, 0, 1).toUpperCase()}">A</span>
+            <span class="profile-copy"><b th:text="${displayName}">Administrator</b><small th:text="${roleLabel}">Admin</small></span>
+            <span class="profile-menu-chevron" aria-hidden="true"></span>
+          </summary>
+          <section class="profile-popover" aria-label="Account details">
+            <div class="profile-popover-heading"><span class="avatar" th:text="${#strings.substring(displayName, 0, 1).toUpperCase()}">A</span><div><b th:text="${displayName}">Administrator</b><small th:text="${profileEmail}">Account email</small></div></div>
+            <dl class="profile-details"><div><dt>Role</dt><dd th:text="${roleLabel}">Admin</dd></div><div><dt>School</dt><dd th:text="${organizationName}">School</dd></div><div><dt>Academic year</dt><dd th:text="${academicYear}">Academic year</dd></div></dl>
+            <form th:action="@{/logout}" method="post" class="profile-logout"><button type="submit"><i class="iconsax icon-logout" aria-hidden="true"></i>Log out</button></form>
+          </section>
+        </details>
       </div>
     </header>
   </body>

@@ -1,0 +1,28 @@
+/* Local Iconsax glyphs use the exact font bundled with the Flutter app. */
+.iconsax {
+  display: inline-block;
+  flex: none;
+  font-family: FlutterIconsax !important;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: none;
+  -webkit-font-smoothing: antialiased;
+}
+.icon-add::before { content: "\e913"; }
+.icon-arrow-right::before { content: "\e972"; }
+.icon-arrow-left::before { content: "\e968"; }
+.icon-book::before { content: "\e9eb"; }
+.icon-building::before { content: "\ea24"; }
+.icon-copy::before { content: "\eaf7"; }
+.icon-close-circle::before { content: "\eab3"; }
+.icon-edit::before { content: "\eb8c"; }
+.icon-logout::before { content: "\ed3e"; }
+.icon-more::before { content: "\ede4"; }
+.icon-notification::before { content: "\ee27"; }
+.icon-people::before { content: "\ee7d"; }
+.icon-refresh::before { content: "\eed9"; }
+.icon-search::before { content: "\ef23"; }
+.icon-trash::before { content: "\f02b"; }
+.icon-teacher::before { content: "\efe5"; }
+.icon-warning::before { content: "\f0b8"; }

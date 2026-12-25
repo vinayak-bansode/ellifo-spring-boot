@@ -18,8 +18,9 @@ public interface TeacherStandardSubjectRepository
 
   @Query(
       "select a from TeacherStandardSubject a left join fetch a.user left join fetch a.organization"
-          + " left join fetch a.standard left join fetch a.subject left join fetch a.academicYear"
-          + " where a.user.id=:userId and a.organization.id=:org")
+          + " left join fetch a.standard left join fetch a.subject linkedSubject left join fetch a.academicYear"
+          + " where a.user.id=:userId and a.organization.id=:org"
+          + " and (a.subject is null or linkedSubject.id is not null)")
   List<TeacherStandardSubject> findForUser(
       @Param("userId") Integer userId, @Param("org") Integer organizationId);
 
@@ -28,14 +29,25 @@ public interface TeacherStandardSubjectRepository
           + "left join fetch a.user "
           + "left join fetch a.organization "
           + "left join fetch a.standard "
-          + "left join fetch a.subject "
+          + "left join fetch a.subject linkedSubject "
           + "left join fetch a.academicYear "
-          + "where a.organization.id = :organizationId")
+          + "where a.organization.id = :organizationId "
+          + "and (a.subject is null or linkedSubject.id is not null)")
   List<TeacherStandardSubject> findAllByOrganization_Id(
       @Param("organizationId") Integer organizationId);
 
+  @Query(
+      "select a from TeacherStandardSubject a "
+          + "left join fetch a.user "
+          + "left join fetch a.organization "
+          + "left join fetch a.standard "
+          + "left join fetch a.subject linkedSubject "
+          + "left join fetch a.academicYear "
+          + "where a.organization.id = :organizationId and a.academicYear.id = :academicYearId "
+          + "and (a.subject is null or linkedSubject.id is not null)")
   List<TeacherStandardSubject> findAllByOrganization_IdAndAcademicYear_Id(
-      Integer organizationId, Integer academicYearId);
+      @Param("organizationId") Integer organizationId,
+      @Param("academicYearId") Integer academicYearId);
 
   @Query(
       "select a from TeacherStandardSubject a left join fetch a.user left join fetch a.organization"

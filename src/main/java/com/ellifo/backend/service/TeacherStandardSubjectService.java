@@ -5,11 +5,13 @@ import com.ellifo.backend.dto.TeacherStandardSubjectRequestDto;
 import com.ellifo.backend.dto.TeacherStandardSubjectResponseDto;
 import com.ellifo.backend.dto.IdResponseDto;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityNotFoundException;
 import com.ellifo.backend.entity.TeacherStandardSubject;
 import com.ellifo.backend.entity.User;
 import com.ellifo.backend.repository.TeacherStandardSubjectRepository;
 import com.ellifo.backend.security.RequiresPermission;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -35,20 +37,15 @@ public class TeacherStandardSubjectService {
         List<TeacherStandardSubject> assignments = academicYearId == null
                 ? assignmentRepository.findAllByOrganization_Id(organizationId)
                 : assignmentRepository.findAllByOrganization_IdAndAcademicYear_Id(organizationId, academicYearId);
-        List<TeacherStandardSubjectResponseDto> data = assignments
-                .stream()
-                .map(assignment -> assignmentResponse(assignment, true))
-                .toList();
+        List<TeacherStandardSubjectResponseDto> data = assignmentResponses(assignments, true);
         return ApiResponseDto.success(data);
     }
 
     @Transactional(readOnly = true)
     public ApiResponseDto<List<TeacherStandardSubjectResponseDto>> listForUser() {
         Integer org = currentUserService.organizationId(), userId = currentUserService.userId();
-        return ApiResponseDto.success(
-                assignmentRepository.findForUser(userId, org).stream()
-                        .map(assignment -> assignmentResponse(assignment, false))
-                        .toList());
+        return ApiResponseDto.success(assignmentResponses(
+                assignmentRepository.findForUser(userId, org), false));
     }
 
     @Transactional(readOnly = true)
@@ -184,6 +181,20 @@ public class TeacherStandardSubjectService {
                         ? null
                         : new TeacherStandardSubjectResponseDto.Subject(
                                 subject.getId(), subject.getName(), subject.getCode(), subject.isElective()));
+    }
+
+    /** Skips legacy assignment rows whose subject was removed outside the API. */
+    private List<TeacherStandardSubjectResponseDto> assignmentResponses(
+            List<TeacherStandardSubject> assignments, boolean includeTeacherDetails) {
+        List<TeacherStandardSubjectResponseDto> responses = new ArrayList<>();
+        for (TeacherStandardSubject assignment : assignments) {
+            try {
+                responses.add(assignmentResponse(assignment, includeTeacherDetails));
+            } catch (EntityNotFoundException ignored) {
+                // A dangling historical subject_id must not take down school pages.
+            }
+        }
+        return responses;
     }
 
     private boolean sameId(Object relation, Integer id) {

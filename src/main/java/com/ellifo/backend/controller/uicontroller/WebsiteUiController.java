@@ -38,7 +38,7 @@ public class WebsiteUiController {
     model.addAttribute("tenantOrganizationName", tenant.get().getName());
     model.addAttribute("tenantOrganizationLogoUrl", tenant.get().getLogoUrl());
     model.addAttribute("productApiBaseUrl", productApiBaseUrl);
-    return "product/login";
+    return "product/auth/login";
   }
 
   @GetMapping("/login")
@@ -46,7 +46,7 @@ public class WebsiteUiController {
     var tenantSlug = tenantHostResolver.tenantSlug(request.getServerName());
     if (tenantSlug.isEmpty()) {
       model.addAttribute("productApiBaseUrl", productApiBaseUrl);
-      return "product/login";
+      return "product/auth/login";
     }
     var tenant = organizationRepository
         .findBySlugIgnoreCaseAndActiveTrueAndDeletedAtIsNull(tenantSlug.get());
@@ -59,7 +59,7 @@ public class WebsiteUiController {
     model.addAttribute("tenantOrganizationName", tenant.get().getName());
     model.addAttribute("tenantOrganizationLogoUrl", tenant.get().getLogoUrl());
     model.addAttribute("productApiBaseUrl", productApiBaseUrl);
-    return "product/login";
+    return "product/auth/login";
   }
 
   @GetMapping("/register")
@@ -78,6 +78,6 @@ public class WebsiteUiController {
     }
     model.addAttribute("productApiBaseUrl", productApiBaseUrl);
     model.addAttribute("tenantDomainSuffix", tenantDomainSuffix);
-    return "product/register";
+    return "product/auth/register";
   }
 }

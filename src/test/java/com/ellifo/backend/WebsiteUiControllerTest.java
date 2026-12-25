@@ -29,7 +29,7 @@ class WebsiteUiControllerTest {
     request.setServerName("aps.localhost");
     ConcurrentModel model = new ConcurrentModel();
 
-    assertThat(controller.home(request, null, model)).isEqualTo("product/login");
+    assertThat(controller.home(request, null, model)).isEqualTo("product/auth/login");
     assertThat(model).containsEntry("tenantOrganizationId", 28)
         .containsEntry("tenantOrganizationName", "APS School");
   }
@@ -56,7 +56,7 @@ class WebsiteUiControllerTest {
     request.setServerName("example-school.localhost");
     ConcurrentModel model = new ConcurrentModel();
 
-    assertThat(controller.login(request, null, model)).isEqualTo("product/login");
+    assertThat(controller.login(request, null, model)).isEqualTo("product/auth/login");
     assertThat(model).containsEntry("tenantOrganizationId", 27)
         .containsEntry("tenantOrganizationName", "Example School")
         .containsEntry("tenantOrganizationLogoUrl", "/uploads/example-school-logo.png");

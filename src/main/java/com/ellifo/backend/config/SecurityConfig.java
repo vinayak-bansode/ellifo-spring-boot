@@ -108,6 +108,10 @@ public class SecurityConfig {
                 new AntPathRequestMatcher("/register"),
                 new AntPathRequestMatcher("/session"),
                 new AntPathRequestMatcher("/logout"),
+                new AntPathRequestMatcher("/classes"),
+                new AntPathRequestMatcher("/classes/**"),
+                new AntPathRequestMatcher("/subjects/manage"),
+                new AntPathRequestMatcher("/subjects/manage/**"),
                 request -> "/dashboard".equals(request.getServletPath())
                     && request.getHeader("Accept") != null
                     && request.getHeader("Accept").contains("text/html"),
@@ -132,7 +136,8 @@ public class SecurityConfig {
                     .permitAll()
                     .requestMatchers(HttpMethod.GET, "/login", "/register")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/dashboard", "/product", "/product/", "/product/dashboard")
+                    .requestMatchers(HttpMethod.GET, "/dashboard", "/product", "/product/", "/product/dashboard",
+                            "/classes", "/subjects/manage")
                     .permitAll()
                     .requestMatchers("/product/login", "/product/register")
                     .permitAll()

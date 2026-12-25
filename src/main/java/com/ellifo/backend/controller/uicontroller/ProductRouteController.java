@@ -4,7 +4,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
+import com.ellifo.backend.dto.DashboardResponseDto;
+import com.ellifo.backend.repository.AcademicYearRepository;
+import com.ellifo.backend.repository.OrganizationRepository;
+import com.ellifo.backend.service.CurrentUserService;
+import com.ellifo.backend.service.DashboardService;
 import java.time.Duration;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +34,10 @@ import org.springframework.web.bind.annotation.ResponseBody;
 public class ProductRouteController {
   private final JwtDecoder jwtDecoder;
   private final SecurityContextRepository productSecurityContextRepository;
+  private final DashboardService dashboardService;
+  private final CurrentUserService currentUserService;
+  private final OrganizationRepository organizationRepository;
+  private final AcademicYearRepository academicYearRepository;
 
   @GetMapping(value = "/dashboard", produces = MediaType.TEXT_HTML_VALUE)
   public String dashboard(Authentication authentication, Model model) {
@@ -37,14 +45,23 @@ public class ProductRouteController {
       return "redirect:/login";
     }
     Jwt jwt = jwtAuthentication.getToken();
+    DashboardResponseDto dashboard = dashboardService.getDashboard(
+        Integer.valueOf(jwt.getSubject()), null);
+    Integer organizationId = currentUserService.organizationId();
+    Integer academicYearId = currentUserService.academicYearId();
     model.addAttribute("productUser", jwt.getClaims());
     model.addAttribute("displayName", firstNonBlank(
         jwt.getClaimAsString("name"), jwt.getClaimAsString("first_name"),
         jwt.getClaimAsString("email"), "School administrator"));
     model.addAttribute("roleLabel", firstNonBlank(jwt.getClaimAsString("role"), "User").replace('_', ' '));
-    model.addAttribute("organizationName", firstNonBlank(jwt.getClaimAsString("organization_name"), "Your school"));
-    model.addAttribute("academicYear", firstNonBlank(jwt.getClaimAsString("academic_year"), "Academic year"));
-    return "product/dashboard";
+    model.addAttribute("profileEmail", firstNonBlank(jwt.getClaimAsString("email"), "Account email"));
+    model.addAttribute("organizationName", organizationRepository.findById(organizationId)
+        .map(organization -> organization.getName()).orElse("Your school"));
+    model.addAttribute("academicYear", academicYearId == null ? "Academic year"
+        : academicYearRepository.findByIdAndOrganization_Id(academicYearId, organizationId)
+            .map(year -> year.getName()).orElse("Academic year"));
+    model.addAttribute("dashboard", dashboard);
+    return "product/dashboard/dashboard";
   }
 
   @PostMapping(value = "/session", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -77,7 +94,8 @@ public class ProductRouteController {
   public String logout(HttpServletRequest request, HttpServletResponse response) {
     SecurityContextHolder.clearContext();
     HttpSession session = request.getSession(false);
-    if (session != null) session.invalidate();
+    if (session != null)
+      session.invalidate();
     productSecurityContextRepository.saveContext(
         SecurityContextHolder.createEmptyContext(), request, response);
     return "redirect:/login";
@@ -88,8 +106,9 @@ public class ProductRouteController {
   }
 
   private static String firstNonBlank(String first, String second, String third, String fallback) {
-    for (String value : new String[] {first, second, third}) {
-      if (value != null && !value.isBlank()) return value;
+    for (String value : new String[] { first, second, third }) {
+      if (value != null && !value.isBlank())
+        return value;
     }
     return fallback;
   }

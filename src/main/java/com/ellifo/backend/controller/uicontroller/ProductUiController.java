@@ -22,7 +22,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import com.ellifo.backend.repository.OrganizationRepository;
 
-/** MVC entry points for the server-rendered product shell. JSON API controllers remain separate. */
+/**
+ * MVC entry points for the server-rendered product shell. JSON API controllers
+ * remain separate.
+ */
 @Controller
 @RequestMapping("/product")
 @RequiredArgsConstructor
@@ -34,7 +37,7 @@ public class ProductUiController {
   private final TenantHostResolver tenantHostResolver;
   private final OrganizationRepository organizationRepository;
 
-  @GetMapping({"", "/"})
+  @GetMapping({ "", "/" })
   public String productHome(Authentication authentication) {
     return authentication == null ? "redirect:/login" : "redirect:/dashboard";
   }
@@ -46,7 +49,8 @@ public class ProductUiController {
     if (tenantSlug.isPresent()) {
       var tenant = organizationRepository
           .findBySlugIgnoreCaseAndActiveTrueAndDeletedAtIsNull(tenantSlug.get());
-      if (tenant.isEmpty()) return "product/tenant-not-found";
+      if (tenant.isEmpty())
+        return "product/tenant-not-found";
       model.addAttribute("tenantOrganizationId", tenant.get().getId());
       model.addAttribute("tenantOrganizationName", tenant.get().getName());
     }
@@ -65,7 +69,10 @@ public class ProductUiController {
     return "redirect:/dashboard";
   }
 
-  /** Converts a token returned by the existing auth API into a server-side web session. */
+  /**
+   * Converts a token returned by the existing auth API into a server-side web
+   * session.
+   */
   @PostMapping(value = "/session", consumes = MediaType.APPLICATION_JSON_VALUE)
   @ResponseBody
   public SessionResponse createSession(
@@ -86,7 +93,8 @@ public class ProductUiController {
   public String logout(HttpServletRequest request, HttpServletResponse response) {
     SecurityContextHolder.clearContext();
     HttpSession session = request.getSession(false);
-    if (session != null) session.invalidate();
+    if (session != null)
+      session.invalidate();
     productSecurityContextRepository.saveContext(
         SecurityContextHolder.createEmptyContext(), request, response);
     return "redirect:/login";
@@ -119,7 +127,9 @@ public class ProductUiController {
 
   public record SessionRequest(
       @NotBlank String token,
-      @com.fasterxml.jackson.annotation.JsonProperty("remember_me") boolean rememberMe) {}
+      @com.fasterxml.jackson.annotation.JsonProperty("remember_me") boolean rememberMe) {
+  }
 
-  public record SessionResponse(boolean success, String redirect) {}
+  public record SessionResponse(boolean success, String redirect) {
+  }
 }

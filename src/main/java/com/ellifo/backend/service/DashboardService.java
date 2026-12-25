@@ -60,6 +60,10 @@ public class DashboardService {
     long studentCount = studentRepository.countByOrganization_IdAndStatus(organizationId, "ACTIVE");
     long teacherCount =
         userRepository.countByOrganization_IdAndRoleAndActiveTrue(organizationId, "TEACHER");
+    Map<String, Object> genderCount = null;
+    if ("ADMIN".equalsIgnoreCase(role) || "CO_ORDINATOR".equalsIgnoreCase(role)) {
+      genderCount = studentGenderCount(organizationId, currentUserService.academicYearId(), null);
+    }
 
     Map<String, Object> calendar = new LinkedHashMap<>();
     calendar.put("date", targetDate);
@@ -97,6 +101,11 @@ public class DashboardService {
           organizationId, user.getEmail()).orElse(null);
       if (student != null) {
         studentSummary = studentSummary(student, organizationId, academicYearId);
+        Integer standardId = studentStandardRepository
+            .findByStudent_IdAndOrganization_IdAndAcademicYear_Id(
+                student.getId(), organizationId, academicYearId)
+            .map(enrollment -> enrollment.getStandard().getId()).orElse(null);
+        genderCount = studentGenderCount(organizationId, academicYearId, standardId);
         todaysAttendance = todaysAttendance(student, academicYearId, targetDate);
         studentTimetable = studentTimetable(student, targetDate);
         studentFeeStats = getStudentFeeStats(organizationId, student.getId());
@@ -125,8 +134,30 @@ public class DashboardService {
         role, targetDate, "STUDENT".equalsIgnoreCase(role) || "PARENT".equalsIgnoreCase(role) ? null : studentCount,
         "STUDENT".equalsIgnoreCase(role) || "PARENT".equalsIgnoreCase(role) ? null : teacherCount, studentTimetable,
         getAssignedSubjects(user, organizationId), dashboardSubjects, children, calendar,
-        birthdays, birthdays, List.of(), List.of(), dashboardFees, studentSummary,
+        birthdays, birthdays, List.of(), List.of(), dashboardFees, genderCount, studentSummary,
         todaysAttendance);
+  }
+
+  private Map<String, Object> studentGenderCount(
+      Integer organizationId, Integer academicYearId, Integer standardId) {
+    List<Student> students = standardId == null
+        ? studentStandardRepository.findAllByOrganization_IdAndAcademicYear_Id(
+            organizationId, academicYearId).stream()
+                .map(com.ellifo.backend.entity.StudentStandard::getStudent).toList()
+        : studentStandardRepository.findAllByStandard_IdAndOrganization_IdAndAcademicYear_Id(
+            standardId, organizationId, academicYearId).stream()
+                .map(com.ellifo.backend.entity.StudentStandard::getStudent).toList();
+    long male = 0;
+    long female = 0;
+    long other = 0;
+    for (Student student : students) {
+      if (!"ACTIVE".equalsIgnoreCase(student.getStatus())) continue;
+      String gender = Objects.toString(student.getGender(), "").trim();
+      if ("male".equalsIgnoreCase(gender)) male++;
+      else if ("female".equalsIgnoreCase(gender)) female++;
+      else other++;
+    }
+    return Map.of("male", male, "female", female, "other", other);
   }
 
   private List<Map<String, Object>> schoolTimetable(Integer organizationId, Integer yearId, String date) {
