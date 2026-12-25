@@ -11,6 +11,7 @@ import com.ellifo.backend.dto.TeacherStandardSubjectRequestDto;
 import com.ellifo.backend.dto.UserListItemResponseDto;
 import com.ellifo.backend.repository.AcademicYearRepository;
 import com.ellifo.backend.repository.OrganizationRepository;
+import com.ellifo.backend.security.RequiresPermission;
 import com.ellifo.backend.service.CurrentUserService;
 import com.ellifo.backend.service.StandardService;
 import com.ellifo.backend.service.SubjectService;
@@ -208,6 +209,7 @@ public class ProductAcademicUiController {
                 user.firstName() + " " + user.lastName(), "Teacher " + user.id())));
         model.addAttribute("teacherOptions", teacherOptions);
         model.addAttribute("canAssignTeacher", hasExactPermission(authentication, "ADD_TEACHER_ASSIGNMENT"));
+        model.addAttribute("canDeleteAssignment", hasExactPermission(authentication, "DELETE_TEACHER_ASSIGNMENT"));
         model.addAttribute("canAddSubject", hasExactPermission(authentication, "ADD_SUBJECT"));
         model.addAttribute("canEditSubject", hasExactPermission(authentication, "EDIT_SUBJECT"));
         model.addAttribute("canDeleteSubject", hasExactPermission(authentication, "DELETE_SUBJECT"));
@@ -337,6 +339,31 @@ public class ProductAcademicUiController {
             redirectAttributes.addFlashAttribute("errorMessage", exception.getReason());
         }
         return "redirect:/subjects/manage";
+    }
+
+    @PostMapping("/subjects/manage/assignments/{id}/delete")
+    @RequiresPermission("DELETE_TEACHER_ASSIGNMENT")
+    public String removeTeacherAssignment(
+            @PathVariable Integer id,
+            @RequestParam(required = false) Integer standardId,
+            @RequestParam Integer subjectId,
+            RedirectAttributes redirectAttributes) {
+        try {
+            Integer organizationId = currentUserService.organizationId();
+            if (standardId != null) standardService.requireInOrganization(standardId, organizationId);
+            subjectService.requireInOrganization(subjectId, organizationId);
+            TeacherStandardSubjectResponseDto assignment = assignmentService.getById(id).data();
+            if (!java.util.Objects.equals(standardId, assignment.standardId())
+                    || (assignment.subjectId() != null && !subjectId.equals(assignment.subjectId()))) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Teacher assignment not found");
+            }
+            assignmentService.delete(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Teacher removed from the subject.");
+        } catch (ResponseStatusException exception) {
+            redirectAttributes.addFlashAttribute("errorMessage", exception.getReason());
+        }
+        return standardId == null ? "redirect:/subjects/manage"
+                : "redirect:/subjects/manage?classId=" + standardId;
     }
 
     private void addPageContext(Model model, Jwt jwt, Integer organizationId, String title, String subtitle) {

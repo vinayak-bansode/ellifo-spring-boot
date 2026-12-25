@@ -25,6 +25,7 @@
 .clear-filter-button[hidden] { display: none; }
 .subject-toolbar-actions { display: flex; align-items: center; gap: 7px; }
 .subject-toolbar-actions .secondary-button,.subject-toolbar-actions .primary-button { min-height: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 16px; border-radius: 10px; font-size: 13px; white-space: nowrap; }
+.subject-page .primary-button,.edit-dialog .primary-button { color:#fff; }
 .subject-toolbar-actions .iconsax { font-size: 18px; }
 .subject-toolbar-actions .subject-refresh { width: 42px; padding: 0; }
 .subject-refresh { border: 1px solid #dce5eb; background: #fff; color: #50677a; }
@@ -46,9 +47,15 @@
 .class-name-cell { display: inline-flex; align-items: center; gap: 7px; color: #526579; font-size: 12px; }
 .class-name-cell .iconsax { color: #8292a2; font-size: 14px; }
 .subject-teachers { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
-.teacher-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 3px; border: 1px solid #e6ebef; border-radius: 18px; background: #fff; color: #53697b; font-size: 11px; white-space: nowrap; }
+.teacher-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 5px 3px 3px; border: 1px solid rgba(11,27,80,.14); border-radius: 18px; background: rgba(11,27,80,.05); color: #0b1b50; font-size: 11px; white-space: nowrap; }
+.teacher-chip.class-teacher-chip { border-color:rgba(217,119,6,.18); background:rgba(245,158,11,.08); color:#b45309; }
 .teacher-chip-avatar { width: 21px; height: 21px; display: grid; place-items: center; border-radius: 50%; background: #e8f6f3; color: #087e73; font-size: 9px; font-style: normal; font-weight: 700; }
+.teacher-chip.class-teacher-chip .teacher-chip-avatar { background:rgba(245,158,11,.18); color:#b45309; }
 .teacher-chip small { padding: 2px 4px; border-radius: 4px; background: #eff4ff; color: #5665a6; font-size: 7px; font-weight: 700; }
+.teacher-chip-remove-form { display:flex; align-items:center; margin:0; }
+.teacher-chip-remove-form button { width:17px; height:17px; display:grid; place-items:center; padding:0; border:0; border-radius:50%; background:transparent; color:currentColor; font:600 14px/1 Inter,Arial,sans-serif; opacity:.68; }
+.teacher-chip-remove-form button:hover { background:rgba(15,23,42,.08); opacity:1; }
+.teacher-chip-remove-form button span { transform:translateY(-.5px); }
 .no-teacher { display: inline-flex; align-items: center; gap: 5px; color: #8795a4; font-size: 11px; }
 .no-teacher .iconsax { color: #d19b46; font-size: 14px; }
 .row-actions { min-width: 86px; text-align: right; }
