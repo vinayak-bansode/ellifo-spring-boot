@@ -289,6 +289,7 @@
                     "SUBMIT_HOMEWORK",
                     "VIEW_EXAM",
                     "VIEW_EXAM_RESULT",
+                  "VIEW_FEE",
                     "VIEW_ONLINE_TEST",
                     "VIEW_TIMETABLE",
                     "VIEW_STUDY_MATERIAL",
@@ -303,6 +304,7 @@
                    "VIEW_DASHBOARD",
                    "VIEW_EVENT",
                    "VIEW_HOMEWORK",
+                   "VIEW_FEE",
                    "VIEW_STUDY_MATERIAL",
                    "VIEW_LESSON_PLAN"
                ],

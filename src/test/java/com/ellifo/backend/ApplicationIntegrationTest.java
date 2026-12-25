@@ -3836,6 +3836,90 @@ class ApplicationIntegrationTest {
     }
 
     @Test
+    void studentAndParentRoleResetReturnsNodeDefaultsAndPersistsFullPermissionSets() {
+        user.setRole("ADMIN");
+        user = users.saveAndFlush(user);
+        User student = createRoleUser("STUDENT", List.of("VIEW_LESSON_PLAN"));
+        User parent = createRoleUser("PARENT", List.of("VIEW_LESSON_PLAN"));
+        OrganizationConfiguration override = new OrganizationConfiguration();
+        override.setOrganization(organization);
+        override.setConfigType("ROLE_DEFAULT_PERMISSIONS");
+        override.setConfigData(Map.of(
+                "STUDENT", List.of("VIEW_LESSON_PLAN"),
+                "PARENT", List.of("VIEW_LESSON_PLAN")));
+        override.setCreatedBy(user.getId());
+        configurations.saveAndFlush(override);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+
+        ResponseEntity<Map> studentBefore = http.exchange("/users/permissions/role/STUDENT", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat(studentBefore.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertRolePermission(studentBefore.getBody(), "Lesson Plan", "VIEW");
+        assertRolePermissions(studentBefore.getBody(), "Student", List.of());
+
+        ResponseEntity<Map> studentReset = http.exchange("/users/permissions/role/STUDENT/reset", HttpMethod.POST,
+                new HttpEntity<>(Map.of(), headers), Map.class);
+        assertThat(studentReset.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(users.findById(student.getId()).orElseThrow().getPermissions())
+                .contains("VIEW_STUDENT", "VIEW_ATTENDANCE", "VIEW_FEE", "VIEW_LESSON_PLAN")
+                .hasSizeGreaterThan(10);
+        assertRolePermission(studentReset.getBody(), "Student", "VIEW");
+        assertRolePermission(studentReset.getBody(), "Fee", "VIEW");
+        assertRolePermission(studentReset.getBody(), "Student Self-Service", "VIEW_DOCUMENTS");
+        assertThat(configurations.findByOrganization_IdAndConfigType(
+                organization.getId(), "ROLE_DEFAULT_PERMISSIONS")).get()
+                .satisfies(row -> assertThat(row.getConfigData()).doesNotContainKey("STUDENT"));
+
+        ResponseEntity<Map> parentBefore = http.exchange("/users/permissions/role/PARENT", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat(parentBefore.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertRolePermissions(parentBefore.getBody(), "Parent Access", List.of());
+        assertRolePermission(parentBefore.getBody(), "Lesson Plan", "VIEW");
+
+        ResponseEntity<Map> parentReset = http.exchange("/users/permissions/role/PARENT/reset", HttpMethod.POST,
+                new HttpEntity<>(Map.of(), headers), Map.class);
+        assertThat(parentReset.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(users.findById(parent.getId()).orElseThrow().getPermissions())
+                .contains("VIEW_CHILD_STUDENT", "VIEW_CHILD_ATTENDANCE", "VIEW_CHILD_FEES",
+                        "VIEW_FEE", "VIEW_LESSON_PLAN")
+                .hasSizeGreaterThan(8);
+        assertRolePermission(parentReset.getBody(), "Parent Access", "VIEW_STUDENT");
+        assertRolePermission(parentReset.getBody(), "Parent Access", "VIEW_ATTENDANCE");
+        assertRolePermission(parentReset.getBody(), "Parent Access", "VIEW_FEES");
+        assertRolePermission(parentReset.getBody(), "Parent Access", "VIEW_DOCUMENTS");
+        assertThat(configurations.findByOrganization_IdAndConfigType(
+                organization.getId(), "ROLE_DEFAULT_PERMISSIONS")).get()
+                .satisfies(row -> assertThat(row.getConfigData()).doesNotContainKey("PARENT"));
+    }
+
+    private void assertRolePermission(Map response, String entity, String permission) {
+        assertThat(rolePermissions(response, entity)).contains(permission);
+    }
+
+    private void assertRolePermissions(Map response, String entity, List<String> permissions) {
+        assertThat(rolePermissions(response, entity)).containsExactlyElementsOf(permissions);
+    }
+
+    private List<String> rolePermissions(Map response, String entity) {
+        List<Map> rows = (List<Map>) response.get("permissions");
+        return (List<String>) rows.stream().filter(row -> entity.equals(row.get("entity")))
+                .findFirst().orElseThrow().get("userpermission");
+    }
+
+    private User createRoleUser(String role, List<String> permissions) {
+        User account = new User();
+        account.setFirstName("Role Fixture");
+        account.setLastName(role);
+        account.setEmail(UUID.randomUUID() + "@example.com");
+        account.setPassword(encoder.encode(PASSWORD));
+        account.setOrganization(organization);
+        account.setRole(role);
+        account.setPermissions(permissions.stream().map(permission -> (Object) permission).toList());
+        return users.saveAndFlush(account);
+    }
+
+    @Test
     void familyChildrenDeduplicateRepeatedGuardianAndStayWithinParentContactScope() {
         TimetableFixture fixture = createTimetableFixture();
         user.setRole("PARENT");

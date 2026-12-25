@@ -452,9 +452,9 @@ public class UserService {
 
   private PermissionParts specialPermissionParts(String permission) {
     if (permission.startsWith("VIEW_OWN_"))
-      return new PermissionParts("Student Self-Service", permission.substring(9));
+      return new PermissionParts("Student Self-Service", "VIEW_" + permission.substring(9));
     if (permission.startsWith("VIEW_CHILD_"))
-      return new PermissionParts("Parent Access", permission.substring(11));
+      return new PermissionParts("Parent Access", "VIEW_" + permission.substring(11));
     if (permission.equals("MANAGE_PROMOTION_RULES"))
       return new PermissionParts("Migration", "MANAGE_PROMOTION_RULES");
     if (permission.equals("VIEW_STANDARD_STANDARD_LEVEL"))
