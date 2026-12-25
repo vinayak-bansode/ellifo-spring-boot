@@ -16,6 +16,34 @@
     button.addEventListener('click', () => classDialog?.close());
   });
 
+  const copyDialog = document.querySelector('[data-class-copy-dialog]');
+  const copyTarget = copyDialog?.querySelector('[data-copy-target]');
+  const copySource = copyDialog?.querySelector('[data-copy-source]');
+  document.querySelectorAll('[data-open-class-copy]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (!copyDialog || !copyTarget || !copySource) return;
+      copyTarget.value = button.dataset.targetClass || '';
+      copySource.value = '';
+      [...copySource.options].forEach((option) => {
+        option.disabled = option.value !== '' && option.value === copyTarget.value;
+      });
+      copySource.dispatchEvent(new Event('change', { bubbles: true }));
+      copyDialog.showModal();
+    });
+  });
+  document.querySelectorAll('[data-close-class-copy]').forEach((button) => {
+    button.addEventListener('click', () => copyDialog?.close());
+  });
+  copyDialog?.querySelector('form')?.addEventListener('submit', (event) => {
+    if (copySource?.value && copySource.value === copyTarget?.value) {
+      event.preventDefault();
+      copySource.setCustomValidity('Choose a different source class.');
+      copySource.reportValidity();
+    } else {
+      copySource?.setCustomValidity('');
+    }
+  });
+
   function openClassForm(classDetails = null) {
     if (!classDialog) return;
     const form = classDialog.querySelector('form');

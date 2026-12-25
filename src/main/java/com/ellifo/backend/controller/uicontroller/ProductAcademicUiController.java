@@ -74,6 +74,11 @@ public class ProductAcademicUiController {
                 .filter(subject -> subject.standardId() != null)
                 .filter(subject -> subjectsByClass.containsKey(subject.standardId()))
                 .forEach(subject -> subjectsByClass.get(subject.standardId()).add(subject));
+        List<StandardResponseDto> classesWithSubjects = classes.stream()
+                .filter(schoolClass -> !subjectsByClass.get(schoolClass.id()).isEmpty()).toList();
+        Map<Integer, List<StandardResponseDto>> copySourcesByClass = new HashMap<>();
+        classes.forEach(targetClass -> copySourcesByClass.put(targetClass.id(), classesWithSubjects.stream()
+                .filter(sourceClass -> !sourceClass.id().equals(targetClass.id())).toList()));
         Map<Integer, List<TeacherStandardSubjectResponseDto>> assignmentsByClass = new HashMap<>();
         classes.forEach(schoolClass -> assignmentsByClass.put(schoolClass.id(), new java.util.ArrayList<>()));
         teacherAssignments.stream()
@@ -126,6 +131,8 @@ public class ProductAcademicUiController {
         model.addAttribute("classes", classes);
         model.addAttribute("subjects", subjects);
         model.addAttribute("subjectsByClass", subjectsByClass);
+        model.addAttribute("classesWithSubjects", classesWithSubjects);
+        model.addAttribute("copySourcesByClass", copySourcesByClass);
         model.addAttribute("assignmentsByClass", assignmentsByClass);
         model.addAttribute("classTeacherNames", classTeacherNames);
         model.addAttribute("classSubtitles", classSubtitles);
@@ -299,7 +306,7 @@ public class ProductAcademicUiController {
         } catch (ResponseStatusException exception) {
             redirectAttributes.addFlashAttribute("errorMessage", exception.getReason());
         }
-        return "redirect:/subjects/manage";
+        return "redirect:/" + ("classes".equals(form.returnTo()) ? "classes" : "subjects/manage");
     }
 
     @PostMapping("/subjects/manage/assign")
@@ -386,7 +393,7 @@ public class ProductAcademicUiController {
     public record QuickSubjectForm(@NotBlank String name) {
     }
 
-    public record CopySubjectsForm(@NotNull Integer fromStandardId, @NotNull Integer toStandardId) {
+    public record CopySubjectsForm(@NotNull Integer fromStandardId, @NotNull Integer toStandardId, String returnTo) {
     }
 
     public record AssignTeacherForm(@NotNull Integer userId,
