@@ -1,6 +1,7 @@
 package com.ellifo.backend.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonAlias;
 import java.time.LocalDate;
 import lombok.Data;
 import jakarta.validation.constraints.NotBlank;
@@ -14,10 +15,11 @@ public class StudentRequestDto {
   @JsonProperty("last_name") private String lastName;
   private String email;
   @NotBlank(groups = ValidationGroups.Create.class) private String phone;
-  @JsonProperty("alternate_phone") private String alternatePhone;
+  @JsonProperty("alternate_phone") @JsonAlias("alternatePhone") private String alternatePhone;
   @JsonProperty("date_of_birth") private LocalDate dateOfBirth;
   private String gender;
   @JsonProperty("blood_group") private String bloodGroup;
+  @JsonProperty("aadhar_number") @JsonAlias("aadharNumber") private String aadharNumber;
   private String address;
   private String city;
   private String state;
@@ -27,6 +29,14 @@ public class StudentRequestDto {
   @JsonProperty("parent_phone") private String parentPhone;
   @JsonProperty("parent_email") private String parentEmail;
   @JsonProperty("parent_occupation") private String parentOccupation;
+  @JsonProperty("father_name") @JsonAlias("fatherName") private String fatherName;
+  @JsonProperty("father_phone") @JsonAlias("fatherPhone") private String fatherPhone;
+  @JsonProperty("father_email") @JsonAlias("fatherEmail") private String fatherEmail;
+  @JsonProperty("father_occupation") @JsonAlias("fatherOccupation") private String fatherOccupation;
+  @JsonProperty("mother_name") @JsonAlias("motherName") private String motherName;
+  @JsonProperty("mother_phone") @JsonAlias("motherPhone") private String motherPhone;
+  @JsonProperty("mother_email") @JsonAlias("motherEmail") private String motherEmail;
+  @JsonProperty("mother_occupation") @JsonAlias("motherOccupation") private String motherOccupation;
   @JsonProperty("roll_number") private String rollNumber;
   @JsonProperty("registration_number") private String registrationNumber;
   @JsonProperty("class_name") private String className;
@@ -35,6 +45,12 @@ public class StudentRequestDto {
   @JsonProperty("admission_date") private LocalDate admissionDate;
   @JsonProperty("admission_number") private String admissionNumber;
   @JsonProperty("enrollment_id") private String enrollmentId;
+  @JsonProperty("standard_id") @JsonAlias("standardId") private Integer standardId;
+  @JsonProperty("academic_year_id") @JsonAlias("academicYearId") private Integer academicYearId;
+  @JsonProperty("is_active") @JsonAlias("isActive") private Boolean active;
+  @JsonProperty("photo_url") @JsonAlias("photoUrl") private String photoUrl;
+  @JsonProperty("profile_image") @JsonAlias("profileImage") private String profileImage;
+  @JsonProperty("signature_url") @JsonAlias("signatureUrl") private String signatureUrl;
   private String remarks;
   private String status;
 }

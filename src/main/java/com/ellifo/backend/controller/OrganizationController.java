@@ -46,7 +46,7 @@ public class OrganizationController extends OrganizationScopedController {
     return organizationService.regeneratePublicToken(organizationId(authentication), publicBaseUrl);
   }
 
-  @GetMapping
+  @GetMapping({"", "/"})
   public ApiResponseDto<?> getCurrent(Authentication authentication) {
     return organizationService.getCurrent(organizationId(authentication));
   }

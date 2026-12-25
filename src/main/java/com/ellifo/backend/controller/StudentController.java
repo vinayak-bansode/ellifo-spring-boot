@@ -148,7 +148,7 @@ public class StudentController extends OrganizationScopedController {
   }
 
   @PostMapping
-  @RequiresPermission("ADD_STUDENT")
+  @RequiresPermission(value = "ADD_STUDENT", allowScoped = true)
   public ResponseEntity<ApiResponseDto<StudentResponseDto>> create(
       Authentication authentication,
       @org.springframework.validation.annotation.Validated(ValidationGroups.Create.class)
@@ -196,7 +196,7 @@ public class StudentController extends OrganizationScopedController {
   }
 
   @PutMapping("/{id}")
-  @RequiresPermission("EDIT_STUDENT")
+  @RequiresPermission(value = "EDIT_STUDENT", allowScoped = true)
   public ApiResponseDto<?> update(
       Authentication authentication,
       @PathVariable Integer id,

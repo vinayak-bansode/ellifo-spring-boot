@@ -61,13 +61,13 @@ public class AcademicYearService {
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> get(Integer org, Integer id) {
-    return ApiResponseDto.success(toAcademicYearResponse(requireAcademicYear(org, id)));
+    return ApiResponseDto.success(toAcademicYearResponse(requireActiveAcademicYear(org, id)));
   }
 
   @Transactional
   public ApiResponseDto<?> create(Integer org, Integer userId, AcademicYearRequestDto b) {
     String name = b.getName();
-    if (academicYearRepository.existsByOrganization_IdAndName(org, name))
+    if (academicYearRepository.existsByOrganization_IdAndNameAndActiveTrue(org, name))
       throw badRequestException("Academic year already exists");
     AcademicYear y = new AcademicYear();
     y.setOrganization(entityManager.getReference(com.ellifo.backend.entity.Organization.class, org));
@@ -81,12 +81,12 @@ public class AcademicYearService {
 
   @Transactional
   public ApiResponseDto<?> update(Integer org, Integer id, AcademicYearRequestDto b) {
-    AcademicYear y = requireAcademicYear(org, id);
+    AcademicYear y = requireActiveAcademicYear(org, id);
     String name = b.getName() != null ? b.getName() : y.getName();
     LocalDate start = b.getStartDate() != null ? b.getStartDate() : y.getStartDate(),
         end = b.getEndDate() != null ? b.getEndDate() : y.getEndDate();
     if (!name.equals(y.getName())
-        && academicYearRepository.existsByOrganization_IdAndName(org, name))
+        && academicYearRepository.existsByOrganization_IdAndNameAndActiveTrue(org, name))
       throw badRequestException("Academic year already exists");
     if (b.getName() != null)
       y.setName(name);
@@ -96,6 +96,8 @@ public class AcademicYearService {
       y.setEndDate(end);
     if (b.getStatus() != null)
       y.setStatus(b.getStatus());
+    else if (b.getStartDate() != null || b.getEndDate() != null)
+      y.setStatus(statusForDates(start, end));
     if (b.getExtraData() != null)
       y.setExtraData(convertJsonNodeToMap(b.getExtraData()));
     if (Boolean.TRUE.equals(b.getCurrent()))
@@ -106,7 +108,9 @@ public class AcademicYearService {
 
   @Transactional
   public ApiResponseDto<?> setCurrent(Integer org, Integer id) {
-    AcademicYear y = requireAcademicYear(org, id);
+    AcademicYear y = requireActiveAcademicYear(org, id);
+    if (y.getStatus() == AcademicYearStatus.Closed)
+      throw badRequestException("Cannot set a closed academic year as current");
     setCurrentInternal(org, y);
     y.setCurrent(true);
     y.setActive(true);
@@ -117,7 +121,7 @@ public class AcademicYearService {
 
   @Transactional
   public ApiResponseDto<?> delete(Integer org, Integer id, boolean permanent) {
-    AcademicYear y = requireAcademicYear(org, id);
+    AcademicYear y = permanent ? requireAcademicYear(org, id) : requireActiveAcademicYear(org, id);
     if (y.isCurrent())
       throw badRequestException("Cannot delete the current academic year. Set another year as current first.");
     if (permanent) {
@@ -151,7 +155,7 @@ public class AcademicYearService {
       throw badRequestException("Current academic year name must be in YYYY-YYYY format");
     }
     String name = a + "-" + b;
-    if (academicYearRepository.existsByOrganization_IdAndName(org, name))
+    if (academicYearRepository.existsByOrganization_IdAndNameAndActiveTrue(org, name))
       throw badRequestException("Next academic year already exists");
     AcademicYear next = new AcademicYear();
     next.setOrganization(current.getOrganization());
@@ -169,7 +173,7 @@ public class AcademicYearService {
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> stats(Integer org, Integer id) {
-    AcademicYear y = requireAcademicYear(org, id);
+    AcademicYear y = requireActiveAcademicYear(org, id);
     var standards = standardRepository.findAllByOrganization_IdAndAcademicYear_Id(org, id);
     var students = studentStandardRepository.findAllByOrganization_IdAndAcademicYear_Id(org, id);
     var subjects = subjectRepository.findAllByOrganization_IdAndAcademicYear_Id(org, id);
@@ -279,6 +283,13 @@ public class AcademicYearService {
             () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Academic year not found"));
   }
 
+  private AcademicYear requireActiveAcademicYear(Integer org, Integer id) {
+    AcademicYear year = requireAcademicYear(org, id);
+    if (!year.isActive())
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Academic year not found");
+    return year;
+  }
+
   private Map<String, Object> toAcademicYearResponse(AcademicYear y) {
     Map<String, Object> m = new LinkedHashMap<>();
     m.put("id", y.getId());
@@ -302,8 +313,15 @@ public class AcademicYearService {
     y.setEndDate(b.getEndDate());
     y.setCurrent(Boolean.TRUE.equals(b.getCurrent()));
     y.setActive(true);
-    y.setStatus(y.isCurrent() ? AcademicYearStatus.Active : AcademicYearStatus.Active);
+    y.setStatus(statusForDates(b.getStartDate(), b.getEndDate()));
     y.setExtraData(convertJsonNodeToMap(b.getExtraData()));
+  }
+
+  private AcademicYearStatus statusForDates(LocalDate startDate, LocalDate endDate) {
+    LocalDate today = LocalDate.now();
+    if (today.isBefore(startDate)) return AcademicYearStatus.Upcoming;
+    if (today.isAfter(endDate)) return AcademicYearStatus.Completed;
+    return AcademicYearStatus.Active;
   }
 
   private Map<String, Object> convertJsonNodeToMap(com.fasterxml.jackson.databind.JsonNode value) {

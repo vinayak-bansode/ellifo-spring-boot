@@ -227,22 +227,31 @@ public class StudentService {
   @Transactional
   public ApiResponseDto<StudentResponseDto> create(
       Integer organizationId, StudentRequestDto input) {
+    Integer standardId = input.getStandardId();
+    validateStudentWriteScope("ADD", standardId);
     Student student = new Student();
     student.setOrganization(entityManager.getReference(Organization.class, organizationId));
     applyFields(student, input);
     if (student.getAdmissionDate() == null) student.setAdmissionDate(LocalDate.now());
     student.setStatus(student.getStatus() == null ? "ACTIVE" : student.getStatus());
-    student.setActive(!"LEFT".equalsIgnoreCase(student.getStatus()));
+    student.setActive(input.getActive() != null
+        ? input.getActive()
+        : !"LEFT".equalsIgnoreCase(student.getStatus()));
     student.setCreatedAt(Instant.now());
     student.setUpdatedAt(Instant.now());
-    return ApiResponseDto.success(
-        "Student created successfully", studentMap(studentRepository.save(student)));
+    Student saved = studentRepository.save(student);
+    if (standardId != null) assignCurrentStandard(saved, standardId, input.getAcademicYearId());
+    return ApiResponseDto.success("Student created successfully", studentMap(saved));
   }
 
   @Transactional
   public ApiResponseDto<StudentResponseDto> update(
       Integer organizationId, Integer id, StudentRequestDto input) {
     Student student = requireStudent(organizationId, id);
+    if (input.getStandardId() != null) {
+      validateStudentWriteScope("EDIT", input.getStandardId());
+      assignCurrentStandard(student, input.getStandardId(), input.getAcademicYearId());
+    }
     applyFields(student, input);
     student.setUpdatedAt(Instant.now());
     return ApiResponseDto.success(
@@ -292,13 +301,12 @@ public class StudentService {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "Student is already assigned to this standard");
     StandardSummaryDto previous = old == null ? null : standardSummary(old.getStandard());
-    if (old != null) studentStandardRepository.delete(old);
-    StudentStandard mapping = new StudentStandard();
+    StudentStandard mapping = old == null ? new StudentStandard() : old;
     mapping.setStudent(student);
     mapping.setStandard(target);
     mapping.setAcademicYear(entityManager.getReference(AcademicYear.class, yearId));
     mapping.setOrganization(student.getOrganization());
-    mapping.setCreatedAt(Instant.now());
+    if (mapping.getCreatedAt() == null) mapping.setCreatedAt(Instant.now());
     mapping.setUpdatedAt(Instant.now());
     studentStandardRepository.save(mapping);
     student.setClassName(target.getClassName());
@@ -358,10 +366,11 @@ public class StudentService {
         failed.add(new StudentMoveFailureDto(id, "Student is already assigned to this standard"));
         continue;
       }
-      if (old != null) oldMappings.add(old);
-      StudentStandard mapping = new StudentStandard();
+      StudentStandard mapping = old == null ? new StudentStandard() : old;
       mapping.setStudent(student); mapping.setStandard(target); mapping.setAcademicYear(year);
-      mapping.setOrganization(student.getOrganization()); mapping.setCreatedAt(now); mapping.setUpdatedAt(now);
+      mapping.setOrganization(student.getOrganization());
+      if (mapping.getCreatedAt() == null) mapping.setCreatedAt(now);
+      mapping.setUpdatedAt(now);
       newMappings.add(mapping);
       student.setClassName(target.getClassName()); student.setSection(target.getSection());
       student.setStream(target.getStream()); student.setUpdatedAt(now);
@@ -573,6 +582,11 @@ public class StudentService {
   }
 
   private StudentResponseDto studentMap(Student student) {
+    Integer currentYearId = currentUserService.academicYearId();
+    Integer standardId = currentYearId == null ? null
+        : studentStandardRepository.findByStudent_IdAndOrganization_IdAndAcademicYear_Id(
+            student.getId(), student.getOrganization().getId(), currentYearId)
+            .map(mapping -> mapping.getStandard().getId()).orElse(null);
     return new StudentResponseDto(
         student.getId(), student.getFirstName(), student.getMiddleName(), student.getLastName(),
         student.getEmail(), student.getPhone(), student.getAlternatePhone(), student.getDateOfBirth(),
@@ -583,7 +597,80 @@ public class StudentService {
         student.getStream(), student.getAdmissionDate(), student.getAdmissionNumber(),
         student.getEnrollmentId(), student.getPhotoUrl(), student.getProfileImage(),
         student.getRemarks(), student.getStatus(), student.getActive(),
-        student.getOrganization().getId(), student.getExtraData());
+        student.getOrganization().getId(), student.getExtraData(), standardId,
+        student.getAadharNumber(), student.getFatherName(), student.getFatherPhone(),
+        student.getFatherEmail(), student.getFatherOccupation(), student.getMotherName(),
+        student.getMotherPhone(), student.getMotherEmail(), student.getMotherOccupation(),
+        student.getSignatureUrl());
+  }
+
+  private void assignCurrentStandard(Student student, Integer standardId, Integer requestedYearId) {
+    Integer organizationId = student.getOrganization().getId();
+    Integer yearId = requestedYearId == null ? currentUserService.academicYearId() : requestedYearId;
+    if (yearId == null || !yearId.equals(currentUserService.academicYearId()))
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+          "Students can only be assigned to the current academic year");
+    Standard standard = standardRepository.findByIdAndOrganization_Id(standardId, organizationId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Class not found"));
+    if (standard.getAcademicYear() == null || !yearId.equals(standard.getAcademicYear().getId()))
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Class not found in the current academic year");
+    var existing = studentStandardRepository.findByStudent_IdAndOrganization_IdAndAcademicYear_Id(
+        student.getId(), organizationId, yearId);
+    if (existing.isPresent()) {
+      existing.get().setStandard(standard);
+      existing.get().setUpdatedAt(Instant.now());
+      studentStandardRepository.save(existing.get());
+      return;
+    }
+    StudentStandard mapping = new StudentStandard();
+    mapping.setStudent(student);
+    mapping.setStandard(standard);
+    mapping.setAcademicYear(entityManager.getReference(AcademicYear.class, yearId));
+    mapping.setOrganization(student.getOrganization());
+    mapping.setCreatedAt(Instant.now());
+    mapping.setUpdatedAt(Instant.now());
+    studentStandardRepository.save(mapping);
+  }
+
+  private void validateStudentWriteScope(String action, Integer standardId) {
+    if ("ADMIN".equalsIgnoreCase(currentUserService.role())) return;
+    Authentication authentication =
+        org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+    String scope = permissionEvaluator.classSubjectScope(authentication, action, "STUDENT");
+    if (scope == null) throw new org.springframework.security.access.AccessDeniedException(
+        "Student write scope is not granted");
+    if (standardId == null) {
+      if ("ALL".equals(scope)) return;
+      throw new org.springframework.security.access.AccessDeniedException(
+          "A class is required for scoped student writes");
+    }
+    Standard standard = standardRepository.findByIdAndOrganization_Id(
+        standardId, currentUserService.organizationId())
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Class not found"));
+    Integer yearId = currentUserService.academicYearId();
+    if (yearId != null && (standard.getAcademicYear() == null
+        || !yearId.equals(standard.getAcademicYear().getId())))
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Class not found in the current academic year");
+    boolean subjectScope = "SUBJECT".equals(scope);
+    if (!"ALL".equals(scope) && !teacherAssignments.findForUser(
+            currentUserService.userId(), currentUserService.organizationId()).stream()
+        .filter(a -> a.getAcademicYear() != null && yearId != null
+            && yearId.equals(a.getAcademicYear().getId()))
+        .filter(a -> a.getStandard() != null && standardId.equals(a.getStandard().getId()))
+        .anyMatch(a -> !subjectScope || "SUBJECT_TEACHER".equalsIgnoreCase(a.getType())))
+      throw new org.springframework.security.access.AccessDeniedException(
+          "Class is outside the caller's student scope");
+    String standardScope = permissionEvaluator.standardViewScope(authentication);
+    if ("ALL".equals(standardScope)) return;
+    if (standardScope == null || !teacherAssignments.findForUser(
+            currentUserService.userId(), currentUserService.organizationId()).stream()
+        .filter(a -> a.getAcademicYear() != null && yearId != null
+            && yearId.equals(a.getAcademicYear().getId()))
+        .filter(a -> a.getStandard() != null && standardId.equals(a.getStandard().getId()))
+        .anyMatch(a -> !"SUBJECT".equals(standardScope)
+            || "SUBJECT_TEACHER".equalsIgnoreCase(a.getType())))
+      throw new org.springframework.security.access.AccessDeniedException(
+          "Class is outside the caller's standard access scope");
   }
 
   private StandardSummaryDto standardSummary(com.ellifo.backend.entity.Standard standard) {
@@ -600,6 +687,7 @@ public class StudentService {
     if (data.getAlternatePhone() != null) s.setAlternatePhone(data.getAlternatePhone().trim());
     if (data.getGender() != null) s.setGender(data.getGender().trim());
     if (data.getBloodGroup() != null) s.setBloodGroup(data.getBloodGroup().trim());
+    if (data.getAadharNumber() != null) s.setAadharNumber(data.getAadharNumber().trim());
     if (data.getAddress() != null) s.setAddress(data.getAddress().trim());
     if (data.getCity() != null) s.setCity(data.getCity().trim());
     if (data.getState() != null) s.setState(data.getState().trim());
@@ -609,6 +697,14 @@ public class StudentService {
     if (data.getParentPhone() != null) s.setParentPhone(data.getParentPhone().trim());
     if (data.getParentEmail() != null) s.setParentEmail(data.getParentEmail().trim());
     if (data.getParentOccupation() != null) s.setParentOccupation(data.getParentOccupation().trim());
+    if (data.getFatherName() != null) s.setFatherName(data.getFatherName().trim());
+    if (data.getFatherPhone() != null) s.setFatherPhone(data.getFatherPhone().trim());
+    if (data.getFatherEmail() != null) s.setFatherEmail(data.getFatherEmail().trim());
+    if (data.getFatherOccupation() != null) s.setFatherOccupation(data.getFatherOccupation().trim());
+    if (data.getMotherName() != null) s.setMotherName(data.getMotherName().trim());
+    if (data.getMotherPhone() != null) s.setMotherPhone(data.getMotherPhone().trim());
+    if (data.getMotherEmail() != null) s.setMotherEmail(data.getMotherEmail().trim());
+    if (data.getMotherOccupation() != null) s.setMotherOccupation(data.getMotherOccupation().trim());
     if (data.getRollNumber() != null) s.setRollNumber(data.getRollNumber().trim());
     if (data.getRegistrationNumber() != null) s.setRegistrationNumber(data.getRegistrationNumber().trim());
     if (data.getClassName() != null) s.setClassName(data.getClassName().trim());
@@ -618,6 +714,10 @@ public class StudentService {
     if (data.getEnrollmentId() != null) s.setEnrollmentId(data.getEnrollmentId().trim());
     if (data.getRemarks() != null) s.setRemarks(data.getRemarks().trim());
     if (data.getStatus() != null) s.setStatus(data.getStatus().trim());
+    if (data.getActive() != null) s.setActive(data.getActive());
+    if (data.getPhotoUrl() != null) s.setPhotoUrl(data.getPhotoUrl().trim());
+    if (data.getProfileImage() != null) s.setProfileImage(data.getProfileImage().trim());
+    if (data.getSignatureUrl() != null) s.setSignatureUrl(data.getSignatureUrl().trim());
     if (data.getDateOfBirth() != null) s.setDateOfBirth(data.getDateOfBirth());
     if (data.getAdmissionDate() != null) s.setAdmissionDate(data.getAdmissionDate());
   }

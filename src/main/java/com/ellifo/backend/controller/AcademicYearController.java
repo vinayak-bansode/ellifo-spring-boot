@@ -26,7 +26,18 @@ public class AcademicYearController {
 
   @GetMapping
   public ApiResponseDto<?> list(
-      Authentication auth, @jakarta.validation.Valid @ModelAttribute AcademicYearListQueryDto query) {
+      Authentication auth,
+      @RequestParam(required = false) com.ellifo.backend.entity.AcademicYearStatus status,
+      @RequestParam(name = "start_date", required = false)
+          @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
+          java.time.LocalDate startDate,
+      @RequestParam(name = "end_date", required = false)
+          @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
+          java.time.LocalDate endDate) {
+    AcademicYearListQueryDto query = new AcademicYearListQueryDto();
+    query.setStatus(status);
+    query.setStartDate(startDate);
+    query.setEndDate(endDate);
     return service.listByOrganization(currentUserService.organizationId(auth), query);
   }
 
@@ -41,6 +52,7 @@ public class AcademicYearController {
   }
 
   @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
   @RequiresRole({"ADMIN"})
   public ApiResponseDto<?> create(Authentication auth, @org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody AcademicYearRequestDto body) {
     return service.create(

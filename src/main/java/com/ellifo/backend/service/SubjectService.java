@@ -21,6 +21,7 @@ import com.ellifo.backend.repository.StudentSubjectRepository;
 import com.ellifo.backend.repository.SubjectRepository;
 import com.ellifo.backend.repository.TeacherStandardSubjectRepository;
 import com.ellifo.backend.security.RequiresPermission;
+import com.ellifo.backend.security.PermissionEvaluator;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -33,6 +34,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import jakarta.persistence.EntityManager;
 
 @Service
@@ -44,6 +48,7 @@ public class SubjectService {
   private final StudentStandardRepository studentStandardRepository;
   private final CurrentUserService currentUserService;
   private final StandardService standardService;
+  private final PermissionEvaluator permissionEvaluator;
   private final EntityManager entityManager;
 
   public Subject requireInOrganization(Integer subjectId, Integer organizationId) {
@@ -61,10 +66,46 @@ public class SubjectService {
   public ApiResponseDto<List<SubjectListItemResponseDto>> listByOrganization(Integer organizationId) {
     Integer academicYearId = currentUserService.academicYearId();
     if (academicYearId == null) return ApiResponseDto.success(java.util.List.of());
-    var data =
-        subjectRepository
-            .findAllByOrganization_IdAndAcademicYear_Id(organizationId, academicYearId)
-            .stream()
+    List<Subject> rows = subjectRepository
+        .findAllByOrganization_IdAndAcademicYear_Id(organizationId, academicYearId);
+    String role = currentUserService.role();
+    Set<Integer> visibleStandardIds = null;
+    Set<Integer> enrolledElectiveIds = null;
+    if ("STUDENT".equalsIgnoreCase(role) || "PARENT".equalsIgnoreCase(role)) {
+      List<Integer> studentIds = currentUserService.accessibleStudentIds();
+      if (studentIds.isEmpty()) return ApiResponseDto.success(List.of());
+      visibleStandardIds = new HashSet<>(currentUserService.accessibleStandardIds());
+      enrolledElectiveIds = studentSubjectRepository
+          .findAllByOrganization_IdAndStudent_IdInAndAcademicYear_Id(
+              organizationId, studentIds, academicYearId)
+          .stream().map(mapping -> mapping.getSubject().getId())
+          .collect(java.util.stream.Collectors.toSet());
+    } else if (!"ADMIN".equalsIgnoreCase(role)) {
+      String standardScope = permissionEvaluator.standardViewScope(
+          SecurityContextHolder.getContext().getAuthentication());
+      if (standardScope == null) return ApiResponseDto.success(List.of());
+      if (!"ALL".equals(standardScope)) {
+        boolean subjectScope = "SUBJECT".equals(standardScope);
+        visibleStandardIds = teacherStandardSubjectRepository
+            .findForUser(currentUserService.userId(), organizationId).stream()
+            .filter(a -> a.getAcademicYear() != null
+                && academicYearId.equals(a.getAcademicYear().getId()))
+            .filter(a -> !subjectScope || "SUBJECT_TEACHER".equalsIgnoreCase(a.getType()))
+            .map(a -> a.getStandard() == null ? null : a.getStandard().getId())
+            .filter(java.util.Objects::nonNull)
+            .collect(java.util.stream.Collectors.toSet());
+      }
+    }
+    final Set<Integer> standardScopeIds = visibleStandardIds;
+    final Set<Integer> electiveSubjectIds = enrolledElectiveIds;
+    var data = rows.stream()
+            .filter(subject -> standardScopeIds == null
+                || subject.getStandard() != null
+                    && standardScopeIds.contains(subject.getStandard().getId()))
+            .filter(subject -> !subject.isElective()
+                || electiveSubjectIds == null || electiveSubjectIds.contains(subject.getId()))
+            .sorted(java.util.Comparator.comparing(
+                Subject::getName, String.CASE_INSENSITIVE_ORDER))
             .map(
                 subject -> {
                   return toSubjectListItem(subject, organizationId);
@@ -73,16 +114,17 @@ public class SubjectService {
     return ApiResponseDto.success(data);
   }
 
-  @RequiresPermission("ADD_SUBJECT")
+  @RequiresPermission(value = "ADD_SUBJECT", allowScoped = true)
   @Transactional
   public ApiResponseDto<SubjectResponseDto> create(SubjectRequestDto input) {
     Integer organizationId = currentUserService.organizationId();
 
     Integer standardId = input.getStandardId();
+    validateSubjectWriteScope("ADD", standardId, null);
     var standard =
         standardId == null
             ? null
-            : standardService.reference(standardId);
+            : standardService.requireInOrganization(standardId, organizationId);
     Integer yearId = input.getAcademicYearId();
     if (yearId == null)
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Set up an academic year first");
@@ -181,16 +223,17 @@ public class SubjectService {
 
   private record SubjectCopyScope(Integer academicYearId, Standard targetStandard) {}
 
-  @RequiresPermission("EDIT_SUBJECT")
+  @RequiresPermission(value = "EDIT_SUBJECT", allowScoped = true)
   @Transactional
   public ApiResponseDto<SubjectResponseDto> update(Integer subjectId, SubjectRequestDto input) {
     Integer organizationId = currentUserService.organizationId();
     Subject subject = requireInOrganization(subjectId, organizationId);
     Integer standardId = input.getStandardId();
+    validateSubjectWriteScope("EDIT", standardId, subjectId);
     var standard =
         standardId == null
             ? null
-            : standardService.reference(standardId);
+            : standardService.requireInOrganization(standardId, organizationId);
     subject.setStandard(standard);
     subject.setName(input.getName());
     subject.setCode(input.getCode());
@@ -202,6 +245,52 @@ public class SubjectService {
       subject.setAcademicYear(entityManager.getReference(AcademicYear.class, yearId));
     subject.setUpdatedAt(Instant.now());
     return ApiResponseDto.success("Subject updated", toResponse(subject));
+  }
+
+  /** Applies the same class and subject assignment boundaries used by the Node API. */
+  private void validateSubjectWriteScope(String action, Integer standardId, Integer subjectId) {
+    if ("ADMIN".equalsIgnoreCase(currentUserService.role())) return;
+
+    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    String scope = permissionEvaluator.classSubjectScope(authentication, action, "SUBJECT");
+    if (scope == null) throw new AccessDeniedException("Subject write scope is not granted");
+    if ("OWN".equals(scope))
+      throw new AccessDeniedException("Subject writes require a class or subject assignment");
+    if (standardId == null) {
+      if ("ALL".equals(scope)) return;
+      throw new AccessDeniedException("A class is required for scoped subject writes");
+    }
+
+    Standard standard = standardService.requireInOrganization(
+        standardId, currentUserService.organizationId());
+    Integer yearId = currentUserService.academicYearId();
+    if (yearId != null && (standard.getAcademicYear() == null
+        || !yearId.equals(standard.getAcademicYear().getId()))) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Class not found in the current academic year");
+    }
+
+    boolean subjectScope = "SUBJECT".equals(scope);
+    if (!"ALL".equals(scope) && !hasTeacherAssignment(standardId, subjectId, subjectScope))
+      throw new AccessDeniedException("Class or subject is outside the caller's subject scope");
+
+    String standardViewScope = permissionEvaluator.standardViewScope(authentication);
+    if ("ALL".equals(standardViewScope)) return;
+    if (standardViewScope == null
+        || !hasTeacherAssignment(standardId, null, "SUBJECT".equals(standardViewScope)))
+      throw new AccessDeniedException("Class is outside the caller's standard access scope");
+  }
+
+  private boolean hasTeacherAssignment(Integer standardId, Integer subjectId, boolean subjectScope) {
+    Integer yearId = currentUserService.academicYearId();
+    return teacherStandardSubjectRepository.findForUser(
+            currentUserService.userId(), currentUserService.organizationId())
+        .stream()
+        .filter(a -> yearId == null || a.getAcademicYear() != null
+            && yearId.equals(a.getAcademicYear().getId()))
+        .filter(a -> a.getStandard() != null && standardId.equals(a.getStandard().getId()))
+        .anyMatch(a -> !subjectScope || "SUBJECT_TEACHER".equalsIgnoreCase(a.getType())
+            && (subjectId == null || a.getSubject() != null
+                && subjectId.equals(a.getSubject().getId())));
   }
 
   @RequiresPermission("DELETE_SUBJECT")

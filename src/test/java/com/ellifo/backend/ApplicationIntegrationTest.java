@@ -7,15 +7,20 @@ import com.ellifo.backend.dto.LoginResponse;
 import com.ellifo.backend.dto.UserProfileResponse;
 import com.ellifo.backend.entity.Organization;
 import com.ellifo.backend.entity.OrganizationConfiguration;
+import com.ellifo.backend.entity.DocTemplate;
 import com.ellifo.backend.entity.GeneratedDocument;
 import com.ellifo.backend.constants.GeneratedDocumentStatus;
 import com.ellifo.backend.entity.RefreshToken;
 import com.ellifo.backend.entity.SubscriptionStatus;
 import com.ellifo.backend.entity.AcademicYear;
+import com.ellifo.backend.entity.AcademicYearStatus;
 import com.ellifo.backend.entity.AcademicPlanner;
 import com.ellifo.backend.entity.Standard;
 import com.ellifo.backend.entity.Timetable;
 import com.ellifo.backend.entity.Subject;
+import com.ellifo.backend.entity.OnlineTest;
+import com.ellifo.backend.entity.OnlineTestQuestion;
+import com.ellifo.backend.entity.OnlineTestOption;
 import com.ellifo.backend.entity.Attendance;
 import com.ellifo.backend.entity.SubjectAttendance;
 import com.ellifo.backend.entity.Homework;
@@ -113,7 +118,10 @@ import static org.mockito.Mockito.*;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {"app.lesson-plan-upload-dir=target/test-uploads/lesson-plans",
                 "app.pdf-upload-dir=target/test-uploads/pdf",
-                "app.family-upload-dir=target/test-uploads/family"})
+                "app.family-upload-dir=target/test-uploads/family",
+                "app.academic-planner-upload-dir=target/test-uploads/planner",
+                "app.storage.organization-assets-dir=target/test-organization-assets",
+                "app.storage.signature-dir=target/test-signatures"})
 @ActiveProfiles("test")
 class ApplicationIntegrationTest {
     @Autowired TestRestTemplate http;
@@ -127,9 +135,11 @@ class ApplicationIntegrationTest {
     @Autowired TeacherStandardSubjectRepository teacherAssignments;
     @Autowired TeacherRepository teacherProfiles;
     @Autowired SubjectRepository subjects;
+    @Autowired com.ellifo.backend.repository.StudentSubjectRepository studentSubjectRows;
     @Autowired HomeworkRepository homeworks;
     @Autowired HomeworkSubmissionRepository homeworkSubmissions;
     @Autowired AdmissionRepository admissions;
+    @Autowired com.ellifo.backend.repository.ContactEnquiryRepository contactEnquiries;
     @Autowired SyllabusRepository syllabi;
     @Autowired SyllabusMappingRepository syllabusMappings;
     @Autowired SyllabusContentReferenceRepository syllabusReferences;
@@ -154,7 +164,11 @@ class ApplicationIntegrationTest {
     @Autowired SkillRepository skills;
     @Autowired SkillResultRepository skillResults;
     @Autowired FeePaymentRepository feePayments;
+    @Autowired com.ellifo.backend.repository.StudyMaterialRepository studyMaterials;
+    @Autowired com.ellifo.backend.repository.ReportCardConfigurationRepository reportCardConfigurations;
+    @Autowired com.ellifo.backend.repository.DocTemplateRepository docTemplates;
     @Autowired RefreshTokenRepository refreshTokens;
+    @Autowired com.ellifo.backend.repository.OtpRepository otps;
     @Autowired com.ellifo.backend.repository.GeneratedDocumentRepository generatedDocuments;
     @Autowired PasswordEncoder encoder;
     @Autowired JwtEncoder jwtEncoder;
@@ -506,6 +520,25 @@ class ApplicationIntegrationTest {
         assertThat((List<Map>) list.getBody().get("data")).singleElement()
                 .satisfies(row -> assertThat(row).containsEntry("student_id", student.getId())
                         .containsEntry("skill_id", skillId).containsEntry("value", "4"));
+
+        ResponseEntity<Map> studentResults = http.exchange("/skill-results/student/" + student.getId(),
+                HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat(studentResults.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((List<Map>) studentResults.getBody().get("data")).singleElement()
+                .satisfies(row -> assertThat(row).containsEntry("student_id", student.getId())
+                        .containsEntry("skill_id", skillId).containsEntry("comment", "Fixture score"));
+
+        ResponseEntity<Map> bulk = http.exchange("/skill-results/bulk-record", HttpMethod.POST,
+                new HttpEntity<>(Map.of("results", List.of(Map.of("student_id", student.getId(),
+                        "skill_id", skillId, "term", "Term 2", "value", "5",
+                        "comment", "Bulk fixture score", "data", Map.of("rubric", "excellent")))), headers), Map.class);
+        assertThat(bulk.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(((Number) bulk.getBody().get("count")).intValue()).isEqualTo(1);
+        assertThat((List<Map>) bulk.getBody().get("data")).singleElement()
+                .satisfies(row -> assertThat(row).containsEntry("student_id", student.getId())
+                        .containsEntry("skill_id", skillId).containsEntry("term", "Term 2")
+                        .containsEntry("value", "5").containsEntry("comment", "Bulk fixture score"));
+        assertThat(skillResults.findAllByOrganizationId(organization.getId())).hasSize(2);
     }
 
     @Test
@@ -573,6 +606,35 @@ class ApplicationIntegrationTest {
         assertThat(login("wrong-password").getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
         assertThat(http.postForEntity("/auth/login", new LoginRequest("bad-email", "", null), String.class)
                 .getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void flutterPasswordResetOtpRequestVerifyAndResetPersistContract() throws Exception {
+        var message = new jakarta.mail.internet.MimeMessage((jakarta.mail.Session) null);
+        when(mailSender.createMimeMessage()).thenReturn(message);
+        ResponseEntity<Map> sent = http.exchange("/auth/send-otp", HttpMethod.POST,
+                new HttpEntity<>(Map.of("email", user.getEmail(), "type", "PASSWORD_RESET"), new HttpHeaders()), Map.class);
+        assertThat(sent.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(sent.getBody()).containsEntry("success", true).containsEntry("message", "OTP sent to your email.");
+        com.ellifo.backend.entity.Otp otp = otps.findAll().stream()
+                .filter(row -> row.getEmail().equalsIgnoreCase(user.getEmail()))
+                .max(java.util.Comparator.comparing(com.ellifo.backend.entity.Otp::getCreatedAt)).orElseThrow();
+        assertThat(otp.getOtpType()).isEqualTo("PASSWORD_RESET");
+        assertThat(otp.isUsed()).isFalse();
+
+        ResponseEntity<Map> verified = http.exchange("/auth/verify-otp", HttpMethod.POST,
+                new HttpEntity<>(Map.of("email", user.getEmail(), "otp", otp.getCode()), new HttpHeaders()), Map.class);
+        assertThat(verified.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(verified.getBody()).containsEntry("success", true);
+
+        ResponseEntity<Map> reset = http.exchange("/auth/reset-password", HttpMethod.POST,
+                new HttpEntity<>(Map.of("email", user.getEmail(), "otp", otp.getCode(),
+                        "newPassword", "fixture-reset-password"), new HttpHeaders()), Map.class);
+        assertThat(reset.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(reset.getBody()).containsEntry("success", true);
+        assertThat(users.findById(user.getId())).isPresent().get().satisfies(row ->
+                assertThat(encoder.matches("fixture-reset-password", row.getPassword())).isTrue());
+        assertThat(otps.findById(otp.getId())).isPresent().get().satisfies(row -> assertThat(row.isUsed()).isTrue());
     }
 
     @Test
@@ -1248,6 +1310,125 @@ class ApplicationIntegrationTest {
                 new HttpEntity<>(headers), Map.class);
         assertThat(history.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat((List<?>) history.getBody().get("data")).hasSize(1);
+        ResponseEntity<Map> byEmail = http.exchange(
+                "/students/email/fees@example.com", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat(byEmail.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((Map<String, Object>) byEmail.getBody().get("data"))
+                .containsEntry("id", student.getId()).containsEntry("email", "fees@example.com");
+        ResponseEntity<Map> studentHistory = http.exchange(
+                "/fee/student-payment-history/" + student.getId(), HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat((List<?>) studentHistory.getBody().get("data")).hasSize(1);
+    }
+
+    @Test
+    void flutterFeeBulkSplitWaiveReportsAndDeleteRoundTripPersist() throws Exception {
+        TimetableFixture fixture = createTimetableFixture();
+        Student first = createStudent("Fee Bulk One", "fee-bulk-one@example.com");
+        Student second = createStudent("Fee Bulk Two", "fee-bulk-two@example.com");
+        user.setRole("ADMIN");
+        user.setPermissions(List.of("CREATE_FEE", "ASSIGN_FEE", "VIEW_FEE", "EDIT_FEE", "DELETE_FEE", "COLLECT_FEE"));
+        users.saveAndFlush(user);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+
+        ResponseEntity<Map> structure = http.exchange("/fee/structure", HttpMethod.POST,
+                new HttpEntity<>(Map.of("fee_name", "Bulk fixture fee", "amount", 800, "is_active", true), headers), Map.class);
+        Integer structureId = ((Number) ((Map<String, Object>) structure.getBody().get("data")).get("id")).intValue();
+        ResponseEntity<byte[]> feeTemplate = http.exchange("/fee/template", HttpMethod.GET,
+                new HttpEntity<>(headers), byte[].class);
+        assertThat(feeTemplate.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(feeTemplate.getHeaders().getContentType().toString())
+                .contains("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        assertThat(feeTemplate.getBody()).startsWith((byte) 'P', (byte) 'K');
+        try (var workbook = new org.apache.poi.xssf.usermodel.XSSFWorkbook();
+                var bytes = new java.io.ByteArrayOutputStream()) {
+            var sheet = workbook.createSheet("Fee Structures");
+            var header = sheet.createRow(0);
+            header.createCell(0).setCellValue("fee_name");
+            header.createCell(1).setCellValue("amount");
+            header.createCell(2).setCellValue("rule");
+            var row = sheet.createRow(1);
+            row.createCell(0).setCellValue("Imported fixture fee");
+            row.createCell(1).setCellValue(375);
+            row.createCell(2).setCellValue("One time");
+            workbook.write(bytes);
+            LinkedMultiValueMap<String, Object> feeImport = new LinkedMultiValueMap<>();
+            HttpHeaders importedFileHeaders = new HttpHeaders();
+            importedFileHeaders.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+            importedFileHeaders.setContentDispositionFormData("file", "fee-fixture.xlsx");
+            feeImport.add("file", new HttpEntity<>(bytes.toByteArray(), importedFileHeaders));
+            HttpHeaders importHeaders = new HttpHeaders();
+            importHeaders.setBearerAuth(headers.getFirst(HttpHeaders.AUTHORIZATION).substring(7));
+            importHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
+            ResponseEntity<Map> imported = http.exchange("/fee/import", HttpMethod.POST,
+                    new HttpEntity<>(feeImport, importHeaders), Map.class);
+            assertThat(imported.getStatusCode()).isEqualTo(HttpStatus.OK);
+            assertThat((List<Map<String, Object>>) imported.getBody().get("data"))
+                    .singleElement().satisfies(rowData -> assertThat(rowData)
+                            .containsEntry("fee_name", "Imported fixture fee").containsEntry("rule", "One time"));
+        }
+        ResponseEntity<byte[]> feeExport = http.exchange("/fee/export", HttpMethod.GET,
+                new HttpEntity<>(headers), byte[].class);
+        assertThat(feeExport.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(feeExport.getBody()).startsWith((byte) 'P', (byte) 'K');
+        ResponseEntity<Map> bulk = http.exchange("/fee/assign/bulk", HttpMethod.POST,
+                new HttpEntity<>(Map.of("student_ids", List.of(first.getId(), second.getId()),
+                        "academic_year_id", fixture.academicYear().getId(), "fee_structure_id", structureId,
+                        "amount", 800, "due_date", "2026-01-01", "installment_name", "Fixture installment"), headers), Map.class);
+        assertThat(bulk.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        List<Map<String, Object>> bulkRows = (List<Map<String, Object>>) bulk.getBody().get("data");
+        assertThat(bulkRows).hasSize(2);
+        Integer feeId = ((Number) bulkRows.get(0).get("id")).intValue();
+        assertThat(bulkRows.get(0)).containsEntry("academic_year_id", fixture.academicYear().getId())
+                .containsEntry("total_amount", "800").containsEntry("installment_name", "Fixture installment");
+        assertThat(studentFees.findAllByOrganization_IdAndAcademicYear_Id(organization.getId(), fixture.academicYear().getId()))
+                .hasSize(2);
+
+        ResponseEntity<Map> detail = http.exchange("/fee/student-fee/" + feeId, HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat((Map<String, Object>) detail.getBody().get("data")).containsEntry("id", feeId)
+                .containsEntry("student_id", bulkRows.get(0).get("student_id"));
+        ResponseEntity<Map> updated = http.exchange("/fee/student-fee/" + feeId, HttpMethod.PUT,
+                new HttpEntity<>(Map.of("amount", 900, "due_date", "2026-01-02", "remarks", "fixture adjustment"), headers), Map.class);
+        assertThat((Map<String, Object>) updated.getBody().get("data"))
+                .containsEntry("total_amount", "900").containsEntry("remarks", "fixture adjustment");
+        assertThat(studentFees.findById(feeId)).isPresent().get().satisfies(row ->
+                assertThat(row.getTotalAmount()).isEqualByComparingTo("900"));
+
+        ResponseEntity<Map> pending = http.exchange("/fee/pending", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat((List<?>) pending.getBody().get("data")).hasSize(2);
+        ResponseEntity<Map> overdue = http.exchange("/fee/overdue", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat((List<Map<String, Object>>) overdue.getBody().get("data"))
+                .anySatisfy(row -> assertThat(row).containsEntry("id", feeId));
+        ResponseEntity<Map> summary = http.exchange("/fee/summary", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat((Map<String, Object>) summary.getBody().get("data"))
+                .containsEntry("total_records", 2).containsKeys("total_amount", "paid_amount", "balance_amount");
+        ResponseEntity<Map> stats = http.exchange("/fee/stats", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat((Map<String, Object>) stats.getBody().get("data"))
+                .containsKeys("overview", "by_status", "students", "collection");
+
+        ResponseEntity<Map> split = http.exchange("/fee/student-fee/" + feeId + "/split", HttpMethod.POST,
+                new HttpEntity<>(Map.of("splits", List.of(
+                        Map.of("name", "Fixture A", "amount", 450, "due_date", "2026-01-10"),
+                        Map.of("name", "Fixture B", "amount", 450, "due_date", "2026-02-10"))), headers), Map.class);
+        List<Map<String, Object>> splitRows = (List<Map<String, Object>>) split.getBody().get("data");
+        assertThat(splitRows).hasSize(2);
+        assertThat(splitRows.get(0)).containsEntry("total_amount", "450").containsEntry("installment_name", "Fixture A");
+        Integer secondSplitId = ((Number) splitRows.get(1).get("id")).intValue();
+        ResponseEntity<Map> waived = http.exchange("/fee/waive-off", HttpMethod.POST,
+                new HttpEntity<>(Map.of("student_fee_id", feeId, "amount", 50, "reason", "fixture waiver"), headers), Map.class);
+        assertThat((Map<String, Object>) waived.getBody().get("data"))
+                .containsEntry("balance_amount", "400.00").containsEntry("status", "partial");
+        ResponseEntity<Map> deleted = http.exchange("/fee/student-fee/" + secondSplitId, HttpMethod.DELETE,
+                new HttpEntity<>(headers), Map.class);
+        assertThat(deleted.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(studentFees.findById(secondSplitId)).isEmpty();
     }
 
     @Test
@@ -1585,6 +1766,32 @@ class ApplicationIntegrationTest {
         assertThat((Map<String, Object>) assignmentList.getBody().get("pagination"))
                 .containsEntry("total", 1).containsEntry("page", 1).containsEntry("limit", 10);
 
+        ResponseEntity<Map> startedTrip = http.exchange("/transport/trips/start", HttpMethod.POST,
+                new HttpEntity<>(Map.of("route_id", routeId, "trip_type", "PICKUP"), headers), Map.class);
+        assertThat(startedTrip.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> tripData = (Map<String, Object>) startedTrip.getBody().get("data");
+        assertThat(tripData).containsEntry("route_id", routeId).containsEntry("trip_type", "PICKUP")
+                .containsEntry("status", "IN_PROGRESS");
+        Integer tripId = ((Number) tripData.get("id")).intValue();
+
+        ResponseEntity<Map> activeTrips = http.exchange("/transport/trips/active", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat(activeTrips.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((List<Map<String, Object>>) activeTrips.getBody().get("data"))
+                .anySatisfy(row -> assertThat(row).containsEntry("id", tripId)
+                        .containsEntry("route_id", routeId).containsEntry("status", "IN_PROGRESS"));
+        ResponseEntity<Map> tripDetail = http.exchange("/transport/trips/" + tripId + "?trail=true",
+                HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat(tripDetail.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((Map<String, Object>) tripDetail.getBody().get("data"))
+                .containsEntry("id", tripId).containsEntry("route_id", routeId)
+                .containsEntry("status", "IN_PROGRESS");
+        ResponseEntity<Map> tripLive = http.exchange("/transport/trips/" + tripId + "/live?path=false",
+                HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat(tripLive.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((Map<String, Object>) tripLive.getBody().get("data"))
+                .containsEntry("id", tripId).containsEntry("route_id", routeId);
+
         ResponseEntity<Map> removed = http.exchange(
                 "/transport/assignments/" + assignment.getId(), HttpMethod.DELETE,
                 new HttpEntity<>(headers), Map.class);
@@ -1816,6 +2023,334 @@ class ApplicationIntegrationTest {
     }
 
     @Test
+    void subjectCreateHonorsFlutterClassScopeAndPersistsOnlyAfterAssignment() {
+        TimetableFixture fixture = createTimetableFixture();
+        User teacher = createTeacher(List.of(
+                "ADD_SUBJECT_CLASS_SCOPE", "VIEW_STANDARD_STANDARD_LEVEL"));
+        String token = login(teacher, PASSWORD).getBody().accessToken();
+        Map<String, Object> body = Map.of(
+                "name", "Fixture Scoped Science",
+                "code", "FSS",
+                "standard_id", fixture.standard().getId(),
+                "is_active", true,
+                "is_elective", false);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(token);
+
+        ResponseEntity<Map> denied = http.exchange(
+                "/subjects", HttpMethod.POST, new HttpEntity<>(body, headers), Map.class);
+
+        assertThat(denied.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(subjects.findAllByOrganization_IdAndStandard_Id(
+                organization.getId(), fixture.standard().getId())).isEmpty();
+
+        TeacherStandardSubject assignment = new TeacherStandardSubject();
+        assignment.setUser(teacher);
+        assignment.setOrganization(organization);
+        assignment.setAcademicYear(fixture.academicYear());
+        assignment.setStandard(fixture.standard());
+        assignment.setType("CLASS_TEACHER");
+        assignment.setClassTeacher(true);
+        teacherAssignments.saveAndFlush(assignment);
+
+        ResponseEntity<Map> created = http.exchange(
+                "/subjects", HttpMethod.POST, new HttpEntity<>(body, headers), Map.class);
+
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> saved = (Map<String, Object>) created.getBody().get("data");
+        assertThat(saved).containsEntry("name", "Fixture Scoped Science")
+                .containsEntry("standard_id", fixture.standard().getId())
+                .containsEntry("academic_year_id", fixture.academicYear().getId())
+                .containsEntry("is_active", true)
+                .containsEntry("is_elective", false);
+        assertThat(subjects.findAllByOrganization_IdAndStandard_Id(
+                organization.getId(), fixture.standard().getId()))
+                .singleElement()
+                .satisfies(row -> assertThat(row.getName()).isEqualTo("Fixture Scoped Science"));
+
+        Standard outside = new Standard();
+        outside.setOrganization(organization);
+        outside.setAcademicYear(fixture.academicYear());
+        outside.setClassName("Outside");
+        outside.setSection("B");
+        outside = standards.saveAndFlush(outside);
+        Subject outsideSubject = new Subject();
+        outsideSubject.setOrganization(organization);
+        outsideSubject.setAcademicYear(fixture.academicYear());
+        outsideSubject.setStandard(outside);
+        outsideSubject.setName("Outside Fixture Subject");
+        subjects.saveAndFlush(outsideSubject);
+
+        ResponseEntity<Map> visible = http.exchange(
+                "/subjects", HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        List<Map<String, Object>> visibleRows = (List<Map<String, Object>>) visible.getBody().get("data");
+        assertThat(visibleRows).extracting(row -> row.get("name"))
+                .containsExactly("Fixture Scoped Science");
+    }
+
+    @Test
+    void flutterOrganizationConfigurationCreateReadUpsertAndActivationPersistContract() {
+        String token = login(PASSWORD).getBody().accessToken();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(token);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        Map<String, Object> payload = Map.of(
+                "config_type", "fixture_preferences",
+                "config_data", Map.of("theme", "blue", "week_off_days", List.of("SUNDAY")),
+                "description", "Fixture config");
+
+        ResponseEntity<Map> created = http.exchange(
+                "/configs", HttpMethod.POST, new HttpEntity<>(payload, headers), Map.class);
+        assertThat(created.getStatusCode()).isIn(HttpStatus.OK, HttpStatus.CREATED);
+        Map<String, Object> createdData = (Map<String, Object>) created.getBody().get("data");
+        Integer configId = ((Number) createdData.get("id")).intValue();
+        assertThat(createdData).containsEntry("organization_id", organization.getId())
+                .containsEntry("config_type", "fixture_preferences")
+                .containsEntry("description", "Fixture config")
+                .containsEntry("is_active", true);
+        assertThat((Map<String, Object>) createdData.get("config_data"))
+                .containsEntry("theme", "blue")
+                .containsEntry("week_off_days", List.of("SUNDAY"));
+
+        ResponseEntity<Map> listed = http.exchange(
+                "/configs", HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        List<Map<String, Object>> rows = (List<Map<String, Object>>) listed.getBody().get("data");
+        assertThat(rows).anySatisfy(row -> assertThat(row).containsEntry("id", configId)
+                .containsEntry("config_type", "fixture_preferences"));
+
+        ResponseEntity<Map> deactivated = http.exchange(
+                "/configs/deactivate", HttpMethod.PATCH,
+                new HttpEntity<>(Map.of("id", configId), headers), Map.class);
+        assertThat(deactivated.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(((Map<String, Object>) deactivated.getBody().get("data")))
+                .containsEntry("is_active", false);
+
+        ResponseEntity<Map> activated = http.exchange(
+                "/configs/activate", HttpMethod.PATCH,
+                new HttpEntity<>(Map.of("id", configId), headers), Map.class);
+        assertThat(activated.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((Map<String, Object>) activated.getBody().get("data")).containsEntry("is_active", true);
+        http.exchange("/configs/deactivate", HttpMethod.PATCH,
+                new HttpEntity<>(Map.of("id", configId), headers), Map.class);
+
+        ResponseEntity<Map> upserted = http.exchange(
+                "/configs/type/fixture_preferences", HttpMethod.POST,
+                new HttpEntity<>(Map.of("config_data", Map.of("theme", "green"),
+                        "description", "Updated fixture config"), headers), Map.class);
+        assertThat(upserted.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> saved = (Map<String, Object>) upserted.getBody().get("data");
+        assertThat(saved).containsEntry("id", configId)
+                .containsEntry("is_active", false)
+                .containsEntry("description", "Updated fixture config");
+        assertThat((Map<String, Object>) saved.get("config_data")).containsEntry("theme", "green");
+        assertThat(configurations.findByOrganization_IdAndConfigType(
+                organization.getId(), "fixture_preferences"))
+                .get().satisfies(row -> {
+                    assertThat(row.isActive()).isFalse();
+                    assertThat(objectMapper.convertValue(row.getRawConfigData(), Map.class))
+                            .isEqualTo(Map.of("theme", "green"));
+                });
+
+        http.exchange("/configs", HttpMethod.POST,
+                new HttpEntity<>(Map.of("config_type", "weekday_config",
+                        "config_data", Map.of("week_off_days", List.of("SUNDAY"))), headers), Map.class);
+        ResponseEntity<Map> weekday = http.exchange("/configs/type/weekday_config", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat((Map<String, Object>) weekday.getBody().get("data"))
+                .containsEntry("config_type", "weekday_config")
+                .containsEntry("config_data", Map.of("week_off_days", List.of("SUNDAY")));
+    }
+
+    @Test
+    void flutterTeacherAssignmentCreateAndListUseCurrentYearWithoutExtraViewGrant() {
+        TimetableFixture fixture = createTimetableFixture();
+        Subject subject = new Subject();
+        subject.setOrganization(organization);
+        subject.setAcademicYear(fixture.academicYear());
+        subject.setStandard(fixture.standard());
+        subject.setName("Assignment Fixture Subject");
+        subject = subjects.saveAndFlush(subject);
+        Integer subjectId = subject.getId();
+        User targetTeacher = createTeacher(List.of());
+        String adminToken = login(PASSWORD).getBody().accessToken();
+        HttpHeaders adminHeaders = new HttpHeaders();
+        adminHeaders.setBearerAuth(adminToken);
+        Map<String, Object> request = Map.of(
+                "user_id", targetTeacher.getId(),
+                "type", "SUBJECT_TEACHER",
+                "standard_id", fixture.standard().getId(),
+                "subject_id", subjectId,
+                "class_teacher", false);
+
+        ResponseEntity<Map> created = http.exchange(
+                "/teacher-standard-subjects", HttpMethod.POST,
+                new HttpEntity<>(request, adminHeaders), Map.class);
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Map<String, Object> createdData = (Map<String, Object>) created.getBody().get("data");
+        Integer assignmentId = ((Number) createdData.get("id")).intValue();
+        assertThat(createdData).containsEntry("user_id", targetTeacher.getId())
+                .containsEntry("organization_id", organization.getId())
+                .containsEntry("type", "SUBJECT_TEACHER")
+                .containsEntry("standard_id", fixture.standard().getId())
+                .containsEntry("subject_id", subjectId)
+                .containsEntry("academic_year_id", fixture.academicYear().getId())
+                .containsEntry("class_teacher", false);
+
+        AcademicYear oldYear = new AcademicYear();
+        oldYear.setOrganization(organization);
+        oldYear.setName("2024-2025");
+        oldYear.setStartDate(LocalDate.of(2024, 7, 1));
+        oldYear.setEndDate(LocalDate.of(2025, 6, 30));
+        oldYear.setCurrent(false);
+        oldYear = academicYears.saveAndFlush(oldYear);
+        TeacherStandardSubject oldAssignment = new TeacherStandardSubject();
+        oldAssignment.setUser(targetTeacher);
+        oldAssignment.setOrganization(organization);
+        oldAssignment.setAcademicYear(oldYear);
+        oldAssignment.setStandard(fixture.standard());
+        oldAssignment.setType("CLASS_TEACHER");
+        oldAssignment.setClassTeacher(true);
+        teacherAssignments.saveAndFlush(oldAssignment);
+
+        User viewer = createTeacher(List.of());
+        HttpHeaders viewerHeaders = new HttpHeaders();
+        viewerHeaders.setBearerAuth(login(viewer, PASSWORD).getBody().accessToken());
+        ResponseEntity<Map> listed = http.exchange(
+                "/teacher-standard-subjects", HttpMethod.GET,
+                new HttpEntity<>(viewerHeaders), Map.class);
+        assertThat(listed.getStatusCode()).isEqualTo(HttpStatus.OK);
+        List<Map<String, Object>> rows = (List<Map<String, Object>>) listed.getBody().get("data");
+        assertThat(rows).singleElement().satisfies(row -> {
+            assertThat(row).containsEntry("id", assignmentId)
+                    .containsEntry("user_id", targetTeacher.getId())
+                    .containsEntry("type", "SUBJECT_TEACHER")
+                    .containsEntry("academic_year_id", fixture.academicYear().getId())
+                    .containsEntry("teacher_name", targetTeacher.getFirstName() + " " + targetTeacher.getLastName())
+                    .containsEntry("teacher_email", targetTeacher.getEmail());
+            assertThat((Map<String, Object>) row.get("Standard"))
+                    .containsEntry("id", fixture.standard().getId());
+            assertThat((Map<String, Object>) row.get("Subject"))
+                    .containsEntry("id", subjectId)
+                    .containsEntry("name", "Assignment Fixture Subject");
+        });
+        assertThat(teacherAssignments.findById(assignmentId)).get()
+                .satisfies(row -> assertThat(row.getAcademicYear().getId())
+                        .isEqualTo(fixture.academicYear().getId()));
+
+        HttpHeaders targetHeaders = new HttpHeaders();
+        targetHeaders.setBearerAuth(login(targetTeacher, PASSWORD).getBody().accessToken());
+        ResponseEntity<Map> mine = http.exchange("/teacher-standard-subjects/me", HttpMethod.GET,
+                new HttpEntity<>(targetHeaders), Map.class);
+        assertThat((List<Map<String, Object>>) mine.getBody().get("data"))
+                .anySatisfy(row -> assertThat(row).containsEntry("id", assignmentId)
+                        .containsEntry("academic_year_id", fixture.academicYear().getId())
+                        .containsEntry("subject_id", subjectId));
+    }
+
+    @Test
+    void flutterElectiveRosterReadAndSaveStayInsideTheCurrentClass() {
+        TimetableFixture fixture = createTimetableFixture();
+        Subject elective = new Subject();
+        elective.setOrganization(organization);
+        elective.setAcademicYear(fixture.academicYear());
+        elective.setStandard(fixture.standard());
+        elective.setName("Fixture Elective");
+        elective.setElective(true);
+        elective = subjects.saveAndFlush(elective);
+        Integer electiveId = elective.getId();
+
+        Student enrolled = createStudent("Elective", UUID.randomUUID() + "@example.com");
+        Student classmate = createStudent("Classmate", UUID.randomUUID() + "@example.com");
+        Student outside = createStudent("Outside", UUID.randomUUID() + "@example.com");
+        addStudentToStandard(enrolled, fixture);
+        addStudentToStandard(classmate, fixture);
+        Standard otherStandard = new Standard();
+        otherStandard.setOrganization(organization);
+        otherStandard.setAcademicYear(fixture.academicYear());
+        otherStandard.setClassName("Other");
+        otherStandard.setSection("B");
+        otherStandard = standards.saveAndFlush(otherStandard);
+        addStudentToStandard(outside, new TimetableFixture(fixture.academicYear(), otherStandard));
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        ResponseEntity<Map> roster = http.exchange(
+                "/subjects/" + electiveId + "/students", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat(roster.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> rosterData = (Map<String, Object>) roster.getBody().get("data");
+        List<Map<String, Object>> rosterRows = (List<Map<String, Object>>) rosterData.get("students");
+        assertThat(rosterRows).extracting(row -> row.get("id"))
+                .containsExactlyInAnyOrder(enrolled.getId(), classmate.getId());
+        assertThat(rosterRows).allSatisfy(row -> assertThat(row).containsEntry("enrolled", false));
+
+        ResponseEntity<Map> saved = http.exchange(
+                "/subjects/" + electiveId + "/students", HttpMethod.PUT,
+                new HttpEntity<>(Map.of("student_ids", List.of(enrolled.getId())), headers), Map.class);
+        assertThat(saved.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(saved.getBody()).containsEntry("success", true);
+        assertThat(studentSubjectRows.findAllByOrganization_IdAndSubject_IdAndAcademicYear_Id(
+                organization.getId(), electiveId, fixture.academicYear().getId()))
+                .singleElement()
+                .satisfies(row -> assertThat(row.getStudent().getId()).isEqualTo(enrolled.getId()));
+
+        ResponseEntity<Map> rejected = http.exchange(
+                "/subjects/" + electiveId + "/students", HttpMethod.PUT,
+                new HttpEntity<>(Map.of("student_ids", List.of(outside.getId())), headers), Map.class);
+        assertThat(rejected.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(studentSubjectRows.findAllByOrganization_IdAndSubject_IdAndAcademicYear_Id(
+                organization.getId(), electiveId, fixture.academicYear().getId()))
+                .singleElement()
+                .satisfies(row -> assertThat(row.getStudent().getId()).isEqualTo(enrolled.getId()));
+    }
+
+    @Test
+    void flutterStudentCreatePreservesCamelAliasesAndCreatesCurrentYearClassEnrollment() {
+        TimetableFixture fixture = createTimetableFixture();
+        user.setRole("ADMIN");
+        user = users.saveAndFlush(user);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        Map<String, Object> request = Map.ofEntries(
+                Map.entry("first_name", "Flutter"),
+                Map.entry("middle_name", "Fixture"),
+                Map.entry("last_name", "Student"),
+                Map.entry("email", UUID.randomUUID() + "@example.com"),
+                Map.entry("phone", "5551234567"),
+                Map.entry("alternatePhone", "5557654321"),
+                Map.entry("aadhar_number", "FIXTURE-1234"),
+                Map.entry("fatherName", "Fixture Father"),
+                Map.entry("mother_name", "Fixture Mother"),
+                Map.entry("standard_id", fixture.standard().getId()),
+                Map.entry("roll_number", "FL-001"),
+                Map.entry("admission_date", LocalDate.now().toString()),
+                Map.entry("isActive", true));
+
+        ResponseEntity<Map> response = http.exchange(
+                "/students", HttpMethod.POST, new HttpEntity<>(request, headers), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Map<String, Object> saved = (Map<String, Object>) response.getBody().get("data");
+        Integer studentId = ((Number) saved.get("id")).intValue();
+        assertThat(saved).containsEntry("first_name", "Flutter")
+                .containsEntry("middle_name", "Fixture")
+                .containsEntry("last_name", "Student")
+                .containsEntry("alternate_phone", "5557654321")
+                .containsEntry("aadhar_number", "FIXTURE-1234")
+                .containsEntry("father_name", "Fixture Father")
+                .containsEntry("mother_name", "Fixture Mother")
+                .containsEntry("is_active", true)
+                .containsEntry("standard_id", fixture.standard().getId())
+                .containsEntry("organization_id", organization.getId());
+        assertThat(studentStandards.findByStudent_IdAndOrganization_IdAndAcademicYear_Id(
+                studentId, organization.getId(), fixture.academicYear().getId()))
+                .get()
+                .satisfies(mapping -> assertThat(mapping.getStandard().getId())
+                        .isEqualTo(fixture.standard().getId()));
+    }
+
+    @Test
     void studentDirectoryPaginatesAndRestrictsFamilyAndScopedStaffAccess() {
         TimetableFixture fixture = createTimetableFixture();
         Standard otherStandard = new Standard();
@@ -1921,6 +2456,75 @@ class ApplicationIntegrationTest {
     }
 
     @Test
+    void flutterStudentClassMoveAndSubjectCopyPersistCurrentYearMappings() {
+        TimetableFixture fixture = createTimetableFixture();
+        Standard target = new Standard();
+        target.setOrganization(organization);
+        target.setAcademicYear(fixture.academicYear());
+        target.setClassName("Move Target");
+        target.setSection("B");
+        target = standards.saveAndFlush(target);
+        final Integer targetId = target.getId();
+        Student first = createStudent("Move Fixture One", "move-one@example.com");
+        Student second = createStudent("Move Fixture Two", "move-two@example.com");
+        addStudentToStandard(first, fixture);
+        addStudentToStandard(second, fixture);
+        user.setRole("ADMIN");
+        user.setPermissions(List.of("EDIT_STUDENT"));
+        users.saveAndFlush(user);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+
+        ResponseEntity<Map> moved = http.exchange("/students/move-class", HttpMethod.POST,
+                new HttpEntity<>(Map.of("student_id", first.getId(), "new_standard_id", targetId), headers), Map.class);
+        assertThat(moved.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> movedData = (Map<String, Object>) moved.getBody().get("data");
+        assertThat(movedData).containsEntry("student_id", first.getId())
+                .containsEntry("academic_year_id", fixture.academicYear().getId());
+        assertThat((Map<String, Object>) movedData.get("new_standard"))
+                .containsEntry("id", targetId).containsEntry("class_name", "Move Target").containsEntry("section", "B");
+        assertThat(studentStandards.findByStudent_IdAndOrganization_IdAndAcademicYear_Id(
+                first.getId(), organization.getId(), fixture.academicYear().getId())).isPresent()
+                .get().extracting(mapping -> mapping.getStandard().getId()).isEqualTo(targetId);
+
+        ResponseEntity<Map> bulk = http.exchange("/students/move-class-bulk", HttpMethod.POST,
+                new HttpEntity<>(Map.of("student_ids", List.of(second.getId(), 999999),
+                        "new_standard_id", targetId), headers), Map.class);
+        assertThat(bulk.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> bulkData = (Map<String, Object>) bulk.getBody().get("data");
+        assertThat(bulkData).containsEntry("moved_count", 1).containsEntry("failed_count", 1);
+        assertThat((List<Map<String, Object>>) bulkData.get("moved"))
+                .singleElement().satisfies(row -> assertThat(row).containsEntry("student_id", second.getId())
+                        .containsEntry("academic_year_id", fixture.academicYear().getId()));
+        assertThat(studentStandards.findByStudent_IdAndOrganization_IdAndAcademicYear_Id(
+                second.getId(), organization.getId(), fixture.academicYear().getId())).isPresent()
+                .get().extracting(mapping -> mapping.getStandard().getId()).isEqualTo(targetId);
+
+        Subject source = new Subject();
+        source.setOrganization(organization);
+        source.setAcademicYear(fixture.academicYear());
+        source.setStandard(fixture.standard());
+        source.setName("Copied Fixture Subject");
+        source.setCode("COPY-1");
+        source.setActive(true);
+        subjects.saveAndFlush(source);
+        ResponseEntity<Map> copied = http.exchange("/subjects/copy", HttpMethod.POST,
+                new HttpEntity<>(Map.of("from_standard_id", fixture.standard().getId(),
+                        "to_standard_id", targetId), headers), Map.class);
+        assertThat(copied.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((Map<String, Object>) copied.getBody().get("data"))
+                .containsEntry("created_count", 1).containsEntry("skipped_count", 0);
+        assertThat(subjects.findAllByOrganization_IdAndAcademicYear_Id(organization.getId(), fixture.academicYear().getId()))
+                .filteredOn(row -> targetId.equals(row.getStandard().getId()))
+                .singleElement().satisfies(row -> assertThat(row.getName()).isEqualTo("Copied Fixture Subject"));
+        ResponseEntity<Map> copiedAgain = http.exchange("/subjects/copy", HttpMethod.POST,
+                new HttpEntity<>(Map.of("from_standard_id", fixture.standard().getId(),
+                        "to_standard_id", targetId), headers), Map.class);
+        assertThat((Map<String, Object>) copiedAgain.getBody().get("data"))
+                .containsEntry("created_count", 0).containsEntry("skipped_count", 1);
+    }
+
+    @Test
     void flutterStaffDashboardReturnsCurrentDayTimetableAndPublishedCalendarEntries() {
         TimetableFixture fixture = createTimetableFixture();
         Timetable timetable = new Timetable();
@@ -1953,6 +2557,414 @@ class ApplicationIntegrationTest {
         assertThat(calendar).containsEntry("date", LocalDate.now().toString());
         assertThat((List<Map>) calendar.get("events")).as("dashboard calendar: %s", calendar).singleElement().satisfies(row ->
                 assertThat(row).containsEntry("id", planner.getId()).containsEntry("title", "Dashboard fixture event"));
+    }
+
+    @Test
+    void flutterAcademicPlannerCreateUpdatePublishAndDeleteMatchExpectedStatusAndPersist() {
+        TimetableFixture fixture = createTimetableFixture();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        Map<String, Object> request = new java.util.LinkedHashMap<>();
+        request.put("type", "Event");
+        request.put("title", "Flutter planner fixture");
+        request.put("body", "Planner integration fixture");
+        request.put("start_date", "2026-04-15T10:00:00Z");
+        request.put("end_date", "2026-04-15T11:00:00Z");
+        request.put("location", "Fixture hall");
+        request.put("priority", "High");
+        request.put("status", "Draft");
+        request.put("is_recurring", false);
+        request.put("attachments", List.of());
+        request.put("target_audience", List.of(fixture.standard().getId()));
+        request.put("color_code", "#4F46E5");
+
+        ResponseEntity<Map> created = http.exchange("/academic-planner/", HttpMethod.POST,
+                new HttpEntity<>(request, headers), Map.class);
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Map<String, Object> data = (Map<String, Object>) created.getBody().get("data");
+        assertThat(data).containsEntry("type", "Event")
+                .containsEntry("title", "Flutter planner fixture")
+                .containsEntry("location", "Fixture hall")
+                .containsEntry("priority", "High")
+                .containsEntry("status", "Draft")
+                .containsEntry("target_audience", List.of(fixture.standard().getId()));
+        Integer id = ((Number) data.get("id")).intValue();
+        assertThat(academicPlanners.findById(id)).isPresent().get().satisfies(row -> {
+            assertThat(row.getOrganization().getId()).isEqualTo(organization.getId());
+            assertThat(row.getTitle()).isEqualTo("Flutter planner fixture");
+            assertThat(row.getTargetAudience()).containsExactly(fixture.standard().getId());
+        });
+
+        request.put("title", "Updated planner fixture");
+        ResponseEntity<Map> updated = http.exchange("/academic-planner/" + id, HttpMethod.PUT,
+                new HttpEntity<>(request, headers), Map.class);
+        assertThat(updated.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((Map<String, Object>) updated.getBody().get("data"))
+                .containsEntry("title", "Updated planner fixture");
+
+        ResponseEntity<Map> published = http.exchange("/academic-planner/" + id + "/status",
+                HttpMethod.PATCH, new HttpEntity<>(Map.of("status", "Published"), headers), Map.class);
+        assertThat(published.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(academicPlanners.findById(id)).isPresent().get()
+                .satisfies(row -> assertThat(row.getStatus()).isEqualTo(AcademicPlannerStatus.Published));
+
+        ResponseEntity<Map> deleted = http.exchange("/academic-planner/delete?ids=" + id,
+                HttpMethod.DELETE, new HttpEntity<>(headers), Map.class);
+        assertThat(deleted.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(academicPlanners.findById(id)).isEmpty();
+
+        Map<String, Object> holidayBody = Map.of(
+                "type", "Holiday", "title", "Fixture holiday", "body", "Holiday fixture",
+                "start_date", "2026-04-20T00:00:00Z", "end_date", "2026-04-20T23:59:00Z",
+                "status", "Published", "is_recurring", false, "attachments", List.of(), "target_audience", List.of());
+        ResponseEntity<Map> holidayCreated = http.exchange("/academic-planner", HttpMethod.POST,
+                new HttpEntity<>(holidayBody, headers), Map.class);
+        assertThat(holidayCreated.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        ResponseEntity<Map> holidays = http.exchange("/academic-planner/holidays/list?year=2026&month=4",
+                HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat((List<Map<String, Object>>) holidays.getBody().get("data"))
+                .anySatisfy(row -> assertThat(row).containsEntry("title", "Fixture holiday")
+                        .containsEntry("type", "Holiday"));
+    }
+
+    @Test
+    void flutterAcademicPlannerMultipartAttachmentReturnsExpectedMetadataAndStoresFixtureBytes() throws Exception {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        byte[] fixtureBytes = "academic planner attachment fixture".getBytes(StandardCharsets.UTF_8);
+        LinkedMultiValueMap<String, Object> multipart = new LinkedMultiValueMap<>();
+        HttpHeaders fileHeaders = new HttpHeaders();
+        fileHeaders.setContentType(MediaType.TEXT_PLAIN);
+        fileHeaders.setContentDispositionFormData("files", "planner-fixture.txt");
+        multipart.add("files", new HttpEntity<>(fixtureBytes, fileHeaders));
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+        ResponseEntity<Map> uploaded = http.exchange("/academic-planner/attachments/upload",
+                HttpMethod.POST, new HttpEntity<>(multipart, headers), Map.class);
+        assertThat(uploaded.getStatusCode()).isEqualTo(HttpStatus.OK);
+        List<Map<String, Object>> data = (List<Map<String, Object>>) uploaded.getBody().get("data");
+        assertThat(data).singleElement().satisfies(file -> {
+            assertThat(file).containsEntry("original_name", "planner-fixture.txt")
+                    .containsEntry("url", "/uploads/planner/" + organization.getId() + "/" + file.get("filename"))
+                    .containsEntry("size", fixtureBytes.length)
+                    .containsEntry("mimetype", "text/plain");
+            Path stored = Path.of("target/test-uploads/planner", organization.getId().toString(),
+                    file.get("filename").toString()).toAbsolutePath().normalize();
+            assertThat(Files.readAllBytes(stored)).containsExactly(fixtureBytes);
+        });
+    }
+
+    @Test
+    void flutterAcademicYearCreateReturnsCreatedAndPersistsFlutterRequestFields() {
+        createTimetableFixture();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        Map<String, Object> request = Map.of(
+                "name", "2027-2028",
+                "start_date", "2027-04-01",
+                "end_date", "2028-03-31",
+                "is_current", false,
+                "extra_data", Map.of("fixture", true));
+
+        ResponseEntity<Map> created = http.exchange("/academic-years/", HttpMethod.POST,
+                new HttpEntity<>(request, headers), Map.class);
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Map<String, Object> data = (Map<String, Object>) created.getBody().get("data");
+        assertThat(data).containsEntry("name", "2027-2028")
+                .containsEntry("is_current", false)
+                .containsEntry("start_date", "2027-04-01")
+                .containsEntry("end_date", "2028-03-31");
+        Integer id = ((Number) data.get("id")).intValue();
+        assertThat(academicYears.findById(id)).isPresent().get().satisfies(row -> {
+            assertThat(row.getOrganization().getId()).isEqualTo(organization.getId());
+            assertThat(row.getName()).isEqualTo("2027-2028");
+            assertThat(row.isCurrent()).isFalse();
+        });
+    }
+
+    @Test
+    void flutterAcademicYearReadUpdateStatsAndLifecycleEndpointsMatchResponseModel() {
+        TimetableFixture fixture = createTimetableFixture();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        Map<String, Object> createRequest = Map.of(
+                "name", "2027-2028", "start_date", "2027-04-01", "end_date", "2028-03-31",
+                "is_current", false, "extra_data", Map.of("fixture", true));
+        ResponseEntity<Map> created = http.exchange("/academic-years/", HttpMethod.POST,
+                new HttpEntity<>(createRequest, headers), Map.class);
+        Integer id = ((Number) ((Map<String, Object>) created.getBody().get("data")).get("id")).intValue();
+
+        assertThat(((Map<String, Object>) created.getBody().get("data")))
+                .containsEntry("status", "Upcoming");
+        ResponseEntity<Map> list = http.exchange("/academic-years?status=Upcoming&start_date=2027-01-01&end_date=2028-12-31",
+                HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat((Number) list.getBody().get("count")).isEqualTo(1);
+        Map<String, Object> listedYear = (Map<String, Object>) ((List<?>) list.getBody().get("data")).get(0);
+        assertAcademicYearFlutterShape(listedYear);
+        assertThat(listedYear).containsEntry("id", id).containsEntry("name", "2027-2028");
+
+        ResponseEntity<Map> fetched = http.exchange("/academic-years/" + id, HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat((Map<String, Object>) fetched.getBody().get("data"))
+                .containsEntry("id", id).containsEntry("extra_data", Map.of("fixture", true));
+        ResponseEntity<Map> current = http.exchange("/academic-years/current/me", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat((Map<String, Object>) current.getBody().get("data"))
+                .containsEntry("id", fixture.academicYear().getId()).containsEntry("is_current", true);
+
+        ResponseEntity<Map> updated = http.exchange("/academic-years/" + id, HttpMethod.PUT,
+                new HttpEntity<>(Map.of("name", "2027-2028", "status", "Upcoming",
+                        "extra_data", Map.of("edited", true)), headers), Map.class);
+        Map<String, Object> updatedData = (Map<String, Object>) updated.getBody().get("data");
+        assertAcademicYearFlutterShape(updatedData);
+        assertThat(updatedData).containsEntry("status", "Upcoming")
+                .containsEntry("extra_data", Map.of("edited", true));
+        assertThat(academicYears.findById(id)).isPresent().get().satisfies(row ->
+                assertThat(row.getExtraData()).containsEntry("edited", true));
+
+        ResponseEntity<Map> stats = http.exchange("/academic-years/" + id + "/stats", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        Map<String, Object> statsData = (Map<String, Object>) stats.getBody().get("data");
+        assertThat(statsData).containsKeys("academic_year", "periods", "counts", "financials");
+        assertThat((Map<String, Object>) statsData.get("periods"))
+                .containsEntry("start_date", "2027-04-01").containsEntry("is_current", false);
+        assertThat((Map<String, Object>) statsData.get("counts"))
+                .containsKeys("students", "classes", "subjects", "teacher_assignments", "timetable_periods", "exams");
+        assertThat((Map<String, Object>) statsData.get("financials"))
+                .containsKeys("total_fees", "collected_fees", "pending_fees", "fee_records");
+
+        http.exchange("/academic-years/" + id + "/set-current", HttpMethod.PUT,
+                new HttpEntity<>(headers), Map.class);
+        assertThat(academicYears.findById(id)).isPresent().get().satisfies(row -> {
+            assertThat(row.isCurrent()).isTrue();
+            assertThat(row.isActive()).isTrue();
+        });
+        assertThat(organizations.findById(organization.getId()).orElseThrow().getCurrentAcademicYear().getId())
+                .isEqualTo(id);
+        ResponseEntity<Map> deleteCurrent = http.exchange("/academic-years/" + id, HttpMethod.DELETE,
+                new HttpEntity<>(headers), Map.class);
+        assertThat(deleteCurrent.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(academicYears.findById(id)).isPresent();
+
+        ResponseEntity<Map> softDelete = http.exchange("/academic-years/" + fixture.academicYear().getId(),
+                HttpMethod.DELETE, new HttpEntity<>(headers), Map.class);
+        assertThat(softDelete.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(academicYears.findById(fixture.academicYear().getId())).isPresent().get().satisfies(row -> {
+            assertThat(row.isActive()).isFalse();
+            assertThat(row.getStatus()).isEqualTo(AcademicYearStatus.Closed);
+        });
+        ResponseEntity<Map> readDeleted = http.exchange("/academic-years/" + fixture.academicYear().getId(),
+                HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat(readDeleted.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+
+        AcademicYear disposable = new AcademicYear();
+        disposable.setOrganization(organization);
+        disposable.setName("2029-2030");
+        disposable.setStartDate(LocalDate.of(2029, 4, 1));
+        disposable.setEndDate(LocalDate.of(2030, 3, 31));
+        disposable.setCurrent(false);
+        Integer disposableId = academicYears.saveAndFlush(disposable).getId();
+        ResponseEntity<Map> permanentDelete = http.exchange("/academic-years/" + disposableId + "/permanent",
+                HttpMethod.DELETE, new HttpEntity<>(headers), Map.class);
+        assertThat(permanentDelete.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(((Map<String, Object>) permanentDelete.getBody().get("data")))
+                .containsEntry("id", disposableId);
+        assertThat(academicYears.findById(disposableId)).isEmpty();
+    }
+
+    private void assertAcademicYearFlutterShape(Map<String, Object> year) {
+        assertThat(year).containsKeys("id", "organization_id", "name", "start_date", "end_date",
+                "is_current", "status", "is_active", "created_by", "extra_data", "createdAt", "updatedAt");
+        assertThat(year.get("createdAt")).isNotNull();
+    }
+
+    @Test
+    void flutterFeeStructureCreateListUpdateAndDeleteMatchRequestModelsAndPersistence() {
+        createTimetableFixture();
+        user.setPermissions(List.of("CREATE_FEE", "VIEW_FEE", "EDIT_FEE", "DELETE_FEE"));
+        user = users.saveAndFlush(user);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        Map<String, Object> request = Map.of("fee_name", "Fixture tuition", "amount", 1250.50,
+                "rule", "Monthly", "is_active", true);
+
+        ResponseEntity<Map> created = http.exchange("/fee/structure", HttpMethod.POST,
+                new HttpEntity<>(request, headers), Map.class);
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Map<String, Object> data = (Map<String, Object>) created.getBody().get("data");
+        assertThat(data).containsEntry("fee_name", "Fixture tuition")
+                .containsEntry("rule", "Monthly").containsEntry("is_active", true);
+        Integer id = ((Number) data.get("id")).intValue();
+        assertThat(feeStructures.findById(id)).isPresent().get().satisfies(row -> {
+            assertThat(row.getOrganization().getId()).isEqualTo(organization.getId());
+            assertThat(row.getAmount()).isEqualByComparingTo("1250.50");
+        });
+
+        ResponseEntity<Map> listed = http.exchange("/fee/structure", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat(listed.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((List<Map<String, Object>>) listed.getBody().get("data"))
+                .anySatisfy(row -> assertThat(row).containsEntry("id", id)
+                        .containsEntry("fee_name", "Fixture tuition"));
+
+        ResponseEntity<Map> updated = http.exchange("/fee/structure/" + id, HttpMethod.PUT,
+                new HttpEntity<>(Map.of("fee_name", "Updated fixture tuition", "amount", 1350,
+                        "rule", "Quarterly", "is_active", true), headers), Map.class);
+        assertThat(updated.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((Map<String, Object>) updated.getBody().get("data"))
+                .containsEntry("fee_name", "Updated fixture tuition");
+
+        ResponseEntity<Map> deleted = http.exchange("/fee/structure/" + id, HttpMethod.DELETE,
+                new HttpEntity<>(headers), Map.class);
+        assertThat(deleted.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(feeStructures.findById(id)).isEmpty();
+    }
+
+    @Test
+    void flutterGuestOnlineTestLoadsStartsAndSubmitsWithPersistedGradingResult() {
+        TimetableFixture fixture = createTimetableFixture();
+        Subject testSubject = new Subject();
+        testSubject.setOrganization(organization);
+        testSubject.setAcademicYear(fixture.academicYear());
+        testSubject.setStandard(fixture.standard());
+        testSubject.setName("Fixture subject");
+        testSubject = subjects.saveAndFlush(testSubject);
+        OnlineTest test = new OnlineTest();
+        test.setOrganizationId(organization.getId());
+        test.setAcademicYearId(fixture.academicYear().getId());
+        test.setStandardId(fixture.standard().getId());
+        test.setSubjectId(testSubject.getId());
+        test.setTeacherId(user.getId());
+        test.setTitle("Guest contract fixture");
+        test.setInstructions("Fixture instructions");
+        test.setDurationMinutes(30);
+        test.setTotalMarks(2);
+        test.setStatus(com.ellifo.backend.constants.OnlineTestStatus.ACTIVE);
+        String publicToken = UUID.randomUUID().toString();
+        test.setPublicToken(publicToken);
+        test = onlineTests.saveAndFlush(test);
+
+        OnlineTestQuestion question = new OnlineTestQuestion();
+        question.setTestId(test.getId());
+        question.setQuestionText("Fixture question?");
+        question.setMarks(2);
+        question.setOrderIndex(0);
+        question = onlineTestQuestions.saveAndFlush(question);
+        OnlineTestOption correct = new OnlineTestOption();
+        correct.setQuestionId(question.getId());
+        correct.setOptionText("Correct answer");
+        correct.setCorrect(true);
+        correct.setOrderIndex(0);
+        correct = onlineTestOptions.saveAndFlush(correct);
+        OnlineTestOption wrong = new OnlineTestOption();
+        wrong.setQuestionId(question.getId());
+        wrong.setOptionText("Wrong answer");
+        wrong.setCorrect(false);
+        wrong.setOrderIndex(1);
+        onlineTestOptions.saveAndFlush(wrong);
+
+        ResponseEntity<Map> loaded = http.getForEntity("/public/online-test/" + publicToken, Map.class);
+        assertThat(loaded.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> loadedData = (Map<String, Object>) loaded.getBody().get("data");
+        assertThat((Map<String, Object>) loadedData.get("organization")).containsEntry("name", organization.getName());
+        assertThat((Map<String, Object>) loadedData.get("test")).containsEntry("title", "Guest contract fixture")
+                .containsEntry("duration_minutes", 30).containsEntry("total_marks", 2);
+        List<Map<String, Object>> questions = (List<Map<String, Object>>) loadedData.get("questions");
+        assertThat(questions).singleElement().satisfies(row -> {
+            assertThat(row).containsEntry("question_text", "Fixture question?").containsEntry("marks", 2);
+            assertThat((List<Map<String, Object>>) row.get("OnlineTestOptions")).hasSize(2)
+                    .allSatisfy(option -> assertThat(option).doesNotContainKey("is_correct"));
+        });
+
+        ResponseEntity<Map> started = http.postForEntity("/public/online-test/" + publicToken + "/start",
+                Map.of("first_name", "Fixture", "last_name", "Guest", "email", "guest-fixture@example.com",
+                        "phone", "5551234567"), Map.class);
+        assertThat(started.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> startedData = (Map<String, Object>) started.getBody().get("data");
+        Integer attemptId = ((Number) startedData.get("attempt_id")).intValue();
+        assertThat(startedData).containsKeys("attempt_id", "started_at", "deadline");
+
+        Map<String, Object> submission = Map.of("answers", List.of(Map.of(
+                "question_id", question.getId(), "selected_option_id", correct.getId())));
+        ResponseEntity<Map> submitted = http.postForEntity("/public/online-test/" + publicToken
+                + "/attempt/" + attemptId + "/submit", submission, Map.class);
+        assertThat(submitted.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> result = (Map<String, Object>) submitted.getBody().get("data");
+        assertThat(result).containsEntry("status", "SUBMITTED").containsEntry("total_marks", 2);
+        assertThat(((Number) result.get("marks_obtained")).doubleValue()).isEqualTo(2.0);
+        Map<String, Object> persisted = jdbc.queryForMap(
+                "select status, marks_obtained from online_test_attempts where id = ?", attemptId);
+        assertThat(persisted.get("status").toString()).isEqualTo("SUBMITTED");
+        assertThat(new java.math.BigDecimal(persisted.get("marks_obtained").toString()))
+                .isEqualByComparingTo("2.00");
+        assertThat(jdbc.queryForObject("select count(*) from online_test_answers where attempt_id = ? and is_correct = true",
+                Integer.class, attemptId)).isEqualTo(1);
+    }
+
+    @Test
+    void flutterOnlineTestAdminCreateListDetailPublishResultsAndDeleteRoundTrip() {
+        TimetableFixture fixture = createTimetableFixture();
+        Subject subject = new Subject();
+        subject.setOrganization(organization);
+        subject.setAcademicYear(fixture.academicYear());
+        subject.setStandard(fixture.standard());
+        subject.setName("Online test fixture subject");
+        subject = subjects.saveAndFlush(subject);
+        user.setPermissions(List.of("ADD_ONLINE_TEST", "VIEW_ONLINE_TEST", "EDIT_ONLINE_TEST", "DELETE_ONLINE_TEST"));
+        user = users.saveAndFlush(user);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        Map<String, Object> question = Map.of("question_text", "What is 2 + 2?", "marks", 2,
+                "explanation", "Basic addition", "options", List.of(
+                        Map.of("option_text", "4", "is_correct", true),
+                        Map.of("option_text", "5", "is_correct", false)));
+        Map<String, Object> request = Map.of("standard_id", fixture.standard().getId(),
+                "subject_id", subject.getId(), "title", "Flutter online test fixture",
+                "instructions", "Choose one answer", "duration_minutes", 15,
+                "questions", List.of(question));
+
+        ResponseEntity<Map> created = http.exchange("/online-tests", HttpMethod.POST,
+                new HttpEntity<>(request, headers), Map.class);
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Map<String, Object> createdData = (Map<String, Object>) created.getBody().get("data");
+        assertThat(createdData).containsEntry("title", "Flutter online test fixture")
+                .containsEntry("standard_id", fixture.standard().getId())
+                .containsEntry("subject_id", subject.getId()).containsEntry("total_marks", 2)
+                .containsEntry("duration_minutes", 15);
+        Integer id = ((Number) createdData.get("id")).intValue();
+        assertThat(onlineTests.findById(id)).isPresent().get().satisfies(row -> {
+            assertThat(row.getOrganizationId()).isEqualTo(organization.getId());
+            assertThat(row.getTotalMarks()).isEqualTo(2);
+        });
+
+        ResponseEntity<Map> listed = http.exchange("/online-tests?standard_id=" + fixture.standard().getId(),
+                HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat((List<Map<String, Object>>) listed.getBody().get("data"))
+                .anySatisfy(row -> assertThat(row).containsEntry("id", id)
+                        .containsEntry("title", "Flutter online test fixture"));
+        ResponseEntity<Map> detail = http.exchange("/online-tests/" + id, HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        Map<String, Object> detailData = (Map<String, Object>) detail.getBody().get("data");
+        assertThat(detail.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((List<Map<String, Object>>) detailData.get("OnlineTestQuestions")).singleElement()
+                .satisfies(row -> assertThat(row).containsEntry("question_text", "What is 2 + 2?")
+                        .containsEntry("marks", 2));
+
+        ResponseEntity<Map> published = http.exchange("/online-tests/" + id + "/status", HttpMethod.PATCH,
+                new HttpEntity<>(Map.of("status", "ACTIVE"), headers), Map.class);
+        assertThat(published.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(onlineTests.findById(id)).isPresent().get()
+                .satisfies(row -> assertThat(row.getStatus().name()).isEqualTo("ACTIVE"));
+        ResponseEntity<Map> results = http.exchange("/online-tests/" + id + "/results", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat(results.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((Map<String, Object>) results.getBody().get("data"))
+                .containsKey("test").containsKey("attempts");
+
+        ResponseEntity<Map> deleted = http.exchange("/online-tests/" + id, HttpMethod.DELETE,
+                new HttpEntity<>(headers), Map.class);
+        assertThat(deleted.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(onlineTests.findById(id)).isEmpty();
     }
 
     @Test
@@ -2001,6 +3013,597 @@ class ApplicationIntegrationTest {
                 .containsEntry("created", 0).containsEntry("existing", 1);
         assertThat(standards.findAllByOrganization_IdAndAcademicYear_Id(
                 organization.getId(), targetYearId)).hasSize(1);
+    }
+
+    @Test
+    void flutterStudentMigrationUsesFlutterPayloadAndPersistsTargetYearMapping() {
+        TimetableFixture source = createTimetableFixture();
+        AcademicYear targetYear = new AcademicYear();
+        targetYear.setOrganization(organization);
+        targetYear.setName("2027-2028");
+        targetYear.setStartDate(LocalDate.of(2027, 7, 1));
+        targetYear.setEndDate(LocalDate.of(2028, 6, 30));
+        targetYear.setCurrent(false);
+        targetYear = academicYears.saveAndFlush(targetYear);
+
+        Standard target = new Standard();
+        target.setOrganization(organization);
+        target.setAcademicYear(targetYear);
+        target.setClassName("Migrated");
+        target.setSection("A");
+        target = standards.saveAndFlush(target);
+        Integer targetId = target.getId();
+
+        Student student = createStudent("Migration fixture", UUID.randomUUID() + "@example.com");
+        addStudentToStandard(student, source);
+        user.setPermissions(List.of("EXECUTE_STUDENT_MIGRATION"));
+        user = users.saveAndFlush(user);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        Map<String, Object> request = Map.of(
+                "source_academic_year_id", source.academicYear().getId(),
+                "target_academic_year_id", targetYear.getId(),
+                "source_standard_id", source.standard().getId(),
+                "target_standard_id", targetId,
+                "student_ids", List.of(student.getId()));
+
+        ResponseEntity<Map> migrated = http.exchange("/migration/student-mappings", HttpMethod.POST,
+                new HttpEntity<>(request, headers), Map.class);
+        assertThat(migrated.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(migrated.getBody()).containsEntry("success", true);
+        Map<String, Object> data = (Map<String, Object>) migrated.getBody().get("data");
+        assertThat(data).containsEntry("mappings_created", 1).containsEntry("failed_students", List.of());
+        assertThat(studentStandards.findAllByOrganization_IdAndAcademicYear_Id(
+                organization.getId(), targetYear.getId())).singleElement().satisfies(mapping ->
+                assertThat(mapping).extracting(row -> row.getStudent().getId(), row -> row.getStandard().getId())
+                        .containsExactly(student.getId(), targetId));
+    }
+
+    @Test
+    void flutterDriveConfigurationAuthCodeOnlyPayloadPassesContractValidation() {
+        user.setPermissions(List.of("MANAGE_ORG_CONFIG"));
+        user = users.saveAndFlush(user);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+
+        ResponseEntity<Map> response = http.exchange("/homework/configure-drive", HttpMethod.POST,
+                new HttpEntity<>(Map.of("authCode", "fixture-auth-code"), headers), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+        assertThat(response.getBody()).containsEntry("success", false)
+                .containsEntry("message", "Google Drive OAuth credentials are not configured on the server");
+        assertThat(configurations.findByOrganization_IdAndConfigType(organization.getId(), "GOOGLE_DRIVE"))
+                .isEmpty();
+    }
+
+    @Test
+    void flutterBulkIdCardRequestReturnsPdfDataUrlForCurrentClassRoster() {
+        TimetableFixture fixture = createTimetableFixture();
+        Student student = createStudent("ID Card Fixture", UUID.randomUUID() + "@example.com");
+        addStudentToStandard(student, fixture);
+        user.setRole("ADMIN");
+        user = users.saveAndFlush(user);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+
+        ResponseEntity<Map> response = http.exchange("/pdf-generation/id-cards/bulk", HttpMethod.POST,
+                new HttpEntity<>(Map.of("standard_id", fixture.standard().getId(),
+                        "template_name", "id_card/school_id_card"), headers), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> data = (Map<String, Object>) response.getBody().get("data");
+        assertThat(data).containsEntry("cards", 1);
+        String pdfUrl = (String) data.get("public_url");
+        assertThat(pdfUrl).startsWith("data:application/pdf;base64,");
+        byte[] pdf = java.util.Base64.getDecoder().decode(pdfUrl.substring(pdfUrl.indexOf(',') + 1));
+        assertThat(new String(pdf, 0, 4, StandardCharsets.US_ASCII)).isEqualTo("%PDF");
+    }
+
+    @Test
+    void flutterStudentPhotoUploadAccepts110MbFixtureAndPersistsDownloadUrl() throws Exception {
+        user.setPermissions(List.of("EDIT_STUDENT"));
+        user = users.saveAndFlush(user);
+        Student student = createStudent("Photo Size Fixture", UUID.randomUUID() + "@example.com");
+        byte[] imageFixture = new byte[1_100_000];
+        java.util.Arrays.fill(imageFixture, (byte) 0x41);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+        LinkedMultiValueMap<String, Object> multipart = new LinkedMultiValueMap<>();
+        HttpHeaders fileHeaders = new HttpHeaders();
+        fileHeaders.setContentType(MediaType.IMAGE_JPEG);
+        fileHeaders.setContentDispositionFormData("file", "fixture-photo.jpg");
+        multipart.add("file", new HttpEntity<>(imageFixture, fileHeaders));
+
+        ResponseEntity<Map> uploaded = http.exchange("/students/" + student.getId() + "/photo", HttpMethod.POST,
+                new HttpEntity<>(multipart, headers), Map.class);
+
+        assertThat(uploaded.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(uploaded.getBody()).containsEntry("success", true);
+        Map<String, Object> data = (Map<String, Object>) uploaded.getBody().get("data");
+        String url = (String) data.get("url");
+        assertThat(url).startsWith("/api/students/" + student.getId() + "/photo/").endsWith(".jpg");
+        Student persisted = students.findByIdAndOrganization_Id(student.getId(), organization.getId()).orElseThrow();
+        assertThat(persisted.getPhotoUrl()).isEqualTo(url);
+        assertThat(persisted.getProfileImage()).isEqualTo(url);
+
+        ResponseEntity<byte[]> downloaded = http.exchange(url, HttpMethod.GET,
+                new HttpEntity<>(headers), byte[].class);
+        assertThat(downloaded.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(downloaded.getBody()).containsExactly(imageFixture);
+    }
+
+    @Test
+    void flutterTemplateWiseBulkUploadReturnsJobAndPersistsGeneratedDocument() throws Exception {
+        byte[] workbookBytes;
+        try (XSSFWorkbook workbook = new XSSFWorkbook(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            var sheet = workbook.createSheet("Students");
+            var header = sheet.createRow(0);
+            header.createCell(0).setCellValue("studentId");
+            header.createCell(1).setCellValue("name");
+            var student = sheet.createRow(1);
+            student.createCell(0).setCellValue("fixture-1");
+            student.createCell(1).setCellValue("Bulk Fixture Student");
+            workbook.write(output);
+            workbookBytes = output.toByteArray();
+        }
+        user.setRole("ADMIN");
+        user = users.saveAndFlush(user);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+        LinkedMultiValueMap<String, Object> multipart = new LinkedMultiValueMap<>();
+        HttpHeaders fileHeaders = new HttpHeaders();
+        fileHeaders.setContentType(MediaType.parseMediaType(
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
+        fileHeaders.setContentDispositionFormData("file", "bulk-fixture.xlsx");
+        multipart.add("file", new HttpEntity<>(workbookBytes, fileHeaders));
+        multipart.add("templateName", "report-cards/preschool");
+        multipart.add("templateType", "PRESCHOOL_REPORT_CARD");
+
+        ResponseEntity<Map> response = http.exchange("/pdf-generation/bulk/generateTemplateWise", HttpMethod.POST,
+                new HttpEntity<>(multipart, headers), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> data = (Map<String, Object>) response.getBody().get("data");
+        assertThat(data).containsEntry("rows", 1).containsEntry("message",
+                "PDF generation started. Track progress using the bulk status endpoint.");
+        String bulkId = (String) data.get("bulkRequestId");
+        assertThat(bulkId).isNotBlank();
+        List<GeneratedDocument> rows = List.of();
+        for (int attempt = 0; attempt < 50; attempt++) {
+            rows = generatedDocuments.findAllByOrganizationIdAndBulkRequestIdOrderByCreatedAt(
+                    organization.getId(), bulkId);
+            if (!rows.isEmpty() && rows.get(0).getStatus() != GeneratedDocumentStatus.PROCESSING) break;
+            Thread.sleep(100);
+        }
+        assertThat(rows).singleElement().satisfies(row -> assertThat(row)
+                .extracting(GeneratedDocument::getBulk, GeneratedDocument::getBulkRequestId,
+                        GeneratedDocument::getReferenceId, GeneratedDocument::getStatus)
+                .containsExactly(true, bulkId, null, GeneratedDocumentStatus.COMPLETED));
+        assertThat(rows.get(0).getPublicUrl()).startsWith("/uploads/");
+    }
+
+    @Test
+    void flutterStudyMaterialCreateFilterUpdateAndDeleteMatchModelContract() {
+        TimetableFixture fixture = createTimetableFixture();
+        Subject subject = new Subject();
+        subject.setOrganization(organization);
+        subject.setAcademicYear(fixture.academicYear());
+        subject.setStandard(fixture.standard());
+        subject.setName("Fixture Science");
+        subject = subjects.saveAndFlush(subject);
+        Integer subjectId = subject.getId();
+        Integer standardId = fixture.standard().getId();
+        user.setPermissions(List.of(
+                "ADD_STUDY_MATERIAL", "EDIT_STUDY_MATERIAL", "DELETE_STUDY_MATERIAL"));
+        user = users.saveAndFlush(user);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+
+        Map<String, Object> body = new java.util.LinkedHashMap<>();
+        body.put("standard_id", standardId);
+        body.put("subject_id", subjectId);
+        body.put("title", "Fixture lab notes");
+        body.put("description", "Flutter contract fixture");
+        body.put("material_type", "FILE");
+        body.put("file_url", "/uploads/study-materials/fixture.pdf");
+        body.put("file_name", "fixture.pdf");
+        body.put("file_type", "application/pdf");
+        body.put("file_size", "2 KB");
+        ResponseEntity<Map> created = http.exchange("/study-materials", HttpMethod.POST,
+                new HttpEntity<>(body, headers), Map.class);
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Map<String, Object> material = (Map<String, Object>) created.getBody().get("data");
+        assertThat(material).containsEntry("title", "Fixture lab notes")
+                .containsEntry("standard_id", standardId)
+                .containsEntry("subject_id", subjectId)
+                .containsEntry("file_url", "/uploads/study-materials/fixture.pdf")
+                .containsEntry("file_name", "fixture.pdf")
+                .containsEntry("file_type", "application/pdf")
+                .containsEntry("file_size", "2 KB");
+        Integer materialId = (Integer) material.get("id");
+        assertThat(studyMaterials.findByIdAndOrganizationId(materialId, organization.getId()))
+                .isPresent().get().satisfies(row ->
+                        assertThat(row.getTitle()).isEqualTo("Fixture lab notes"));
+
+        ResponseEntity<Map> listed = http.exchange(
+                "/study-materials?standard_id=" + standardId + "&subject_id=" + subjectId
+                        + "&search=lab&page=1&limit=5",
+                HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat(listed.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((List<Map>) listed.getBody().get("data")).singleElement().satisfies(row ->
+                assertThat(row).containsEntry("id", materialId).containsEntry("title", "Fixture lab notes"));
+        assertThat((Map<String, Object>) listed.getBody().get("pagination"))
+                .containsEntry("total", 1).containsEntry("page", 1).containsEntry("limit", 5);
+
+        body.put("title", "Updated lab notes");
+        ResponseEntity<Map> updated = http.exchange("/study-materials/" + materialId,
+                HttpMethod.PUT, new HttpEntity<>(body, headers), Map.class);
+        assertThat(updated.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((Map<String, Object>) updated.getBody().get("data"))
+                .containsEntry("id", materialId).containsEntry("title", "Updated lab notes");
+        assertThat(studyMaterials.findByIdAndOrganizationId(materialId, organization.getId()))
+                .isPresent().get().satisfies(row ->
+                        assertThat(row.getTitle()).isEqualTo("Updated lab notes"));
+
+        ResponseEntity<Map> deleted = http.exchange("/study-materials/" + materialId,
+                HttpMethod.DELETE, new HttpEntity<>(headers), Map.class);
+        assertThat(deleted.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(deleted.getBody()).containsEntry("success", true);
+        assertThat(studyMaterials.findByIdAndOrganizationId(materialId, organization.getId())).isEmpty();
+    }
+
+    @Test
+    void flutterStudyMaterialMultipartUploadReturnsWorkingAuthenticatedDownloadUrl() throws Exception {
+        user.setPermissions(List.of("ADD_STUDY_MATERIAL"));
+        user = users.saveAndFlush(user);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        byte[] fixtureBytes = "study material fixture".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        String fixtureName = "contract-fixture-" + UUID.randomUUID() + ".txt";
+        LinkedMultiValueMap<String, Object> multipart = new LinkedMultiValueMap<>();
+        HttpHeaders fileHeaders = new HttpHeaders();
+        fileHeaders.setContentType(MediaType.TEXT_PLAIN);
+        fileHeaders.setContentDispositionFormData("file", fixtureName);
+        multipart.add("file", new HttpEntity<>(fixtureBytes, fileHeaders));
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+        ResponseEntity<Map> uploaded = http.exchange("/study-materials/upload", HttpMethod.POST,
+                new HttpEntity<>(multipart, headers), Map.class);
+        assertThat(uploaded.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> data = (Map<String, Object>) uploaded.getBody().get("data");
+        assertThat(data).containsEntry("file_name", fixtureName)
+                .containsEntry("file_type", "text/plain").containsEntry("file_size", "1 KB");
+        String fileUrl = (String) data.get("file_url");
+        assertThat(fileUrl).startsWith("/uploads/study-materials/");
+
+        java.nio.file.Path uploadRoot = java.nio.file.Path.of("uploads").toAbsolutePath().normalize();
+        java.nio.file.Path uploadedPath = uploadRoot.resolve(fileUrl.substring("/uploads/".length()))
+                .normalize();
+        assertThat(uploadedPath.startsWith(uploadRoot)).isTrue();
+        try {
+            assertThat(java.nio.file.Files.readAllBytes(uploadedPath)).containsExactly(fixtureBytes);
+            HttpHeaders downloadHeaders = new HttpHeaders();
+            downloadHeaders.set(HttpHeaders.AUTHORIZATION, headers.getFirst(HttpHeaders.AUTHORIZATION));
+            ResponseEntity<byte[]> downloaded = http.exchange(fileUrl, HttpMethod.GET,
+                    new HttpEntity<>(downloadHeaders), byte[].class);
+            assertThat(downloaded.getStatusCode()).isEqualTo(HttpStatus.OK);
+            assertThat(downloaded.getBody()).containsExactly(fixtureBytes);
+        } finally {
+            java.nio.file.Files.deleteIfExists(uploadedPath);
+            java.nio.file.Path orgDir = uploadedPath.getParent();
+            java.nio.file.Path materialDir = orgDir == null ? null : orgDir.getParent();
+            if (orgDir != null) java.nio.file.Files.deleteIfExists(orgDir);
+            if (materialDir != null) java.nio.file.Files.deleteIfExists(materialDir);
+        }
+    }
+
+    @Test
+    void flutterReportCardConfigurationAndStudentListMatchRepositoryModelsAndPersist() {
+        TimetableFixture fixture = createTimetableFixture();
+        Student student = createStudent("Report Card Fixture", "report-card-fixture@example.com");
+        addStudentToStandard(student, fixture);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        Integer templateId = 7421;
+        Integer standardId = fixture.standard().getId();
+        Map<String, Object> config = Map.of(
+                "show_logo", true,
+                "title", "Annual report fixture",
+                "columns", List.of("subject", "score", "grade"));
+        Map<String, Object> payload = Map.of(
+                "templateId", templateId, "standardId", standardId, "config", config);
+
+        ResponseEntity<Map> saved = http.exchange("/pdf-generation/report-card/config",
+                HttpMethod.PUT, new HttpEntity<>(payload, headers), Map.class);
+        assertThat(saved.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> savedData = (Map<String, Object>) saved.getBody().get("data");
+        assertThat(savedData).containsEntry("template_id", templateId)
+                .containsEntry("standard_id", standardId).containsEntry("is_published", false);
+        assertThat((Map<String, Object>) savedData.get("config_data")).containsAllEntriesOf(config);
+        assertThat(reportCardConfigurations.findByOrganizationIdAndAcademicYearIdAndTemplateIdAndStandardId(
+                organization.getId(), fixture.academicYear().getId(), templateId, standardId))
+                .isPresent().get().satisfies(row ->
+                        assertThat(row.getConfigData()).containsAllEntriesOf(config));
+
+        ResponseEntity<Map> fetched = http.exchange(
+                "/pdf-generation/report-card/config?templateId=" + templateId + "&standardId=" + standardId,
+                HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat((Map<String, Object>) fetched.getBody().get("data"))
+                .containsEntry("id", savedData.get("id"));
+        ResponseEntity<Map> configurations = http.exchange("/pdf-generation/report-card/configs",
+                HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat((List<Map>) configurations.getBody().get("data")).singleElement().satisfies(row ->
+                assertThat(row).containsEntry("template_id", templateId).containsEntry("standard_id", standardId));
+
+        ResponseEntity<Map> studentsResponse = http.exchange(
+                "/pdf-generation/report-card/students?templateId=" + templateId + "&standardId=" + standardId,
+                HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat((List<Map>) studentsResponse.getBody().get("data")).singleElement().satisfies(row ->
+                assertThat(row).containsEntry("studentId", student.getId())
+                        .containsEntry("studentName", "Report Card Fixture Student")
+                        .containsEntry("status", "NOT_GENERATED"));
+    }
+
+    @Test
+    void flutterTemplateRepositoryListAcceptsSpringDataEnvelopeAndModelFields() {
+        DocTemplate template = new DocTemplate();
+        template.setTitle("Fixture invoice template");
+        template.setDisplayName("Invoice fixture");
+        template.setType("INVOICE");
+        template.setCategory("FINANCE");
+        template.setFavorite(false);
+        template.setPremium(false);
+        template.setStatus("ACTIVE");
+        template.setTags(List.of("fixture", "invoice"));
+        template.setOrganizationId(organization.getId());
+        template.setCreatedAt(Instant.now());
+        template = docTemplates.saveAndFlush(template);
+        Integer templateId = template.getId();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+
+        ResponseEntity<Map> response = http.exchange("/templates", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((List<Map>) response.getBody().get("data")).anySatisfy(row ->
+                assertThat(row).containsEntry("id", templateId)
+                        .containsEntry("title", "Fixture invoice template")
+                        .containsEntry("display_name", "Invoice fixture")
+                        .containsEntry("type", "INVOICE")
+                        .containsEntry("category", "FINANCE")
+                        .containsEntry("status", "ACTIVE"));
+    }
+
+    @Test
+    void flutterRegistrationContactLeadMatchesNodeValidationStatusAndPersistence() {
+        long before = contactEnquiries.count();
+        Map<String, Object> payload = new java.util.LinkedHashMap<>();
+        payload.put("name", "Registration Lead - Fixture School");
+        payload.put("email", "registration-fixture@example.com");
+        payload.put("phone", "5551112222");
+        payload.put("subject", "Registration Lead: Fixture School (fixture-school.ellifo.com)");
+        payload.put("message", "Initiated campus portal registration for fixture-school");
+        payload.put("organization_name", "Fixture School");
+        payload.put("city", "Fixture City");
+        payload.put("extra_data", Map.of("slug", "fixture-school", "country", "India"));
+
+        ResponseEntity<Map> created = http.exchange("/public/contact", HttpMethod.POST,
+                new HttpEntity<>(payload), Map.class);
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(created.getBody()).containsEntry("success", true);
+        Integer id = (Integer) ((Map<String, Object>) created.getBody().get("data")).get("id");
+        assertThat(contactEnquiries.findById(id)).isPresent().get().satisfies(row -> {
+            assertThat(row.getName()).isEqualTo("Registration Lead - Fixture School");
+            assertThat(row.getEmail()).isEqualTo("registration-fixture@example.com");
+            assertThat(row.getMessage()).contains("Initiated campus portal registration");
+            assertThat(row.getOrganizationName()).isEqualTo("Fixture School");
+            assertThat(row.getCity()).isEqualTo("Fixture City");
+            assertThat(row.getExtraData()).containsEntry("slug", "fixture-school");
+        });
+        assertThat(contactEnquiries.count()).isEqualTo(before + 1);
+
+        Map<String, Object> invalid = new java.util.LinkedHashMap<>(payload);
+        invalid.remove("message");
+        ResponseEntity<Map> rejected = http.exchange("/public/contact", HttpMethod.POST,
+                new HttpEntity<>(invalid), Map.class);
+        assertThat(rejected.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(rejected.getBody()).containsEntry("success", false);
+        assertThat(contactEnquiries.count()).isEqualTo(before + 1);
+    }
+
+    @Test
+    void flutterRegistrationCreatesCurrentYearVerifiedAdminAndCompleteSessionResponse() {
+        String email = "registration-" + UUID.randomUUID() + "@example.com";
+        String slug = "school-" + UUID.randomUUID().toString().substring(0, 8);
+        Map<String, Object> payload = Map.of(
+                "user", Map.of(
+                        "first_name", "Fixture", "last_name", "Administrator",
+                        "email", email, "password", "fixture-password-123",
+                        "phone", "+91 5551234567", "user_type", "SCHOOL"),
+                "organization", Map.of(
+                        "name", "Fixture Registration School", "slug", slug,
+                        "website", "https://fixture.example", "city", "Fixture City",
+                        "state", "Maharashtra", "country", "India", "postal_code", "400001",
+                        "udise_code", "FIXTURE-1", "organization_type", "SCHOOL",
+                        "extra_data", Map.of("enrollment_tier", "starter")));
+
+        ResponseEntity<Map> response = http.exchange("/auth/register", HttpMethod.POST,
+                new HttpEntity<>(payload), Map.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Map<String, Object> userData = (Map<String, Object>) response.getBody().get("user");
+        Map<String, Object> organizationData = (Map<String, Object>) response.getBody().get("organization");
+        assertThat(response.getBody()).containsEntry("success", true)
+                .containsKey("token").containsKey("refreshToken");
+        assertThat(userData).containsEntry("email", email).containsEntry("role", "ADMIN")
+                .containsEntry("is_verified", true).containsEntry("phone", "+91 5551234567");
+        assertThat(organizationData).containsEntry("name", "Fixture Registration School")
+                .containsEntry("slug", slug).containsEntry("email", email)
+                .containsEntry("phone", "+91 5551234567");
+        Integer organizationId = (Integer) organizationData.get("id");
+        Integer academicYearId = (Integer) organizationData.get("current_academic_year_id");
+        assertThat(academicYearId).isNotNull();
+        assertThat(academicYears.findById(academicYearId)).isPresent().get().satisfies(year -> {
+            assertThat(year.isCurrent()).isTrue();
+            assertThat(year.isActive()).isTrue();
+            assertThat(year.getName()).matches("\\d{4}-\\d{4}");
+            assertThat(year.getEndDate()).isAfter(year.getStartDate());
+            assertThat(year.getOrganization().getId()).isEqualTo(organizationId);
+        });
+        assertThat(organizations.findById(organizationId)).isPresent().get().satisfies(org -> {
+            assertThat(org.getCurrentAcademicYear().getId()).isEqualTo(academicYearId);
+            assertThat(org.getEmail()).isEqualTo(email);
+            assertThat(org.getPhone()).isEqualTo("+91 5551234567");
+        });
+        assertThat(users.findAllByEmailIgnoreCase(email)).singleElement().satisfies(admin ->
+                assertThat(admin.isVerified()).isTrue());
+    }
+
+    @Test
+    void flutterOrganizationPageTrailingSlashReturnsOrganizationFieldAndModelShape() {
+        TimetableFixture fixture = createTimetableFixture();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        ResponseEntity<Map> response = http.exchange("/organizations/", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).containsEntry("success", true).containsKey("organization");
+        Map<String, Object> data = (Map<String, Object>) response.getBody().get("organization");
+        assertThat(data).containsEntry("id", organization.getId())
+                .containsEntry("name", "Example School")
+                .containsEntry("current_academic_year_id", fixture.academicYear().getId())
+                .containsEntry("is_active", true);
+    }
+
+    @Test
+    void flutterRegistrationLocationPickersReturnNodeCompatibleCountryStateAndCityLists() {
+        ResponseEntity<Map> countries = http.getForEntity("/public/locations/countries", Map.class);
+        assertThat(countries.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(countries.getBody()).containsEntry("success", true);
+        List<Map<String, Object>> countryRows = (List<Map<String, Object>>) countries.getBody().get("data");
+        assertThat(countryRows).isNotEmpty().anySatisfy(row ->
+                assertThat(row).containsEntry("iso2", "IN").containsEntry("name", "India"));
+
+        ResponseEntity<Map> states = http.getForEntity("/public/locations/countries/IN/states", Map.class);
+        assertThat(states.getStatusCode()).isEqualTo(HttpStatus.OK);
+        List<Map<String, Object>> stateRows = (List<Map<String, Object>>) states.getBody().get("data");
+        assertThat(stateRows).isNotEmpty().anySatisfy(row ->
+                assertThat(row).containsEntry("iso2", "MH").containsEntry("name", "Maharashtra"));
+
+        ResponseEntity<Map> cities = http.getForEntity(
+                "/public/locations/countries/IN/states/MH/cities", Map.class);
+        assertThat(cities.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(cities.getBody()).containsEntry("success", true);
+        assertThat((List<?>) cities.getBody().get("data")).isNotEmpty();
+    }
+
+    @Test
+    void flutterTenantResolveReturnsPublicPortalSchoolAtTopLevel() {
+        organization.setSlug("fixture-school");
+        organizations.saveAndFlush(organization);
+        ResponseEntity<Map> resolved = http.getForEntity(
+                "/public/tenant/resolve?slug=fixture-school", Map.class);
+        assertThat(resolved.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(resolved.getBody()).containsEntry("success", true);
+        assertThat((Map<String, Object>) resolved.getBody().get("school"))
+                .containsEntry("id", organization.getId())
+                .containsEntry("name", organization.getName())
+                .containsEntry("slug", "fixture-school")
+                .containsKey("logo_url");
+    }
+
+    @Test
+    void flutterOrganizationUpdateAndPublicTokenRepositoryResponsesPersistCorrectly() {
+        createTimetableFixture();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        Map<String, Object> update = new java.util.LinkedHashMap<>();
+        update.put("id", organization.getId());
+        update.put("name", "Updated Fixture School");
+        update.put("email", "updated-fixture@example.com");
+        update.put("phone", "+91 5551112222");
+        update.put("city", "Pune");
+        update.put("state", "Maharashtra");
+        update.put("country", "India");
+        update.put("postal_code", "411001");
+        update.put("organization_type", "SCHOOL");
+        update.put("udise_code", "UPDATE-FIXTURE");
+
+        ResponseEntity<Map> saved = http.exchange("/organizations/update", HttpMethod.POST,
+                new HttpEntity<>(update, headers), Map.class);
+        assertThat(saved.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> savedData = (Map<String, Object>) saved.getBody().get("data");
+        assertThat(savedData).containsEntry("id", organization.getId())
+                .containsEntry("name", "Updated Fixture School")
+                .containsEntry("email", "updated-fixture@example.com")
+                .containsEntry("phone", "+91 5551112222")
+                .containsEntry("city", "Pune")
+                .containsEntry("postal_code", "411001");
+        assertThat(organizations.findById(organization.getId())).isPresent().get().satisfies(row -> {
+            assertThat(row.getName()).isEqualTo("Updated Fixture School");
+            assertThat(row.getCity()).isEqualTo("Pune");
+            assertThat(row.getUdiseCode()).isEqualTo("UPDATE-FIXTURE");
+        });
+
+        ResponseEntity<Map> token = http.exchange("/organizations/public-token", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+        assertThat(token.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> tokenData = (Map<String, Object>) token.getBody().get("data");
+        assertThat(tokenData).containsKeys("public_token", "enquiry_url", "admission_url");
+        assertThat(tokenData.get("enquiry_url").toString())
+                .contains("/public/enquiry/" + tokenData.get("public_token"));
+        ResponseEntity<Map> regenerated = http.exchange("/organizations/regenerate-public-token",
+                HttpMethod.POST, new HttpEntity<>(headers), Map.class);
+        assertThat(regenerated.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((Map<String, Object>) regenerated.getBody().get("data"))
+                .containsKeys("public_token", "enquiry_url", "admission_url");
+        assertThat(organizations.findById(organization.getId()).orElseThrow().getPublicToken())
+                .isEqualTo(((Map<String, Object>) regenerated.getBody().get("data")).get("public_token"));
+    }
+
+    @Test
+    void flutterOrganizationLogoAndStampMultipartUploadsPersistAndReturnDownloadableUrls() throws Exception {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        byte[] pngFixture = new byte[] {(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 1, 2, 3};
+        List<String> uploadedUrls = new java.util.ArrayList<>();
+        try {
+            for (String assetType : List.of("logo", "stamp")) {
+                LinkedMultiValueMap<String, Object> multipart = new LinkedMultiValueMap<>();
+                HttpHeaders fileHeaders = new HttpHeaders();
+                fileHeaders.setContentType(MediaType.IMAGE_PNG);
+                fileHeaders.setContentDispositionFormData("file", assetType + "-fixture.png");
+                multipart.add("file", new HttpEntity<>(pngFixture, fileHeaders));
+                HttpHeaders uploadHeaders = new HttpHeaders();
+                uploadHeaders.setBearerAuth(headers.getFirst(HttpHeaders.AUTHORIZATION).substring(7));
+                uploadHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+                ResponseEntity<Map> uploaded = http.exchange("/organizations/upload-" + assetType,
+                        HttpMethod.POST, new HttpEntity<>(multipart, uploadHeaders), Map.class);
+                assertThat(uploaded.getStatusCode()).isEqualTo(HttpStatus.OK);
+                Map<String, Object> data = (Map<String, Object>) uploaded.getBody().get("data");
+                assertThat(data.get("url").toString()).startsWith("/api/organizations/assets/" + assetType + "/");
+                uploadedUrls.add((String) data.get("url"));
+                Organization saved = organizations.findById(organization.getId()).orElseThrow();
+                assertThat(assetType.equals("logo") ? saved.getLogoUrl() : saved.getStampUrl())
+                        .isEqualTo(data.get("url"));
+
+                String downloadPath = ((String) data.get("url")).replaceFirst("^/api", "");
+                ResponseEntity<byte[]> download = http.exchange(downloadPath, HttpMethod.GET,
+                        new HttpEntity<>(headers), byte[].class);
+                assertThat(download.getStatusCode()).isEqualTo(HttpStatus.OK);
+                assertThat(download.getHeaders().getContentType()).isEqualTo(MediaType.IMAGE_PNG);
+                assertThat(download.getBody()).containsExactly(pngFixture);
+            }
+        } finally {
+            for (String url : uploadedUrls) {
+                String[] parts = url.substring("/api/organizations/assets/".length()).split("/");
+                Path fixtureFile = Path.of("target/test-organization-assets", organization.getId().toString(),
+                        parts[0], parts[1]).toAbsolutePath().normalize();
+                Files.deleteIfExists(fixtureFile);
+            }
+        }
     }
 
     @Test
@@ -2211,6 +3814,20 @@ class ApplicationIntegrationTest {
         assertThat(entities).anySatisfy(row -> assertThat(row)
                 .containsEntry("entity", entity.get("entity"))
                 .containsEntry("userpermission", List.of(action)));
+
+        ResponseEntity<Map> rolePermissions = http.exchange("/users/permissions/role/TEACHER",
+                HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat(rolePermissions.getStatusCode()).isEqualTo(HttpStatus.OK);
+        List<Map> roleRows = (List<Map>) rolePermissions.getBody().get("permissions");
+        assertThat(roleRows).isNotEmpty();
+        ResponseEntity<Map> reset = http.exchange("/users/permissions/role/TEACHER/reset", HttpMethod.POST,
+                new HttpEntity<>(Map.of(), headers), Map.class);
+        assertThat(reset.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat((List<Map>) reset.getBody().get("permissions")).isNotEmpty();
+        ResponseEntity<Map> reloadedRole = http.exchange("/users/permissions/role/TEACHER",
+                HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat(reloadedRole.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(reloadedRole.getBody().get("permissions")).isEqualTo(reset.getBody().get("permissions"));
     }
 
     @Test
@@ -2350,6 +3967,18 @@ class ApplicationIntegrationTest {
                 List.of(persisted.getId()), organization.getId(), fixture.academicYear().getId()))
                 .singleElement().satisfies(row ->
                         assertThat(row.getStandard().getId()).isEqualTo(fixture.standard().getId()));
+
+        ResponseEntity<byte[]> classTemplate = http.exchange(
+                "/student-import-export/template/" + fixture.standard().getId(), HttpMethod.GET,
+                new HttpEntity<>(headers), byte[].class);
+        assertThat(classTemplate.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(classTemplate.getHeaders().getFirst(HttpHeaders.CONTENT_DISPOSITION))
+                .contains("student_template_" + fixture.standard().getId() + ".xlsx");
+        assertThat(classTemplate.getBody()).startsWith((byte) 'P', (byte) 'K');
+        ResponseEntity<byte[]> genericTemplate = http.exchange("/students/getStudentExcelTemplate",
+                HttpMethod.GET, new HttpEntity<>(headers), byte[].class);
+        assertThat(genericTemplate.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(genericTemplate.getBody()).startsWith((byte) 'P', (byte) 'K');
 
         ResponseEntity<byte[]> exported = http.exchange(
                 "/student-import-export/export/" + fixture.standard().getId(), HttpMethod.GET,
@@ -2562,6 +4191,34 @@ class ApplicationIntegrationTest {
     }
 
     @Test
+    void flutterTeacherSignatureUploadAndDownloadUseMultipartAndPersistUrl() throws Exception {
+        User teacher = createTeacher(List.of());
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        byte[] signatureBytes = new byte[] {(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 5, 6};
+        LinkedMultiValueMap<String, Object> multipart = new LinkedMultiValueMap<>();
+        HttpHeaders fileHeaders = new HttpHeaders();
+        fileHeaders.setContentType(MediaType.IMAGE_PNG);
+        fileHeaders.setContentDispositionFormData("file", "signature-fixture.png");
+        multipart.add("file", new HttpEntity<>(signatureBytes, fileHeaders));
+        multipart.add("userId", teacher.getId().toString());
+        HttpHeaders uploadHeaders = new HttpHeaders();
+        uploadHeaders.setBearerAuth(headers.getFirst(HttpHeaders.AUTHORIZATION).substring(7));
+        uploadHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
+        ResponseEntity<Map> uploaded = http.exchange("/users/upload-signature", HttpMethod.POST,
+                new HttpEntity<>(multipart, uploadHeaders), Map.class);
+        assertThat(uploaded.getStatusCode()).isEqualTo(HttpStatus.OK);
+        String url = ((Map<String, Object>) uploaded.getBody().get("data")).get("url").toString();
+        assertThat(url).startsWith("/api/users/signature/" + teacher.getId() + "/");
+        assertThat(users.findById(teacher.getId())).isPresent().get().satisfies(row ->
+                assertThat(row.getDigitalSignature()).isEqualTo(url));
+        ResponseEntity<byte[]> downloaded = http.exchange(url.substring("/api".length()), HttpMethod.GET,
+                new HttpEntity<>(headers), byte[].class);
+        assertThat(downloaded.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(downloaded.getBody()).containsExactly(signatureBytes);
+    }
+
+    @Test
     void teacherExitMergesDuplicateAssignmentsForReplacementLikeNode() {
         TimetableFixture fixture = createTimetableFixture();
         user.setRole("ADMIN");
@@ -2696,6 +4353,48 @@ class ApplicationIntegrationTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         Map<String, Object> saved = (Map<String, Object>) response.getBody().get("data");
         assertThat(saved).containsEntry("is_cancelled", true);
+    }
+
+    @Test
+    void flutterTimetableStandardTeacherReadAndCopyWeekReturnPersistedPeriods() {
+        TimetableFixture fixture = createTimetableFixture();
+        user.setRole("ADMIN");
+        user.setPermissions(List.of("ADD_TIMETABLE", "VIEW_TIMETABLE"));
+        user = users.saveAndFlush(user);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        User teacher = createTeacher(List.of());
+        Timetable source = saveTimetable(
+                fixture, LocalTime.of(9, 0), LocalTime.of(10, 0), TimetablePeriodType.LECTURE);
+        source.setUser(teacher);
+        source.setSpecificDate(LocalDate.of(2026, 4, 6));
+        timetables.saveAndFlush(source);
+
+        ResponseEntity<Map> standardRows = http.exchange("/timetables/standard/" + fixture.standard().getId()
+                        + "?date=2026-04-06", HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat((List<Map<String, Object>>) standardRows.getBody().get("data"))
+                .anySatisfy(row -> assertThat(row).containsEntry("id", source.getId())
+                        .containsEntry("standard_id", fixture.standard().getId())
+                        .containsEntry("specific_date", "2026-04-06"));
+        ResponseEntity<Map> teacherRows = http.exchange("/timetables/teacher/" + teacher.getId()
+                        + "?date=2026-04-06", HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat((List<Map<String, Object>>) teacherRows.getBody().get("data"))
+                .anySatisfy(row -> assertThat(row).containsEntry("id", source.getId())
+                        .containsEntry("user_id", teacher.getId()));
+
+        ResponseEntity<Map> copied = http.exchange("/timetables/copy-week", HttpMethod.POST,
+                new HttpEntity<>(Map.of("from_date", "2026-04-06", "to_date", "2026-04-13",
+                        "standard_ids", List.of(fixture.standard().getId()),
+                        "teacher_ids", List.of(teacher.getId())), headers), Map.class);
+        assertThat(copied.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> result = (Map<String, Object>) copied.getBody().get("data");
+        assertThat(result).containsEntry("source_count", 1);
+        assertThat((List<Map<String, Object>>) result.get("created")).singleElement()
+                .satisfies(row -> assertThat(row).containsEntry("standard_id", fixture.standard().getId())
+                        .containsEntry("specific_date", "2026-04-13").containsEntry("user_id", teacher.getId()));
+        assertThat(timetables.findAllByOrganization_IdAndAcademicYear_IdAndSpecificDateBetween(
+                organization.getId(), fixture.academicYear().getId(), LocalDate.of(2026, 4, 13), LocalDate.of(2026, 4, 13)))
+                .hasSize(1);
     }
 
     @Test

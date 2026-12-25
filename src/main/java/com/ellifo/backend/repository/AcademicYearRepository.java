@@ -19,8 +19,7 @@ public interface AcademicYearRepository extends JpaRepository<AcademicYear, Inte
       select y from AcademicYear y
       where y.organization.id = :org
         and (:status is null or y.status = :status)
-        and (:fromDate is null or y.endDate >= :fromDate)
-        and (:toDate is null or y.startDate <= :toDate)
+        and (:fromDate is null or :toDate is null or y.startDate between :fromDate and :toDate)
       order by y.startDate desc
       """)
   List<AcademicYear> findFilteredAcademicYears(
@@ -35,4 +34,6 @@ public interface AcademicYearRepository extends JpaRepository<AcademicYear, Inte
       Integer organizationId);
 
   boolean existsByOrganization_IdAndName(Integer organizationId, String name);
+
+  boolean existsByOrganization_IdAndNameAndActiveTrue(Integer organizationId, String name);
 }

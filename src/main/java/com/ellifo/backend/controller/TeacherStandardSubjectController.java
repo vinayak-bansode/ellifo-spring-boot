@@ -17,7 +17,6 @@ public class TeacherStandardSubjectController {
   private final TeacherStandardSubjectService service;
 
   @GetMapping
-  @RequiresPermission("VIEW_TEACHER_ASSIGNMENT")
   public ApiResponseDto<?> list() {
     return service.listForCurrentOrganization();
   }

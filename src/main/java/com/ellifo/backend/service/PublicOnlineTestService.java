@@ -41,7 +41,6 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @RequiredArgsConstructor
 public class PublicOnlineTestService {
-  private static final String IN_PROGRESS = "IN_PROGRESS";
   private final OnlineTestRepository tests;
   private final OnlineTestQuestionRepository questions;
   private final OnlineTestOptionRepository options;
@@ -67,7 +66,7 @@ public class PublicOnlineTestService {
     boolean alreadyAttempted =
         student
             .flatMap(s -> attempts.findByTestIdAndStudentId(test.getId(), s.getId()))
-            .map(attempt -> !IN_PROGRESS.equals(attempt.getStatus()))
+            .map(attempt -> attempt.getStatus() != OnlineTestAttemptStatus.IN_PROGRESS)
             .orElse(false);
     PublicOnlineTestResponseDto data =
         new PublicOnlineTestResponseDto(
@@ -163,7 +162,7 @@ public class PublicOnlineTestService {
 
   /** Rejects submitted or expired attempts and persists the expiry state when time has elapsed. */
   private Instant validateAttemptDeadline(OnlineTest test, OnlineTestAttempt attempt) {
-    if ("SUBMITTED".equals(attempt.getStatus())) {
+    if (attempt.getStatus() == OnlineTestAttemptStatus.SUBMITTED) {
       throw new ResponseStatusException(
           HttpStatus.CONFLICT, "You have already submitted this test.");
     }
@@ -192,7 +191,7 @@ public class PublicOnlineTestService {
             .findByIdAndTestId(attemptId, test.getId())
             .orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Attempt not found."));
-    if (!IN_PROGRESS.equals(attempt.getStatus())) {
+    if (attempt.getStatus() != OnlineTestAttemptStatus.IN_PROGRESS) {
       throw new ResponseStatusException(
           HttpStatus.CONFLICT, "This attempt has already been submitted.");
     }

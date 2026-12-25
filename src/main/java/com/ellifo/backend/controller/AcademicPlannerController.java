@@ -16,6 +16,8 @@ import org.springframework.web.multipart.MultipartFile;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 @RestController
 @RequestMapping("/academic-planner")
@@ -74,9 +76,9 @@ public class AcademicPlannerController {
 
   @PostMapping
   @RequiresRole({ "ADMIN", "CO_ORDINATOR", "TEACHER" })
-  public ApiResponseDto<?> create(
+  public ResponseEntity<ApiResponseDto<?>> create(
       @org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody AcademicPlannerRequestDto body) {
-    return service.create(body);
+    return ResponseEntity.status(HttpStatus.CREATED).body(service.create(body));
   }
 
   @PutMapping("/{id}")

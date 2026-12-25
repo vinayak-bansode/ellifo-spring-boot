@@ -28,11 +28,14 @@ public class TeacherStandardSubjectService {
     private final SubjectService subjectService;
     private final EntityManager entityManager;
 
-    @RequiresPermission(value = "VIEW_TEACHER_ASSIGNMENT", allowScoped = true)
     @Transactional(readOnly = true)
     public ApiResponseDto<List<TeacherStandardSubjectResponseDto>> listForCurrentOrganization() {
         Integer organizationId = currentUserService.organizationId();
-        List<TeacherStandardSubjectResponseDto> data = assignmentRepository.findAllByOrganization_Id(organizationId)
+        Integer academicYearId = currentUserService.academicYearId();
+        List<TeacherStandardSubject> assignments = academicYearId == null
+                ? assignmentRepository.findAllByOrganization_Id(organizationId)
+                : assignmentRepository.findAllByOrganization_IdAndAcademicYear_Id(organizationId, academicYearId);
+        List<TeacherStandardSubjectResponseDto> data = assignments
                 .stream()
                 .map(assignment -> assignmentResponse(assignment, true))
                 .toList();

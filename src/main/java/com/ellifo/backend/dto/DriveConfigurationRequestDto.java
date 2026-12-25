@@ -7,5 +7,5 @@ import jakarta.validation.constraints.NotBlank;
 @Data
 public class DriveConfigurationRequestDto {
   @NotBlank @JsonProperty("authCode") private String authCode;
-  @NotBlank @JsonProperty("redirectUri") private String redirectUri;
+  @JsonProperty("redirectUri") private String redirectUri;
 }

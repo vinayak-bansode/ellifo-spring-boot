@@ -23,10 +23,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.beans.factory.annotation.Value;
 
 @Service
 @RequiredArgsConstructor
 public class AcademicPlannerService {
+  @Value("${app.academic-planner-upload-dir:uploads/planner}")
+  private String uploadDirectory;
   private final AcademicPlannerRepository repository;
   private final CurrentUserService currentUserService;
   private final AccessibleDataService accessibleDataService;
@@ -192,7 +195,7 @@ public class AcademicPlannerService {
   @Transactional(readOnly = true)
   public List<Map<String, Object>> upload(List<MultipartFile> files) {
     Integer org = currentUserService.organizationId();
-    Path root = Path.of("uploads", "planner", String.valueOf(org)).toAbsolutePath().normalize();
+    Path root = Path.of(uploadDirectory, String.valueOf(org)).toAbsolutePath().normalize();
     List<Map<String, Object>> data = new ArrayList<>();
     for (MultipartFile file : files) {
       if (file.isEmpty())

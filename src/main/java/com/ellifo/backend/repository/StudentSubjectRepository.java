@@ -11,6 +11,9 @@ public interface StudentSubjectRepository extends JpaRepository<StudentSubject, 
   List<StudentSubject> findAllByOrganization_IdAndSubject_IdAndAcademicYear_Id(
       Integer organizationId, Integer subjectId, Integer academicYearId);
 
+  List<StudentSubject> findAllByOrganization_IdAndStudent_IdInAndAcademicYear_Id(
+      Integer organizationId, List<Integer> studentIds, Integer academicYearId);
+
   @Transactional
   long deleteAllByOrganization_IdAndSubject_IdIn(Integer organizationId, List<Integer> subjectIds);
 }

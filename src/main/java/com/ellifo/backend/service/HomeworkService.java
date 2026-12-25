@@ -52,6 +52,9 @@ public class HomeworkService {
   @org.springframework.beans.factory.annotation.Value("${GOOGLE_CLIENT_SECRET:}")
   private String googleClientSecret;
 
+  @org.springframework.beans.factory.annotation.Value("${GOOGLE_REDIRECT_URI:}")
+  private String googleRedirectUri;
+
   private Integer currentOrganizationId() {
     return current.organizationId();
   }
@@ -353,7 +356,14 @@ public class HomeworkService {
       throw new ResponseStatusException(
           HttpStatus.SERVICE_UNAVAILABLE,
           "Google Drive OAuth credentials are not configured on the server");
-    Map<?, ?> tokens = exchangeDriveAuthorization(b.getAuthCode(), b.getRedirectUri());
+    String redirectUri = b.getRedirectUri() == null || b.getRedirectUri().isBlank()
+        ? googleRedirectUri
+        : b.getRedirectUri();
+    if (redirectUri == null || redirectUri.isBlank())
+      throw new ResponseStatusException(
+          HttpStatus.SERVICE_UNAVAILABLE,
+          "Google Drive redirect URI is not configured on the server");
+    Map<?, ?> tokens = exchangeDriveAuthorization(b.getAuthCode(), redirectUri);
     String refresh = tokens == null ? null : String.valueOf(tokens.get("refresh_token"));
     String access = tokens == null ? null : String.valueOf(tokens.get("access_token"));
     if (refresh == null || refresh.isBlank() || "null".equals(refresh))

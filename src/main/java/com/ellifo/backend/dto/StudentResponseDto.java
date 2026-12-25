@@ -38,4 +38,15 @@ public record StudentResponseDto(
     String status,
     @JsonProperty("is_active") Boolean active,
     @JsonProperty("organization_id") Integer organizationId,
-    @JsonProperty("extra_data") Map<String, Object> extraData) {}
+    @JsonProperty("extra_data") Map<String, Object> extraData,
+    @JsonProperty("standard_id") Integer standardId,
+    @JsonProperty("aadhar_number") String aadharNumber,
+    @JsonProperty("father_name") String fatherName,
+    @JsonProperty("father_phone") String fatherPhone,
+    @JsonProperty("father_email") String fatherEmail,
+    @JsonProperty("father_occupation") String fatherOccupation,
+    @JsonProperty("mother_name") String motherName,
+    @JsonProperty("mother_phone") String motherPhone,
+    @JsonProperty("mother_email") String motherEmail,
+    @JsonProperty("mother_occupation") String motherOccupation,
+    @JsonProperty("signature_url") String signatureUrl) {}

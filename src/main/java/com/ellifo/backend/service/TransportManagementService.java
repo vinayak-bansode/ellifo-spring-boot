@@ -1039,7 +1039,8 @@ public class TransportManagementService {
       List<RouteStop> routeStopsForTrip = routeStopsByRoute.getOrDefault(route.getId(), List.of());
       Map<String, Object> response = new LinkedHashMap<>();
       addTripFields(response, trip, route, routeStopsForTrip,
-          vehicleById.get(trip.getVehicleId()), driverById.get(trip.getDriverId()));
+          trip.getVehicleId() == null ? null : vehicleById.get(trip.getVehicleId()),
+          trip.getDriverId() == null ? null : driverById.get(trip.getDriverId()));
       addTripParticipants(response, trip, route,
           stopsByTrip.getOrDefault(trip.getId(), List.of()),
           ridersByTrip.getOrDefault(trip.getId(), List.of()));

@@ -8,17 +8,22 @@ import com.ellifo.backend.dto.OtpRequest;
 import com.ellifo.backend.dto.RegisterRequest;
 import com.ellifo.backend.dto.RegisterResponse;
 import com.ellifo.backend.entity.Organization;
+import com.ellifo.backend.entity.AcademicYear;
+import com.ellifo.backend.entity.AcademicYearStatus;
 import com.ellifo.backend.entity.Otp;
 import com.ellifo.backend.entity.RefreshToken;
 import com.ellifo.backend.entity.SubscriptionStatus;
 import com.ellifo.backend.entity.User;
 import com.ellifo.backend.repository.OrganizationRepository;
+import com.ellifo.backend.repository.AcademicYearRepository;
 import com.ellifo.backend.repository.OtpRepository;
 import com.ellifo.backend.repository.RefreshTokenRepository;
 import com.ellifo.backend.repository.UserRepository;
 import jakarta.mail.MessagingException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.Year;
 import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -41,6 +46,7 @@ public class AuthService {
   private final RestClient restClient = RestClient.create();
   private final UserRepository userRepository;
   private final OrganizationRepository organizationRepository;
+  private final AcademicYearRepository academicYearRepository;
   private final RefreshTokenRepository refreshTokenRepository;
   private final OtpRepository otpRepository;
   private final EmailComponent emailComponent;
@@ -52,6 +58,7 @@ public class AuthService {
       JwtService jwtService,
       UserRepository userRepository,
       OrganizationRepository organizationRepository,
+      AcademicYearRepository academicYearRepository,
       RefreshTokenRepository refreshTokenRepository,
       OtpRepository otpRepository,
       EmailComponent emailComponent) {
@@ -61,6 +68,7 @@ public class AuthService {
     this.jwtService = jwtService;
     this.userRepository = userRepository;
     this.organizationRepository = organizationRepository;
+    this.academicYearRepository = academicYearRepository;
     this.refreshTokenRepository = refreshTokenRepository;
     this.otpRepository = otpRepository;
     this.emailComponent = emailComponent;
@@ -74,6 +82,12 @@ public class AuthService {
     String email = userInput.email().trim().toLowerCase();
     validateRegistrationUniqueness(email, organizationInput.slug());
     Organization organization = createOrganization(organizationInput);
+    organization.setEmail(email);
+    organization.setPhone(blankToNull(userInput.phone()));
+    organizationRepository.save(organization);
+    AcademicYear academicYear = createDefaultAcademicYear(organization);
+    organization.setCurrentAcademicYear(academicYear);
+    organizationRepository.save(organization);
     User user = createAdministrator(userInput, email, organization);
     Map<String, Object> userData = registrationUserData(user, organization);
     Map<String, Object> organizationData = registrationOrganizationData(organization);
@@ -81,6 +95,20 @@ public class AuthService {
     String refreshToken = createRefreshToken(user);
     return new RegisterResponse(
         true, organizationData, "Registration successful", userData, token, refreshToken);
+  }
+
+  /** Creates the initial current academic year required by the registered school's dashboard. */
+  private AcademicYear createDefaultAcademicYear(Organization organization) {
+    int startYear = Year.now().getValue();
+    AcademicYear academicYear = new AcademicYear();
+    academicYear.setOrganization(organization);
+    academicYear.setName(startYear + "-" + (startYear + 1));
+    academicYear.setStartDate(LocalDate.of(startYear, 4, 1));
+    academicYear.setEndDate(LocalDate.of(startYear + 1, 3, 31));
+    academicYear.setCurrent(true);
+    academicYear.setActive(true);
+    academicYear.setStatus(AcademicYearStatus.Active);
+    return academicYearRepository.save(academicYear);
   }
 
   /** Rejects duplicate registration identifiers before creating either entity. */
@@ -128,6 +156,7 @@ public class AuthService {
     user.setUserType("SCHOOL");
     user.setOrganization(organization);
     user.setRole("ADMIN");
+    user.setVerified(true);
     user.setActive(true);
     return userRepository.save(user);
   }
@@ -144,6 +173,7 @@ public class AuthService {
     userData.put("permissions", user.getPermissions());
     userData.put("organization_id", organization.getId());
     userData.put("is_active", user.isActive());
+    userData.put("is_verified", user.isVerified());
     userData.put("createdAt", user.getCreatedAt());
     return userData;
   }
@@ -153,6 +183,8 @@ public class AuthService {
     Map<String, Object> data = new LinkedHashMap<>();
     data.put("id", organization.getId());
     data.put("name", organization.getName());
+    data.put("email", organization.getEmail());
+    data.put("phone", organization.getPhone());
     data.put("slug", organization.getSlug());
     data.put("website", organization.getWebsite());
     data.put("city", organization.getCity());
@@ -160,6 +192,8 @@ public class AuthService {
     data.put("country", organization.getCountry());
     data.put("postal_code", organization.getPostalCode());
     data.put("organization_type", organization.getOrganizationType());
+    data.put("current_academic_year_id", organization.getCurrentAcademicYear() == null
+        ? null : organization.getCurrentAcademicYear().getId());
     data.put("udise_code", organization.getUdiseCode());
     data.put("extra_data", organization.getExtraData());
     data.put("is_active", organization.isActive());
