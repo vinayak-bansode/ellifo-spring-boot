@@ -640,4 +640,21 @@
       }
     });
   });
+
+  // Shared search field behavior keeps the clear action and active state the
+  // same on every server-rendered product page.
+  document.querySelectorAll("[data-product-search]").forEach((input) => {
+    const clearButton = input.closest(".product-search")?.querySelector("[data-search-clear]");
+    const syncClearButton = () => {
+      if (clearButton) clearButton.hidden = input.value.length === 0;
+    };
+    input.addEventListener("input", syncClearButton);
+    clearButton?.addEventListener("click", () => {
+      input.value = "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.focus();
+    });
+    input.form?.addEventListener("reset", () => window.setTimeout(syncClearButton, 0));
+    syncClearButton();
+  });
 })();

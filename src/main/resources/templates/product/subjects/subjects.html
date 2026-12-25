@@ -24,7 +24,7 @@
       <section class="subject-table-card">
         <header class="subject-table-heading">
           <div class="table-toolbar">
-            <label class="search-control"><i class="iconsax icon-search" aria-hidden="true"></i><input type="search" placeholder="Search subjects or codes..." data-subject-search /></label>
+            <label class="product-search subject-search-field"><i class="iconsax icon-search" aria-hidden="true"></i><input type="search" placeholder="Search subjects or codes..." aria-label="Search subjects" data-product-search data-subject-search /><button class="product-search-clear" type="button" aria-label="Clear subject search" data-search-clear hidden><i class="iconsax icon-close-circle" aria-hidden="true"></i></button></label>
             <label class="filter-control"><select aria-label="Filter by class" data-class-filter><option value="">All Classes</option><option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}" th:selected="${selectedClassId == schoolClass.id.toString()}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">Class</option></select></label>
             <label class="filter-control"><select aria-label="Filter by teacher" data-teacher-filter><option value="">All Teachers</option><option th:each="teacher : ${teacherOptions}" th:value="${teacher.key}" th:text="${teacher.value}">Teacher</option></select></label>
             <button type="button" class="clear-filter-button" data-clear-subject-filters hidden aria-label="Clear filters" title="Clear filters"><i class="iconsax icon-close-circle" aria-hidden="true"></i></button>
