@@ -161,8 +161,20 @@
     window.addEventListener('message', listener);
   });
   const sidebar = document.getElementById('productSidebar'); const scrim = document.querySelector('[data-sidebar-close]');
+  const mobileSidebar = () => window.matchMedia('(max-width: 1023px)').matches;
   const closeSidebar = () => { sidebar?.classList.remove('open'); scrim?.classList.remove('visible'); };
-  document.querySelector('[data-sidebar-toggle]')?.addEventListener('click', () => { sidebar?.classList.toggle('open'); scrim?.classList.toggle('visible'); });
+  document.querySelector('[data-sidebar-toggle]')?.addEventListener('click', () => {
+    if (mobileSidebar()) { sidebar?.classList.toggle('open'); scrim?.classList.toggle('visible'); }
+    else { sidebar?.classList.toggle('collapsed'); document.querySelector('.app-main')?.classList.toggle('sidebar-collapsed'); }
+  });
+  document.querySelectorAll('.nav-group-toggle').forEach((button) => button.addEventListener('click', () => {
+    if (sidebar?.classList.contains('collapsed') && !mobileSidebar()) {
+      sidebar.classList.remove('collapsed'); document.querySelector('.app-main')?.classList.remove('sidebar-collapsed');
+    }
+    const group = button.closest('.nav-group'); const expanded = group?.classList.toggle('expanded') ?? false;
+    button.setAttribute('aria-expanded', String(expanded));
+  }));
   scrim?.addEventListener('click', closeSidebar);
+  window.addEventListener('resize', () => { if (!mobileSidebar()) closeSidebar(); });
   document.querySelector('.banner-close')?.addEventListener('click', (event) => event.currentTarget.closest('.setup-banner')?.remove());
 })();

@@ -315,7 +315,14 @@ class ApplicationIntegrationTest {
                         dashboard.headers().firstValue("location").orElse("none"),
                         cookies.getCookieStore().getCookies().stream().map(java.net.HttpCookie::getName).toList())
                 .isEqualTo(200);
-        assertThat(dashboard.body()).contains("Overview", "Good to have you here");
+        assertThat(dashboard.body()).contains("Overview", "Good to have you here", "product-shell.css",
+                "Classes", "Subjects", "Teacher Leave", "Students Directory", "Class Attendance", "Lecture Timetable",
+                "Study Material", "Syllabus Library", "Lesson Plans", "Assessments", "Events &amp; Announcements",
+                "Fee Management", "Transport", "Documents", "Access Control", "data-sidebar-toggle", "nav-group-toggle");
+        assertThat(dashboard.body()).contains("aria-disabled=\"true\"").doesNotContain("href=\"/classes\"");
+        ResponseEntity<String> productShellCss = http.getForEntity("/product/assets/product-shell.css", String.class);
+        assertThat(productShellCss.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(productShellCss.getBody()).contains("font-family: Inter", "sidebar.collapsed", "@media (max-width: 1023px)", "linear-gradient(110deg,#006a61");
     }
 
     @Test
