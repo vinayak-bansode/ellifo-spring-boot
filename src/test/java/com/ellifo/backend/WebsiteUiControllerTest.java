@@ -23,6 +23,7 @@ class WebsiteUiControllerTest {
     Organization school = new Organization();
     school.setId(27);
     school.setName("Example School");
+    school.setLogoUrl("/uploads/example-school-logo.png");
     when(organizations.findBySlugIgnoreCaseAndActiveTrueAndDeletedAtIsNull("example-school"))
         .thenReturn(Optional.of(school));
     MockHttpServletRequest request = new MockHttpServletRequest();
@@ -31,7 +32,8 @@ class WebsiteUiControllerTest {
 
     assertThat(controller.login(request, null, model)).isEqualTo("product/login");
     assertThat(model).containsEntry("tenantOrganizationId", 27)
-        .containsEntry("tenantOrganizationName", "Example School");
+        .containsEntry("tenantOrganizationName", "Example School")
+        .containsEntry("tenantOrganizationLogoUrl", "/uploads/example-school-logo.png");
     assertThat(controller.register(request, null, new ConcurrentModel())).isEqualTo("redirect:/login");
   }
 

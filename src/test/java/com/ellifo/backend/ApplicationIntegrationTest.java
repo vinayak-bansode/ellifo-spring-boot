@@ -235,6 +235,7 @@ class ApplicationIntegrationTest {
         ResponseEntity<String> assets = http.getForEntity("/product/assets/product.css", String.class);
         ResponseEntity<byte[]> authBackground = http.getForEntity("/product/assets/auth/flutter-auth-background.png", byte[].class);
         ResponseEntity<byte[]> googleLogo = http.getForEntity("/product/assets/auth/google.png", byte[].class);
+        ResponseEntity<byte[]> authIcons = http.getForEntity("/product/assets/auth/flutter-iconsax.woff2", byte[].class);
         ResponseEntity<String> website = http.getForEntity("/", String.class);
         ResponseEntity<String> websitePage = http.getForEntity("/pricing.html", String.class);
         ResponseEntity<String> apiHealth = http.getForEntity("/api/auth/health", String.class);
@@ -244,11 +245,11 @@ class ApplicationIntegrationTest {
                 .contains("Sign in to Ellifo", "data-api-url=\"/api/auth/login\"", "_csrf", "data-password-toggle", "data-google-signin", "Real-Time Campus Pulse", "/product/assets/auth/google.png");
         assertThat(registration.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(registration.getBody())
-                .contains("Register your institution", "data-api-url=\"/api/auth/register\"", "enrollmentTier", "udiseCode", "data-register-send-otp", "MASTER ADMINISTRATOR");
+                .contains("digital campus", "data-api-url=\"/api/auth/register\"", "enrollmentTier", "udiseCode", "data-register-send-otp", "MASTER ADMIN ACCOUNT");
         assertThat(directLogin.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(directLogin.getBody()).contains("Sign in to Ellifo");
         assertThat(directRegistration.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(directRegistration.getBody()).contains("Register your institution");
+        assertThat(directRegistration.getBody()).contains("digital campus");
         assertThat(dashboard.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(dashboard.getBody()).contains("Sign in to Ellifo");
         assertThat(legacyDashboard.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -259,6 +260,8 @@ class ApplicationIntegrationTest {
         assertThat(authBackground.getBody()).isNotEmpty();
         assertThat(googleLogo.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(googleLogo.getBody()).isNotEmpty();
+        assertThat(authIcons.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(authIcons.getBody()).isNotEmpty();
         assertThat(website.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(website.getBody()).contains("School Management System", "/product/register");
         assertThat(websitePage.getStatusCode()).isEqualTo(HttpStatus.OK);

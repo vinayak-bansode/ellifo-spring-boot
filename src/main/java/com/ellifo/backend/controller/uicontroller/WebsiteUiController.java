@@ -36,6 +36,7 @@ public class WebsiteUiController {
     if (tenant.isEmpty()) return "forward:/index.html";
     model.addAttribute("tenantOrganizationId", tenant.get().getId());
     model.addAttribute("tenantOrganizationName", tenant.get().getName());
+    model.addAttribute("tenantOrganizationLogoUrl", tenant.get().getLogoUrl());
     model.addAttribute("productApiBaseUrl", productApiBaseUrl);
     return "product/login";
   }
@@ -56,6 +57,7 @@ public class WebsiteUiController {
     }
     model.addAttribute("tenantOrganizationId", tenant.get().getId());
     model.addAttribute("tenantOrganizationName", tenant.get().getName());
+    model.addAttribute("tenantOrganizationLogoUrl", tenant.get().getLogoUrl());
     model.addAttribute("productApiBaseUrl", productApiBaseUrl);
     return "product/login";
   }
