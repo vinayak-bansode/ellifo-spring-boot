@@ -10,6 +10,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface TimetableRepository extends JpaRepository<Timetable, Integer> {
+  boolean existsByOrganization_IdAndStandard_Id(Integer organizationId, Integer standardId);
+
   List<Timetable> findAllByOrganization_IdAndAcademicYear_Id(Integer organizationId, Integer academicYearId);
 
   @Query(

@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.EntityGraph;
 
 public interface SubjectAttendanceRepository extends JpaRepository<SubjectAttendance, Integer> {
+  boolean existsByOrganization_IdAndStandard_Id(Integer organizationId, Integer standardId);
+
   @EntityGraph(attributePaths = {"student", "organization", "standard", "academicYear", "subject"})
   List<SubjectAttendance>
       findAllByOrganization_IdAndStandard_IdAndSubject_IdAndAcademicYear_IdAndAttendanceDateBetweenOrderByAttendanceDateDesc(

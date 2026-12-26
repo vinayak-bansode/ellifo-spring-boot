@@ -212,6 +212,59 @@ class ApplicationIntegrationTest {
     }
 
     @Test
+    void apiPrefixedTeacherLeaveRequestWithoutBearerTokenReturnsUnauthorized() {
+        ResponseEntity<String> response = http.getForEntity(
+                "/api/teacher-leaves?page=1&limit=10", String.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void deletingClassWithTimetableReturnsConflictAndPreservesBothRows() {
+        TimetableFixture fixture = createTimetableFixture();
+        Timetable timetable = saveTimetable(
+                fixture, LocalTime.of(9, 0), LocalTime.of(9, 45), TimetablePeriodType.LECTURE);
+        String token = login(PASSWORD).getBody().accessToken();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(token);
+
+        ResponseEntity<Map> response = http.exchange(
+                "/standards/" + fixture.standard().getId(),
+                HttpMethod.DELETE,
+                new HttpEntity<>(headers),
+                Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(response.getBody())
+                .containsEntry("success", false)
+                .containsEntry(
+                        "message",
+                        "Class cannot be deleted while timetable or attendance records are linked to it");
+        assertThat(standards.findById(fixture.standard().getId())).isPresent();
+        assertThat(timetables.findById(timetable.getId())).isPresent();
+    }
+
+    @Test
+    void deletingUnusedClassReturnsResponseAndRemovesClassRow() {
+        TimetableFixture fixture = createTimetableFixture();
+        String token = login(PASSWORD).getBody().accessToken();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(token);
+
+        ResponseEntity<Map> response = http.exchange(
+                "/standards/" + fixture.standard().getId(),
+                HttpMethod.DELETE,
+                new HttpEntity<>(headers),
+                Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).containsEntry("success", true);
+        assertThat((Map<String, Object>) response.getBody().get("data"))
+                .containsEntry("subjects_deleted", 0);
+        assertThat(standards.findById(fixture.standard().getId())).isEmpty();
+    }
+
+    @Test
     void corsMatchesFlutterWebAndLocalDevelopmentOrigins() {
         ResponseEntity<String> production = corsPreflight("https://app.ellifo.com");
         assertThat(production.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -1615,6 +1668,16 @@ class ApplicationIntegrationTest {
         assertThat(listed.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat((List<?>) listed.getBody().get("data")).hasSize(1);
         assertThat((Map<String, Object>) listed.getBody().get("pagination"))
+                .containsEntry("page", 1).containsEntry("limit", 10).containsEntry("total", 1);
+
+        ResponseEntity<Map> flutterListed = http.exchange(
+                "/api/teacher-leaves?teacher_id=" + teacher.getId() + "&academic_year_id="
+                        + fixture.academicYear().getId() + "&search=family&page=1&limit=10",
+                HttpMethod.GET, new HttpEntity<>(adminHeaders), Map.class);
+        assertThat(flutterListed.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(flutterListed.getBody()).containsEntry("success", true);
+        assertThat((List<?>) flutterListed.getBody().get("data")).hasSize(1);
+        assertThat((Map<String, Object>) flutterListed.getBody().get("pagination"))
                 .containsEntry("page", 1).containsEntry("limit", 10).containsEntry("total", 1);
 
         ResponseEntity<Map> summary = http.exchange(

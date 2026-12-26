@@ -119,6 +119,17 @@ public class SecurityConfig {
   }
 
   @Bean
+  org.springframework.boot.web.servlet.FilterRegistrationBean<ApiPrefixFilter> apiPrefixFilter() {
+    org.springframework.boot.web.servlet.FilterRegistrationBean<ApiPrefixFilter> registration =
+        new org.springframework.boot.web.servlet.FilterRegistrationBean<>();
+    registration.setFilter(new ApiPrefixFilter());
+    registration.setName("apiPrefixFilter");
+    registration.addUrlPatterns("/*");
+    registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE);
+    return registration;
+  }
+
+  @Bean
   PasswordEncoder passwordEncoder() {
     return new BCryptPasswordEncoder();
   }
