@@ -57,11 +57,13 @@ public class PreschoolReportDataProvider extends AbstractReportDataProvider impl
     List<Map<String, Object>> subjects = new ArrayList<>();
     for (Map<String, Object> skill : selected) {
       Map<?, ?> values = skill.get("data") instanceof Map<?, ?> row ? row : Map.of();
+      List<?> options = skill.get("options") instanceof List<?> configured ? configured : List.of();
       Map<String, Object> subject = new LinkedHashMap<>();
       subject.put("name", skill.get("name"));
-      subject.put("grade", resolveValueOrFallback(values, "field_1", skill.get("result")));
-      subject.put("improve", resolveValueOrFallback(values, "field_2", "-"));
-      subject.put("comment", resolveValueOrFallback(values, "field_3", skill.getOrDefault("comment", "-")));
+      subject.put("grade", resolveValueOrFallback(values, optionKey(options, 0, "field_1"), skill.get("result")));
+      subject.put("improve", resolveValueOrFallback(values, optionKey(options, 1, "field_2"), "-"));
+      subject.put("comment", resolveValueOrFallback(values, optionKey(options, 2, "field_3"),
+          skill.getOrDefault("comment", "-")));
       subjects.add(subject);
     }
     data.put("subjects", subjects);
@@ -78,7 +80,16 @@ public class PreschoolReportDataProvider extends AbstractReportDataProvider impl
 
   private Object resolveValueOrFallback(Map<?, ?> map, String key, Object fallback) {
     Object value = map.get(key);
+    if (value == null && !key.startsWith("field_")) {
+      value = map.get(key.replaceAll("[^A-Za-z0-9]", ""));
+    }
     return value == null ? fallback : value;
+  }
+
+  private String optionKey(List<?> options, int index, String fallback) {
+    if (index >= options.size() || !(options.get(index) instanceof Map<?, ?> option)) return fallback;
+    Object key = option.get("key");
+    return key == null || key.toString().isBlank() ? fallback : key.toString();
   }
 
   private Map<String, Object> buildPreschoolSkillData(Map<String, Object> config, Integer student, Integer org, Integer year) {
@@ -146,7 +157,29 @@ public class PreschoolReportDataProvider extends AbstractReportDataProvider impl
   }
 
   private List<Map<String, Object>> buildClassSkillRows(Map<String, Object> skills, Integer standard) {
-    Object rows = ((Map<?, ?>) skills.get("class")).get(standard == null ? "" : standard.toString());
-    return rows instanceof List<?> l ? (List<Map<String, Object>>) l : (List<Map<String, Object>>) skills.get("school");
+    List<Map<String, Object>> selected = new ArrayList<>();
+    Map<Integer, Map<String, Object>> unique = new LinkedHashMap<>();
+
+    // The configured skill IDs already represent the user's selection. Keep all
+    // selected scopes (school, class and subject); the previous class-only path
+    // silently dropped subject skills and school skills whenever class skills existed.
+    addSkillRows(unique, skills.get("school"));
+    Object classRows = ((Map<?, ?>) skills.get("class")).get(standard == null ? "" : standard.toString());
+    addSkillRows(unique, classRows);
+    Object subjectRows = skills.get("subject");
+    if (subjectRows instanceof Map<?, ?> bySubject) bySubject.values().forEach(rows -> addSkillRows(unique, rows));
+    selected.addAll(unique.values());
+    return selected;
+  }
+
+  private void addSkillRows(Map<Integer, Map<String, Object>> target, Object rows) {
+    if (!(rows instanceof Iterable<?> iterable)) return;
+    for (Object row : iterable) {
+      if (row instanceof Map<?, ?> map && map.get("id") instanceof Number id) {
+        @SuppressWarnings("unchecked")
+        Map<String, Object> skill = (Map<String, Object>) map;
+        target.putIfAbsent(id.intValue(), skill);
+      }
+    }
   }
 }
