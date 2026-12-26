@@ -4,16 +4,11 @@ import com.ellifo.backend.dto.*;
 import com.ellifo.backend.security.RequiresRole;
 import com.ellifo.backend.service.AttendanceService;
 import com.ellifo.backend.service.CurrentUserService;
-import com.ellifo.backend.service.StandardService;
 import java.time.LocalDate;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
-import org.springframework.security.core.Authentication;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
+
 import org.springframework.web.bind.annotation.*;
-import org.springframework.validation.annotation.Validated;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;

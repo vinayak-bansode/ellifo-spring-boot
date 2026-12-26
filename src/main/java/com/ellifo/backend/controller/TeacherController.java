@@ -23,7 +23,6 @@ public class TeacherController {
   private final TeacherStandardSubjectService assignmentService;
   private final CurrentUserService currentUserService;
 
-  @GetMapping(produces = MediaType.TEXT_HTML_VALUE)
   public String teachersPage(Authentication authentication, Model model) {
     if (!(authentication instanceof JwtAuthenticationToken jwtAuthentication)) return "redirect:/login";
     Integer userId = Integer.valueOf(authentication.getName());

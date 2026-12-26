@@ -1,5 +1,7 @@
 package com.ellifo.backend.dto;
 
+import java.util.List;
+
 public record UserProfileResponse(
     Integer id,
     String firstName,
@@ -10,4 +12,5 @@ public record UserProfileResponse(
     Integer organizationId,
     String organizationName,
     boolean verified,
-    boolean mustChangePassword) {}
+    boolean mustChangePassword,
+    List<Object> permissions) {}

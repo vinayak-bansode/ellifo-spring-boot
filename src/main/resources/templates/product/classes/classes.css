@@ -89,7 +89,7 @@
   color: #7c3aed;
   background: #f5f3ff;
 }
-.kpi-icon .iconsax {
+.kpi-icon .bi {
   font-size: 16px;
 }
 .academic-toolbar {
@@ -190,7 +190,7 @@
   background: #fff;
   font-size: 20px;
 }
-.class-refresh .iconsax {
+.class-refresh .bi {
   font-size: 16px;
 }
 .class-create {
@@ -258,7 +258,7 @@
   background: #eff6ff;
   color: #3b82f6;
 }
-.class-icon .iconsax {
+.class-icon .bi {
   font-size: 19px;
 }
 .class-card-title {
@@ -349,7 +349,7 @@
 .class-actions > [data-class-menu]:hover {
   background: #f2f6f7;
 }
-.class-actions > [data-class-menu] .iconsax {
+.class-actions > [data-class-menu] .bi {
   font-size: 18px;
 }
 .class-menu {
@@ -539,7 +539,7 @@
   font-size: 10px;
   font-weight: 700;
 }
-.class-panel-link .iconsax {
+.class-panel-link .bi {
   font-size: 11px;
 }
 .class-teacher-list {
@@ -798,7 +798,7 @@
   text-align: center;
 }
 .empty-panel > span,
-.empty-panel > .iconsax {
+.empty-panel > .bi {
   color: #8abbb2;
   font-size: 26px;
 }
@@ -1002,7 +1002,7 @@
   border-color: #8ed3c7;
   background: #e6f7f3;
 }
-.class-panel-copy .iconsax {
+.class-panel-copy .bi {
   font-size: 13px;
 }
 .class-panel {
@@ -1039,7 +1039,7 @@
   background: #f1f5f9;
   color: #94a3b8;
 }
-.class-empty-icon .iconsax {
+.class-empty-icon .bi {
   font-size: 20px;
 }
 .class-empty-state .class-panel-copy {
@@ -1156,7 +1156,7 @@
   background: #e8eef5;
   color: #475569;
 }
-.class-subject-more .iconsax {
+.class-subject-more .bi {
   font-size: 16px;
 }
 .class-empty-icon {
@@ -1174,7 +1174,7 @@
   padding: 0px 14px;
   font-size: 12px;
 }
-.class-empty-state .class-panel-copy .iconsax {
+.class-empty-state .class-panel-copy .bi {
   font-size: 17px;
 }
 .empty-panel[hidden] {
@@ -1277,7 +1277,7 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-.copy-dialog .dialog-actions .iconsax {
+.copy-dialog .dialog-actions .bi {
   font-size: 15px;
 }
 .class-form-dialog {
@@ -1306,7 +1306,7 @@
   background: #e6f7f3;
   color: #0b8177;
 }
-.class-form-icon .iconsax {
+.class-form-icon .bi {
   font-size: 24px;
 }
 .class-form-heading > span:last-child {
@@ -1336,7 +1336,7 @@
   align-items: center;
   min-width: 0;
 }
-.class-dialog-control > .iconsax,
+.class-dialog-control > .bi,
 .class-dialog-control > .class-field-symbol {
   position: absolute;
   z-index: 2;
@@ -1344,7 +1344,7 @@
   color: #94a3b8;
   pointer-events: none;
 }
-.class-dialog-control > .iconsax {
+.class-dialog-control > .bi {
   font-size: 17px;
 }
 .class-dialog-control > .class-field-symbol {

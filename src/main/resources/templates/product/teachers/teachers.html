@@ -34,7 +34,7 @@
           <aside class="team-details-sidebar" data-teacher-details-panel>
             <div class="empty-selection-card" data-details-placeholder th:if="${#lists.isEmpty(teachers)}">
               <div class="empty-circle-icon">
-                <i class="iconsax icon-profile-circle" aria-hidden="true"></i>
+                <i class="bi bi-person-circle" aria-hidden="true"></i>
               </div>
               <h3>No Member Selected</h3>
               <p>Click on a member in the directory to view their full profile and assignments</p>
@@ -50,7 +50,7 @@
 
               <div class="role-chip-wrap">
                 <span class="flutter-role-badge" data-detail-role-badge>
-                  <i class="iconsax icon-verify" aria-hidden="true"></i>
+                  <i class="bi bi-patch-check" aria-hidden="true"></i>
                   <span data-detail-role>TEACHER</span>
                 </span>
               </div>
@@ -66,14 +66,14 @@
                 <h4 class="section-eyebrow">CONTACT DETAILS</h4>
                 <div class="modern-detail-list">
                   <div class="modern-detail-row">
-                    <div class="detail-icon-box"><i class="iconsax icon-sms" aria-hidden="true"></i></div>
+                    <div class="detail-icon-box"><i class="bi bi-envelope" aria-hidden="true"></i></div>
                     <div class="detail-text-col">
                       <small>Email Address</small>
                       <b data-detail-email-val>—</b>
                     </div>
                   </div>
                   <div class="modern-detail-row">
-                    <div class="detail-icon-box"><i class="iconsax icon-call" aria-hidden="true"></i></div>
+                    <div class="detail-icon-box"><i class="bi bi-telephone" aria-hidden="true"></i></div>
                     <div class="detail-text-col">
                       <small>Phone Number</small>
                       <b data-detail-phone-val>—</b>
@@ -89,7 +89,7 @@
                 <div class="section-title-bar">
                   <h4 class="section-eyebrow">TEACHER PROFILE</h4>
                   <button type="button" class="link-btn-edit" data-edit-selected-teacher th:if="${canEditTeacher}">
-                    <i class="iconsax icon-edit-2" aria-hidden="true"></i> Edit
+                    <i class="bi bi-pencil" aria-hidden="true"></i> Edit
                   </button>
                 </div>
                 <div class="profile-cards-grid">
@@ -146,14 +146,14 @@
                 <h4 class="section-eyebrow">DIGITAL SIGNATURE</h4>
                 <div class="flutter-signature-box" data-signature-box>
                   <div class="no-sig-view" data-no-signature>
-                    <i class="iconsax icon-document-upload" aria-hidden="true"></i>
+                    <i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i>
                     <span>No Signature Uploaded</span>
                   </div>
                   <img class="sig-preview-img" data-signature-img src="" alt="Digital Signature" hidden />
                 </div>
                 <div class="signature-btn-wrap" th:if="${canEditTeacher}">
                   <button type="button" class="upload-sig-btn" data-trigger-signature-upload>
-                    <i class="iconsax icon-cloud-add" aria-hidden="true"></i>
+                    <i class="bi bi-cloud-plus" aria-hidden="true"></i>
                     <span data-signature-btn-label>Update Signature</span>
                   </button>
                   <input type="file" class="hidden-file-input" data-signature-file-input
@@ -164,11 +164,11 @@
               <!-- Actions Footer (Matches Flutter Image 3 & 4!) -->
               <div class="profile-actions-footer">
                 <button type="button" class="outlined-profile-btn" data-edit-selected-teacher th:if="${canEditTeacher}">
-                  <i class="iconsax icon-edit-2" aria-hidden="true"></i> Edit Details
+                  <i class="bi bi-pencil" aria-hidden="true"></i> Edit Details
                 </button>
                 <button type="button" class="icon-exit-btn" data-exit-selected-teacher th:if="${canDeleteTeacher}"
                   title="Exit Member">
-                  <i class="iconsax icon-logout" aria-hidden="true"></i>
+                  <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
                 </button>
               </div>
             </div>
@@ -186,13 +186,13 @@
                 <div class="toolbar-actions-row">
                   <button class="icon-refresh-btn" type="button" aria-label="Refresh directory"
                     title="Refresh directory" data-refresh-teachers>
-                    <i class="iconsax icon-refresh" aria-hidden="true"></i>
+                    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
                   </button>
                   <button class="outlined-action-btn" type="button" data-open-import-export>
-                    <i class="iconsax icon-import" aria-hidden="true"></i> Import / Export
+                    <i class="bi bi-upload" aria-hidden="true"></i> Import / Export
                   </button>
                   <button class="filled-primary-btn" type="button" data-open-add-teacher th:if="${canAddTeacher}">
-                    <i class="iconsax icon-user-add" aria-hidden="true"></i> Add Member
+                    <i class="bi bi-person-add" aria-hidden="true"></i> Add Member
                   </button>
                 </div>
               </header>
@@ -200,11 +200,11 @@
               <!-- Search & Filters -->
               <div class="toolbar-search-filter-row">
                 <div class="flutter-search-container">
-                  <i class="iconsax icon-search-normal" aria-hidden="true"></i>
+                  <i class="bi bi-search" aria-hidden="true"></i>
                   <input type="search" placeholder="Search members by name or role..." aria-label="Search members"
                     data-product-search data-teacher-search />
                   <button class="clear-search-icon" type="button" aria-label="Clear search" data-search-clear hidden>
-                    <i class="iconsax icon-close-circle" aria-hidden="true"></i>
+                    <i class="bi bi-x-circle" aria-hidden="true"></i>
                   </button>
                 </div>
                 <nav class="flutter-role-pills" aria-label="Filter members by role">
@@ -237,11 +237,11 @@
                       th:text="${teacher['role'] != null ? teacher['role'] : 'TEACHER'}">TEACHER</span>
                     <span class="row-exited-badge" th:if="${teacher['active'] == false}">EXITED</span>
                   </div>
-                  <i class="iconsax icon-arrow-right-1 row-chevron" aria-hidden="true"></i>
+                  <i class="bi bi-chevron-right row-chevron" aria-hidden="true"></i>
                 </article>
 
                 <div class="flutter-empty-view" th:if="${#lists.isEmpty(teachers)}">
-                  <i class="iconsax icon-profile-circle" aria-hidden="true"></i>
+                  <i class="bi bi-person-circle" aria-hidden="true"></i>
                   <h3>No Team Members Found</h3>
                   <p>Add faculty members or administrators to populate the directory.</p>
                   <button class="filled-primary-btn" type="button" data-open-add-teacher th:if="${canAddTeacher}">Add
@@ -249,7 +249,7 @@
                 </div>
 
                 <div class="flutter-empty-view" data-teacher-no-results hidden>
-                  <i class="iconsax icon-search-normal" aria-hidden="true"></i>
+                  <i class="bi bi-search" aria-hidden="true"></i>
                   <h3>No Matching Members</h3>
                   <p>Try searching by a different name, email, or role filter.</p>
                 </div>
@@ -270,7 +270,7 @@
       <aside class="onboarding-sidebar">
         <span class="onboarding-badge">ONBOARDING</span>
         <div class="onboarding-icon-circle">
-          <i class="iconsax icon-user-add" aria-hidden="true"></i>
+          <i class="bi bi-person-add" aria-hidden="true"></i>
         </div>
         <h2>Add New Team Member</h2>
         <p class="onboarding-sub">Faculty &amp; Institutional Staff Hub</p>
@@ -280,11 +280,11 @@
         </div>
 
         <ul class="onboarding-feature-list">
-          <li><i class="iconsax icon-tick-circle" aria-hidden="true"></i> Automatic Google Workspace &amp; SSO
+          <li><i class="bi bi-check-circle" aria-hidden="true"></i> Automatic Google Workspace &amp; SSO
             provisioning upon creation.</li>
-          <li><i class="iconsax icon-tick-circle" aria-hidden="true"></i> Granular RBAC matrix bound dynamically to
+          <li><i class="bi bi-check-circle" aria-hidden="true"></i> Granular RBAC matrix bound dynamically to
             selected role.</li>
-          <li><i class="iconsax icon-tick-circle" aria-hidden="true"></i> Live timetable synchronization for assigned
+          <li><i class="bi bi-check-circle" aria-hidden="true"></i> Live timetable synchronization for assigned
             academic standards.</li>
         </ul>
       </aside>
@@ -306,30 +306,30 @@
           </header>
 
           <section class="form-section-block">
-            <h3 class="form-block-eyebrow"><i class="iconsax icon-user" aria-hidden="true"></i> Personal &amp; Contact
+            <h3 class="form-block-eyebrow"><i class="bi bi-person" aria-hidden="true"></i> Personal &amp; Contact
               Details</h3>
             <div class="form-input-grid">
               <label class="flutter-input-label">First Name *
                 <div class="input-wrap">
-                  <i class="iconsax icon-user" aria-hidden="true"></i>
+                  <i class="bi bi-person" aria-hidden="true"></i>
                   <input name="firstName" required maxlength="100" placeholder="e.g. Sophia" />
                 </div>
               </label>
               <label class="flutter-input-label">Last Name *
                 <div class="input-wrap">
-                  <i class="iconsax icon-user" aria-hidden="true"></i>
+                  <i class="bi bi-person" aria-hidden="true"></i>
                   <input name="lastName" required maxlength="100" placeholder="e.g. Martinez" />
                 </div>
               </label>
               <label class="flutter-input-label">Institutional Email Address *
                 <div class="input-wrap">
-                  <i class="iconsax icon-sms" aria-hidden="true"></i>
+                  <i class="bi bi-envelope" aria-hidden="true"></i>
                   <input type="email" name="email" required maxlength="255" placeholder="name@ellifo.edu" />
                 </div>
               </label>
               <label class="flutter-input-label">Mobile Phone Number <small>(Optional)</small>
                 <div class="input-wrap">
-                  <i class="iconsax icon-call" aria-hidden="true"></i>
+                  <i class="bi bi-telephone" aria-hidden="true"></i>
                   <input type="tel" name="phone" maxlength="20" placeholder="+1 (555) 000-0000" />
                 </div>
               </label>
@@ -337,13 +337,13 @@
           </section>
 
           <section class="form-section-block">
-            <h3 class="form-block-eyebrow"><i class="iconsax icon-security-user" aria-hidden="true"></i> Institutional
+            <h3 class="form-block-eyebrow"><i class="bi bi-shield-lock" aria-hidden="true"></i> Institutional
               Role *</h3>
             <div class="role-selector-cards">
               <label class="role-card-item">
                 <input type="radio" name="role" value="ADMIN" />
                 <div class="role-card-inner">
-                  <span class="role-icon-box purple"><i class="iconsax icon-shield-tick" aria-hidden="true"></i></span>
+                  <span class="role-icon-box purple"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
                   <div class="role-card-text">
                     <b>ADMIN</b>
                     <small>Full system access &amp; configuration</small>
@@ -353,7 +353,7 @@
               <label class="role-card-item">
                 <input type="radio" name="role" value="TEACHER" checked />
                 <div class="role-card-inner">
-                  <span class="role-icon-box teal"><i class="iconsax icon-teacher" aria-hidden="true"></i></span>
+                  <span class="role-icon-box teal"><i class="bi bi-mortarboard" aria-hidden="true"></i></span>
                   <div class="role-card-text">
                     <b>TEACHER</b>
                     <small>Classroom, subjects &amp; grades</small>
@@ -364,11 +364,11 @@
           </section>
 
           <footer class="onboarding-form-footer">
-            <small class="footer-note-text"><i class="iconsax icon-lock" aria-hidden="true"></i> Temporary password will
+            <small class="footer-note-text"><i class="bi bi-lock" aria-hidden="true"></i> Temporary password will
               be generated &amp; sent to email</small>
             <div class="footer-btn-row">
               <button type="button" class="modal-cancel-btn" data-close-teacher-dialog>Cancel</button>
-              <button type="submit" class="gold-submit-btn" data-teacher-submit-label><i class="iconsax icon-user-add"
+              <button type="submit" class="gold-submit-btn" data-teacher-submit-label><i class="bi bi-person-add"
                   aria-hidden="true"></i> Add Member</button>
             </div>
           </footer>
@@ -382,7 +382,7 @@
     <form class="flutter-modal-form" data-assign-class-teacher-form>
       <input type="hidden" name="userId" data-assign-class-user-id />
       <div class="flutter-modal-header">
-        <div class="modal-icon-box purple-tint"><i class="iconsax icon-award" aria-hidden="true"></i></div>
+        <div class="modal-icon-box purple-tint"><i class="bi bi-award" aria-hidden="true"></i></div>
         <div class="modal-header-text">
           <h2>Assign Class Teacher</h2>
           <p>Select class to assign this teacher</p>
@@ -397,7 +397,7 @@
               th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">
               Class</option>
           </select>
-          <i class="iconsax icon-arrow-down-1 select-chevron" aria-hidden="true"></i>
+          <i class="bi bi-chevron-down select-chevron" aria-hidden="true"></i>
         </div>
       </div>
       <div class="flutter-modal-footer">
@@ -412,7 +412,7 @@
     <form class="flutter-modal-form" data-assign-subject-form>
       <input type="hidden" name="userId" data-assign-user-id />
       <div class="flutter-modal-header">
-        <div class="modal-icon-box teal-tint"><i class="iconsax icon-book" aria-hidden="true"></i></div>
+        <div class="modal-icon-box teal-tint"><i class="bi bi-book" aria-hidden="true"></i></div>
         <div class="modal-header-text">
           <h2>Assign Subject</h2>
           <p>Add curriculum subject to teacher</p>
@@ -427,7 +427,7 @@
               th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">
               Class</option>
           </select>
-          <i class="iconsax icon-arrow-down-1 select-chevron" aria-hidden="true"></i>
+          <i class="bi bi-chevron-down select-chevron" aria-hidden="true"></i>
         </div>
         <div class="flutter-select-wrap mt-2">
           <select class="flutter-select" name="subjectId" data-subject-select required>
@@ -435,7 +435,7 @@
             <option th:each="subject : ${subjects}" th:value="${subject.id}"
               th:attr="data-class-id=${subject.standardId}" th:text="${subject.name}">Subject</option>
           </select>
-          <i class="iconsax icon-arrow-down-1 select-chevron" aria-hidden="true"></i>
+          <i class="bi bi-chevron-down select-chevron" aria-hidden="true"></i>
         </div>
       </div>
       <div class="flutter-modal-footer">
@@ -449,16 +449,16 @@
   <dialog class="edit-dialog flutter-modal-dialog" data-teacher-import-dialog>
     <form class="flutter-modal-form" data-teacher-import-form>
       <div class="flutter-modal-header">
-        <div class="modal-icon-box teal-tint"><i class="iconsax icon-import" aria-hidden="true"></i></div>
+        <div class="modal-icon-box teal-tint"><i class="bi bi-upload" aria-hidden="true"></i></div>
         <div class="modal-header-text">
           <h2>Import / Export Directory</h2>
           <p>Manage faculty data using Excel spreadsheets</p>
         </div>
       </div>
       <div class="import-export-options">
-        <button type="button" class="secondary-button option-btn" data-download-teacher-template><i
-            class="iconsax icon-document-download" aria-hidden="true"></i> Download Import Template</button>
-        <button type="button" class="secondary-button option-btn" data-export-teachers><i class="iconsax icon-export"
+        <button type="button" class="btn btn-outline-secondary secondary-button option-btn" data-download-teacher-template><i
+            class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i> Download Import Template</button>
+        <button type="button" class="btn btn-outline-secondary secondary-button option-btn" data-export-teachers><i class="bi bi-download"
             aria-hidden="true"></i> Export Full Directory</button>
       </div>
       <hr class="dialog-divider" />
@@ -479,7 +479,7 @@
       <input type="hidden" name="userId" data-exit-user-id />
       <input type="hidden" name="actionType" data-exit-action-type value="exit" />
       <div class="flutter-modal-header">
-        <div class="modal-icon-box red-tint"><i class="iconsax icon-warning-2" aria-hidden="true"></i></div>
+        <div class="modal-icon-box red-tint"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></div>
         <div class="modal-header-text">
           <h2 data-exit-dialog-title>Exit Team Member</h2>
           <p data-exit-dialog-subtitle>Deactivate access for this account</p>

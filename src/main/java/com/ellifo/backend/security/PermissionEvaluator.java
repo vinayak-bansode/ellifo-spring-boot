@@ -7,12 +7,21 @@ import java.util.Locale;
 import java.util.Map;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
 
 /** Resolves application role and permission grants from the validated JWT or session. */
 @Component
 public class PermissionEvaluator {
+  public boolean allows(
+      Authentication authentication, String requestedPermission, boolean allowScoped) {
+    Claims claims = claims(authentication);
+    return "ADMIN".equals(claims.role())
+        || hasPermission(claims.permissions(), normalize(requestedPermission), allowScoped);
+  }
+
   public void require(
       Authentication authentication, String requestedPermission, boolean allowScoped) {
     String permission = normalize(requestedPermission);
@@ -57,8 +66,9 @@ public class PermissionEvaluator {
   }
 
   private Claims claims(Authentication authentication) {
-    if (authentication == null || !authentication.isAuthenticated()) {
-      throw new AccessDeniedException("Validated authentication is required");
+    if (authentication == null || !authentication.isAuthenticated()
+        || authentication instanceof AnonymousAuthenticationToken) {
+      throw new InsufficientAuthenticationException("Validated authentication is required");
     }
     if (authentication instanceof JwtAuthenticationToken jwtAuthentication) {
       var token = jwtAuthentication.getToken();

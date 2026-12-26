@@ -17,17 +17,14 @@
       <div class="sidebar-scrim" data-sidebar-close></div>
       <aside th:replace="~{product/fragments/shell :: sidebar('attendance')}"></aside>
       <main class="app-main">
-        <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
+        <header th:replace="~{product/fragments/shell :: topbar('Attendance', 'Track class and subject attendance')}"></header>
         <div class="academic-page">
-          <div class="page-alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
-          <div class="page-alert error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
-
           <!-- Attendance Selector Toolbar Card -->
-          <div class="attendance-workspace" data-attendance-app th:attr="data-mode=${attendanceMode},data-academic-year-id=${academicYearId}">
+          <div class="attendance-workspace" data-attendance-app>
             <nav class="attendance-tabs" aria-label="Attendance pages" data-staff-navigation>
-              <a th:href="@{/attendance/class}" th:classappend="${attendanceMode == 'class'} ? ' active'">Class Attendance</a>
-              <a th:href="@{/attendance/subject}" th:classappend="${attendanceMode == 'subject'} ? ' active'">Subject Attendance</a>
-              <a th:href="@{/attendance/reports}" th:classappend="${attendanceMode == 'reports'} ? ' active'">Reports</a>
+              <a href="/attendance/class" data-attendance-tab="class">Class Attendance</a>
+              <a href="/attendance/subject" data-attendance-tab="subject">Subject Attendance</a>
+              <a href="/attendance/reports" data-attendance-tab="reports">Reports</a>
             </nav>
 
             <section class="attendance-card" data-staff-controls>
@@ -39,25 +36,24 @@
                 <div class="attendance-toolbar-row">
                   <div class="filter-wrap">
                     <label class="flutter-field-label" for="attendance-class">SELECT CLASS</label>
-                    <select id="attendance-class" class="ui-select" data-attendance-class-select>
+                    <select id="attendance-class" class="form-select ui-select" data-attendance-class-select>
                       <option value="">Select class</option>
-                      <option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">Class</option>
                     </select>
                   </div>
                   <div class="filter-wrap" data-subject-filter hidden>
                     <label class="flutter-field-label" for="attendance-subject">SUBJECT</label>
-                    <select id="attendance-subject" class="ui-select" data-attendance-subject-select>
+                    <select id="attendance-subject" class="form-select ui-select" data-attendance-subject-select>
                       <option value="">Select subject</option>
                     </select>
                   </div>
                   <div class="filter-wrap attendance-date-filter">
                     <label class="flutter-field-label" for="attendance-date">DATE</label>
-                    <input id="attendance-date" type="date" class="ui-input" data-attendance-date />
+                    <input id="attendance-date" type="date" class="form-control ui-input" data-attendance-date />
                   </div>
                   <div class="attendance-btn-row" data-daily-actions>
-                    <button type="button" class="secondary-button" data-mark-all-present>Mark All Present</button>
-                    <button type="button" class="secondary-button" data-mark-all-absent>Mark All Absent</button>
-                    <button type="button" class="primary-button" data-save-attendance>Save Attendance</button>
+                    <button type="button" class="btn btn-outline-secondary secondary-button" data-mark-all-present>Mark All Present</button>
+                    <button type="button" class="btn btn-outline-secondary secondary-button" data-mark-all-absent>Mark All Absent</button>
+                    <button type="button" class="btn btn-primary primary-button" data-save-attendance>Save Attendance</button>
                   </div>
                 </div>
               </header>
@@ -66,9 +62,9 @@
             <section class="attendance-daily-layout" data-daily-view>
               <aside class="attendance-card attendance-calendar-card">
                 <div class="attendance-month-nav">
-                  <button type="button" class="secondary-button attendance-icon-button" data-calendar-previous aria-label="Previous month">&#x2039;</button>
+                  <button type="button" class="btn btn-outline-secondary secondary-button attendance-icon-button" data-calendar-previous aria-label="Previous month">&#x2039;</button>
                   <h3 data-calendar-month></h3>
-                  <button type="button" class="secondary-button attendance-icon-button" data-calendar-next aria-label="Next month">&#x203a;</button>
+                  <button type="button" class="btn btn-outline-secondary secondary-button attendance-icon-button" data-calendar-next aria-label="Next month">&#x203a;</button>
                 </div>
                 <div class="attendance-calendar-grid attendance-weekdays" aria-hidden="true">
                   <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
@@ -81,7 +77,7 @@
                   <div><h2 data-roster-date></h2><p data-roster-summary>Select a class to load its roster.</p></div>
                   <div class="attendance-roster-filters">
                     <label class="attendance-search"><span class="sr-only">Search students</span><input type="search" placeholder="Search name or roll number" data-student-search /></label>
-                    <label class="attendance-sort"><span class="sr-only">Sort students</span><select class="ui-select" data-student-sort><option value="rollNo">Sort: Roll No</option><option value="firstName">First Name</option><option value="lastName">Last Name</option></select></label>
+                    <label class="attendance-sort"><span class="sr-only">Sort students</span><select class="form-select ui-select" data-student-sort><option value="rollNo">Sort: Roll No</option><option value="firstName">First Name</option><option value="lastName">Last Name</option></select></label>
                   </div>
                 </header>
                 <div class="attendance-kpis" data-attendance-kpis></div>
@@ -100,17 +96,16 @@
               <header class="attendance-report-toolbar">
                 <div class="filter-wrap">
                   <label class="flutter-field-label" for="report-class">SELECT CLASS</label>
-                  <select id="report-class" class="ui-select" data-report-class-select>
+                  <select id="report-class" class="form-select ui-select" data-report-class-select>
                     <option value="">Select class</option>
-                    <option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">Class</option>
                   </select>
                 </div>
                 <div class="attendance-month-nav attendance-report-month">
-                  <button type="button" class="secondary-button attendance-icon-button" data-report-previous aria-label="Previous month">&#x2039;</button>
+                  <button type="button" class="btn btn-outline-secondary secondary-button attendance-icon-button" data-report-previous aria-label="Previous month">&#x2039;</button>
                   <h3 data-report-month></h3>
-                  <button type="button" class="secondary-button attendance-icon-button" data-report-next aria-label="Next month">&#x203a;</button>
+                  <button type="button" class="btn btn-outline-secondary secondary-button attendance-icon-button" data-report-next aria-label="Next month">&#x203a;</button>
                 </div>
-                <button type="button" class="primary-button" data-export-report>Export Monthly Attendance</button>
+                <button type="button" class="btn btn-primary primary-button" data-export-report>Export Monthly Attendance</button>
               </header>
               <div class="attendance-report-kpis" data-report-kpis></div>
               <div class="attendance-report-filters">
@@ -133,15 +128,15 @@
                   <p>Monthly attendance and subject-wise details</p>
                 </div>
                 <div class="attendance-child-selector" data-child-selector hidden></div>
-                <button type="button" class="secondary-button attendance-icon-button" data-personal-refresh aria-label="Refresh attendance">Refresh</button>
+                <button type="button" class="btn btn-outline-secondary secondary-button attendance-icon-button" data-personal-refresh aria-label="Refresh attendance">Refresh</button>
               </div>
               <div class="attendance-personal-layout">
                 <section class="attendance-card attendance-calendar-card">
                   <div class="attendance-personal-kpis" data-personal-kpis></div>
                   <div class="attendance-month-nav">
-                    <button type="button" class="secondary-button attendance-icon-button" data-personal-previous aria-label="Previous month">&#x2039;</button>
+                    <button type="button" class="btn btn-outline-secondary secondary-button attendance-icon-button" data-personal-previous aria-label="Previous month">&#x2039;</button>
                     <h3 data-personal-month></h3>
-                    <button type="button" class="secondary-button attendance-icon-button" data-personal-next aria-label="Next month">&#x203a;</button>
+                    <button type="button" class="btn btn-outline-secondary secondary-button attendance-icon-button" data-personal-next aria-label="Next month">&#x203a;</button>
                   </div>
                   <div class="attendance-calendar-grid attendance-weekdays" aria-hidden="true">
                     <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>

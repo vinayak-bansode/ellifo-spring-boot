@@ -90,8 +90,12 @@ public class StudentService {
 
   @Transactional(readOnly = true)
   public ApiResponseDto<List<StudentStandardListItemDto>> listByStandard(
-      Integer organizationId, StudentStandardQueryDto request) {
+      Integer organizationId, Authentication authentication, StudentStandardQueryDto request) {
     Integer standardId = request.getStandardId();
+    List<Integer> visibleStandards = visibleStandardIds(organizationId, authentication);
+    if (visibleStandards != null && !visibleStandards.contains(standardId)) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Class not found");
+    }
     Integer academicYearId = request.getAcademicYearId();
     List<StudentStandardListItemDto> data =
         importExportService.studentRecordsByStandard(organizationId, standardId, academicYearId);
@@ -121,15 +125,9 @@ public class StudentService {
   }
 
   @Transactional(readOnly = true)
-  public ApiResponseDto<StudentResponseDto> getById(Integer organizationId, Integer id) {
-    Student student = requireStudent(organizationId, id);
-    if (isFamilyRole(currentUserService.role())) {
-      User user = currentUserService.requireUser(currentUserService.userId());
-      List<Integer> familyStudentIds = accessibleDataService.resolve(user).studentIds();
-      if (!familyStudentIds.contains(id)) {
-        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found");
-      }
-    }
+  public ApiResponseDto<StudentResponseDto> getById(
+      Integer organizationId, Integer id, Authentication authentication) {
+    Student student = requireVisibleStudent(organizationId, id, authentication);
     return ApiResponseDto.success(
         "Student retrieved successfully", studentMap(student));
   }
@@ -202,8 +200,8 @@ public class StudentService {
 
   @Transactional
   public ApiResponseDto<StudentPhotoResponseDto> uploadPhoto(
-      Integer organizationId, Integer id, MultipartFile file) {
-    Student student = requireStudent(organizationId, id);
+      Integer organizationId, Integer id, MultipartFile file, Authentication authentication) {
+    Student student = requireVisibleStudent(organizationId, id, authentication);
     if (file == null || file.isEmpty())
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No file uploaded");
     if (file.getSize() > 5L * 1024 * 1024)
@@ -219,8 +217,8 @@ public class StudentService {
 
   @Transactional(readOnly = true)
   public org.springframework.core.io.Resource photo(
-      Integer organizationId, Integer id, String filename) {
-    requireStudent(organizationId, id);
+      Integer organizationId, Integer id, String filename, Authentication authentication) {
+    requireVisibleStudent(organizationId, id, authentication);
     return assetStorageService.load(organizationId, "student-" + id, filename);
   }
 
@@ -246,11 +244,19 @@ public class StudentService {
 
   @Transactional
   public ApiResponseDto<StudentResponseDto> update(
-      Integer organizationId, Integer id, StudentRequestDto input) {
-    Student student = requireStudent(organizationId, id);
+      Integer organizationId, Integer id, StudentRequestDto input, Authentication authentication) {
+    Student student = requireVisibleStudent(organizationId, id, authentication);
     if (input.getStandardId() != null) {
       validateStudentWriteScope("EDIT", input.getStandardId());
       assignCurrentStandard(student, input.getStandardId(), input.getAcademicYearId());
+    } else {
+      Integer yearId = currentUserService.academicYearId();
+      Integer currentStandardId = yearId == null ? null
+          : studentStandardRepository
+              .findByStudent_IdAndOrganization_IdAndAcademicYear_Id(id, organizationId, yearId)
+              .map(mapping -> mapping.getStandard().getId())
+              .orElse(null);
+      validateStudentWriteScope("EDIT", currentStandardId);
     }
     applyFields(student, input);
     student.setUpdatedAt(Instant.now());
@@ -581,6 +587,30 @@ public class StudentService {
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found"));
   }
 
+  private Student requireVisibleStudent(
+      Integer organizationId, Integer id, Authentication authentication) {
+    Student student = requireStudent(organizationId, id);
+    if (isFamilyRole(currentUserService.role())) {
+      User user = currentUserService.requireUser(currentUserService.userId());
+      if (!accessibleDataService.resolve(user).studentIds().contains(id)) {
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found");
+      }
+      return student;
+    }
+    List<Integer> visibleStandards = visibleStandardIds(organizationId, authentication);
+    if (visibleStandards == null) return student;
+    Integer yearId = currentUserService.academicYearId();
+    Integer studentStandardId = yearId == null ? null
+        : studentStandardRepository
+            .findByStudent_IdAndOrganization_IdAndAcademicYear_Id(id, organizationId, yearId)
+            .map(mapping -> mapping.getStandard().getId())
+            .orElse(null);
+    if (studentStandardId == null || !visibleStandards.contains(studentStandardId)) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found");
+    }
+    return student;
+  }
+
   private StudentResponseDto studentMap(Student student) {
     Integer currentYearId = currentUserService.academicYearId();
     Integer standardId = currentYearId == null ? null
@@ -671,6 +701,18 @@ public class StudentService {
             || "SUBJECT_TEACHER".equalsIgnoreCase(a.getType())))
       throw new org.springframework.security.access.AccessDeniedException(
           "Class is outside the caller's standard access scope");
+  }
+
+  public void requireStandardViewScope(Integer organizationId, Integer standardId,
+      Authentication authentication) {
+    List<Integer> visibleStandards = visibleStandardIds(organizationId, authentication);
+    if (visibleStandards != null && !visibleStandards.contains(standardId)) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Class not found");
+    }
+  }
+
+  public void requireStandardAddScope(Integer standardId) {
+    validateStudentWriteScope("ADD", standardId);
   }
 
   private StandardSummaryDto standardSummary(com.ellifo.backend.entity.Standard standard) {

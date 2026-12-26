@@ -8,25 +8,28 @@
       </a>
       <div class="side-caption">WORKSPACE</div>
       <nav class="side-nav" aria-label="Main navigation">
-        <a class="nav-link" th:classappend="${active == 'overview'} ? ' active'" th:href="@{/dashboard}"><i class="iconsax nav-icon">&#xeb97;</i><span class="nav-label">Dashboard</span><b class="active-rail"></b></a>
-        <a class="nav-link" th:classappend="${active == 'classes'} ? ' active'" th:href="@{/classes}"><i class="iconsax nav-icon">&#xea24;</i><span class="nav-label">Classes</span><b class="active-rail"></b></a>
-        <a class="nav-link" th:classappend="${active == 'subjects'} ? ' active'" th:href="@{/subjects/manage}"><i class="iconsax nav-icon">&#xe9eb;</i><span class="nav-label">Subjects</span><b class="active-rail"></b></a>
-        <a class="nav-link" th:classappend="${active == 'teachers'} ? ' active'" th:href="@{/teachers}"><i class="iconsax nav-icon">&#xefe5;</i><span class="nav-label">Teachers</span><b class="active-rail"></b></a>
-        <a class="nav-link" th:classappend="${active == 'teacher-leaves'} ? ' active'" th:href="@{/teacher-leaves}"><i class="iconsax nav-icon">&#xea47;</i><span class="nav-label">Teacher Leave</span><b class="active-rail"></b></a>
-        <a class="nav-link" th:classappend="${active == 'students'} ? ' active'" th:href="@{/students}"><i class="iconsax nav-icon">&#xee7d;</i><span class="nav-label">Students</span><b class="active-rail"></b></a>
-        <div class="nav-group"><button type="button" class="nav-group-toggle" aria-expanded="false"><i class="iconsax nav-icon">&#xea47;</i><span class="nav-label">Attendance</span><i class="nav-chevron"></i></button><div class="nav-children"><a th:href="@{/attendance/class}">Class Attendance</a><a th:href="@{/attendance/subject}">Subject Attendance</a><a th:href="@{/attendance/reports}">Reports</a></div></div>
-        <div class="nav-group"><button type="button" class="nav-group-toggle" aria-expanded="false"><i class="iconsax nav-icon">&#xf017;</i><span class="nav-label">Timetable</span><i class="nav-chevron"></i></button><div class="nav-children"><a th:href="@{/timetable/class}">Class Timetable</a></div></div>
-        <a class="nav-link" th:classappend="${active == 'homework'} ? ' active'" th:href="@{/homework}"><i class="iconsax nav-icon">&#xeb60;</i><span class="nav-label">Homework</span><b class="active-rail"></b></a>
-        <a class="nav-link" th:classappend="${active == 'study-materials'} ? ' active'" th:href="@{/study-materials}"><i class="iconsax nav-icon">&#xe9ea;</i><span class="nav-label">Study Material</span><b class="active-rail"></b></a>
-        <a class="nav-link" th:classappend="${active == 'syllabus'} ? ' active'" th:href="@{/syllabus}"><i class="iconsax nav-icon">&#xe9eb;</i><span class="nav-label">Syllabus Library</span><b class="active-rail"></b></a>
-        <a class="nav-link" th:classappend="${active == 'lesson-plans'} ? ' active'" th:href="@{/lesson-plans}"><i class="iconsax nav-icon">&#xeb59;</i><span class="nav-label">Lesson Plans</span><b class="active-rail"></b></a>
-        <a class="nav-link" th:classappend="${active == 'exams'} ? ' active'" th:href="@{/exams}"><i class="iconsax nav-icon">&#xeaab;</i><span class="nav-label">Assessments / Exams</span><b class="active-rail"></b></a>
-        <a class="nav-link" th:classappend="${active == 'events'} ? ' active'" th:href="@{/events}"><i class="iconsax nav-icon">&#xee27;</i><span class="nav-label">Events &amp; Announcements</span><b class="active-rail"></b></a>
-        <a class="nav-link" th:classappend="${active == 'holidays'} ? ' active'" th:href="@{/holidays}"><i class="iconsax nav-icon">&#xea3f;</i><span class="nav-label">Holidays</span><b class="active-rail"></b></a>
-        <a class="nav-link" th:classappend="${active == 'admissions'} ? ' active'" th:href="@{/admissions}"><i class="iconsax nav-icon">&#xee55;</i><span class="nav-label">Admissions</span><b class="active-rail"></b></a>
-        <a class="nav-link" th:classappend="${active == 'fees'} ? ' active'" th:href="@{/fees}"><i class="iconsax nav-icon">&#xedc8;</i><span class="nav-label">Fee Management</span><b class="active-rail"></b></a>
-        <div class="nav-group"><button type="button" class="nav-group-toggle" aria-expanded="false"><i class="iconsax nav-icon">&#xea2f;</i><span class="nav-label">Transport</span><i class="nav-chevron"></i></button><div class="nav-children"><a th:href="@{/transport/live}">Live Tracking</a><a th:href="@{/transport/routes}">Routes</a><a th:href="@{/transport/vehicles}">Vehicles</a><a th:href="@{/transport/trips}">Trips</a><a th:href="@{/transport/students}">Student Transport</a></div></div>
-        <div class="nav-group"><button type="button" class="nav-group-toggle" aria-expanded="false"><i class="iconsax nav-icon">&#xeb60;</i><span class="nav-label">Documents</span><i class="nav-chevron"></i></button><div class="nav-children"><a th:href="@{/templates/report-cards}">Progress Cards / Marksheets</a><a th:href="@{/templates/id-cards}">ID Cards</a><a th:href="@{/templates/leaving-certificates}">Leaving Certificates</a><a th:href="@{/templates/bonafide}">Bonafide</a><a th:href="@{/templates/certificates}">Certificates</a><a th:href="@{/templates}">Generated Documents</a><a th:href="@{/reports}">Excel Reports</a></div></div>
+        <a class="nav-link" th:classappend="${active == 'overview'} ? ' active'" th:href="@{/dashboard}"><i class="bi bi-grid-1x2 nav-icon" aria-hidden="true"></i><span class="nav-label">Dashboard</span><b class="active-rail"></b></a>
+        <a class="nav-link" th:classappend="${active == 'classes'} ? ' active'" th:href="@{/classes}"><i class="bi bi-buildings nav-icon" aria-hidden="true"></i><span class="nav-label">Classes</span><b class="active-rail"></b></a>
+        <a class="nav-link" th:classappend="${active == 'subjects'} ? ' active'" th:href="@{/subjects/manage}"><i class="bi bi-book nav-icon" aria-hidden="true"></i><span class="nav-label">Subjects</span><b class="active-rail"></b></a>
+        <a class="nav-link" th:classappend="${active == 'teachers'} ? ' active'" th:href="@{/teachers}"><i class="bi bi-person-workspace nav-icon" aria-hidden="true"></i><span class="nav-label">Teachers</span><b class="active-rail"></b></a>
+        <a class="nav-link" th:classappend="${active == 'teacher-leaves'} ? ' active'" th:href="@{/teacher-leaves}"><i class="bi bi-calendar2-check nav-icon" aria-hidden="true"></i><span class="nav-label">Teacher Leave</span><b class="active-rail"></b></a>
+        <div class="nav-group" th:classappend="${active == 'students'} ? ' active'">
+          <button type="button" class="nav-group-toggle" aria-expanded="false"><i class="bi bi-people nav-icon" aria-hidden="true"></i><span class="nav-label">Students</span><i class="nav-chevron"></i></button>
+          <div class="nav-children"><a th:href="@{/students}">Student directory</a><a th:href="@{/students/import-export}">Import / export</a><a th:href="@{/students/move-shift}">Move / shift</a><a th:href="@{/students/electives}">Elective enrollment</a></div>
+        </div>
+        <div class="nav-group"><button type="button" class="nav-group-toggle" aria-expanded="false"><i class="bi bi-calendar-check nav-icon" aria-hidden="true"></i><span class="nav-label">Attendance</span><i class="nav-chevron"></i></button><div class="nav-children"><a th:href="@{/attendance/class}">Class Attendance</a><a th:href="@{/attendance/subject}">Subject Attendance</a><a th:href="@{/attendance/reports}">Reports</a></div></div>
+        <div class="nav-group"><button type="button" class="nav-group-toggle" aria-expanded="false"><i class="bi bi-calendar-week nav-icon" aria-hidden="true"></i><span class="nav-label">Timetable</span><i class="nav-chevron"></i></button><div class="nav-children"><a th:href="@{/timetable/class}">Class Timetable</a></div></div>
+        <a class="nav-link" th:classappend="${active == 'homework'} ? ' active'" th:href="@{/homework}"><i class="bi bi-journal-text nav-icon" aria-hidden="true"></i><span class="nav-label">Homework</span><b class="active-rail"></b></a>
+        <a class="nav-link" th:classappend="${active == 'study-materials'} ? ' active'" th:href="@{/study-materials}"><i class="bi bi-book-half nav-icon" aria-hidden="true"></i><span class="nav-label">Study Material</span><b class="active-rail"></b></a>
+        <a class="nav-link" th:classappend="${active == 'syllabus'} ? ' active'" th:href="@{/syllabus}"><i class="bi bi-journal-bookmark nav-icon" aria-hidden="true"></i><span class="nav-label">Syllabus Library</span><b class="active-rail"></b></a>
+        <a class="nav-link" th:classappend="${active == 'lesson-plans'} ? ' active'" th:href="@{/lesson-plans}"><i class="bi bi-journal-check nav-icon" aria-hidden="true"></i><span class="nav-label">Lesson Plans</span><b class="active-rail"></b></a>
+        <a class="nav-link" th:classappend="${active == 'exams'} ? ' active'" th:href="@{/exams}"><i class="bi bi-clipboard-check nav-icon" aria-hidden="true"></i><span class="nav-label">Assessments / Exams</span><b class="active-rail"></b></a>
+        <a class="nav-link" th:classappend="${active == 'events'} ? ' active'" th:href="@{/events}"><i class="bi bi-megaphone nav-icon" aria-hidden="true"></i><span class="nav-label">Events &amp; Announcements</span><b class="active-rail"></b></a>
+        <a class="nav-link" th:classappend="${active == 'holidays'} ? ' active'" th:href="@{/holidays}"><i class="bi bi-calendar-heart nav-icon" aria-hidden="true"></i><span class="nav-label">Holidays</span><b class="active-rail"></b></a>
+        <a class="nav-link" th:classappend="${active == 'admissions'} ? ' active'" th:href="@{/admissions}"><i class="bi bi-person-plus nav-icon" aria-hidden="true"></i><span class="nav-label">Admissions</span><b class="active-rail"></b></a>
+        <a class="nav-link" th:classappend="${active == 'fees'} ? ' active'" th:href="@{/fees}"><i class="bi bi-cash-stack nav-icon" aria-hidden="true"></i><span class="nav-label">Fee Management</span><b class="active-rail"></b></a>
+        <div class="nav-group"><button type="button" class="nav-group-toggle" aria-expanded="false"><i class="bi bi-bus-front nav-icon" aria-hidden="true"></i><span class="nav-label">Transport</span><i class="nav-chevron"></i></button><div class="nav-children"><a th:href="@{/transport/live}">Live Tracking</a><a th:href="@{/transport/routes}">Routes</a><a th:href="@{/transport/vehicles}">Vehicles</a><a th:href="@{/transport/trips}">Trips</a><a th:href="@{/transport/students}">Student Transport</a></div></div>
+        <div class="nav-group"><button type="button" class="nav-group-toggle" aria-expanded="false"><i class="bi bi-files nav-icon" aria-hidden="true"></i><span class="nav-label">Documents</span><i class="nav-chevron"></i></button><div class="nav-children"><a th:href="@{/templates/report-cards}">Progress Cards / Marksheets</a><a th:href="@{/templates/id-cards}">ID Cards</a><a th:href="@{/templates/leaving-certificates}">Leaving Certificates</a><a th:href="@{/templates/bonafide}">Bonafide</a><a th:href="@{/templates/certificates}">Certificates</a><a th:href="@{/templates}">Generated Documents</a><a th:href="@{/reports}">Excel Reports</a></div></div>
       </nav>
     </aside>
 
@@ -39,22 +42,22 @@
         <div class="academic-pill"><span class="academic-dot"></span><span th:text="${academicYear}">Academic year</span><span class="academic-chevron" aria-hidden="true"></span></div>
         <details class="settings-menu">
           <summary class="icon-button settings-button" aria-label="Open settings menu" title="Settings">
-            <i class="iconsax" aria-hidden="true">&#xef46;</i>
+            <i class="bi bi-gear" aria-hidden="true"></i>
           </summary>
           <section class="settings-popover" aria-label="Settings options">
             <div class="settings-popover-heading">
-              <i class="iconsax" aria-hidden="true">&#xef46;</i>
+              <i class="bi bi-gear" aria-hidden="true"></i>
               <div>
                 <b>Settings</b>
                 <small>System and organization preferences</small>
               </div>
             </div>
             <nav class="settings-nav">
-              <a th:href="@{/configs}" class="settings-item"><i class="iconsax" aria-hidden="true">&#xea24;</i><span>Organization</span></a>
-              <a th:href="@{/academic-years}" class="settings-item"><i class="iconsax" aria-hidden="true">&#xea47;</i><span>Academic Year</span></a>
-              <a th:href="@{/migration}" class="settings-item"><i class="iconsax" aria-hidden="true">&#xe972;</i><span>Migration</span></a>
-              <a th:href="@{/configs}" class="settings-item"><i class="iconsax" aria-hidden="true">&#xef46;</i><span>Configs</span></a>
-              <a th:href="@{/access-control}" class="settings-item"><i class="iconsax" aria-hidden="true">&#xf06b;</i><span>Access Control</span></a>
+              <a th:href="@{/configs}" class="settings-item"><i class="bi bi-building" aria-hidden="true"></i><span>Organization</span></a>
+              <a th:href="@{/academic-years}" class="settings-item"><i class="bi bi-calendar3" aria-hidden="true"></i><span>Academic Year</span></a>
+              <a th:href="@{/migration}" class="settings-item"><i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>Migration</span></a>
+              <a th:href="@{/configs}" class="settings-item"><i class="bi bi-sliders" aria-hidden="true"></i><span>Configs</span></a>
+              <a th:href="@{/access-control}" class="settings-item"><i class="bi bi-shield-lock" aria-hidden="true"></i><span>Access Control</span></a>
             </nav>
           </section>
         </details>
@@ -67,7 +70,7 @@
           <section class="profile-popover" aria-label="Account details">
             <div class="profile-popover-heading"><span class="avatar" th:text="${#strings.substring(displayName, 0, 1).toUpperCase()}">A</span><div><b th:text="${displayName}">Administrator</b><small th:text="${profileEmail}">Account email</small></div></div>
             <dl class="profile-details"><div><dt>Role</dt><dd th:text="${roleLabel}">Admin</dd></div><div><dt>School</dt><dd th:text="${organizationName}">School</dd></div><div><dt>Academic year</dt><dd th:text="${academicYear}">Academic year</dd></div></dl>
-            <form th:action="@{/logout}" method="post" class="profile-logout"><button type="submit"><i class="iconsax icon-logout" aria-hidden="true"></i>Log out</button></form>
+            <form th:action="@{/logout}" method="post" class="profile-logout"><button type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Log out</button></form>
           </section>
         </details>
       </div>

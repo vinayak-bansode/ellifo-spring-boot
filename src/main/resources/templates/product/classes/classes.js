@@ -5,6 +5,37 @@
   const streamFilters = [...document.querySelectorAll('[data-stream-filter]')];
   let selectedStream = '';
 
+  // Quick-add uses the existing SubjectController JSON endpoint.
+  document.querySelectorAll('.quick-subject-form').forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const name = form.elements.name.value.trim();
+      const standardId = Number(form.dataset.standardId);
+      const button = form.querySelector('button[type="submit"]');
+      const originalText = button.textContent;
+      if (!name || !standardId) return;
+      button.disabled = true;
+      button.textContent = 'Adding…';
+      try {
+        const response = await fetch('/subjects', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ name, standard_id: standardId }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || result.success !== true) {
+          throw new Error(result.message || 'Could not add the subject.');
+        }
+        showToast(result.message || 'Subject added to the class.');
+        window.setTimeout(() => window.location.reload(), 700);
+      } catch (error) {
+        showToast(error.message || 'Could not add the subject.', 'error');
+        button.disabled = false;
+        button.textContent = originalText;
+      }
+    });
+  });
+
   // The New Class button and each card's Edit action use the same form.
   document.querySelectorAll('[data-open-class-form]').forEach((button) => {
     button.addEventListener('click', () => openClassForm());

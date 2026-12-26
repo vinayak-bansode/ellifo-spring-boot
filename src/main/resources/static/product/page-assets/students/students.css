@@ -968,7 +968,7 @@
   align-items: center;
   gap: 8px;
 }
-.student-tabs .iconsax {
+.student-tabs .bi {
   font-size: 15px;
 }
 .student-hero .primary-button {
@@ -976,10 +976,10 @@
   align-items: center;
   gap: 8px;
 }
-.panel-icon .iconsax {
+.panel-icon .bi {
   font-size: 17px;
 }
-.upload-icon .iconsax {
+.upload-icon .bi {
   font-size: 20px;
 }
 .move-select-indicator {
@@ -991,7 +991,7 @@
 .move-card.selected .move-select-indicator {
   color: #0a8e82;
 }
-.student-form .modal-icon-box .iconsax {
+.student-form .modal-icon-box .bi {
   font-size: 17px;
 }
 
@@ -1555,7 +1555,7 @@
   min-height: 39px;
   padding: 0 14px;
 }
-.student-add-button .iconsax {
+.student-add-button .bi {
   font-size: 14px;
 }
 .roster-panel > .roster-heading {

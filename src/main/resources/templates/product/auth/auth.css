@@ -67,7 +67,7 @@
   font-size: 11px;
   font-weight: 700;
 }
-.registration-section-badge .iconsax { font-size: 14px; }
+.registration-section-badge .bi { font-size: 14px; }
 .registration-section-badge.admin-badge { border-color: #a7f3d0; background: #ecfdf5; color: #047857; }
 .registration-field-pair { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .registration-field {
@@ -87,7 +87,7 @@
   display: flex;
   align-items: center;
 }
-.registration-input-wrap > .iconsax {
+.registration-input-wrap > .bi {
   position: absolute;
   z-index: 1;
   left: 12px;
@@ -115,7 +115,7 @@
 .slug-control > input { padding-right: 105px; }
 .slug-suffix { position: absolute; right: 10px; overflow: hidden; max-width: 100px; color: #64748b; font-size: 11px; white-space: nowrap; }
 .portal-preview { display: flex; align-items: center; gap: 4px; padding-left: 4px; color: #0f766e !important; font-weight: 600 !important; }
-.portal-preview .iconsax { font-size: 13px; }
+.portal-preview .bi { font-size: 13px; }
 .registration-subheading { margin: 3px 0 -4px; color: #0b1b50; font-size: 12px; font-weight: 700; }
 .registration-divider { width: 1px; min-height: 100%; margin: 0; background: #e2e8f0; }
 .enrollment-fieldset { min-width: 0; margin: 1px 0 0; padding: 0; border: 0; }
@@ -156,7 +156,7 @@
 .otp-verify-button { width: 100%; height: 44px; }
 .password-field > input { padding-right: 42px; }
 .password-field .password-toggle { position: absolute; right: 8px; z-index: 2; display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 6px; background: transparent; color: #64748b; }
-.password-toggle .iconsax { font-size: 17px; }
+.password-toggle .bi { font-size: 17px; }
 .password-toggle .eye-hidden { display: none; }
 .password-toggle[data-visible="true"] .eye-visible { display: none; }
 .password-toggle[data-visible="true"] .eye-hidden { display: inline; }
@@ -166,11 +166,11 @@
 .register-login-prompt { margin: 7px 0 0; color: #64748b; font-size: 13px; text-align: center; }
 .register-login-prompt a { color: #0f766e; font-weight: 700; }
 .registration-admin .auth-security { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; color: #94a3b8; font-size: 10px; text-align: center; }
-.registration-admin .auth-security .iconsax { color: #0f766e; font-size: 14px; }
+.registration-admin .auth-security .bi { color: #0f766e; font-size: 14px; }
 .registration-trust { width: min(100%, 1000px); margin: 20px auto 0; }
 .trust-credentials { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; color: #475569; font-size: 11.5px; font-weight: 600; }
 .trust-credentials span { display: inline-flex; align-items: center; gap: 6px; }
-.trust-credentials .iconsax { color: #0f766e; font-size: 15px; }
+.trust-credentials .bi { color: #0f766e; font-size: 15px; }
 .trust-credentials > b { color: #cbd5e1; }
 .registration-testimonial { display: flex; align-items: center; gap: 14px; margin: 16px 0 0; padding: 14px 20px; border: 1px solid rgba(255,255,255,.1); border-radius: 16px; background: linear-gradient(110deg,#081438,#0b1b50); box-shadow: 0 4px 15px rgba(0,0,0,.08); color: #fff; }
 .testimonial-icon { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.1); color: #1fc3b4; font-size: 22px; }

@@ -25,6 +25,8 @@ import com.ellifo.backend.entity.Attendance;
 import com.ellifo.backend.entity.SubjectAttendance;
 import com.ellifo.backend.entity.Homework;
 import com.ellifo.backend.entity.HomeworkSubmission;
+import com.ellifo.backend.entity.Exam;
+import com.ellifo.backend.entity.Enquiry;
 import com.ellifo.backend.entity.Admission;
 import com.ellifo.backend.entity.Syllabus;
 import com.ellifo.backend.entity.SyllabusMapping;
@@ -39,6 +41,12 @@ import com.ellifo.backend.constants.TimetableDay;
 import com.ellifo.backend.constants.AcademicPlannerStatus;
 import com.ellifo.backend.constants.AcademicPlannerType;
 import com.ellifo.backend.constants.TimetablePeriodType;
+import com.ellifo.backend.constants.ExamType;
+import com.ellifo.backend.constants.ExamStatus;
+import com.ellifo.backend.constants.HomeworkStatus;
+import com.ellifo.backend.constants.HomeworkSubmissionType;
+import com.ellifo.backend.constants.EnquirySource;
+import com.ellifo.backend.constants.EnquiryStatus;
 import com.ellifo.backend.entity.User;
 import com.ellifo.backend.repository.AcademicYearRepository;
 import com.ellifo.backend.repository.AcademicPlannerRepository;
@@ -53,6 +61,7 @@ import com.ellifo.backend.repository.SubjectRepository;
 import com.ellifo.backend.repository.HomeworkRepository;
 import com.ellifo.backend.repository.HomeworkSubmissionRepository;
 import com.ellifo.backend.repository.AdmissionRepository;
+import com.ellifo.backend.repository.EnquiryRepository;
 import com.ellifo.backend.repository.SyllabusRepository;
 import com.ellifo.backend.repository.SyllabusMappingRepository;
 import com.ellifo.backend.repository.SyllabusContentReferenceRepository;
@@ -147,6 +156,7 @@ class ApplicationIntegrationTest {
     @Autowired HomeworkRepository homeworks;
     @Autowired HomeworkSubmissionRepository homeworkSubmissions;
     @Autowired AdmissionRepository admissions;
+    @Autowired EnquiryRepository enquiries;
     @Autowired com.ellifo.backend.repository.ContactEnquiryRepository contactEnquiries;
     @Autowired SyllabusRepository syllabi;
     @Autowired SyllabusMappingRepository syllabusMappings;
@@ -217,7 +227,7 @@ class ApplicationIntegrationTest {
         ResponseEntity<String> health = http.getForEntity("/auth/health", String.class);
         assertThat(health.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(health.getBody()).contains("UP");
-        assertThat(http.getForEntity("/users/me", String.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(http.getForEntity("/api/users/me", String.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
     @Test
@@ -236,7 +246,10 @@ class ApplicationIntegrationTest {
         ResponseEntity<String> controls = http.getForEntity("/product/assets/shared/product-controls.css", String.class);
         ResponseEntity<byte[]> authBackground = http.getForEntity("/product/assets/auth/flutter-auth-background.png", byte[].class);
         ResponseEntity<byte[]> googleLogo = http.getForEntity("/product/assets/auth/google.png", byte[].class);
-        ResponseEntity<byte[]> authIcons = http.getForEntity("/product/assets/auth/flutter-iconsax.woff2", byte[].class);
+        ResponseEntity<String> moduleScript = http.getForEntity(
+                "/product/page-assets/module-workspace/module-workspace.js", String.class);
+        ResponseEntity<String> bootstrapIcons = http.getForEntity(
+                "/_static/bootstrap-icons/1.13.2/font/bootstrap-icons.min.css", String.class);
         ResponseEntity<String> website = http.getForEntity("/", String.class);
         ResponseEntity<String> websitePage = http.getForEntity("/pricing.html", String.class);
         ResponseEntity<String> apiHealth = http.getForEntity("/api/auth/health", String.class);
@@ -244,10 +257,10 @@ class ApplicationIntegrationTest {
 
         assertThat(login.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(login.getBody())
-                .contains("Sign in to Ellifo", "data-api-url=\"/api/auth/login\"", "_csrf", "data-password-toggle", "data-google-signin", "Real-Time Campus Pulse", "/product/assets/auth/google.png");
+                .contains("Sign in to Ellifo", "data-api-url=\"/api/auth/login\"", "data-password-toggle", "data-google-signin", "Real-Time Campus Pulse", "/product/assets/auth/google.png");
         assertThat(registration.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(registration.getBody())
-                .contains("digital campus", "data-api-url=\"/api/auth/register\"", "enrollmentTier", "udiseCode", "data-register-send-otp", "Master Administrator Credentials", "product-controls.css", "register.css", "register.js", "data-country-select", "data-state-select", "data-phone-code-select", "value=\"SCHOOL\"", "value=\"VOCATIONAL\"", "value=\"DISTRICT\"", "value=\"tier-1\"", "value=\"tier-2\"", "Estimated Student Enrollment", "registration-testimonial", "Privacy Policy");
+                .contains("digital campus", "data-api-url=\"/api/auth/register\"", "enrollmentTier", "udiseCode", "data-register-send-otp", "Master Administrator Credentials", "product-controls.css", "auth.css", "auth.js", "data-country-select", "data-state-select", "data-phone-code-select", "value=\"SCHOOL\"", "value=\"VOCATIONAL\"", "value=\"DISTRICT\"", "value=\"tier-1\"", "value=\"tier-2\"", "Estimated Student Enrollment", "registration-testimonial", "Privacy Policy");
         assertThat(directLogin.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(directLogin.getBody()).contains("Sign in to Ellifo");
         assertThat(directRegistration.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -259,13 +272,16 @@ class ApplicationIntegrationTest {
         assertThat(assets.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(assets.getBody()).contains("--teal", "/product/assets/auth/flutter-auth-background.png");
         assertThat(controls.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(controls.getBody()).contains("appearance: none", "border-radius: 12px", "background-position: right 14px center", "#006a61");
+        assertThat(controls.getBody()).contains("appearance: none", "border-radius: 12px", "background-position: right 14px center", "#0b8177", "/webjars/bootstrap/5.3.8/css/bootstrap.min.css");
         assertThat(authBackground.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(authBackground.getBody()).isNotEmpty();
         assertThat(googleLogo.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(googleLogo.getBody()).isNotEmpty();
-        assertThat(authIcons.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(authIcons.getBody()).isNotEmpty();
+        assertThat(moduleScript.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(moduleScript.getBody()).contains("showHomeworkSubmissions", "saveGrade", "changeHomeworkDueDate",
+                "showExamResults", "saveCoverage", "serverPagination");
+        assertThat(bootstrapIcons.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(bootstrapIcons.getBody()).contains(".bi-house");
         assertThat(publicCountries.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(publicCountries.getBody()).contains("India", "iso2");
         assertThat(website.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -305,9 +321,7 @@ class ApplicationIntegrationTest {
                 HttpRequest.newBuilder(base.resolve("/login")).header("Accept", "text/html").GET().build(),
                 HttpResponse.BodyHandlers.ofString());
         assertThat(loginPage.statusCode()).isEqualTo(200);
-        java.util.regex.Matcher csrf = java.util.regex.Pattern
-                .compile("name=\"_csrf\"\\s+value=\"([^\"]+)\"").matcher(loginPage.body());
-        assertThat(csrf.find()).isTrue();
+        assertThat(loginPage.body()).contains("data-api-url=\"/api/auth/login\"");
 
         ResponseEntity<LoginResponse> authenticated = login(PASSWORD);
         assertThat(authenticated.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -318,7 +332,6 @@ class ApplicationIntegrationTest {
                 HttpRequest.newBuilder(base.resolve("/session"))
                         .header("Accept", "application/json")
                         .header("Content-Type", "application/json")
-                        .header("X-CSRF-TOKEN", csrf.group(1))
                         .POST(HttpRequest.BodyPublishers.ofString(sessionJson)).build(),
                 HttpResponse.BodyHandlers.ofString());
         assertThat(session.statusCode()).isEqualTo(200);
@@ -336,14 +349,12 @@ class ApplicationIntegrationTest {
                         cookies.getCookieStore().getCookies().stream().map(java.net.HttpCookie::getName).toList())
                 .isEqualTo(200);
         assertThat(dashboard.body()).contains("Dashboard", "Your school at a glance", "product-shell.css",
-                "dashboard.css", "dashboard.js", "ACTIVE STUDENTS", "TEACHERS",
-                "COLLECTED THIS MONTH", "Timetable", "Events and notices", "Class and subject assignments",
-                "demographics-donut", "fee-bar-chart",
-                "Dashboard HTML fixture period", "Test | A", "Demo Admin",
-                "Classes", "Subjects", "Teacher Leave", "Students Directory", "Class Attendance", "Lecture Timetable",
-                "Study Material", "Syllabus Library", "Lesson Plans", "Assessments", "Events &amp; Announcements",
-                "Fee Management", "Transport", "Documents", "Access Control", "data-sidebar-toggle", "nav-group-toggle");
-        assertThat(dashboard.body()).contains("aria-disabled=\"true\"", "href=\"/classes\"", "href=\"/subjects/manage\"")
+                "dashboard.css", "dashboard.js", "dashboard-view", "data-dashboard-metrics",
+                "data-dashboard-activity", "Classes", "Subjects", "Teacher Leave", "Students",
+                "Class Attendance", "Timetable", "Study Material", "Syllabus Library", "Lesson Plans",
+                "Assessments", "Events &amp; Announcements", "Fee Management", "Transport", "Documents",
+                "Access Control", "data-sidebar-toggle", "nav-group-toggle");
+        assertThat(dashboard.body()).contains("href=\"/classes\"", "href=\"/subjects/manage\"")
                 .contains("class=\"profile-menu\"", "Account details", user.getEmail(), "Log out")
                 .doesNotContain("sidebar-account");
         Subject classPageSubject = new Subject();
@@ -374,9 +385,8 @@ class ApplicationIntegrationTest {
                         .header("Cookie", "JSESSIONID=" + sessionCookie).GET().build(),
                 HttpResponse.BodyHandlers.ofString());
         assertThat(classesPage.statusCode()).as("class page response: %s", classesPage.body()).isEqualTo(200);
-        assertThat(classesPage.body()).contains("Class and subject setup", "data-class-grid", "New class",
-                "expanded", "href=\"/classes\" class=\" active\"", "Fixture Math",
-                "NEEDS TEACHER", "FACULTY ALLOTTED", "data-class-tab=\"teachers\"",
+        assertThat(classesPage.body()).contains("Class and subject setup", "data-class-grid",
+                "expanded", "Fixture Math", "data-class-tab=\"teachers\"",
                 "Search class, section or stream...", "Manage subjects", "Class teacher")
                 .doesNotContain("No subjects assigned", "Â·", "â†", "Ã—");
         HttpResponse<String> subjectsPage = browser.send(
@@ -384,42 +394,15 @@ class ApplicationIntegrationTest {
                         .header("Cookie", "JSESSIONID=" + sessionCookie).GET().build(),
                 HttpResponse.BodyHandlers.ofString());
         assertThat(subjectsPage.statusCode()).isEqualTo(200);
-        assertThat(subjectsPage.body()).contains("Subject directory", "data-subject-rows", "Add subject",
+        assertThat(subjectsPage.body()).contains("Subjects", "data-subject-rows", "Add Subject",
                 "Fixture Math", user.getFirstName() + " " + user.getLastName());
-        assertThat(subjectsPage.body()).contains("expanded", "href=\"/subjects/manage\" class=\" active\"");
+        assertThat(subjectsPage.body()).contains("href=\"/subjects/manage\"");
 
-        java.util.regex.Matcher dashboardCsrf = java.util.regex.Pattern
-                .compile("name=\"_csrf\"\\s+value=\"([^\"]+)\"").matcher(dashboard.body());
-        assertThat(dashboardCsrf.find()).isTrue();
-        String csrfToken = dashboardCsrf.group(1);
-        HttpResponse<String> classSave = browser.send(
-                HttpRequest.newBuilder(base.resolve("/classes/save"))
-                        .header("Accept", "text/html")
-                        .header("Content-Type", "application/x-www-form-urlencoded")
-                        .header("X-CSRF-TOKEN", csrfToken)
-                        .header("Cookie", "JSESSIONID=" + sessionCookie)
-                        .POST(HttpRequest.BodyPublishers.ofString("className=Portal+Class&section=A&stream=&roomName=Room+1"))
-                        .build(), HttpResponse.BodyHandlers.ofString());
-        assertThat(classSave.statusCode()).isEqualTo(302);
-        Standard portalClass = standards.findAllByOrganization_IdAndAcademicYear_Id(
-                        organization.getId(), fixture.academicYear().getId()).stream()
-                .filter(row -> "Portal Class".equals(row.getClassName())).findFirst().orElseThrow();
-        HttpResponse<String> subjectSave = browser.send(
-                HttpRequest.newBuilder(base.resolve("/subjects/manage/save"))
-                        .header("Accept", "text/html")
-                        .header("Content-Type", "application/x-www-form-urlencoded")
-                        .header("X-CSRF-TOKEN", csrfToken)
-                        .header("Cookie", "JSESSIONID=" + sessionCookie)
-                        .POST(HttpRequest.BodyPublishers.ofString("standardId=" + portalClass.getId()
-                                + "&name=Portal+Subject&code=PS1&description=Fixture+subject&active=true&elective=false"))
-                        .build(), HttpResponse.BodyHandlers.ofString());
-        assertThat(subjectSave.statusCode()).isEqualTo(302);
-        assertThat(subjects.findAllByOrganization_IdAndAcademicYear_Id(
-                organization.getId(), fixture.academicYear().getId()))
-                .anySatisfy(row -> assertThat(row.getName()).isEqualTo("Portal Subject"));
         ResponseEntity<String> productShellCss = http.getForEntity("/product/assets/shared/product-shell.css", String.class);
         assertThat(productShellCss.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(productShellCss.getBody()).contains("font-family: Inter", "sidebar.collapsed", "@media (max-width: 1023px)", "linear-gradient(110deg,#006a61", ".profile-popover", ".profile-logout");
+        assertThat(productShellCss.getBody()).contains("font-family: Inter", "sidebar.collapsed", "@media (max-width: 1023px)", ".profile-popover", ".profile-logout");
+
+        String csrfToken = "test-token";
 
         HttpResponse<String> logout = browser.send(
                 HttpRequest.newBuilder(base.resolve("/logout"))
@@ -2602,6 +2585,30 @@ class ApplicationIntegrationTest {
     }
 
     @Test
+    void classQuickAddUsesExistingSubjectControllerAndPersistsClassSubject() {
+        TimetableFixture fixture = createTimetableFixture();
+        user.setRole("ADMIN");
+        user.setPermissions(List.of("ADD_SUBJECT"));
+        users.saveAndFlush(user);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        ResponseEntity<String> response = http.exchange(
+                "/subjects", HttpMethod.POST,
+                new HttpEntity<>(Map.of("name", "Quick Add Fixture Subject",
+                        "standard_id", fixture.standard().getId()), headers), String.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).contains("\"success\":true", "Quick Add Fixture Subject");
+        assertThat(subjects.findAllByOrganization_Id(organization.getId()))
+                .anySatisfy(saved -> {
+                    assertThat(saved.getName()).isEqualTo("Quick Add Fixture Subject");
+                    assertThat(saved.getStandard().getId()).isEqualTo(fixture.standard().getId());
+                });
+    }
+
+    @Test
     void studentDirectoryPaginatesAndRestrictsFamilyAndScopedStaffAccess() {
         TimetableFixture fixture = createTimetableFixture();
         Standard otherStandard = new Standard();
@@ -2659,9 +2666,28 @@ class ApplicationIntegrationTest {
         assertThat(staffRows).extracting(row -> row.get("id"))
                 .containsExactlyInAnyOrder(ownStudentId, classmate.getId());
 
+        HttpHeaders scopedHeaders = new HttpHeaders();
+        scopedHeaders.setBearerAuth(login(teacher, PASSWORD).getBody().accessToken());
+        ResponseEntity<String> outOfScopeProfile = http.exchange(
+                "/students/" + outsideStudent.getId(), HttpMethod.GET,
+                new HttpEntity<>(scopedHeaders), String.class);
+        assertThat(outOfScopeProfile.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        ResponseEntity<String> outOfScopeClassRoster = http.exchange(
+                "/students/getStudentByClassid", HttpMethod.POST,
+                new HttpEntity<>(Map.of("standard_id", otherStandard.getId(),
+                        "academic_year_id", fixture.academicYear().getId()), scopedHeaders), String.class);
+        assertThat(outOfScopeClassRoster.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+
         String adminToken = login(PASSWORD).getBody().accessToken();
         HttpHeaders adminHeaders = new HttpHeaders();
         adminHeaders.setBearerAuth(adminToken);
+        HttpHeaders htmlHeaders = new HttpHeaders();
+        htmlHeaders.setBearerAuth(adminToken);
+        htmlHeaders.setAccept(List.of(MediaType.TEXT_HTML));
+        ResponseEntity<String> studentWorkspace = http.exchange(
+                "/students", HttpMethod.GET, new HttpEntity<>(htmlHeaders), String.class);
+        assertThat(studentWorkspace.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(studentWorkspace.getBody()).contains("Student dashboard", "data-student-rows");
         ResponseEntity<Map> classPage = http.exchange(
                 "/students/getStudentByClassid",
                 HttpMethod.POST,
@@ -2778,6 +2804,40 @@ class ApplicationIntegrationTest {
     @Test
     void flutterStaffDashboardReturnsCurrentDayTimetableAndPublishedCalendarEntries() {
         TimetableFixture fixture = createTimetableFixture();
+        Subject subject = new Subject();
+        subject.setOrganization(organization); subject.setAcademicYear(fixture.academicYear());
+        subject.setStandard(fixture.standard()); subject.setName("Dashboard API fixture subject");
+        subject.setCode("DASH-API"); subject.setActive(true);
+        subject = subjects.saveAndFlush(subject);
+
+        Exam exam = new Exam();
+        exam.setOrganizationId(organization.getId()); exam.setAcademicYearId(fixture.academicYear().getId());
+        exam.setStandardId(fixture.standard().getId()); exam.setSubjectId(subject.getId());
+        exam.setTitle("Dashboard API fixture exam"); exam.setExamType(ExamType.UNIT_TEST);
+        exam.setMaxMarks(new java.math.BigDecimal("25")); exam.setStartDate(LocalDate.now());
+        exam.setEndDate(LocalDate.now()); exam.setStatus(ExamStatus.ACTIVE);
+        exam = exams.saveAndFlush(exam);
+
+        Homework homework = new Homework();
+        homework.setOrganizationId(organization.getId()); homework.setAcademicYearId(fixture.academicYear().getId());
+        homework.setStandardId(fixture.standard().getId()); homework.setSubjectId(subject.getId());
+        homework.setTeacherId(user.getId()); homework.setTitle("Dashboard API fixture homework");
+        homework.setDueDate(LocalDate.now().atTime(12, 0)); homework.setTotalMarks(10);
+        homework.setSubmissionType(HomeworkSubmissionType.HARD_SUBMISSION); homework.setStatus(HomeworkStatus.PUBLISHED);
+        homework = homeworks.saveAndFlush(homework);
+
+        Enquiry enquiry = new Enquiry();
+        enquiry.setOrganizationId(organization.getId()); enquiry.setFirstName("Dashboard");
+        enquiry.setLastName("Enquiry"); enquiry.setPhone("9000000000");
+        enquiry.setSource(EnquirySource.ONLINE); enquiry.setStatus(EnquiryStatus.NEW);
+        enquiry.setSubmittedAt(Instant.now()); enquiries.saveAndFlush(enquiry);
+
+        Admission admission = new Admission();
+        admission.setOrganizationId(organization.getId()); admission.setAcademicYearId(fixture.academicYear().getId());
+        admission.setFirstName("Dashboard"); admission.setLastName("Admission");
+        admission.setPhone("9000000001"); admission.setStatus(com.ellifo.backend.constants.AdmissionStatus.PENDING);
+        admission.setSubmittedAt(Instant.now()); admissions.saveAndFlush(admission);
+
         Timetable timetable = new Timetable();
         timetable.setOrganization(organization); timetable.setAcademicYear(fixture.academicYear());
         timetable.setStandard(fixture.standard());
@@ -2801,6 +2861,14 @@ class ApplicationIntegrationTest {
                 new HttpEntity<>(headers), Map.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         Map<String, Object> data = (Map<String, Object>) response.getBody().get("data");
+        HttpHeaders pageHeaders = new HttpHeaders();
+        pageHeaders.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        pageHeaders.setAccept(List.of(MediaType.TEXT_HTML));
+        ResponseEntity<String> page = http.exchange("/dashboard", HttpMethod.GET,
+                new HttpEntity<>(pageHeaders), String.class);
+        assertThat(page.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(page.getBody()).contains("dashboard-view", "data-dashboard-metrics", "dashboard.js")
+                .doesNotContain("Dashboard API fixture exam", "Dashboard fixture period");
         assertThat((List<Map>) data.get("todays_timetable")).singleElement().satisfies(row ->
                 assertThat(row).containsEntry("id", timetable.getId())
                         .containsEntry("period_name", "Dashboard fixture period"));
@@ -2808,6 +2876,111 @@ class ApplicationIntegrationTest {
         assertThat(calendar).containsEntry("date", LocalDate.now().toString());
         assertThat((List<Map>) calendar.get("events")).as("dashboard calendar: %s", calendar).singleElement().satisfies(row ->
                 assertThat(row).containsEntry("id", planner.getId()).containsEntry("title", "Dashboard fixture event"));
+        Integer expectedExamId = exam.getId();
+        assertThat((List<Map>) data.get("todays_exams")).singleElement().satisfies(row ->
+                assertThat(row).containsEntry("id", expectedExamId).containsEntry("title", "Dashboard API fixture exam"));
+        Map<String, Object> homeworkDue = (Map<String, Object>) data.get("homework_due");
+        assertThat((Map<String, Object>) homeworkDue.get("today")).containsEntry("total", 1)
+                .containsEntry("submitted", 0).containsEntry("pending", 1);
+        assertThat(((Number) ((Map<String, Object>) data.get("enquiry_stats")).get("today")).longValue()).isEqualTo(1);
+        assertThat(((Number) ((Map<String, Object>) data.get("admission_stats")).get("this_month")).longValue()).isEqualTo(1);
+    }
+
+    @Test
+    void dashboardOmitsSchoolFinanceAndEnrollmentStatsForUnpermittedTeacher() {
+        createTimetableFixture();
+        user.setRole("TEACHER");
+        user.setPermissions(List.of());
+        users.saveAndFlush(user);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        ResponseEntity<Map> response = http.exchange("/dashboard", HttpMethod.GET,
+                new HttpEntity<>(headers), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Map<String, Object> data = (Map<String, Object>) response.getBody().get("data");
+        assertThat(data.get("fee_stats")).isNull();
+        assertThat(data.get("enquiry_stats")).isNull();
+        assertThat(data.get("admission_stats")).isNull();
+        assertThat((List<Map>) data.get("todays_exams")).isEmpty();
+        assertThat((List<Map>) data.get("assigned_subjects")).isEmpty();
+    }
+
+    @Test
+    void attendanceAndTimetablePageRoutesRenderWithoutServerLoadedPageData() {
+        String token = login(PASSWORD).getBody().accessToken();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(token);
+        headers.setAccept(List.of(MediaType.TEXT_HTML));
+
+        for (String path : List.of("/attendance/class", "/attendance/subject", "/attendance/reports", "/timetable/class", "/lecture-timetable")) {
+            ResponseEntity<String> page = http.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class);
+            assertThat(page.getStatusCode()).as(path).isEqualTo(HttpStatus.OK);
+            assertThat(page.getBody()).as(path).contains(path.startsWith("/attendance")
+                ? "attendance-workspace" : "data-timetable-root");
+        }
+        ResponseEntity<UserProfileResponse> profile = getProfile(token, UserProfileResponse.class);
+        assertThat(profile.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(profile.getBody().permissions()).contains("STUDY_MATERIAL_READ");
+    }
+
+    @Test
+    void studentCreateEditAndViewPagesRenderFromProductControllerTemplates() {
+        String token = login(PASSWORD).getBody().accessToken();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(token);
+        headers.setAccept(List.of(MediaType.TEXT_HTML));
+
+        for (String path : List.of("/students/new", "/students/73/edit", "/students/73/view")) {
+            ResponseEntity<String> page = http.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class);
+            assertThat(page.getStatusCode()).as(path).isEqualTo(HttpStatus.OK);
+            assertThat(page.getBody()).as(path).contains(path.endsWith("/view")
+                ? "data-student-profile" : "data-student-record-form");
+            assertThat(page.getBody()).as(path).doesNotContain("Whitelabel Error Page");
+        }
+    }
+
+    @Test
+    void studentImportMoveAndElectivePagesRenderTheirFunctionalWorkspaces() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        headers.setAccept(List.of(MediaType.TEXT_HTML));
+        Map<String, String> routes = Map.of(
+                "/students/import-export", "import-export",
+                "/students/move-shift", "move-shift",
+                "/students/electives", "electives");
+        routes.forEach((path, mode) -> {
+            ResponseEntity<String> page = http.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class);
+            assertThat(page.getStatusCode()).isEqualTo(HttpStatus.OK);
+            assertThat(page.getBody()).contains("data-tool-mode=\"" + mode + "\"", "student-tools.js", "product-shell.css");
+        });
+        assertThat(http.getForEntity("/product/page-assets/student-tools/student-tools.js", String.class).getStatusCode())
+                .isEqualTo(HttpStatus.OK);
+        for (String path : List.of("/students/form", "/students/form?id=999999", "/students/detail/999999",
+                "/students/detail?id=999999")) {
+            ResponseEntity<String> page = http.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class);
+            assertThat(page.getStatusCode()).as(path).isEqualTo(HttpStatus.OK);
+            assertThat(page.getBody()).as(path).contains(path.contains("/form")
+                    ? "student-record.js" : "student-details.js");
+        }
+    }
+
+    @Test
+    void syllabusPlannerFeeAndOrganizationRoutesRenderTheirRestBackedWorkspace() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        headers.setAccept(List.of(MediaType.TEXT_HTML));
+        for (String path : List.of("/syllabus-library/assignments", "/my-syllabus", "/academic-planner/list",
+                "/academic-planner/form", "/academic-planner/detail", "/fee", "/organization", "/profile",
+                "/settings", "/access-control", "/transport/my-bus", "/transport/routes/form",
+                "/transport/routes/detail", "/transport/trips/detail", "/templates/report-cards")) {
+            ResponseEntity<String> page = http.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class);
+            assertThat(page.getStatusCode()).as(path).isEqualTo(HttpStatus.OK);
+            assertThat(page.getBody()).as(path).contains("module-workspace", "module-workspace.js", "data-page-path=\"" + path + "\"");
+        }
+        assertThat(http.getForEntity("/product/page-assets/module-workspace/module-workspace.js", String.class)
+                .getStatusCode()).isEqualTo(HttpStatus.OK);
     }
 
     @Test
@@ -4869,6 +5042,7 @@ class ApplicationIntegrationTest {
     private ResponseEntity<Map> getStudentList(String token, Integer page, Integer limit) {
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(token);
+        headers.setAccept(List.of(MediaType.APPLICATION_JSON));
         String path = "/students";
         if (page != null && limit != null) path += "?page=" + page + "&limit=" + limit;
         return http.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), Map.class);

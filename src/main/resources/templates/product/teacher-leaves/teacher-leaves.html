@@ -30,23 +30,23 @@
                 <h2 id="leave-overview-title">Leave requests</h2>
                 <p>Keep staff leave organized and make pending decisions easy to find.</p>
               </div>
-              <button type="button" class="primary-button leave-primary-action" data-open-apply-leave>
-                <i class="iconsax icon-add" aria-hidden="true"></i><span>Apply for leave</span>
+              <button type="button" class="btn btn-primary primary-button leave-primary-action" data-open-apply-leave>
+                <i class="bi bi-plus-lg" aria-hidden="true"></i><span>Apply for leave</span>
               </button>
             </div>
             <div class="leave-metrics" th:if="${summary != null}">
               <article class="leave-metric leave-metric-total">
-                <span class="leave-metric-icon" aria-hidden="true"><i class="iconsax icon-calendar-1"></i></span>
+                <span class="leave-metric-icon" aria-hidden="true"><i class="bi bi-calendar3"></i></span>
                 <div><span class="leave-metric-label">All requests</span><strong th:text="${summary.total}">0</strong></div>
                 <small>Across this school year</small>
               </article>
               <article class="leave-metric leave-metric-pending">
-                <span class="leave-metric-icon" aria-hidden="true"><i class="iconsax icon-clock"></i></span>
+                <span class="leave-metric-icon" aria-hidden="true"><i class="bi bi-clock"></i></span>
                 <div><span class="leave-metric-label">Needs review</span><strong th:text="${summary.pending}">0</strong></div>
                 <small>Waiting for a decision</small>
               </article>
               <article class="leave-metric leave-metric-approved">
-                <span class="leave-metric-icon" aria-hidden="true"><i class="iconsax icon-tick-circle"></i></span>
+                <span class="leave-metric-icon" aria-hidden="true"><i class="bi bi-check-circle"></i></span>
                 <div><span class="leave-metric-label">Approved days</span><strong th:text="${#numbers.formatDecimal(summary.totalApprovedDays, 1, 0)}">0</strong></div>
                 <small>Time away approved</small>
               </article>
@@ -64,7 +64,7 @@
               </div>
               <div class="leave-toolbar-row">
                 <label class="product-search leave-search-input">
-                  <i class="iconsax icon-search" aria-hidden="true"></i>
+                  <i class="bi bi-search" aria-hidden="true"></i>
                   <input type="search" placeholder="Search staff or reason" aria-label="Search leave applications" data-leave-search />
                 </label>
                 <nav class="role-filter-pills" aria-label="Filter leave applications by status">
@@ -73,7 +73,7 @@
                   <button type="button" class="role-pill" data-status-filter="APPROVED" aria-pressed="false">Approved</button>
                   <button type="button" class="role-pill" data-status-filter="REJECTED" aria-pressed="false">Declined</button>
                 </nav>
-                <button type="button" class="secondary-button leave-refresh-button" aria-label="Refresh leave applications" title="Refresh" data-refresh-leaves><i class="iconsax icon-refresh" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-outline-secondary secondary-button leave-refresh-button" aria-label="Refresh leave applications" title="Refresh" data-refresh-leaves><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button>
               </div>
             </header>
 
@@ -102,13 +102,13 @@
                   </tr>
                 </tbody>
               </table>
-              <div class="leave-no-results" data-leave-no-results hidden><span class="leave-empty-icon"><i class="iconsax icon-search" aria-hidden="true"></i></span><b>No matching requests</b><p>Try a different name, reason, or status.</p></div>
+              <div class="leave-no-results" data-leave-no-results hidden><span class="leave-empty-icon"><i class="bi bi-search" aria-hidden="true"></i></span><b>No matching requests</b><p>Try a different name, reason, or status.</p></div>
             </div>
             <div class="leave-empty-state" th:if="${#lists.isEmpty(leaves)}">
-              <span class="leave-empty-icon"><i class="iconsax icon-calendar-1" aria-hidden="true"></i></span>
+              <span class="leave-empty-icon"><i class="bi bi-calendar3" aria-hidden="true"></i></span>
               <h3>No leave requests yet</h3>
               <p>New staff leave applications will appear here for review.</p>
-              <button type="button" class="secondary-button" data-open-apply-leave>Submit the first request</button>
+              <button type="button" class="btn btn-outline-secondary secondary-button" data-open-apply-leave>Submit the first request</button>
             </div>
           </section>
           </section>
@@ -121,20 +121,20 @@
     <!-- Modal: Apply Leave Dialog -->
     <dialog class="edit-dialog leave-apply-dialog" data-apply-leave-dialog aria-labelledby="apply-leave-title">
       <form class="leave-apply-form" data-apply-leave-form>
-        <div class="leave-dialog-top"><span class="leave-dialog-icon"><i class="iconsax icon-teacher" aria-hidden="true"></i></span><button type="button" class="leave-dialog-x" data-close-apply-leave aria-label="Close dialog"><i class="iconsax icon-close-circle" aria-hidden="true"></i></button></div>
+        <div class="leave-dialog-top"><span class="leave-dialog-icon"><i class="bi bi-mortarboard" aria-hidden="true"></i></span><button type="button" class="leave-dialog-x" data-close-apply-leave aria-label="Close dialog"><i class="bi bi-x-circle" aria-hidden="true"></i></button></div>
         <span class="leave-eyebrow">STAFF REQUEST</span>
         <h2 id="apply-leave-title">Apply for leave</h2>
         <p class="leave-dialog-intro">Share the dates and a short reason. Your request will be sent to the school administrator for review.</p>
         <div class="leave-dialog-grid">
-          <label class="leave-dialog-field">Leave type<select class="ui-select" name="leaveType" required><option value="CASUAL" selected>Casual leave</option><option value="SICK">Sick leave</option><option value="MATERNITY">Maternity leave</option><option value="PATERNITY">Paternity leave</option><option value="OTHER">Other</option></select></label>
+          <label class="leave-dialog-field">Leave type<select class="form-select ui-select" name="leaveType" required><option value="CASUAL" selected>Casual leave</option><option value="SICK">Sick leave</option><option value="MATERNITY">Maternity leave</option><option value="PATERNITY">Paternity leave</option><option value="OTHER">Other</option></select></label>
           <div class="leave-dialog-date-row">
             <label class="leave-dialog-field">First day<input type="date" name="startDate" required /></label>
             <label class="leave-dialog-field">Last day<input type="date" name="endDate" required /></label>
           </div>
         </div>
-        <div class="leave-duration-note" data-leave-duration><span class="leave-duration-mark"><i class="iconsax icon-clock" aria-hidden="true"></i></span><span>Choose dates to see the request duration.</span></div>
+        <div class="leave-duration-note" data-leave-duration><span class="leave-duration-mark"><i class="bi bi-clock" aria-hidden="true"></i></span><span>Choose dates to see the request duration.</span></div>
         <label class="leave-dialog-field leave-reason-field">Reason for leave<textarea name="reason" rows="4" required maxlength="500" placeholder="Add a few details to help with planning"></textarea><small><span data-reason-count>0</span> / 500 characters</small></label>
-        <div class="leave-dialog-footer"><button type="button" class="leave-dialog-cancel" data-close-apply-leave>Cancel</button><button type="submit" class="leave-dialog-submit"><i class="iconsax icon-send" aria-hidden="true"></i> Send request</button></div>
+        <div class="leave-dialog-footer"><button type="button" class="leave-dialog-cancel" data-close-apply-leave>Cancel</button><button type="submit" class="leave-dialog-submit"><i class="bi bi-send" aria-hidden="true"></i> Send request</button></div>
       </form>
     </dialog>
 

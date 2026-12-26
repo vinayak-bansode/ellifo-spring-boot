@@ -130,12 +130,12 @@
       const ctCard = document.createElement('div');
       ctCard.className = 'ct-incharge-card';
       ctCard.innerHTML = `
-        <div class="ct-badge-icon"><i class="iconsax icon-award" aria-hidden="true"></i></div>
+        <div class="ct-badge-icon"><i class="bi bi-award" aria-hidden="true"></i></div>
         <div class="ct-info">
           <small>CLASS TEACHER (INCHARGE)</small>
           <b>${escapeHtml(stdName)}</b>
         </div>
-        <button type="button" class="remove-assignment-btn" title="Remove role" data-remove-id="${ctAssignment.id}"><i class="iconsax icon-close-circle" aria-hidden="true"></i></button>
+        <button type="button" class="remove-assignment-btn" title="Remove role" data-remove-id="${ctAssignment.id}"><i class="bi bi-x-circle" aria-hidden="true"></i></button>
       `;
       ctContainer.appendChild(ctCard);
     }
@@ -157,7 +157,7 @@
         chip.innerHTML = `
           <span class="chip-dot"></span>
           <span class="chip-title">${escapeHtml(sName)}${stdName ? ' · ' + escapeHtml(stdName) : ''}</span>
-          <button type="button" class="remove-assignment-btn" title="Remove assignment" data-remove-id="${a.id}"><i class="iconsax icon-close-circle" aria-hidden="true"></i></button>
+          <button type="button" class="remove-assignment-btn" title="Remove assignment" data-remove-id="${a.id}"><i class="bi bi-x-circle" aria-hidden="true"></i></button>
         `;
         listEl.appendChild(chip);
       });

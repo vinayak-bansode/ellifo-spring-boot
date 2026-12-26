@@ -23,38 +23,33 @@
       <div class="page-alert error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
       <section class="subject-directory-card">
         <header class="subject-directory-header">
-          <div class="subject-title-wrap">
-            <h2>Subjects Directory</h2>
-            <p>Manage curriculum subjects across classes and assign teaching staff</p>
-            <span class="subject-result-count" data-subject-result-count th:text="|${#lists.size(subjects)} subjects|">0 subjects</span>
-          </div>
           <div class="subject-toolbar-row">
             <label class="product-search subject-search-input">
-              <i class="iconsax icon-search" aria-hidden="true"></i>
+              <i class="bi bi-search" aria-hidden="true"></i>
               <input type="search" placeholder="Search by subject name or code..." aria-label="Search subjects" data-product-search data-subject-search/>
-              <button class="product-search-clear" type="button" aria-label="Clear search" data-search-clear hidden><i class="iconsax icon-close-circle" aria-hidden="true"></i></button>
+              <button class="product-search-clear" type="button" aria-label="Clear search" data-search-clear hidden><i class="bi bi-x-circle" aria-hidden="true"></i></button>
             </label>
             <div class="subject-filter-group">
-              <span class="filter-icon" aria-hidden="true"><i class="iconsax icon-building"></i></span>
-              <select class="ui-select" data-class-filter aria-label="Filter by class">
+              <span class="filter-icon" aria-hidden="true"><i class="bi bi-building"></i></span>
+              <select class="form-select ui-select" data-class-filter aria-label="Filter by class">
                 <option value="" th:selected="${#strings.isEmpty(selectedClassId)}">All Classes</option>
                 <option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}" th:selected="${#strings.equals(selectedClassId, #strings.toString(schoolClass.id))}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">Class</option>
               </select>
             </div>
             <div class="subject-filter-group">
-              <span class="filter-icon" aria-hidden="true"><i class="iconsax icon-people"></i></span>
-              <select class="ui-select" data-teacher-filter aria-label="Filter by teacher">
+              <span class="filter-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+              <select class="form-select ui-select" data-teacher-filter aria-label="Filter by teacher">
                 <option value="">All Teachers</option>
                 <option value="UNASSIGNED">Unassigned Only</option>
                 <option th:each="teacher : ${teacherOptions}" th:value="${teacher.key}" th:text="${teacher.value}">Teacher</option>
               </select>
             </div>
-            <button type="button" class="clear-filter-button" data-clear-subject-filters hidden aria-label="Clear filters" title="Clear filters"><i class="iconsax icon-close-circle" aria-hidden="true"></i></button>
+            <button type="button" class="clear-filter-button" data-clear-subject-filters hidden aria-label="Clear filters" title="Clear filters"><i class="bi bi-x-circle" aria-hidden="true"></i></button>
             <div class="subject-toolbar-actions">
-              <button type="button" class="secondary-button subject-refresh" data-refresh-subjects aria-label="Refresh subjects" title="Refresh"><i class="iconsax icon-refresh" aria-hidden="true"></i></button>
-              <button type="button" class="secondary-button" data-export-subjects aria-label="Export filtered subjects to Excel"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" style="width:16px;height:16px"><path d="M10 2.5v9m0 0 3.5-3.5M10 11.5 6.5 8M3 13.5v3h14v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Export Excel</span></button>
-              <button type="button" class="secondary-button" data-open-copy-dialog th:if="${canAddSubject}"><i class="iconsax icon-copy" aria-hidden="true"></i><span>Copy from class</span></button>
-              <button type="button" class="primary-button add-subject-button" data-open-subject-form th:if="${canAddSubject}"><i class="iconsax icon-add" aria-hidden="true"></i>Add Subject</button>
+              <button type="button" class="btn btn-outline-secondary secondary-button subject-refresh" data-refresh-subjects aria-label="Refresh subjects" title="Refresh"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button>
+              <button type="button" class="btn btn-outline-secondary secondary-button" data-export-subjects aria-label="Export filtered subjects to Excel"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" style="width:16px;height:16px"><path d="M10 2.5v9m0 0 3.5-3.5M10 11.5 6.5 8M3 13.5v3h14v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Export Excel</span></button>
+              <button type="button" class="btn btn-outline-secondary secondary-button" data-open-copy-dialog th:if="${canAddSubject}"><i class="bi bi-copy" aria-hidden="true"></i><span>Copy from class</span></button>
+              <button type="button" class="btn btn-primary primary-button add-subject-button" data-open-subject-form th:if="${canAddSubject}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add Subject</button>
             </div>
           </div>
         </header>
@@ -64,16 +59,16 @@
             <tbody data-subject-rows>
             <tr th:each="subject : ${subjects}" th:with="subjectAssignments=${assignmentsBySubject[subject.id]}" th:attr="data-subject-row=true,data-search=${subject.name + ' ' + (subject.code != null ? subject.code : '')},data-name=${subject.name},data-class-id=${subject.standardId},data-teacher-ids=${teacherIdsBySubject[subject.id]}">
               <td><div class="subject-name-cell"><div class="subject-name-line"><b th:text="${subject.name}">Mathematics</b><span class="subject-code-pill" th:if="${subject.code != null and !#strings.isEmpty(subject.code)}" th:text="${subject.code}">MATH</span><span class="elective-tag" th:if="${subject.elective}">Elective</span></div></div></td>
-              <td><span class="class-name-cell"><i class="iconsax icon-building" aria-hidden="true"></i><span th:each="schoolClass : ${classes}" th:if="${schoolClass.id == subject.standardId}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">Class</span><span th:if="${subject.standardId == null}">All classes</span></span></td>
-              <td><div class="subject-teachers"><div class="teacher-chip" th:each="assignment : ${subjectAssignments}" th:classappend="${assignment.classTeacher ? ' class-teacher-chip' : ''}"><i class="teacher-chip-avatar" th:text="${assignment.teacherName != null and !#strings.isEmpty(assignment.teacherName) ? #strings.substring(assignment.teacherName, 0, 1).toUpperCase() : 'T'}">T</i><span th:text="${assignment.teacherName != null ? assignment.teacherName : 'Teacher'}">Teacher</span><small th:if="${assignment.classTeacher}">CT</small><button type="button" class="teacher-chip-remove-btn" th:if="${canDeleteAssignment}" data-remove-assignment th:attr="data-id=${assignment.id}" aria-label="Remove teacher assignment" title="Remove teacher assignment"><span aria-hidden="true">&#215;</span></button></div><span class="no-teacher" th:if="${#lists.isEmpty(subjectAssignments)}"><i class="iconsax icon-warning" aria-hidden="true"></i>No teachers assigned</span></div></td>
-              <td class="row-actions" th:if="${canEditSubject or canDeleteSubject or canAssignTeacher}"><div class="subject-action-menu"><button type="button" class="subject-assign-trigger" aria-label="Assign a teacher" data-subject-menu th:if="${canAssignTeacher}"><i class="iconsax icon-people" aria-hidden="true"></i><span>Assign</span></button><button type="button" class="subject-more-trigger" aria-label="More subject actions" data-subject-menu th:if="${canEditSubject or canDeleteSubject}"><i class="iconsax icon-more-vertical" aria-hidden="true"></i></button><div class="subject-action-popover"><button type="button" th:if="${canEditSubject}" data-edit-subject th:attr="data-id=${subject.id},data-standard-id=${subject.standardId},data-name=${subject.name},data-code=${subject.code},data-description=${subject.description},data-active=${subject.active},data-elective=${subject.elective}"><i class="iconsax icon-edit" aria-hidden="true"></i>Edit subject</button><button type="button" th:if="${canEditSubject and subject.elective}" data-manage-elective th:attr="data-id=${subject.id},data-name=${subject.name}"><i class="iconsax icon-people" aria-hidden="true"></i>Manage students</button><form class="assign-teacher-form" th:if="${canAssignTeacher}" data-assign-teacher-form th:attr="data-standard-id=${subject.standardId},data-subject-id=${subject.id}"><label>Assign teacher<select name="userId" required><option value="">Select teacher</option><option th:each="teacher : ${teacherOptions}" th:value="${teacher.key}" th:text="${teacher.value}">Teacher</option></select></label><button type="submit"><i class="iconsax icon-people" aria-hidden="true"></i>Assign teacher</button></form><button type="button" class="danger-popover-btn" th:if="${canDeleteSubject}" data-delete-subject th:attr="data-id=${subject.id},data-name=${subject.name}"><i class="iconsax icon-trash" aria-hidden="true"></i>Delete subject</button></div></div></td>
+              <td><span class="class-name-cell"><i class="bi bi-building" aria-hidden="true"></i><span th:each="schoolClass : ${classes}" th:if="${schoolClass.id == subject.standardId}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">Class</span><span th:if="${subject.standardId == null}">All classes</span></span></td>
+              <td><div class="subject-teachers"><div class="teacher-chip" th:each="assignment : ${subjectAssignments}" th:classappend="${assignment.classTeacher ? ' class-teacher-chip' : ''}"><i class="teacher-chip-avatar" th:text="${assignment.teacherName != null and !#strings.isEmpty(assignment.teacherName) ? #strings.substring(assignment.teacherName, 0, 1).toUpperCase() : 'T'}">T</i><span th:text="${assignment.teacherName != null ? assignment.teacherName : 'Teacher'}">Teacher</span><small th:if="${assignment.classTeacher}">CT</small><button type="button" class="teacher-chip-remove-btn" th:if="${canDeleteAssignment}" data-remove-assignment th:attr="data-id=${assignment.id}" aria-label="Remove teacher assignment" title="Remove teacher assignment"><span aria-hidden="true">&#215;</span></button></div><span class="no-teacher" th:if="${#lists.isEmpty(subjectAssignments)}"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>No teachers assigned</span></div></td>
+              <td class="row-actions" th:if="${canEditSubject or canDeleteSubject or canAssignTeacher}"><div class="subject-action-menu"><button type="button" class="subject-assign-trigger" aria-label="Assign a teacher" data-subject-menu th:if="${canAssignTeacher}"><i class="bi bi-people" aria-hidden="true"></i><span>Assign</span></button><button type="button" class="subject-more-trigger" aria-label="More subject actions" data-subject-menu th:if="${canEditSubject or canDeleteSubject}"><i class="bi bi-three-dots-vertical" aria-hidden="true"></i></button><div class="subject-action-popover"><button type="button" th:if="${canEditSubject}" data-edit-subject th:attr="data-id=${subject.id},data-standard-id=${subject.standardId},data-name=${subject.name},data-code=${subject.code},data-description=${subject.description},data-active=${subject.active},data-elective=${subject.elective}"><i class="bi bi-pencil" aria-hidden="true"></i>Edit subject</button><button type="button" th:if="${canEditSubject and subject.elective}" data-manage-elective th:attr="data-id=${subject.id},data-name=${subject.name}"><i class="bi bi-people" aria-hidden="true"></i>Manage students</button><form class="assign-teacher-form" th:if="${canAssignTeacher}" data-assign-teacher-form th:attr="data-standard-id=${subject.standardId},data-subject-id=${subject.id}"><label>Assign teacher<select name="userId" required><option value="">Select teacher</option><option th:each="teacher : ${teacherOptions}" th:value="${teacher.key}" th:text="${teacher.value}">Teacher</option></select></label><button type="submit"><i class="bi bi-people" aria-hidden="true"></i>Assign teacher</button></form><button type="button" class="danger-popover-btn" th:if="${canDeleteSubject}" data-delete-subject th:attr="data-id=${subject.id},data-name=${subject.name}"><i class="bi bi-trash" aria-hidden="true"></i>Delete subject</button></div></div></td>
             </tr>
             </tbody>
           </table>
         </div>
-        <div class="table-empty empty-panel" th:if="${#lists.isEmpty(subjects)}"><i class="iconsax icon-book" aria-hidden="true"></i><h3>No subjects yet</h3><p>Add a subject and map it to a class to get started.</p><button type="button" class="primary-button" data-open-subject-form th:if="${canAddSubject}">Add first subject</button></div>
-        <div class="table-empty empty-panel" data-subject-no-results hidden><i class="iconsax icon-search" aria-hidden="true"></i><h3 data-subject-empty-title>No matching subjects</h3><p data-subject-empty-message>Change the search text or class and teacher filters.</p></div>
-        <footer class="table-footer" data-subject-pagination hidden><span data-subject-page-label></span><div class="page-buttons"><button type="button" class="page-arrow" aria-label="Previous page" data-page-previous><i class="iconsax icon-arrow-left" aria-hidden="true"></i></button><nav aria-label="Subject table pages" data-page-numbers></nav><button type="button" class="page-arrow" aria-label="Next page" data-page-next><i class="iconsax icon-arrow-right" aria-hidden="true"></i></button></div></footer>
+        <div class="table-empty empty-panel" th:if="${#lists.isEmpty(subjects)}"><i class="bi bi-book" aria-hidden="true"></i><h3>No subjects yet</h3><p>Add a subject and map it to a class to get started.</p><button type="button" class="btn btn-primary primary-button" data-open-subject-form th:if="${canAddSubject}">Add first subject</button></div>
+        <div class="table-empty empty-panel" data-subject-no-results hidden><i class="bi bi-search" aria-hidden="true"></i><h3 data-subject-empty-title>No matching subjects</h3><p data-subject-empty-message>Change the search text or class and teacher filters.</p></div>
+        <footer class="table-footer" data-subject-pagination hidden><span data-subject-page-label></span><div class="page-buttons"><button type="button" class="page-arrow" aria-label="Previous page" data-page-previous><i class="bi bi-arrow-left" aria-hidden="true"></i></button><nav aria-label="Subject table pages" data-page-numbers></nav><button type="button" class="page-arrow" aria-label="Next page" data-page-next><i class="bi bi-arrow-right" aria-hidden="true"></i></button></div></footer>
       </section>
       <footer class="app-footer"><span>Ellifo | Academic setup</span></footer>
     </div>
@@ -83,31 +78,31 @@
 <dialog class="edit-dialog subject-form-dialog" data-subject-dialog>
   <form action="#" method="post" class="edit-form subject-form-form" data-save-subject-form>
     <input type="hidden" name="id" data-form-id/>
-    <div class="subject-form-heading"><i class="iconsax icon-book" aria-hidden="true"></i><h2 data-dialog-title>New Subject</h2></div>
-    <label class="subject-dialog-field">Class<span class="subject-dialog-control"><i class="iconsax icon-building" aria-hidden="true"></i><select name="standardId" required><option value="">Select class</option><option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">Class</option></select></span></label>
-    <label class="subject-dialog-field">Subject Name<span class="subject-dialog-control"><i class="iconsax icon-book" aria-hidden="true"></i><input name="name" required maxlength="150" placeholder="e.g., Mathematics"/></span></label>
+    <div class="subject-form-heading"><i class="bi bi-book" aria-hidden="true"></i><h2 data-dialog-title>New Subject</h2></div>
+    <label class="subject-dialog-field">Class<span class="subject-dialog-control"><i class="bi bi-building" aria-hidden="true"></i><select name="standardId" required><option value="">Select class</option><option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">Class</option></select></span></label>
+    <label class="subject-dialog-field">Subject Name<span class="subject-dialog-control"><i class="bi bi-book" aria-hidden="true"></i><input name="name" required maxlength="150" placeholder="e.g., Mathematics"/></span></label>
     <label class="subject-dialog-field">Subject Code (Optional)<span class="subject-dialog-control"><span class="subject-field-symbol" aria-hidden="true">#</span><input name="code" maxlength="80" placeholder="e.g., MATH101"/></span></label>
     <label class="subject-dialog-field">Description (Optional)<span class="subject-dialog-control subject-description-control"><svg class="subject-description-icon" aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="M5 2.75h6l4 4v10.5H5zM11 2.75v4h4M7.5 10h5M7.5 12.75h5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg><textarea name="description" rows="3" maxlength="1000" placeholder="Brief description of the subject"></textarea></span></label>
     <input type="hidden" name="elective" value="false" data-elective-value/>
     <section class="subject-elective-card"><label class="subject-elective-label"><span><strong>Elective (optional) subject</strong><small>Only students you assign will take this subject</small></span><input type="checkbox" value="true" data-elective-toggle/><span class="subject-switch" aria-hidden="true"></span></label></section>
     <input type="hidden" name="active" value="true" data-active-value/>
     <label class="subject-active-setting" data-active-setting hidden><input type="checkbox" value="true" data-active-toggle/> Active</label>
-    <div class="dialog-actions"><button type="button" class="secondary-button" data-close-dialog>Cancel</button><button type="submit" class="primary-button" data-submit-label>Create Subject</button></div>
+    <div class="dialog-actions"><button type="button" class="btn btn-outline-secondary secondary-button" data-close-dialog>Cancel</button><button type="submit" class="btn btn-primary primary-button" data-submit-label>Create Subject</button></div>
   </form>
 </dialog>
 
 <dialog class="edit-dialog elective-students-dialog" data-elective-dialog aria-labelledby="elective-dialog-title">
   <section class="elective-dialog-content">
     <header class="elective-dialog-heading">
-      <span class="elective-dialog-icon"><i class="iconsax icon-people" aria-hidden="true"></i></span>
+      <span class="elective-dialog-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
       <div><h2 id="elective-dialog-title">Elective students</h2><p data-elective-subject-name></p></div>
       <button type="button" class="dialog-close" data-close-elective-dialog aria-label="Close">&#215;</button>
     </header>
-    <label class="product-search elective-student-search"><i class="iconsax icon-search" aria-hidden="true"></i><input type="search" placeholder="Search by student name or roll number" aria-label="Search students" data-elective-search/></label>
+    <label class="product-search elective-student-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" placeholder="Search by student name or roll number" aria-label="Search students" data-elective-search/></label>
     <div class="elective-student-toolbar"><span data-elective-count>0 of 0 selected</span><button type="button" class="text-button" data-elective-toggle-all disabled>Select all</button></div>
     <div class="elective-student-list" data-elective-list aria-live="polite"><div class="elective-student-state">Loading students…</div></div>
     <p class="elective-student-error" data-elective-error hidden></p>
-    <footer class="dialog-actions"><button type="button" class="secondary-button" data-close-elective-dialog>Cancel</button><button type="button" class="primary-button" data-save-elective disabled>Save students</button></footer>
+    <footer class="dialog-actions"><button type="button" class="btn btn-outline-secondary secondary-button" data-close-elective-dialog>Cancel</button><button type="button" class="btn btn-primary primary-button" data-save-elective disabled>Save students</button></footer>
   </section>
 </dialog>
 
@@ -116,7 +111,7 @@
     <div class="dialog-heading"><div><span class="eyebrow">SUBJECT SETUP</span><h2>Copy subjects</h2><p class="dialog-description">Existing subject names are skipped. Teacher assignments are not copied.</p></div><button type="button" class="dialog-close" data-close-copy-dialog aria-label="Close">&#215;</button></div>
     <label>Copy into<select name="toStandardId" required data-copy-target><option value="">Select target class</option><option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">Class</option></select></label>
     <label>Copy from<select name="fromStandardId" required data-copy-source><option value="">Select the class that has subjects</option><option th:each="schoolClass : ${classes}" th:if="${!#lists.isEmpty(subjectsByClass[schoolClass.id])}" th:value="${schoolClass.id}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section + ' (' + #lists.size(subjectsByClass[schoolClass.id]) + ' subjects)' : ' (' + #lists.size(subjectsByClass[schoolClass.id]) + ' subjects)')}">Source class</option></select></label>
-    <div class="dialog-actions"><button type="button" class="secondary-button" data-close-copy-dialog>Cancel</button><button type="submit" class="primary-button">Copy subjects</button></div>
+    <div class="dialog-actions"><button type="button" class="btn btn-outline-secondary secondary-button" data-close-copy-dialog>Cancel</button><button type="submit" class="btn btn-primary primary-button">Copy subjects</button></div>
   </form>
 </dialog>
 <script th:src="@{/product/assets/shared/product.js}" defer></script>

@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.BindException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -107,6 +108,13 @@ public class GlobalExceptionHandler {
     log.warn("Access denied: {}", exception.getMessage(), exception);
     return ResponseEntity.status(HttpStatus.FORBIDDEN)
         .body(new ApiResponseDto<>(false, exception.getMessage(), null));
+  }
+
+  @ExceptionHandler(AuthenticationException.class)
+  public ResponseEntity<ApiResponseDto<Void>> authenticationRequired(
+      AuthenticationException exception) {
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        .body(new ApiResponseDto<>(false, "Authentication is required", null));
   }
 
   @ExceptionHandler(IllegalArgumentException.class)

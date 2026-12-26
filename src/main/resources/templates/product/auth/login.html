@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="utf-8" />
@@ -107,15 +107,15 @@
             >
             <div>
               <span
-                ><i class="iconsax" aria-hidden="true">&#xf06b;</i>SOC-2 Type II
+                ><i class="bi bi-shield-lock" aria-hidden="true"></i>SOC-2 Type II
                 Certified</span
               ><span class="trust-dot">â€¢</span
               ><span
-                ><i class="iconsax" aria-hidden="true">&#xe901;</i>FERPA
+                ><i class="bi bi-shield-check" aria-hidden="true"></i>FERPA
                 Compliant</span
               ><span class="trust-dot">â€¢</span
               ><span
-                ><i class="iconsax" aria-hidden="true">&#xed34;</i>ISO 27001
+                ><i class="bi bi-patch-check" aria-hidden="true"></i>ISO 27001
                 Certified</span
               >
             </div>
@@ -203,8 +203,7 @@
             <label
               ><span class="input-label">WORK / INSTITUTIONAL EMAIL</span
               ><span class="icon-input"
-                ><i class="iconsax" aria-hidden="true">&#xef99;</i
-                ><input
+                ><i class="bi bi-envelope" aria-hidden="true"></i><input
                   type="email"
                   name="email"
                   autocomplete="username"
@@ -219,8 +218,7 @@
                   Forgot password?
                 </button></span
               ><span class="icon-input password-input"
-                ><i class="iconsax" aria-hidden="true">&#xed34;</i
-                ><span class="password-field"
+                ><i class="bi bi-patch-check" aria-hidden="true"></i><span class="password-field"
                   ><input
                     type="password"
                     name="password"
@@ -234,10 +232,10 @@
                     aria-label="Show password"
                     data-password-toggle
                   >
-                    <i class="iconsax eye-visible" aria-hidden="true"
-                      >&#xebc7;</i
-                    ><i class="iconsax eye-hidden" aria-hidden="true"
-                      >&#xebc9;</i
+                    <i class="bi bi-eye eye-visible" aria-hidden="true"
+                      ></i
+                    ><i class="bi bi-eye-slash eye-hidden" aria-hidden="true"
+                      ></i
                     >
                   </button></span
                 ></span
@@ -258,7 +256,7 @@
                 ><input type="checkbox" name="rememberMe" />Remember me</label
               >
             </div>
-            <button class="primary-button full-button" type="submit">
+            <button class="btn btn-primary primary-button full-button" type="submit">
               <span>Sign in</span>
             </button>
           </form>
@@ -305,7 +303,7 @@
             <div class="forgot-actions">
               <button type="button" class="text-button" data-forgot-close>
                 Back to sign in</button
-              ><button type="button" class="primary-button" data-forgot-action>
+              ><button type="button" class="btn btn-primary primary-button" data-forgot-action>
                 Send code
               </button>
             </div>
@@ -320,7 +318,7 @@
             <a th:href="@{/register}">Register your campus &rarr;</a>
           </p>
           <p class="auth-security">
-            <i class="iconsax" aria-hidden="true">&#xf06b;</i>Encrypted with
+            <i class="bi bi-shield-lock" aria-hidden="true"></i>Encrypted with
             256-bit TLS &middot; FERPA &amp; SOC-2 Compliant
           </p>
         </div>

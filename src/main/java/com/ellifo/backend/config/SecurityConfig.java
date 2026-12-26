@@ -21,6 +21,7 @@ import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
@@ -44,6 +45,7 @@ public class SecurityConfig {
             new OrRequestMatcher(
                 request -> request.getHeader("Authorization") != null,
                 request -> request.getRequestURI() != null && request.getRequestURI().contains("/api/"),
+                new AntPathRequestMatcher("/users/**"),
                 new AntPathRequestMatcher("/auth/**"),
                 new AntPathRequestMatcher("/api/**")
             ))
@@ -59,7 +61,7 @@ public class SecurityConfig {
                     .permitAll()
                     .requestMatchers("/auth/**", "/api/auth/**", "/public/**", "/api/public/**")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/", "/**/*.html", "/assets/**", "/favicon/**", "/robots.txt", "/sitemap.xml", "/llms.txt", "/templates/download/**", "/uploads/fee-receipts/**")
+                    .requestMatchers(HttpMethod.GET, "/", "/**/*.html", "/assets/**", "/favicon/**", "/webjars/**", "/_static/**", "/robots.txt", "/sitemap.xml", "/llms.txt", "/templates/download/**", "/uploads/fee-receipts/**")
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/super-admin/login/**", "/api/super-admin/login/**")
                     .permitAll()
@@ -68,6 +70,9 @@ public class SecurityConfig {
                     .anyRequest()
                     .authenticated())
         .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()))
+        .exceptionHandling(
+            exceptions -> exceptions.authenticationEntryPoint(
+                new HttpStatusEntryPoint(org.springframework.http.HttpStatus.UNAUTHORIZED)))
         .addFilterAfter(mustChangePasswordFilter, BearerTokenAuthenticationFilter.class)
         .build();
   }
@@ -95,10 +100,10 @@ public class SecurityConfig {
             auth ->
                 auth.dispatcherTypeMatchers(DispatcherType.ERROR)
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/", "/login", "/register", "/dashboard", "/classes", "/subjects/manage", "/teachers",
+                    .requestMatchers(HttpMethod.GET, "/", "/login", "/register", "/dashboard", "/product/dashboard", "/classes", "/subjects/manage", "/teachers",
                         "/teacher-leaves", "/students", "/attendance/class", "/attendance/subject", "/class-attendance", "/subject-attendance")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/**/*.html", "/assets/**", "/favicon/**", "/robots.txt", "/sitemap.xml", "/llms.txt")
+                    .requestMatchers(HttpMethod.GET, "/**/*.html", "/assets/**", "/favicon/**", "/webjars/**", "/_static/**", "/robots.txt", "/sitemap.xml", "/llms.txt")
                     .permitAll()
                     .requestMatchers(HttpMethod.GET, "/product/assets/**", "/product/page-assets/**")
                     .permitAll()

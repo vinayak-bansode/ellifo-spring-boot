@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="utf-8" />
@@ -18,7 +18,7 @@
         <a class="register-mobile-brand brand" th:href="@{/}" aria-label="Ellifo home">
           <img class="brand-logo" th:src="@{/assets/logo_small.png}" alt="" /><span>ellifo</span>
         </a>
-        <span class="auth-form-kicker register-kicker"><i class="iconsax" aria-hidden="true">&#xf06b;</i> ELLIFO 2025 Â· FAST-TRACK SETUP</span>
+        <span class="auth-form-kicker register-kicker"><i class="bi bi-shield-lock" aria-hidden="true"></i> ELLIFO 2025 Â· FAST-TRACK SETUP</span>
         <h1 id="registrationTitle" class="register-hero">Deploy your institution's <em>digital campus</em> in minutes.</h1>
         <p class="register-intro">Unify administrative operations, high-speed admissions, biometric attendance, smart fees, and automated gradebooks on a single platform.</p>
         <div class="register-divider" aria-hidden="true"></div>
@@ -35,18 +35,18 @@
           <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
           <div class="registration-columns">
             <section class="registration-campus" aria-labelledby="campusDetailsHeading">
-              <h2 id="campusDetailsHeading" class="registration-section-badge"><i class="iconsax" aria-hidden="true">&#xea27;</i> 1. Campus &amp; Institution Details</h2>
+              <h2 id="campusDetailsHeading" class="registration-section-badge"><i class="bi bi-building" aria-hidden="true"></i> 1. Campus &amp; Institution Details</h2>
               <label class="registration-field">Legal Institution Name <b>*</b>
-                <span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xea27;</i><input name="organizationName" autocomplete="organization" required maxlength="255" placeholder="e.g. Model Public School / Success Academy" /></span>
+                <span class="registration-input-wrap"><i class="bi bi-building" aria-hidden="true"></i><input name="organizationName" autocomplete="organization" required maxlength="255" placeholder="e.g. Model Public School / Success Academy" /></span>
                 <small>Legal institutional title</small>
               </label>
               <div class="registration-field-pair">
                 <label class="registration-field">Campus Portal Subdomain <b>*</b>
-                  <span class="registration-input-wrap slug-control"><i class="iconsax" aria-hidden="true">&#xea27;</i><input name="organizationSlug" autocomplete="off" required minlength="3" pattern="[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])?" maxlength="63" placeholder="your-subdomain" /><span class="slug-suffix" th:text="${tenantDomainSuffix}">.localhost</span></span>
-                  <small class="portal-preview"><i class="iconsax" aria-hidden="true">&#xed1e;</i> Portal URL: <b data-tenant-preview>your-subdomain.localhost</b></small>
+                  <span class="registration-input-wrap slug-control"><i class="bi bi-building" aria-hidden="true"></i><input name="organizationSlug" autocomplete="off" required minlength="3" pattern="[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])?" maxlength="63" placeholder="your-subdomain" /><span class="slug-suffix" th:text="${tenantDomainSuffix}">.localhost</span></span>
+                  <small class="portal-preview"><i class="bi bi-link-45deg" aria-hidden="true"></i> Portal URL: <b data-tenant-preview>your-subdomain.localhost</b></small>
                 </label>
                 <label class="registration-field">Institution Category <b>*</b>
-                  <select class="ui-select registration-select" name="organizationType" required>
+                  <select class="form-select ui-select registration-select" name="organizationType" required>
                     <option value="SCHOOL" selected>K-12 School / Academy</option>
                     <option value="COLLEGE">College &amp; University</option>
                     <option value="VOCATIONAL">Coaching &amp; Academy</option>
@@ -57,30 +57,30 @@
               <h3 class="registration-subheading">Campus Location &amp; City Details</h3>
               <div class="registration-field-pair">
                 <label class="registration-field">Country <b>*</b>
-                  <select class="ui-select registration-select" name="country" data-country-select required>
+                  <select class="form-select ui-select registration-select" name="country" data-country-select required>
                     <option value="">Loading countriesâ€¦</option>
                   </select>
                 </label>
                 <label class="registration-field">State / Province <b>*</b>
-                  <select class="ui-select registration-select" name="state" data-state-select required disabled>
+                  <select class="form-select ui-select registration-select" name="state" data-state-select required disabled>
                     <option value="">Choose a country first</option>
                   </select>
                 </label>
               </div>
               <div class="registration-field-pair">
                 <label class="registration-field">City <b>*</b>
-                  <span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xed26;</i><input name="city" autocomplete="address-level2" required maxlength="100" placeholder="e.g. Mumbai, New York" /></span>
+                  <span class="registration-input-wrap"><i class="bi bi-geo-alt" aria-hidden="true"></i><input name="city" autocomplete="address-level2" required maxlength="100" placeholder="e.g. Mumbai, New York" /></span>
                 </label>
                 <label class="registration-field">ZIP Code / PIN Code
-                  <span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xea6b;</i><input name="postalCode" autocomplete="postal-code" maxlength="20" placeholder="e.g. 413001" /></span>
+                  <span class="registration-input-wrap"><i class="bi bi-mailbox" aria-hidden="true"></i><input name="postalCode" autocomplete="postal-code" maxlength="20" placeholder="e.g. 413001" /></span>
                 </label>
               </div>
               <div class="registration-field-pair">
                 <label class="registration-field">Campus Website URL
-                  <span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xed1e;</i><input type="url" name="website" autocomplete="url" maxlength="500" placeholder="e.g. https://www.myschool.edu.in" /></span>
+                  <span class="registration-input-wrap"><i class="bi bi-link-45deg" aria-hidden="true"></i><input type="url" name="website" autocomplete="url" maxlength="500" placeholder="e.g. https://www.myschool.edu.in" /></span>
                 </label>
                 <label class="registration-field">UDISE Code / Affiliation No.
-                  <span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xeb76;</i><input name="udiseCode" maxlength="50" placeholder="e.g. 27300508102" /></span>
+                  <span class="registration-input-wrap"><i class="bi bi-card-text" aria-hidden="true"></i><input name="udiseCode" maxlength="50" placeholder="e.g. 27300508102" /></span>
                 </label>
               </div>
               <fieldset class="enrollment-fieldset">
@@ -97,40 +97,40 @@
             <div class="registration-divider" aria-hidden="true"></div>
 
             <section class="registration-admin" aria-labelledby="adminDetailsHeading">
-              <h2 id="adminDetailsHeading" class="registration-section-badge admin-badge"><i class="iconsax" aria-hidden="true">&#xf057;</i> 2. Master Administrator Credentials</h2>
+              <h2 id="adminDetailsHeading" class="registration-section-badge admin-badge"><i class="bi bi-person" aria-hidden="true"></i> 2. Master Administrator Credentials</h2>
               <div class="registration-field-pair">
                 <label class="registration-field">First Name <b>*</b>
-                  <span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xf057;</i><input name="firstName" autocomplete="given-name" required maxlength="100" placeholder="e.g. Rahul" /></span>
+                  <span class="registration-input-wrap"><i class="bi bi-person" aria-hidden="true"></i><input name="firstName" autocomplete="given-name" required maxlength="100" placeholder="e.g. Rahul" /></span>
                 </label>
                 <label class="registration-field">Last Name <b>*</b>
-                  <span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xf057;</i><input name="lastName" autocomplete="family-name" required maxlength="100" placeholder="e.g. Sharma" /></span>
+                  <span class="registration-input-wrap"><i class="bi bi-person" aria-hidden="true"></i><input name="lastName" autocomplete="family-name" required maxlength="100" placeholder="e.g. Sharma" /></span>
                 </label>
               </div>
               <label class="registration-field">Mobile Number <b>*</b>
                 <span class="mobile-number-row">
-                  <select class="ui-select registration-select phone-code-select" name="phoneCountryCode" data-phone-code-select aria-label="Phone country code"><option value="+91" selected>+91</option></select>
-                  <span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xea4d;</i><input type="tel" name="phone" autocomplete="tel-national" inputmode="tel" required maxlength="20" placeholder="98765 43210" /></span>
+                  <select class="form-select ui-select registration-select phone-code-select" name="phoneCountryCode" data-phone-code-select aria-label="Phone country code"><option value="+91" selected>+91</option></select>
+                  <span class="registration-input-wrap"><i class="bi bi-telephone" aria-hidden="true"></i><input type="tel" name="phone" autocomplete="tel-national" inputmode="tel" required maxlength="20" placeholder="98765 43210" /></span>
                 </span>
               </label>
               <div class="email-otp-section">
                 <label class="registration-field">Official Work Email <b>*</b>
-                  <span class="email-otp-row"><span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xef99;</i><input type="email" name="email" autocomplete="email" required maxlength="255" placeholder="principal@email.com" /></span><button type="button" class="secondary-button otp-send-button" data-register-send-otp>Send code</button></span>
+                  <span class="email-otp-row"><span class="registration-input-wrap"><i class="bi bi-envelope" aria-hidden="true"></i><input type="email" name="email" autocomplete="email" required maxlength="255" placeholder="principal@email.com" /></span><button type="button" class="btn btn-outline-secondary secondary-button otp-send-button" data-register-send-otp>Send code</button></span>
                 </label>
                 <p class="otp-status" data-register-otp-status role="status" aria-live="polite">Verify your personal email address using OTP.</p>
                 <div class="registration-field-pair otp-verify-row">
                   <label class="registration-field">Email Verification Code
-                    <span class="registration-input-wrap"><i class="iconsax" aria-hidden="true">&#xf06b;</i><input inputmode="numeric" autocomplete="one-time-code" name="registrationOtp" maxlength="8" placeholder="Enter email code" /></span>
+                    <span class="registration-input-wrap"><i class="bi bi-shield-lock" aria-hidden="true"></i><input inputmode="numeric" autocomplete="one-time-code" name="registrationOtp" maxlength="8" placeholder="Enter email code" /></span>
                   </label>
-                  <button type="button" class="secondary-button otp-verify-button" data-register-verify-otp>Verify email</button>
+                  <button type="button" class="btn btn-outline-secondary secondary-button otp-verify-button" data-register-verify-otp>Verify email</button>
                 </div>
               </div>
               <label class="registration-field">Master Password <span class="field-hint">(at least 8 characters)</span> <b>*</b>
-                <span class="registration-input-wrap password-field"><i class="iconsax" aria-hidden="true">&#xed34;</i><input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="Create a secure password" /><button type="button" class="password-toggle" aria-label="Show password" data-password-toggle><i class="iconsax eye-visible">&#xebc7;</i><i class="iconsax eye-hidden">&#xebc9;</i></button></span>
+                <span class="registration-input-wrap password-field"><i class="bi bi-patch-check" aria-hidden="true"></i><input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="Create a secure password" /><button type="button" class="password-toggle" aria-label="Show password" data-password-toggle><i class="bi bi-eye eye-visible"></i><i class="bi bi-eye-slash eye-hidden"></i></button></span>
                 <small class="password-strength" data-password-strength aria-live="polite">Use at least 8 characters.</small>
               </label>
-              <button class="primary-button full-button register-submit" type="submit"><span>ðŸš€ LAUNCH DEDICATED CAMPUS TENANT</span></button>
+              <button class="btn btn-primary primary-button full-button register-submit" type="submit"><span>ðŸš€ LAUNCH DEDICATED CAMPUS TENANT</span></button>
               <p class="register-login-prompt">Already institution? <a th:href="@{/login}">Login your campus â†’</a></p>
-              <p class="auth-security"><i class="iconsax" aria-hidden="true">&#xf06b;</i> Encrypted with 256-bit TLS Â· FERPA &amp; SOC-2 Compliant</p>
+              <p class="auth-security"><i class="bi bi-shield-lock" aria-hidden="true"></i> Encrypted with 256-bit TLS Â· FERPA &amp; SOC-2 Compliant</p>
             </section>
           </div>
         </form>
@@ -138,7 +138,7 @@
       </section>
 
       <section class="registration-trust" aria-label="Security and customer assurance">
-        <div class="trust-credentials"><span><i class="iconsax">&#xf06b;</i>256-bit TLS Encrypted</span><b>Â·</b><span><i class="iconsax">&#xee81;</i>SOC-2 &amp; FERPA Compliant</span><b>Â·</b><span><i class="iconsax">&#xeabd;</i>99.98% Cloud Uptime</span></div>
+        <div class="trust-credentials"><span><i class="bi bi-shield-lock" aria-hidden="true"></i>256-bit TLS Encrypted</span><b>Â·</b><span><i class="bi bi-patch-check" aria-hidden="true"></i>SOC-2 &amp; FERPA Compliant</span><b>Â·</b><span><i class="bi bi-cloud-check" aria-hidden="true"></i>99.98% Cloud Uptime</span></div>
         <blockquote class="registration-testimonial"><span class="testimonial-icon">âŒ‚</span><div><p>â€œEllifo eliminated paper chaos across our campuses with instant online admissions &amp; automated parent alerts.â€</p><cite>â€” Yede Sir Â· Headmaster, ZP Prathmik Shala</cite></div></blockquote>
       </section>
       <footer class="registration-footer"><span>Â© 2025â€“2026 Ellifo Technologies Inc. Â· All rights reserved. Master Institution ERP &amp; Unified LMS Enterprise OS.</span><nav aria-label="Legal"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Security &amp; Compliance</a><a href="#">ISO 27001 &amp; FERPA</a></nav></footer>

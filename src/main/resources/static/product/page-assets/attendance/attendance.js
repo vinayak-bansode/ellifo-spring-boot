@@ -2,7 +2,9 @@
   const app = document.querySelector('[data-attendance-app]');
   if (!app) return;
 
-  const mode = app.dataset.mode || 'class';
+  let mode = window.location.pathname === '/attendance/reports' ? 'reports'
+    : window.location.pathname === '/attendance/subject' || window.location.pathname === '/subject-attendance' ? 'subject'
+      : 'class';
   const classSelect = app.querySelector('[data-attendance-class-select]');
   const subjectSelect = app.querySelector('[data-attendance-subject-select]');
   const dateInput = app.querySelector('[data-attendance-date]');
@@ -77,7 +79,7 @@
     if (!response.ok || !payload || payload.success === false) {
       throw new Error(payload?.message || `Request failed (${response.status}).`);
     }
-    return payload.data;
+    return Object.prototype.hasOwnProperty.call(payload, 'data') ? payload.data : payload;
   }
 
   function listFrom(data) {
@@ -125,6 +127,9 @@
     app.querySelector('[data-report-view]').hidden = personal || !reports;
     app.querySelector('[data-personal-view]').hidden = !personal;
     app.querySelector('[data-subject-filter]').hidden = mode !== 'subject';
+    app.querySelectorAll('[data-attendance-tab]').forEach((tab) => {
+      tab.classList.toggle('active', tab.dataset.attendanceTab === mode);
+    });
     if (dateInput) dateInput.value = state.date;
     if (mode === 'subject') {
       app.querySelector('[data-workspace-title]').textContent = 'Subject Attendance';
@@ -779,13 +784,38 @@
     });
   }
 
-  setModeVisibility();
-  if (mode === 'personal') {
-    initPersonalControls();
-    initPersonalView();
-  } else if (mode === 'reports') {
-    initReports();
-  } else {
-    initDailyView();
+  async function initializePage() {
+    try {
+      const [profile, schoolClasses, academicYear] = await Promise.all([
+        request('/users/me'), request('/standards'), request('/academic-years/current/me').catch(() => null),
+      ]);
+      const role = String(profile?.role || '').toUpperCase();
+      if (role === 'STUDENT' || role === 'PARENT') mode = 'personal';
+      if (academicYear?.id) app.dataset.academicYearId = academicYear.id;
+      for (const select of [classSelect, app.querySelector('[data-report-class-select]')]) {
+        if (!select) continue;
+        for (const schoolClass of listFrom(schoolClasses)) {
+          const option = document.createElement('option');
+          option.value = schoolClass.id;
+          option.textContent = [schoolClass.class_name || schoolClass.className, schoolClass.section]
+            .filter(Boolean).join(' - ');
+          select.append(option);
+        }
+      }
+      setModeVisibility();
+      if (mode === 'personal') {
+        initPersonalControls();
+        initPersonalView();
+      } else if (mode === 'reports') {
+        initReports();
+      } else {
+        initDailyView();
+      }
+    } catch (error) {
+      showToast(error.message || 'Could not load attendance page data.', 'error');
+      setMessage(rosterBody, 'Could not load attendance data. Refresh the page to try again.');
+    }
   }
+
+  initializePage();
 })();

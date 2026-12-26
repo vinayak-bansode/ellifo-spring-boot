@@ -15,7 +15,9 @@ public class ProductPageAssetConfig implements WebMvcConfigurer {
   public void addResourceHandlers(ResourceHandlerRegistry registry) {
     registry
         .addResourceHandler("/product/page-assets/**")
-        .addResourceLocations("classpath:/templates/product/")
+        .addResourceLocations(
+            "classpath:/templates/product/",
+            "classpath:/static/product/page-assets/")
         .setCachePeriod(0)
         .resourceChain(false)
         .addResolver(new PathResourceResolver() {

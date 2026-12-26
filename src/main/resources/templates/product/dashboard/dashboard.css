@@ -2,6 +2,10 @@
   max-width: 1420px;
   margin: 0 auto;
 }
+.live-dashboard [hidden] { display: none !important; }
+.live-dashboard .dashboard-loading,
+.live-dashboard .dashboard-error { margin: 16px 0; padding: 15px 17px; border: 1px solid #dce7eb; border-radius: 11px; background: #fff; color: #607789; font-size: 13px; }
+.live-dashboard .dashboard-error { border-color: #f1c5c5; background: #fff7f7; color: #a33f45; }
 .live-dashboard .welcome-row { margin-bottom: 24px; }
 .live-dashboard .welcome-row h2 {
   margin: 10px 0 7px;

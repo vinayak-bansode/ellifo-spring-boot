@@ -1,0 +1,348 @@
+(() => {
+  const root = document.querySelector('[data-tool-mode]');
+  if (!root) return;
+
+  const mode = root.dataset.toolMode;
+  const $ = (selector, scope = root) => scope.querySelector(selector);
+  const $$ = (selector, scope = root) => [...scope.querySelectorAll(selector)];
+  const feedback = $('[data-tool-feedback]');
+  const state = { classes: [], preview: null, mapping: [], moveStudents: [], selected: new Set(), electives: [], original: new Map(), enrolled: new Map() };
+  const api = (path) => `/api${path.startsWith('/') ? path : `/${path}`}`;
+
+  async function request(path, options = {}) {
+    const headers = new Headers(options.headers || {});
+    headers.set('Accept', 'application/json');
+    if (options.body && !(options.body instanceof FormData)) headers.set('Content-Type', 'application/json');
+    const response = await fetch(api(path), { credentials: 'same-origin', ...options, headers });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || payload.success === false) throw new Error(payload.message || `Request failed (${response.status}).`);
+    return payload;
+  }
+
+  function rowsOf(value) {
+    if (Array.isArray(value)) return value;
+    if (!value || typeof value !== 'object') return [];
+    for (const key of ['data', 'items', 'students', 'content']) {
+      if (Array.isArray(value[key])) return value[key];
+      if (value[key] && typeof value[key] === 'object') {
+        const rows = rowsOf(value[key]);
+        if (rows.length) return rows;
+      }
+    }
+    return [];
+  }
+
+  function message(text, error = false) {
+    feedback.textContent = text;
+    feedback.classList.toggle('error', error);
+    feedback.hidden = false;
+  }
+
+  function classLabel(item) {
+    const name = item.class_name ?? item.className ?? item.name ?? `Class ${item.id}`;
+    return [name, item.section].filter(Boolean).join(' - ');
+  }
+
+  function fillClasses(select, includeAllLabel = null) {
+    if (!select) return;
+    const first = select.options[0];
+    select.replaceChildren();
+    const blank = document.createElement('option'); blank.value = ''; blank.textContent = includeAllLabel || first?.textContent || 'Select class'; select.append(blank);
+    for (const item of state.classes) {
+      const option = document.createElement('option'); option.value = String(item.id); option.textContent = classLabel(item); select.append(option);
+    }
+  }
+
+  async function loadClasses() {
+    const payload = await request('/standards');
+    state.classes = rowsOf(payload.data ?? payload);
+    for (const selector of ['[data-import-class]', '[data-template-class]', '[data-export-class]', '[data-move-from]', '[data-move-to]', '[data-elective-class]']) {
+      fillClasses($(selector));
+    }
+  }
+
+  function normalize(value) { return String(value ?? '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  const aliases = {
+    full_name: ['name', 'studentname', 'fullname', 'nameofstudent', 'studentfullname'],
+    first_name: ['firstname', 'fname', 'givenname'], middle_name: ['middlename', 'mname'], last_name: ['lastname', 'surname', 'lname'],
+    phone: ['phone', 'mobile', 'mobileno', 'mobilenumber', 'phoneno', 'contactno'], email: ['email', 'emailid', 'mail'],
+    date_of_birth: ['dob', 'dateofbirth', 'birthdate'], gender: ['gender', 'sex'], roll_number: ['rollno', 'rollnumber'],
+    registration_number: ['regno', 'registrationnumber', 'grno', 'grnumber'], admission_number: ['admissionno', 'admissionnumber'],
+    admission_date: ['admissiondate', 'dateofadmission'], class_name: ['class', 'std', 'standard', 'grade', 'classname'],
+    section: ['section', 'div', 'division'], stream: ['stream', 'faculty'], parent_name: ['parentname', 'guardianname'],
+    parent_phone: ['parentphone', 'parentmobile', 'guardianphone'], parent_email: ['parentemail', 'guardianemail'],
+    father_name: ['fathername'], father_phone: ['fatherphone'], father_email: ['fatheremail'], mother_name: ['mothername'],
+    mother_phone: ['motherphone'], mother_email: ['motheremail'], aadhar_number: ['aadhar', 'aadhaar', 'aadharno', 'uid'],
+    address: ['address', 'residentialaddress'], city: ['city'], state: ['state'], postal_code: ['pincode', 'pin', 'zipcode'], blood_group: ['bloodgroup'],
+  };
+  const fieldLabel = (name) => name === 'full_name' ? 'Full name (split automatically)' : name.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
+
+  function initialMapping(headers, fields) {
+    const available = new Set([...fields, 'full_name']);
+    const used = new Set();
+    return headers.map((header) => {
+      const key = normalize(header);
+      let match = [...available].find((field) => normalize(field) === key);
+      if (!match) match = Object.entries(aliases).find(([field, values]) => available.has(field) && values.includes(key))?.[0];
+      if (match && !used.has(match)) { used.add(match); return match; }
+      return '';
+    }).map((value) => value === 'full_name' && used.has('first_name') && used.has('last_name') ? '' : value);
+  }
+
+  async function readImport(file) {
+    if (!file) return;
+    try {
+      const form = new FormData(); form.append('file', file);
+      const payload = await request('/student-import-export/preview', { method: 'POST', body: form });
+      state.preview = payload.data;
+      if (!state.preview?.rows?.length) throw new Error('The spreadsheet has no student rows to import.');
+      const fields = [...(state.preview.fields || []), ...(! $('[data-import-class]').value ? (state.preview.class_fields || []) : [])];
+      state.mapping = initialMapping(state.preview.headers || [], fields);
+      renderImport();
+    } catch (error) { state.preview = null; $('[data-import-workspace]').hidden = true; message(error.message || 'Could not read the spreadsheet.', true); }
+  }
+
+  function mappedRows() {
+    const targetClass = $('[data-import-class]').value;
+    return (state.preview?.rows || []).map((source) => {
+      const row = {};
+      state.mapping.forEach((field, column) => {
+        if (!field || source[column] == null || String(source[column]).trim() === '') return;
+        const value = String(source[column]).trim();
+        if (field === 'full_name') {
+          const parts = value.split(/\s+/).filter(Boolean);
+          if (parts.length) row.first_name = parts[0];
+          if (parts.length > 1) row.last_name = parts[parts.length - 1];
+          if (parts.length > 2) row.middle_name = parts.slice(1, -1).join(' ');
+        } else if (field === 'gender') {
+          const gender = ({ m: 'MALE', male: 'MALE', boy: 'MALE', f: 'FEMALE', female: 'FEMALE', girl: 'FEMALE' })[value.toLowerCase()] || 'OTHER';
+          row.gender = gender;
+        } else row[field] = value;
+      });
+      if (targetClass) { delete row.class_name; delete row.section; delete row.stream; }
+      return row;
+    }).filter((row) => Object.keys(row).length);
+  }
+
+  function renderImport() {
+    const preview = state.preview;
+    $('[data-import-workspace]').hidden = false;
+    $('[data-import-count]').textContent = `${preview.total_rows} rows${preview.truncated ? ' · preview limited to first 100' : ''}`;
+    const mappingBody = $('[data-import-mapping]'); mappingBody.replaceChildren();
+    const choices = ['', 'full_name', ...(preview.fields || []), ...(! $('[data-import-class]').value ? (preview.class_fields || []) : [])];
+    (preview.headers || []).forEach((header, index) => {
+      const tr = document.createElement('tr');
+      const name = document.createElement('td'); name.textContent = header || `Column ${index + 1}`;
+      const selectCell = document.createElement('td'); const select = document.createElement('select'); select.className = 'form-select';
+      select.dataset.mappingColumn = String(index);
+      for (const field of choices) { const option = document.createElement('option'); option.value = field; option.textContent = field ? fieldLabel(field) : 'Ignore column'; select.append(option); }
+      select.value = state.mapping[index] || ''; selectCell.append(select);
+      const sample = document.createElement('td'); sample.textContent = (preview.rows || []).slice(0, 3).map((row) => row[index] ?? '').filter(Boolean).join(' · ') || '—';
+      tr.append(name, selectCell, sample); mappingBody.append(tr);
+    });
+    renderImportPreview();
+  }
+
+  function renderImportPreview() {
+    const rows = mappedRows();
+    const mapped = state.mapping.filter(Boolean);
+    const hasName = mapped.includes('full_name') || (mapped.includes('first_name') && mapped.includes('last_name'));
+    const problems = [...(!hasName ? ['Map a full name, or both first and last name.'] : []), ...(!mapped.includes('phone') ? ['Map the phone column.'] : [])];
+    const checks = $('[data-import-checks]'); checks.classList.toggle('error', problems.length > 0 || rows.length === 0);
+    checks.textContent = problems.length ? problems.join(' ') : state.preview.truncated ? 'The source contains more rows than the 100-row import preview. Review the displayed rows carefully.' : `${rows.length} rows are ready to import.`;
+    $('[data-import-submit]').disabled = problems.length > 0 || rows.length === 0;
+    const keys = [...new Set(rows.slice(0, 20).flatMap(Object.keys))];
+    const head = $('[data-import-preview-head]'); head.replaceChildren(); const tr = document.createElement('tr');
+    for (const key of keys) { const th = document.createElement('th'); th.textContent = fieldLabel(key); tr.append(th); }
+    head.append(tr);
+    const body = $('[data-import-preview-body]'); body.replaceChildren();
+    for (const row of rows.slice(0, 20)) { const line = document.createElement('tr'); for (const key of keys) { const cell = document.createElement('td'); cell.textContent = row[key] ?? '—'; line.append(cell); } body.append(line); }
+  }
+
+  async function importMapped() {
+    const rows = mappedRows();
+    if (!rows.length) return;
+    const button = $('[data-import-submit]'); button.disabled = true;
+    try {
+      const standard = $('[data-import-class]').value;
+      const payload = await request('/student-import-export/import-mapped', { method: 'POST', body: JSON.stringify({ rows, ...(standard ? { standard_id: Number(standard) } : {}) }) });
+      const data = payload.data || {};
+      message(payload.message || `Imported ${data.imported_count ?? data.imported ?? rows.length} student rows.`);
+      state.preview = null; $('[data-import-workspace]').hidden = true; $('[data-import-file]').value = '';
+    } catch (error) { message(error.message || 'Could not import students.', true); }
+    finally { button.disabled = false; }
+  }
+
+  async function download(path, fallbackName) {
+    const response = await fetch(api(path), { credentials: 'same-origin', headers: { Accept: '*/*' } });
+    if (!response.ok) { const payload = await response.json().catch(() => ({})); throw new Error(payload.message || `Download failed (${response.status}).`); }
+    const blob = await response.blob(); const url = URL.createObjectURL(blob); const link = document.createElement('a');
+    link.href = url; link.download = fallbackName; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+  }
+
+  async function downloadClassFile(kind) {
+    const classId = (kind === 'template' ? $('[data-template-class]') : $('[data-export-class]')).value;
+    if (!classId) { message('Select a class first.', true); return; }
+    try { await download(`/student-import-export/${kind}/${classId}`, `students-${kind}-${classId}.xlsx`); }
+    catch (error) { message(error.message || 'Could not download the file.', true); }
+  }
+
+  function studentName(student) {
+    return student.name || [student.first_name ?? student.firstName, student.middle_name ?? student.middleName, student.last_name ?? student.lastName].filter(Boolean).join(' ') || `Student ${student.id}`;
+  }
+
+  async function loadMoveStudents() {
+    const classId = $('[data-move-from]').value;
+    state.moveStudents = []; state.selected.clear(); $('[data-move-all]').checked = false;
+    const body = $('[data-move-rows]'); body.replaceChildren();
+    if (!classId) { $('[data-move-count]').textContent = 'Choose a source class.'; updateMoveButton(); return; }
+    $('[data-move-count]').textContent = 'Loading students…';
+    try {
+      const payload = await request('/students/getStudentByClassid', { method: 'POST', body: JSON.stringify({ standard_id: Number(classId) }) });
+      state.moveStudents = rowsOf(payload.data ?? payload);
+      renderMoveStudents();
+    } catch (error) { message(error.message || 'Could not load the class roster.', true); $('[data-move-count]').textContent = 'Could not load students.'; }
+  }
+
+  function renderMoveStudents() {
+    const query = $('[data-move-search]').value.trim().toLowerCase();
+    const visible = state.moveStudents.filter((student) => `${studentName(student)} ${student.roll_number ?? student.rollNumber ?? ''}`.toLowerCase().includes(query));
+    const body = $('[data-move-rows]'); body.replaceChildren();
+    for (const student of visible) {
+      const tr = document.createElement('tr');
+      const checkCell = document.createElement('td'); const check = document.createElement('input'); check.type = 'checkbox'; check.checked = state.selected.has(Number(student.id));
+      check.addEventListener('change', () => { const id = Number(student.id); check.checked ? state.selected.add(id) : state.selected.delete(id); updateMoveButton(); });
+      checkCell.append(check);
+      const name = document.createElement('td'); name.textContent = studentName(student);
+      const roll = document.createElement('td'); roll.textContent = student.roll_number ?? student.rollNumber ?? '—';
+      tr.append(checkCell, name, roll); body.append(tr);
+    }
+    $('[data-move-count]').textContent = `${visible.length} visible · ${state.selected.size} selected`;
+    $('[data-move-all]').checked = visible.length > 0 && visible.every((student) => state.selected.has(Number(student.id)));
+    updateMoveButton();
+  }
+
+  function updateMoveButton() {
+    const from = $('[data-move-from]').value; const to = $('[data-move-to]').value;
+    $('[data-move-submit]').disabled = !from || !to || from === to || !state.selected.size;
+  }
+
+  async function moveStudents() {
+    const button = $('[data-move-submit]'); button.disabled = true;
+    try {
+      const payload = await request('/students/move-class-bulk', { method: 'POST', body: JSON.stringify({ student_ids: [...state.selected], new_standard_id: Number($('[data-move-to]').value) }) });
+      const result = payload.data || {};
+      const summary = Object.entries(result).filter(([, value]) => typeof value !== 'object').map(([key, value]) => `${fieldLabel(key)}: ${value}`).join(' · ');
+      $('[data-move-result]').textContent = payload.message || summary || 'Student move completed.';
+      $('[data-move-result]').hidden = false;
+      await loadMoveStudents();
+    } catch (error) { message(error.message || 'Could not move selected students.', true); }
+    finally { updateMoveButton(); }
+  }
+
+  async function loadElectives() {
+    const classId = $('[data-elective-class]').value;
+    const list = $('[data-elective-list]'); list.replaceChildren(); state.electives = []; state.original.clear(); state.enrolled.clear();
+    const save = $('[data-elective-save]'); save.disabled = true;
+    $('[data-elective-message]').textContent = classId ? 'Loading elective subjects and students…' : 'Select a class to load its elective subjects.';
+    if (!classId) return;
+    try {
+      const [subjectsPayload] = await Promise.all([request('/subjects')]);
+      state.electives = rowsOf(subjectsPayload.data ?? subjectsPayload).filter((subject) => Number(subject.standard_id ?? subject.standardId) === Number(classId) && (subject.is_elective ?? subject.elective) === true);
+      const results = await Promise.all(state.electives.map((subject) => request(`/subjects/${subject.id}/students`)));
+      state.electives.forEach((subject, index) => {
+        const data = results[index].data || {};
+        const students = data.students || [];
+        const selected = new Set(students.filter((student) => student.enrolled).map((student) => Number(student.id)));
+        state.original.set(Number(subject.id), new Set(selected)); state.enrolled.set(Number(subject.id), new Set(selected));
+        const card = document.createElement('section'); card.className = 'elective-card';
+        const heading = document.createElement('div'); heading.className = 'elective-card-heading';
+        const title = document.createElement('h3'); title.textContent = subject.name || `Subject ${subject.id}`;
+        const selectAllLabel = document.createElement('label'); selectAllLabel.className = 'tool-select-all';
+        const selectAll = document.createElement('input'); selectAll.type = 'checkbox'; selectAll.checked = students.length > 0 && selected.size === students.length;
+        selectAll.addEventListener('change', () => {
+          const next = selectAll.checked ? new Set(students.map((student) => Number(student.id))) : new Set();
+          state.enrolled.set(Number(subject.id), next); card.querySelectorAll('[data-elective-student]').forEach((check) => { check.checked = next.has(Number(check.dataset.electiveStudent)); }); updateElectiveSave();
+        });
+        selectAllLabel.append(selectAll, document.createTextNode(' Select all students'));
+        heading.append(title, selectAllLabel); card.append(heading);
+        if (!students.length) { const emptyText = document.createElement('p'); emptyText.textContent = 'No active students are assigned to this class.'; card.append(emptyText); }
+        for (const student of students) {
+          const label = document.createElement('label'); label.className = 'elective-student';
+          const check = document.createElement('input'); check.type = 'checkbox'; check.checked = Boolean(student.enrolled); check.dataset.electiveStudent = String(student.id);
+          check.addEventListener('change', () => {
+            const next = new Set(state.enrolled.get(Number(subject.id)) || []); check.checked ? next.add(Number(student.id)) : next.delete(Number(student.id));
+            state.enrolled.set(Number(subject.id), next); selectAll.checked = next.size === students.length && students.length > 0; updateElectiveSave();
+          });
+          const name = document.createElement('span'); name.textContent = `${student.first_name ?? ''} ${student.last_name ?? ''}`.trim() || `Student ${student.id}`;
+          const roll = document.createElement('small'); roll.textContent = student.roll_number || '';
+          label.append(check, name, roll); card.append(label);
+        }
+        list.append(card);
+      });
+      $('[data-elective-message]').textContent = state.electives.length ? `${state.electives.length} elective subject${state.electives.length === 1 ? '' : 's'} found.` : 'No elective subjects are configured for this class.';
+    } catch (error) { $('[data-elective-message]').textContent = error.message || 'Could not load elective subjects.'; message(error.message || 'Could not load electives.', true); }
+  }
+
+  function updateElectiveSave() {
+    let dirty = false;
+    for (const [id, selected] of state.enrolled) {
+      const before = state.original.get(id) || new Set();
+      if (selected.size !== before.size || [...selected].some((value) => !before.has(value))) { dirty = true; break; }
+    }
+    $('[data-elective-save]').disabled = !dirty;
+  }
+
+  async function saveElectives() {
+    const button = $('[data-elective-save]'); button.disabled = true;
+    const changed = [...state.enrolled].filter(([id, selected]) => {
+      const before = state.original.get(id) || new Set(); return selected.size !== before.size || [...selected].some((value) => !before.has(value));
+    });
+    const failed = [];
+    for (const [id, selected] of changed) {
+      try { await request(`/subjects/${id}/students`, { method: 'PUT', body: JSON.stringify({ student_ids: [...selected] }) }); state.original.set(id, new Set(selected)); }
+      catch (error) { failed.push(error.message || `Subject ${id} failed`); }
+    }
+    if (failed.length) { message(`Some subjects were not saved: ${failed.join('; ')}`, true); }
+    else message(changed.length ? `Saved enrollment for ${changed.length} subject${changed.length === 1 ? '' : 's'}.` : 'No enrollment changes to save.');
+    updateElectiveSave();
+  }
+
+  async function init() {
+    try {
+      await loadClasses();
+      if (mode === 'import-export') {
+        $('[data-import-file]')?.addEventListener('change', (event) => readImport(event.target.files?.[0]));
+        $('[data-import-class]')?.addEventListener('change', (event) => {
+          if (!state.preview) return;
+          if (event.target.value) state.mapping = state.mapping.map((field) => state.preview.class_fields.includes(field) ? '' : field);
+          renderImport();
+        });
+        $('[data-import-mapping]')?.addEventListener('change', (event) => {
+          const control = event.target.closest('[data-mapping-column]'); if (!control) return;
+          state.mapping[Number(control.dataset.mappingColumn)] = control.value; renderImportPreview();
+        });
+        $('[data-import-submit]')?.addEventListener('click', importMapped);
+        $('[data-download-template]')?.addEventListener('click', () => downloadClassFile('template'));
+        $('[data-export-students]')?.addEventListener('click', () => downloadClassFile('export'));
+      } else if (mode === 'move-shift') {
+        $('[data-move-from]')?.addEventListener('change', loadMoveStudents);
+        $('[data-move-to]')?.addEventListener('change', updateMoveButton);
+        $('[data-move-search]')?.addEventListener('input', renderMoveStudents);
+        $('[data-move-all]')?.addEventListener('change', (event) => {
+          const query = $('[data-move-search]').value.trim().toLowerCase();
+          for (const student of state.moveStudents.filter((item) => `${studentName(item)} ${item.roll_number ?? item.rollNumber ?? ''}`.toLowerCase().includes(query))) {
+            const id = Number(student.id); event.target.checked ? state.selected.add(id) : state.selected.delete(id);
+          }
+          renderMoveStudents();
+        });
+        $('[data-move-submit]')?.addEventListener('click', moveStudents);
+      } else {
+        $('[data-elective-class]')?.addEventListener('change', loadElectives);
+        $('[data-elective-save]')?.addEventListener('click', saveElectives);
+      }
+    } catch (error) { message(error.message || 'Could not load student tools.', true); }
+  }
+
+  init();
+})();

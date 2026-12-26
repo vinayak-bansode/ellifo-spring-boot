@@ -42,7 +42,6 @@ public class SubjectController extends OrganizationScopedController {
     this.userService = userService;
   }
 
-  @GetMapping("/manage")
   public String subjects(Authentication authentication,
                          @RequestParam(required = false) Integer classId, Model model) {
       if (!(authentication instanceof JwtAuthenticationToken jwtAuthentication)) return "redirect:/login";
@@ -102,7 +101,6 @@ public class SubjectController extends OrganizationScopedController {
       return "product/subjects/subjects";
   }
 
-  @GetMapping("/manage/export")
   public ResponseEntity<byte[]> exportSubjects(
           Authentication authentication,
           @RequestParam(required = false) Integer classId,

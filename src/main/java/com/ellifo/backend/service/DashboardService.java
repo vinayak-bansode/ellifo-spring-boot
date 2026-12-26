@@ -10,17 +10,24 @@ import com.ellifo.backend.repository.FeePaymentRepository;
 import com.ellifo.backend.repository.AttendanceRepository;
 import com.ellifo.backend.repository.AcademicPlannerRepository;
 import com.ellifo.backend.repository.StandardRepository;
+import com.ellifo.backend.repository.EnquiryRepository;
+import com.ellifo.backend.repository.AdmissionRepository;
+import com.ellifo.backend.repository.ExamRepository;
+import com.ellifo.backend.repository.HomeworkRepository;
+import com.ellifo.backend.repository.HomeworkSubmissionRepository;
 import com.ellifo.backend.repository.StudentFeeRepository;
 import com.ellifo.backend.repository.StudentRepository;
 import com.ellifo.backend.repository.StudentStandardRepository;
 import com.ellifo.backend.repository.SubjectRepository;
 import com.ellifo.backend.repository.TeacherStandardSubjectRepository;
 import com.ellifo.backend.repository.UserRepository;
+import com.ellifo.backend.security.PermissionEvaluator;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,6 +36,7 @@ import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.core.Authentication;
 
 @Service
 @RequiredArgsConstructor
@@ -46,16 +54,23 @@ public class DashboardService {
   private final AcademicPlannerRepository plannerRepository;
   private final StandardRepository standardRepository;
   private final CurrentUserService currentUserService;
+  private final EnquiryRepository enquiryRepository;
+  private final AdmissionRepository admissionRepository;
+  private final ExamRepository examRepository;
+  private final HomeworkRepository homeworkRepository;
+  private final HomeworkSubmissionRepository homeworkSubmissionRepository;
+  private final PermissionEvaluator permissionEvaluator;
 
   @Transactional(readOnly = true)
-  public DashboardResponseDto getDashboard(Integer userId, String date) {
+  public DashboardResponseDto getDashboard(Integer userId, String date, Authentication authentication) {
     Integer organizationId = currentOrganizationId();
     User user =
         userRepository
             .findByIdAndOrganization_Id(userId, organizationId)
             .orElseThrow(() -> new IllegalArgumentException("Authenticated user was not found"));
 
-    String targetDate = date == null || date.isBlank() ? LocalDate.now().toString() : date;
+    LocalDate dashboardDate = date == null || date.isBlank() ? LocalDate.now() : LocalDate.parse(date);
+    String targetDate = dashboardDate.toString();
     String role = user.getRole();
     long studentCount = studentRepository.countByOrganization_IdAndStatus(organizationId, "ACTIVE");
     long teacherCount =
@@ -67,10 +82,16 @@ public class DashboardService {
 
     Map<String, Object> calendar = new LinkedHashMap<>();
     calendar.put("date", targetDate);
+    List<Integer> visibleStandards = dashboardStandards(user, organizationId, currentUserService.academicYearId());
     List<Map<String, Object>> calendarEntries = plannerRepository.findPublishedIntersecting(
             organizationId, currentUserService.academicYearId(), null,
-            Instant.parse(targetDate + "T00:00:00Z"), Instant.parse(targetDate + "T23:59:59.999999Z"))
-        .stream().map(this::plannerEntry).toList();
+            dashboardDate.atStartOfDay(ZoneId.systemDefault()).toInstant(),
+            dashboardDate.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().minusNanos(1))
+        .stream()
+        .filter(entry -> visibleStandards == null || entry.getTargetAudience() == null
+            || entry.getTargetAudience().isEmpty()
+            || entry.getTargetAudience().stream().anyMatch(visibleStandards::contains))
+        .map(this::plannerEntry).toList();
     List<Map<String, Object>> calendarEvents = calendarEntries.stream()
         .filter(item -> "Event".equals(Objects.toString(item.get("type"), null))).toList();
     List<Map<String, Object>> calendarHolidays = calendarEntries.stream()
@@ -86,6 +107,15 @@ public class DashboardService {
 
     Map<String, Object> birthdays = Map.of("students", List.of(), "teachers", List.of());
     Integer academicYearId = currentUserService.academicYearId();
+    if ("TEACHER".equalsIgnoreCase(role) && academicYearId != null) {
+      List<Integer> assignedStandardIds = dashboardStandards(user, organizationId, academicYearId);
+      studentCount = assignedStandardIds.isEmpty() ? 0
+          : studentStandardRepository.findAllByStandard_IdInAndOrganization_IdAndAcademicYear_Id(
+              assignedStandardIds, organizationId, academicYearId).stream()
+              .map(com.ellifo.backend.entity.StudentStandard::getStudent)
+              .filter(student -> "ACTIVE".equalsIgnoreCase(student.getStatus()))
+              .map(Student::getId).distinct().count();
+    }
     Map<String, Object> studentSummary = null;
     Map<String, Object> todaysAttendance = null;
     List<Map<String, Object>> studentTimetable = List.of();
@@ -105,7 +135,7 @@ public class DashboardService {
             .findByStudent_IdAndOrganization_IdAndAcademicYear_Id(
                 student.getId(), organizationId, academicYearId)
             .map(enrollment -> enrollment.getStandard().getId()).orElse(null);
-        genderCount = studentGenderCount(organizationId, academicYearId, standardId);
+        genderCount = standardId == null ? null : studentGenderCount(organizationId, academicYearId, standardId);
         todaysAttendance = todaysAttendance(student, academicYearId, targetDate);
         studentTimetable = studentTimetable(student, targetDate);
         studentFeeStats = getStudentFeeStats(organizationId, student.getId());
@@ -126,16 +156,139 @@ public class DashboardService {
         && studentSummary != null
         ? studentRepository.findFirstByOrganization_IdAndEmailIgnoreCase(organizationId, user.getEmail())
             .map(student -> studentSubjects(student, organizationId, academicYearId)).orElse(List.of())
-        : getSubjects(organizationId);
+        : dashboardSubjects(user, organizationId, academicYearId);
     Map<String, Object> dashboardFees = studentFeeStats != null ? studentFeeStats
         : !children.isEmpty() && children.get(0).get("fee_stats") instanceof Map<?, ?> stats
-            ? (Map<String, Object>) stats : getFeeStats(organizationId);
+            ? (Map<String, Object>) stats
+            : permissionEvaluator.allows(authentication, "VIEW_FEE", false)
+                ? getFeeStats(organizationId) : null;
+    boolean staffRole = !"STUDENT".equalsIgnoreCase(role) && !"PARENT".equalsIgnoreCase(role);
+    Map<String, Object> enquiryStats = staffRole && permissionEvaluator.allows(authentication, "VIEW_ENQUIRY", false)
+        ? enquiryStats(organizationId, dashboardDate) : null;
+    Map<String, Object> admissionStats = staffRole && permissionEvaluator.allows(authentication, "VIEW_ADMISSION", false)
+        ? admissionStats(organizationId, academicYearId, dashboardDate) : null;
+    List<Map<String, Object>> todaysExams = examsForDate(user, organizationId, academicYearId, visibleStandards, dashboardDate);
+    List<Map<String, Object>> tomorrowsExams = examsForDate(user, organizationId, academicYearId, visibleStandards, dashboardDate.plusDays(1));
+    Map<String, Object> homeworkDue = "PARENT".equalsIgnoreCase(role) ? null
+        : homeworkDue(user, organizationId, academicYearId, visibleStandards,
+        dashboardDate, "STUDENT".equalsIgnoreCase(role) && studentSummary != null
+            ? studentRepository.findFirstByOrganization_IdAndEmailIgnoreCase(organizationId, user.getEmail())
+                .map(Student::getId).orElse(null) : null);
     return new DashboardResponseDto(
         role, targetDate, "STUDENT".equalsIgnoreCase(role) || "PARENT".equalsIgnoreCase(role) ? null : studentCount,
         "STUDENT".equalsIgnoreCase(role) || "PARENT".equalsIgnoreCase(role) ? null : teacherCount, studentTimetable,
-        getAssignedSubjects(user, organizationId), dashboardSubjects, children, calendar,
-        birthdays, birthdays, List.of(), List.of(), dashboardFees, genderCount, studentSummary,
-        todaysAttendance);
+        getAssignedSubjects(user, organizationId, academicYearId), dashboardSubjects, children, calendar,
+        birthdays, birthdays, todaysExams, tomorrowsExams, dashboardFees, genderCount, studentSummary,
+        todaysAttendance, enquiryStats, admissionStats, homeworkDue);
+  }
+
+  private List<Integer> dashboardStandards(User user, Integer organizationId, Integer yearId) {
+    String role = Objects.toString(user.getRole(), "");
+    if ("ADMIN".equalsIgnoreCase(role) || "COORDINATOR".equalsIgnoreCase(role)
+        || "CO_ORDINATOR".equalsIgnoreCase(role)) return null;
+    if ("TEACHER".equalsIgnoreCase(role)) {
+      if (yearId == null) return List.of();
+      return assignmentRepository.findAllByOrganization_IdAndAcademicYear_Id(organizationId, yearId).stream()
+          .filter(row -> Objects.equals(row.getUser().getId(), user.getId()))
+          .map(TeacherStandardSubject::getStandard).filter(Objects::nonNull)
+          .map(Standard::getId).distinct().toList();
+    }
+    List<Student> scopedStudents = new ArrayList<>();
+    if ("STUDENT".equalsIgnoreCase(role)) {
+      studentRepository.findFirstByOrganization_IdAndEmailIgnoreCase(organizationId, user.getEmail())
+          .ifPresent(scopedStudents::add);
+    } else if ("PARENT".equalsIgnoreCase(role)) {
+      scopedStudents.addAll(familyService.studentsForCurrentUser());
+    }
+    if (yearId == null || scopedStudents.isEmpty()) return List.of();
+    return studentStandardRepository.findAllByStudent_IdInAndOrganization_IdAndAcademicYear_Id(
+            scopedStudents.stream().map(Student::getId).toList(), organizationId, yearId)
+        .stream().map(row -> row.getStandard().getId()).distinct().toList();
+  }
+
+  private Map<String, Object> enquiryStats(Integer organizationId, LocalDate date) {
+    ZoneId zone = ZoneId.systemDefault();
+    Instant dayStart = date.atStartOfDay(zone).toInstant();
+    Instant monthStart = date.withDayOfMonth(1).atStartOfDay(zone).toInstant();
+    Instant dayEnd = date.plusDays(1).atStartOfDay(zone).toInstant();
+    return Map.of("today", enquiryRepository.findAllByOrganizationId(organizationId).stream()
+        .filter(row -> row.getSubmittedAt() != null && !row.getSubmittedAt().isBefore(dayStart)
+            && row.getSubmittedAt().isBefore(dayEnd)).count(),
+        "this_month", enquiryRepository.findAllByOrganizationId(organizationId).stream()
+            .filter(row -> row.getSubmittedAt() != null && !row.getSubmittedAt().isBefore(monthStart)
+                && row.getSubmittedAt().isBefore(dayEnd)).count());
+  }
+
+  private Map<String, Object> admissionStats(Integer organizationId, Integer yearId, LocalDate date) {
+    ZoneId zone = ZoneId.systemDefault();
+    Instant monthStart = date.withDayOfMonth(1).atStartOfDay(zone).toInstant();
+    Instant dayEnd = date.plusDays(1).atStartOfDay(zone).toInstant();
+    return Map.of("this_month", admissionRepository.findAllByOrganizationId(organizationId).stream()
+        .filter(row -> yearId == null || Objects.equals(row.getAcademicYearId(), yearId))
+        .filter(row -> row.getSubmittedAt() != null && !row.getSubmittedAt().isBefore(monthStart)
+            && row.getSubmittedAt().isBefore(dayEnd)).count());
+  }
+
+  private List<Map<String, Object>> examsForDate(User user, Integer organizationId, Integer yearId,
+      List<Integer> visibleStandards, LocalDate date) {
+    if (yearId == null || (visibleStandards != null && visibleStandards.isEmpty())) return List.of();
+    return examRepository.findAllByOrganizationIdAndAcademicYearId(organizationId, yearId).stream()
+        .filter(exam -> exam.getStatus() != null
+            && exam.getStatus() != com.ellifo.backend.constants.ExamStatus.DRAFT)
+        .filter(exam -> visibleStandards == null || visibleStandards.contains(exam.getStandardId()))
+        .filter(exam -> teacherCanViewSubject(user, organizationId, yearId,
+            exam.getStandardId(), exam.getSubjectId()))
+        .filter(exam -> exam.getStartDate() != null && exam.getEndDate() != null
+            && !exam.getStartDate().isAfter(date) && !exam.getEndDate().isBefore(date))
+        .map(exam -> {
+          Map<String, Object> row = new LinkedHashMap<>();
+          row.put("id", exam.getId()); row.put("title", exam.getTitle());
+          row.put("exam_type", exam.getExamType() == null ? "" : exam.getExamType().name());
+          row.put("start_date", exam.getStartDate()); row.put("end_date", exam.getEndDate());
+          subjectRepository.findById(exam.getSubjectId()).ifPresent(subject -> row.put("Subject", Map.of(
+              "id", subject.getId(), "name", subject.getName())));
+          standardRepository.findById(exam.getStandardId()).ifPresent(standard -> {
+            Map<String, Object> value = new LinkedHashMap<>();
+            value.put("id", standard.getId()); value.put("class_name", standard.getClassName());
+            value.put("section", standard.getSection()); row.put("Standard", value);
+          });
+          return row;
+        }).toList();
+  }
+
+  private boolean teacherCanViewSubject(User user, Integer organizationId, Integer yearId,
+      Integer standardId, Integer subjectId) {
+    if (!"TEACHER".equalsIgnoreCase(user.getRole())) return true;
+    return assignmentRepository.findAllByOrganization_IdAndAcademicYear_Id(organizationId, yearId).stream()
+        .filter(row -> Objects.equals(row.getUser().getId(), user.getId()))
+        .filter(row -> row.getStandard() != null && Objects.equals(row.getStandard().getId(), standardId))
+        .anyMatch(row -> row.isClassTeacher() || row.getSubject() == null
+            || Objects.equals(row.getSubject().getId(), subjectId));
+  }
+
+  private Map<String, Object> homeworkDue(User user, Integer organizationId, Integer yearId,
+      List<Integer> visibleStandards, LocalDate date, Integer studentId) {
+    List<com.ellifo.backend.entity.Homework> visible = yearId == null
+        || (visibleStandards != null && visibleStandards.isEmpty()) ? List.of()
+        : homeworkRepository.findAllByOrganizationIdAndAcademicYearId(organizationId, yearId).stream()
+            .filter(row -> row.getStatus() == com.ellifo.backend.constants.HomeworkStatus.PUBLISHED)
+            .filter(row -> visibleStandards == null || visibleStandards.contains(row.getStandardId()))
+            .filter(row -> teacherCanViewSubject(user, organizationId, yearId,
+                row.getStandardId(), row.getSubjectId()))
+            .toList();
+    return Map.of("today", homeworkBucket(visible, date, studentId),
+        "tomorrow", homeworkBucket(visible, date.plusDays(1), studentId));
+  }
+
+  private Map<String, Object> homeworkBucket(List<com.ellifo.backend.entity.Homework> homework,
+      LocalDate date, Integer studentId) {
+    List<com.ellifo.backend.entity.Homework> due = homework.stream()
+        .filter(row -> row.getDueDate() != null && date.equals(row.getDueDate().toLocalDate())).toList();
+    long submitted = due.stream().mapToLong(row -> studentId == null
+        ? homeworkSubmissionRepository.findAllByHomeworkId(row.getId()).size()
+        : homeworkSubmissionRepository.findByHomeworkIdAndStudentId(row.getId(), studentId).isPresent() ? 1L : 0L).sum();
+    long total = due.size();
+    return Map.of("total", total, "submitted", submitted, "pending", Math.max(0, total - submitted));
   }
 
   private Map<String, Object> studentGenderCount(
@@ -308,19 +461,38 @@ public class DashboardService {
         .toList();
   }
 
+  private List<Map<String, Object>> dashboardSubjects(User user, Integer organizationId, Integer yearId) {
+    String role = Objects.toString(user.getRole(), "");
+    if ("PARENT".equalsIgnoreCase(role) || yearId == null) return List.of();
+    if (!"TEACHER".equalsIgnoreCase(role)) return getSubjects(organizationId);
+    return assignmentRepository.findAllByOrganization_IdAndAcademicYear_Id(organizationId, yearId).stream()
+        .filter(row -> Objects.equals(row.getUser().getId(), user.getId()))
+        .map(TeacherStandardSubject::getSubject).filter(Objects::nonNull)
+        .distinct().map(subject -> {
+          Map<String, Object> data = new LinkedHashMap<>();
+          data.put("id", subject.getId()); data.put("organization_id", organizationId);
+          data.put("standard_id", subject.getStandard() == null ? null : subject.getStandard().getId());
+          data.put("academic_year_id", subject.getAcademicYear() == null ? null : subject.getAcademicYear().getId());
+          data.put("name", subject.getName()); data.put("code", subject.getCode());
+          data.put("description", subject.getDescription()); data.put("is_active", subject.isActive());
+          data.put("is_elective", subject.isElective()); return data;
+        }).toList();
+  }
+
   private Integer currentOrganizationId() {
     return currentUserService.organizationId();
   }
 
-  private List<Map<String, Object>> getAssignedSubjects(User currentUser, Integer organizationId) {
+  private List<Map<String, Object>> getAssignedSubjects(User currentUser, Integer organizationId, Integer yearId) {
     boolean schoolWide =
         "ADMIN".equalsIgnoreCase(currentUser.getRole())
             || "COORDINATOR".equalsIgnoreCase(currentUser.getRole())
             || "CO_ORDINATOR".equalsIgnoreCase(currentUser.getRole());
 
     List<Map<String, Object>> result = new ArrayList<>();
-    for (TeacherStandardSubject assignment :
-        assignmentRepository.findAllByOrganization_Id(organizationId)) {
+    List<TeacherStandardSubject> assignments = yearId == null ? List.of()
+        : assignmentRepository.findAllByOrganization_IdAndAcademicYear_Id(organizationId, yearId);
+    for (TeacherStandardSubject assignment : assignments) {
       if (!schoolWide && !Objects.equals(assignment.getUser().getId(), currentUser.getId())) {
         continue;
       }

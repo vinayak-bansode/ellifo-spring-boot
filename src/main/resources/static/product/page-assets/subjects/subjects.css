@@ -140,7 +140,7 @@
   padding: 0;
 }
 
-.subject-toolbar-actions .iconsax {
+.subject-toolbar-actions .bi {
   font-size: 16px;
 }
 
@@ -276,7 +276,7 @@
   white-space: nowrap;
 }
 
-.class-name-cell .iconsax {
+.class-name-cell .bi {
   color: #8293a2;
   font-size: 15px;
 }
@@ -364,7 +364,7 @@
   font-size: 11px;
 }
 
-.no-teacher .iconsax {
+.no-teacher .bi {
   color: #c1923d;
   font-size: 15px;
 }
@@ -413,7 +413,7 @@
   color: #087e73;
 }
 
-.subject-action-menu .iconsax {
+.subject-action-menu .bi {
   font-size: 16px;
 }
 
@@ -463,7 +463,7 @@
   color: #b44849;
 }
 
-.subject-action-popover .iconsax {
+.subject-action-popover .bi {
   font-size: 15px;
 }
 
@@ -517,7 +517,7 @@
   display: none !important;
 }
 
-.table-empty > .iconsax {
+.table-empty > .bi {
   color: #8498a8;
   font-size: 25px;
 }
@@ -633,7 +633,7 @@
   margin-bottom: 3px;
 }
 
-.subject-form-heading > .iconsax {
+.subject-form-heading > .bi {
   width: 39px;
   height: 39px;
   display: grid;
@@ -670,7 +670,7 @@
   align-items: center;
 }
 
-.subject-dialog-control > .iconsax,
+.subject-dialog-control > .bi,
 .subject-dialog-control > .subject-field-symbol,
 .subject-dialog-control > .subject-description-icon {
   position: absolute;
@@ -680,7 +680,7 @@
   pointer-events: none;
 }
 
-.subject-dialog-control > .iconsax {
+.subject-dialog-control > .bi {
   font-size: 16px;
 }
 

@@ -1,11 +1,63 @@
-(() => {
+ (async () => {
   const root = document.querySelector('[data-timetable-root]');
   if (!root) return;
-  const lectureMode = root.dataset.lectureMode === 'true';
-  const yearId = root.dataset.academicYearId || '';
-  const canAdd = root.dataset.canAdd === 'true';
-  const canEdit = root.dataset.canEdit === 'true';
-  const canDelete = root.dataset.canDelete === 'true';
+  const readApi = async (path) => {
+    const response = await fetch(path, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+    const payload = await response.json().catch(() => null);
+    if (!response.ok || !payload || payload.success === false) throw new Error(payload?.message || `Could not load ${path}.`);
+    return Object.prototype.hasOwnProperty.call(payload, 'data') ? payload.data : payload;
+  };
+  let profile;
+  let classes;
+  let teachers;
+  let yearId;
+  try {
+    [profile, classes, teachers, yearId] = await Promise.all([
+      readApi('/users/me'), readApi('/standards'), readApi('/users'),
+      readApi('/academic-years/current/me').then((year) => year?.id || '').catch(() => ''),
+    ]);
+  } catch (error) {
+    const loading = document.querySelector('[data-calendar-loading]');
+    if (loading) loading.textContent = error.message || 'Could not load timetable setup.';
+    return;
+  }
+  const lectureMode = window.location.pathname === '/lecture-timetable';
+  const permissions = Array.isArray(profile.permissions) ? profile.permissions : [];
+  const hasPermission = (name) => String(profile.role || '').toUpperCase() === 'ADMIN'
+    || permissions.some((item) => {
+      const grant = String(typeof item === 'string' ? item : item?.permission || item?.name || item?.key || '').toUpperCase();
+      return grant === name || ['_CLASS_SCOPE', '_SUBJECT_SCOPE', '_OWN_SCOPE'].some((suffix) => grant === `${name}${suffix}`);
+    });
+  const canAdd = hasPermission('ADD_TIMETABLE');
+  const canEdit = hasPermission('EDIT_TIMETABLE');
+  const canDelete = hasPermission('DELETE_TIMETABLE');
+  classes = (Array.isArray(classes) ? classes : []).map((item) => ({ id: String(item.id), label: [item.class_name || item.className, item.section].filter(Boolean).join(' - ') }));
+  teachers = (Array.isArray(teachers) ? teachers : []).filter((item) => item.active && String(item.role || '').toUpperCase() === 'TEACHER').map((item) => ({ id: String(item.id), label: `${item.firstName || ''} ${item.lastName || ''}`.trim() }));
+  const addOptions = (select, placeholder, values) => {
+    if (!select) return;
+    select.replaceChildren(new Option(placeholder, ''));
+    values.forEach((item) => select.add(new Option(item.label, item.id)));
+  };
+  const populateChecks = (target, name, values) => {
+    if (!target) return;
+    target.replaceChildren();
+    values.forEach((item) => {
+      const label = document.createElement('label'); label.className = 'filter-option';
+      const input = document.createElement('input'); input.type = 'checkbox'; input.name = name; input.value = item.id;
+      const text = document.createElement('span'); text.textContent = item.label;
+      label.append(input, text); target.append(label);
+    });
+    if (!values.length) { const empty = document.createElement('p'); empty.className = 'filter-no-options'; empty.textContent = 'No options are available.'; target.append(empty); }
+  };
+  populateChecks(document.querySelector('[data-class-options]'), 'standardIds', classes);
+  populateChecks(document.querySelector('[data-teacher-options]'), 'teacherIds', teachers);
+  addOptions(document.querySelector('[data-palette-class]'), 'Choose a class', classes);
+  addOptions(document.querySelector('[data-form-class]'), 'Select class', classes);
+  document.querySelectorAll('[data-timetable-tab]').forEach((tab) => tab.classList.toggle('active', tab.dataset.timetableTab === (lectureMode ? 'lecture' : 'class')));
+  document.querySelectorAll('[data-open-palette], [data-new-entry], [data-empty-add]').forEach((button) => { button.hidden = !canAdd; });
+  document.querySelector('[data-schedule-eyebrow]').textContent = lectureMode ? 'DATED SCHEDULE' : 'WEEKLY SCHEDULE';
+  document.querySelector('[data-schedule-title]').textContent = lectureMode ? 'Schedule lectures' : 'Build class timetable';
+  const pageTitle = document.querySelector('.page-heading h1'); if (pageTitle) pageTitle.textContent = lectureMode ? 'Lecture Timetable' : 'Class Timetable';
   const days = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
   const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const startMinute = 6 * 60;
@@ -14,8 +66,6 @@
   let selectedDate = parseDate(root.dataset.initialDate) || new Date();
   let entries = [];
   let assignments = [];
-  let classes = [...document.querySelectorAll('[data-class-filter] input[name="standardIds"]')].map((input) => ({ id: input.value, label: input.nextElementSibling?.textContent.trim() || `Class ${input.value}` }));
-  let teachers = [...document.querySelectorAll('[data-teacher-filter] input[name="teacherIds"]')].map((input) => ({ id: input.value, label: input.nextElementSibling?.textContent.trim() || `Teacher ${input.value}` }));
   let selectedClassIds = classes.length ? [classes[0].id] : [];
   let selectedTeacherIds = [];
   let filterMode = 'class';
@@ -418,7 +468,7 @@
       const button = document.createElement('button'); button.type = 'button'; button.className = 'palette-item'; button.draggable = true;
       button.dataset.paletteSubject = pair.subject_id; button.dataset.paletteTeacher = pair.user_id; button.dataset.paletteClass = pair.standard_id;
       const subject = pair.Subject?.name || 'Subject'; const teacher = pair.teacher_name || 'Teacher';
-      const icon = document.createElement('i'); icon.className = 'iconsax icon-book'; icon.setAttribute('aria-hidden', 'true');
+      const icon = document.createElement('i'); icon.className = 'bi bi-book'; icon.setAttribute('aria-hidden', 'true');
       const name = document.createElement('span'); name.textContent = subject;
       const owner = document.createElement('small'); owner.textContent = teacher;
       button.append(icon, name, owner);
@@ -694,7 +744,7 @@
   updateFilterLabels();
   loadAssignments();
   if (lectureMode && canAdd) {
-    const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'calendar-tool-button'; copy.dataset.copyWeek = ''; copy.innerHTML = '<i class="iconsax icon-copy" aria-hidden="true"></i><span>Copy week to next</span>';
+    const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'calendar-tool-button'; copy.dataset.copyWeek = ''; copy.innerHTML = '<i class="bi bi-copy" aria-hidden="true"></i><span>Copy week to next</span>';
     document.querySelector('.calendar-toolbar-actions')?.insertBefore(copy, document.querySelector('[data-open-palette]') || document.querySelector('[data-new-entry]'));
     copy.addEventListener('click', copyWeek);
   }

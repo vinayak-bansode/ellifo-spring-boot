@@ -4,17 +4,15 @@ import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.error.ErrorController;
-import org.springframework.stereotype.Controller;
+import org.springframework.stereotype.Component;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.RequestMapping;
 
 /** Shared error page for browser requests. Diagnostic details stay disabled outside local development. */
-@Controller
+@Component
 public class ProductErrorController implements ErrorController {
   @Value("${app.errors.show-details:false}")
   private boolean showDetails;
 
-  @RequestMapping("/error")
   public String error(HttpServletRequest request, Model model) {
     Object statusValue = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
     int status = statusValue instanceof Integer value ? value : 500;

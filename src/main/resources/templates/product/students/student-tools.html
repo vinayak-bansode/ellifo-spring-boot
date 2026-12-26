@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title th:text="${pageTitle + ' · Ellifo'}">Student tools · Ellifo</title>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
+  <link rel="stylesheet" th:href="@{/product/page-assets/student-tools/student-tools.css}" />
+</head>
+<body class="app-page">
+  <div class="app-frame">
+    <div class="sidebar-scrim" data-sidebar-close></div>
+    <aside th:replace="~{product/fragments/shell :: sidebar('students')}"></aside>
+    <main class="app-main">
+      <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
+      <div class="academic-page student-tools" th:attr="data-tool-mode=${toolMode}">
+        <div class="tool-feedback" data-tool-feedback role="status" hidden></div>
+        <section class="tool-panel" th:if="${toolMode == 'import-export'}">
+          <div class="tool-panel-heading"><div><span class="module-eyebrow">STUDENT RECORDS</span><h2>Import from a spreadsheet</h2><p>Choose a spreadsheet, map its columns, review the preview, then import the mapped records.</p></div></div>
+          <div class="tool-grid">
+            <label class="tool-field"><span>Excel or CSV file</span><input type="file" accept=".xlsx,.xls,.csv" data-import-file /></label>
+            <label class="tool-field"><span>Assign all rows to this class</span><select class="form-select" data-import-class><option value="">Use class columns from the file</option></select></label>
+          </div>
+          <div class="tool-message" data-import-empty>Select a spreadsheet to preview its columns and first 100 student rows.</div>
+          <div data-import-workspace hidden>
+            <div class="tool-section-title"><h3>Map spreadsheet columns</h3><span data-import-count></span></div>
+            <div class="tool-table-wrap"><table class="tool-table"><thead><tr><th>Spreadsheet column</th><th>Map to student field</th><th>Sample values</th></tr></thead><tbody data-import-mapping></tbody></table></div>
+            <div class="tool-message" data-import-checks></div>
+            <div class="tool-section-title"><h3>Preview import</h3><button type="button" class="btn btn-primary primary-button" data-import-submit>Import mapped students</button></div>
+            <div class="tool-table-wrap"><table class="tool-table"><thead data-import-preview-head></thead><tbody data-import-preview-body></tbody></table></div>
+          </div>
+          <div class="tool-divider"></div>
+          <div class="tool-export-grid">
+            <div><h3>Template</h3><p>Download a blank student spreadsheet for a selected class.</p><label class="tool-field"><span>Class</span><select class="form-select" data-template-class><option value="">Select class</option></select></label><button type="button" class="btn btn-outline-secondary secondary-button" data-download-template>Download template</button></div>
+            <div><h3>Export students</h3><p>Download the current student records for one class as Excel.</p><label class="tool-field"><span>Class</span><select class="form-select" data-export-class><option value="">Select class</option></select></label><button type="button" class="btn btn-outline-secondary secondary-button" data-export-students>Export Excel</button></div>
+          </div>
+        </section>
+
+        <section class="tool-panel" th:if="${toolMode == 'move-shift'}">
+          <div class="tool-panel-heading"><div><span class="module-eyebrow">CLASS ROSTER</span><h2>Move selected students</h2><p>Select a source class, choose students, then move them to another class.</p></div></div>
+          <div class="tool-grid tool-grid-move">
+            <label class="tool-field"><span>From class</span><select class="form-select" data-move-from><option value="">Select source class</option></select></label>
+            <label class="tool-field"><span>Move to class</span><select class="form-select" data-move-to><option value="">Select destination class</option></select></label>
+            <label class="tool-field"><span>Search students</span><input class="form-control" type="search" placeholder="Name or roll number" data-move-search /></label>
+          </div>
+          <div class="tool-section-title"><label class="tool-select-all"><input type="checkbox" data-move-all /> Select visible students</label><span data-move-count>Choose a source class.</span></div>
+          <div class="tool-table-wrap"><table class="tool-table"><thead><tr><th>Select</th><th>Student</th><th>Roll number</th></tr></thead><tbody data-move-rows></tbody></table></div>
+          <div class="tool-actions"><button type="button" class="btn btn-primary primary-button" data-move-submit disabled>Move selected students</button></div>
+          <div class="tool-message" data-move-result hidden></div>
+        </section>
+
+        <section class="tool-panel" th:if="${toolMode == 'electives'}">
+          <div class="tool-panel-heading"><div><span class="module-eyebrow">ELECTIVE SUBJECTS</span><h2>Manage student enrollment</h2><p>Review elective subjects for a class and save the selected students for each subject.</p></div><button type="button" class="btn btn-primary primary-button" data-elective-save disabled>Save changes</button></div>
+          <label class="tool-field elective-class"><span>Class</span><select class="form-select" data-elective-class><option value="">Select class</option></select></label>
+          <div class="tool-message" data-elective-message>Select a class to load its elective subjects.</div>
+          <div class="elective-list" data-elective-list></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script th:src="@{/product/assets/shared/product.js}" defer></script>
+  <script th:src="@{/product/page-assets/student-tools/student-tools.js}" defer></script>
+</body>
+</html>

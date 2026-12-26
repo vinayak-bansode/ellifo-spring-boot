@@ -26,7 +26,6 @@ public class StandardController {
   private final CurrentUserService currentUserService;
   private final ObjectMapper objectMapper;
 
-  @GetMapping("/classes")
   public String classes(Authentication authentication, Model model) {
     if (!(authentication instanceof JwtAuthenticationToken jwtAuthentication)) return "redirect:/login";
     Integer userId = Integer.valueOf(authentication.getName());

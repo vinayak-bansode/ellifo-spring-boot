@@ -21,4 +21,7 @@ public record DashboardResponseDto(
     @JsonProperty("fee_stats") Map<String, Object> feeStats,
     @JsonProperty("gender_count") Map<String, Object> genderCount,
     Map<String, Object> student,
-    @JsonProperty("todays_attendance") Map<String, Object> todaysAttendance) {}
+    @JsonProperty("todays_attendance") Map<String, Object> todaysAttendance,
+    @JsonProperty("enquiry_stats") Map<String, Object> enquiryStats,
+    @JsonProperty("admission_stats") Map<String, Object> admissionStats,
+    @JsonProperty("homework_due") Map<String, Object> homeworkDue) {}

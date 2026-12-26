@@ -573,6 +573,7 @@ public class UserService {
         organizationId,
         organization.map(Organization::getName).orElse(null),
         user.isVerified(),
-        user.isMustChangePassword());
+        user.isMustChangePassword(),
+        user.getPermissions() == null ? List.of() : List.copyOf(user.getPermissions()));
   }
 }

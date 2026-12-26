@@ -4,7 +4,6 @@ import com.ellifo.backend.dto.GoogleLoginRequest;
 import com.ellifo.backend.dto.LoginRequest;
 import com.ellifo.backend.dto.LoginResponse;
 import com.ellifo.backend.dto.OtpRequest;
-import com.ellifo.backend.dto.RefreshRequest;
 import com.ellifo.backend.dto.RegisterRequest;
 import com.ellifo.backend.dto.RegisterResponse;
 import com.ellifo.backend.dto.ChangePasswordRequest;

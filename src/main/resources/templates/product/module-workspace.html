@@ -9,15 +9,55 @@
 </head>
 <body class="app-page"><div class="app-frame"><div class="sidebar-scrim" data-sidebar-close></div><aside th:replace="~{product/fragments/shell :: sidebar(${activeNav})}"></aside><main class="app-main">
   <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
-  <div class="academic-page module-workspace" th:attr="data-api-path=${moduleApiPath}">
+  <div class="academic-page module-workspace" th:attr="data-api-path=${moduleApiPath},data-page-path=${currentPath},data-page-mode=${modulePageMode},data-record-id=${moduleRecordId},data-unavailable-reason=${moduleUnavailableReason}">
     <nav class="module-subnav" aria-label="Related pages" th:if="${moduleNav.size() > 1}"><a th:each="item : ${moduleNav}" th:href="${item.href}" th:text="${item.title}" th:classappend="${currentPath == item.href} ? ' active'">Page</a></nav>
     <section class="module-panel">
-      <header class="module-panel-header"><div><span class="module-eyebrow">SCHOOL WORKSPACE</span><h2 th:text="${pageTitle}">Workspace</h2><p th:text="${pageSubtitle}">Manage school information.</p></div><button type="button" class="secondary-button module-refresh" data-module-refresh><i class="iconsax icon-refresh" aria-hidden="true"></i><span>Refresh</span></button></header>
+      <header class="module-panel-header"><div><span class="module-eyebrow">SCHOOL WORKSPACE</span><h2 th:text="${pageTitle}">Workspace</h2><p th:text="${pageSubtitle}">Manage school information.</p></div><button type="button" class="btn btn-outline-secondary secondary-button module-refresh" data-module-refresh><i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span>Refresh</span></button></header>
       <div class="module-feedback" data-module-feedback role="status" hidden></div>
       <div class="module-loading" data-module-loading><span class="module-spinner"></span><span>Loading records…</span></div>
-      <div class="module-empty" data-module-empty hidden><span class="module-empty-icon"><i class="iconsax icon-document-text" aria-hidden="true"></i></span><h3 data-module-empty-title>No records to show</h3><p data-module-empty-copy>This page is connected to the school data service. There are no records available for the current account.</p></div>
-      <div class="module-table-wrap" data-module-table-wrap hidden><table class="module-table"><thead data-module-head></thead><tbody data-module-body></tbody></table></div>
+      <div class="module-empty" data-module-empty hidden><span class="module-empty-icon"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span><h3 data-module-empty-title>No records to show</h3><p data-module-empty-copy>This page is connected to the school data service. There are no records available for the current account.</p></div>
+      <div class="module-data-view" data-module-data-view hidden>
+        <div class="module-toolbar">
+          <label class="module-search"><span class="sr-only">Search records</span><input type="search" placeholder="Search records..." data-module-search /></label>
+          <div class="module-filters" data-module-filters></div>
+          <label class="module-page-size"><span>Rows</span><select data-module-page-size><option>10</option><option>20</option><option>25</option><option>50</option><option>100</option></select></label>
+          <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export Excel</button>
+          <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
+        </div>
+        <div class="module-table-wrap" data-module-table-wrap><table class="module-table"><thead data-module-head></thead><tbody data-module-body></tbody></table></div>
+        <div class="module-pagination" data-module-pagination><span data-module-page-summary></span><div><button type="button" class="btn btn-outline-secondary secondary-button" data-module-previous>Previous</button><span data-module-page-label></span><button type="button" class="btn btn-outline-secondary secondary-button" data-module-next>Next</button></div></div>
+      </div>
     </section>
     <footer class="app-footer"><span>Ellifo | School workspace</span></footer>
   </div>
-</main></div><script th:src="@{/product/assets/shared/product.js}" defer></script><script th:src="@{/product/page-assets/module-workspace/module-workspace.js}" defer></script></body></html>
+</main></div>
+<dialog class="module-dialog" data-module-dialog><form method="dialog" data-module-form novalidate>
+  <header><div><span class="module-eyebrow" data-module-dialog-eyebrow>RECORD</span><h2 data-module-dialog-title>Add record</h2></div><button type="button" class="icon-button" data-module-dialog-close aria-label="Close">×</button></header>
+  <div class="module-dialog-fields" data-module-dialog-fields></div><div class="module-dialog-error" data-module-dialog-error role="alert" hidden></div>
+  <footer><button type="button" class="btn btn-outline-secondary secondary-button" data-module-dialog-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button" data-module-dialog-save>Save</button></footer>
+</form></dialog>
+<dialog class="module-dialog" data-module-details-dialog><div class="module-details">
+  <header><div><span class="module-eyebrow">RECORD DETAILS</span><h2 data-module-details-title>Record details</h2></div><button type="button" class="icon-button" data-module-details-close aria-label="Close">×</button></header>
+  <div class="module-details-body" data-module-details-body></div><footer><button type="button" class="btn btn-outline-secondary secondary-button" data-module-details-dismiss>Close</button></footer>
+</div></dialog>
+<dialog class="module-dialog module-coverage-dialog" data-module-coverage-dialog><form method="dialog" data-module-coverage-form novalidate>
+  <header><div><span class="module-eyebrow">LESSON PLAN</span><h2 data-module-coverage-title>Record coverage</h2></div><button type="button" class="icon-button" data-module-coverage-close aria-label="Close">×</button></header>
+  <div class="module-dialog-fields">
+    <label class="module-form-field"><span>Coverage status</span><select name="coverage_status" required><option value="NOT_STARTED">Not started</option><option value="IN_PROGRESS">In progress</option><option value="PARTIALLY_COVERED">Partially covered</option><option value="FULLY_COVERED">Fully covered</option></select></label>
+    <label class="module-form-field"><span>Covered minutes</span><input name="covered_minutes" type="number" min="0" step="1" /></label>
+    <label class="module-form-field"><span>Coverage notes</span><textarea name="coverage_notes" rows="3"></textarea></label>
+    <div class="module-dialog-error" data-module-coverage-error role="alert" hidden></div>
+  </div>
+  <footer><button type="button" class="btn btn-outline-secondary secondary-button" data-module-coverage-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button" data-module-coverage-save>Save coverage</button></footer>
+</form></dialog>
+<dialog class="module-dialog module-grade-dialog" data-module-grade-dialog><form method="dialog" data-module-grade-form novalidate>
+  <header><div><span class="module-eyebrow">HOMEWORK</span><h2 data-module-grade-title>Grade submission</h2></div><button type="button" class="icon-button" data-module-grade-close aria-label="Close">×</button></header>
+  <div class="module-dialog-fields">
+    <label class="module-form-field"><span>Marks obtained</span><input name="marks_obtained" type="number" min="0" step="0.01" required /></label>
+    <label class="module-form-field"><span>Status</span><select name="status" required><option value="APPROVED">Approved</option><option value="REWORK">Needs rework</option><option value="REJECTED">Rejected</option></select></label>
+    <label class="module-form-field"><span>Feedback</span><textarea name="feedback" rows="3"></textarea></label>
+    <div class="module-dialog-error" data-module-grade-error role="alert" hidden></div>
+  </div>
+  <footer><button type="button" class="btn btn-outline-secondary secondary-button" data-module-grade-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button" data-module-grade-save>Save grade</button></footer>
+</form></dialog>
+<script th:src="@{/product/assets/shared/product.js}" defer></script><script th:src="@{/product/page-assets/module-workspace/module-workspace.js}" defer></script></body></html>

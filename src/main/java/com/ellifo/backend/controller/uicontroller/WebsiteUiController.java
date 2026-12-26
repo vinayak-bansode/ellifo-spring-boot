@@ -7,11 +7,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.ui.Model;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.stereotype.Component;
 
 /** Routes the apex local host to the public website and tenant hosts to their product login. */
-@Controller
+@Component
 @RequiredArgsConstructor
 public class WebsiteUiController {
   private final TenantHostResolver tenantHostResolver;
@@ -22,7 +21,6 @@ public class WebsiteUiController {
   @Value("${app.product.tenant-domain-suffix:localhost}")
   private String tenantDomainSuffix;
 
-  @GetMapping("/")
   public String home(HttpServletRequest request, Authentication authentication, Model model) {
     var tenantSlug = tenantHostResolver.tenantSlug(request.getServerName());
     if (tenantSlug.isEmpty()) return "forward:/index.html";
@@ -41,7 +39,6 @@ public class WebsiteUiController {
     return "product/auth/login";
   }
 
-  @GetMapping("/login")
   public String login(HttpServletRequest request, Authentication authentication, Model model) {
     var tenantSlug = tenantHostResolver.tenantSlug(request.getServerName());
     if (tenantSlug.isEmpty()) {
@@ -62,7 +59,6 @@ public class WebsiteUiController {
     return "product/auth/login";
   }
 
-  @GetMapping("/register")
   public String register(HttpServletRequest request, Authentication authentication, Model model) {
     var tenantSlug = tenantHostResolver.tenantSlug(request.getServerName());
     if (tenantSlug.isPresent()) {

@@ -21,7 +21,6 @@ public class TeacherLeaveController {
   private final TeacherLeaveService teacherLeaveService;
   private final CurrentUserService currentUserService;
 
-  @GetMapping(value = "/teacher-leaves")
   public String page(Authentication authentication, Model model) {
     if (authentication == null || !authentication.isAuthenticated()) return "redirect:/login";
     model.addAttribute("pageTitle", "Teacher Leaves");
@@ -31,7 +30,9 @@ public class TeacherLeaveController {
     return "product/teacher-leaves/teacher-leaves";
   }
 
-  @GetMapping("/teacher-leaves/list")
+  @GetMapping(
+      value = {"/teacher-leaves", "/teacher-leaves/list"},
+      produces = MediaType.APPLICATION_JSON_VALUE)
   @ResponseBody
   @RequiresPermission("VIEW_TEACHER_LEAVE")
   public ApiResponseDto<?> list(@jakarta.validation.Valid @ModelAttribute TeacherLeaveFilterDto filters) {
