@@ -17,8 +17,10 @@ public class BootstrapConfig {
       UserRepository repository,
       PasswordEncoder encoder,
       @Value("${app.bootstrap.email}") String email,
-      @Value("${app.bootstrap.password}") String password) {
+      @Value("${app.bootstrap.password}") String password,
+      @Value("${app.bootstrap.enabled:true}") boolean enabled) {
     return args -> {
+      if (!enabled) return;
       if (email.isBlank() && password.isBlank()) return;
       if (email.isBlank()
           || password.length() < 12
