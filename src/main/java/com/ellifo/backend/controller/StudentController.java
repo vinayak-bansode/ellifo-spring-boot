@@ -1,34 +1,25 @@
 package com.ellifo.backend.controller;
 
-import com.ellifo.backend.dto.ApiResponseDto;
-import com.ellifo.backend.dto.StudentRequestDto;
-import com.ellifo.backend.dto.BulkStudentMoveResponseDto;
-import com.ellifo.backend.dto.StudentMoveResponseDto;
-import com.ellifo.backend.dto.StudentResponseDto;
-import com.ellifo.backend.dto.StudentStandardQueryDto;
-import com.ellifo.backend.dto.StudentMoveRequestDto;
-import com.ellifo.backend.dto.StudentBulkMoveRequestDto;
-import com.ellifo.backend.dto.StudentMarkLeftRequestDto;
-import com.ellifo.backend.dto.StudentMappedImportRequestDto;
-import com.ellifo.backend.dto.ValidationGroups;
+import com.ellifo.backend.dto.*;
 import com.ellifo.backend.security.RequiresPermission;
 import com.ellifo.backend.security.RequiresRole;
-import com.ellifo.backend.service.CurrentUserService;
-import com.ellifo.backend.service.StudentImportExportService;
-import com.ellifo.backend.service.StudentService;
+import com.ellifo.backend.service.*;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.validation.annotation.Validated;
 
-@RestController
+@Controller
 @Validated
 @RequestMapping("/students")
 public class StudentController extends OrganizationScopedController {
@@ -36,22 +27,108 @@ public class StudentController extends OrganizationScopedController {
       MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   private final StudentService studentService;
   private final StudentImportExportService importExportService;
+  private final StandardService standardService;
 
   public StudentController(
       CurrentUserService currentUserService,
       StudentService studentService,
-      StudentImportExportService importExportService) {
+      StudentImportExportService importExportService,
+      StandardService standardService) {
     super(currentUserService);
     this.studentService = studentService;
     this.importExportService = importExportService;
+    this.standardService = standardService;
   }
 
-  @GetMapping("/email/{email}")
+  @GetMapping
+  public String studentsPage(Authentication authentication, Model model) {
+    if (authentication == null || !authentication.isAuthenticated()) return "redirect:/login";
+    Integer userId = Integer.valueOf(authentication.getName());
+    model.addAttribute("pageTitle", "Students Directory");
+    model.addAttribute("pageSubtitle", "Manage students, admissions, and class transfers");
+    List<StandardResponseDto> classes = standardService.listForUser(userId).data();
+    model.addAttribute("classes", classes);
+    model.addAttribute("students", studentService.listByOrganization(organizationId(authentication), authentication, null, null, null, null, null).data());
+    return "product/students/students";
+  }
+
+  @GetMapping("/new")
+  public String newStudentPage(Authentication authentication, Model model) {
+    if (authentication == null || !authentication.isAuthenticated()) return "redirect:/login";
+    populateStudentFormModel(authentication, model, null, false);
+    return "product/students/student-form";
+  }
+
+  @GetMapping("/{id}/edit")
+  public String editStudentPage(
+      Authentication authentication, @PathVariable Integer id, Model model) {
+    if (authentication == null || !authentication.isAuthenticated()) return "redirect:/login";
+    StudentResponseDto student = studentService.getById(organizationId(authentication), id).data();
+    populateStudentFormModel(authentication, model, student, true);
+    return "product/students/student-form";
+  }
+
+  @GetMapping("/{id}/view")
+  public String studentDetailsPage(
+      Authentication authentication, @PathVariable Integer id, Model model) {
+    if (authentication == null || !authentication.isAuthenticated()) return "redirect:/login";
+    StudentResponseDto student = studentService.getById(organizationId(authentication), id).data();
+    model.addAttribute("student", student);
+    model.addAttribute("extraFields", student == null || student.extraData() == null
+        ? Map.of()
+        : student.extraData());
+    model.addAttribute("pageTitle", "Student Profile");
+    model.addAttribute("pageSubtitle", "Student record and enrollment details");
+    model.addAttribute("breadcrumbCurrent",
+        (student.firstName() == null ? "" : student.firstName())
+            + (student.lastName() == null ? "" : " " + student.lastName()));
+    model.addAttribute("breadcrumbMiddle", null);
+    return "product/students/student-details";
+  }
+
+  private void populateStudentFormModel(
+      Authentication authentication, Model model, StudentResponseDto student, boolean editing) {
+    model.addAttribute("classes", standardService.listForUser(Integer.valueOf(authentication.getName())).data());
+    model.addAttribute("student", student);
+    model.addAttribute("extraFields", student == null || student.extraData() == null
+        ? Map.of()
+        : student.extraData());
+    model.addAttribute("today", java.time.LocalDate.now());
+    model.addAttribute("defaultDob", java.time.LocalDate.now().minusYears(10));
+    model.addAttribute("sessionStartYear", java.time.LocalDate.now().getYear());
+    model.addAttribute("sessionEndYear", java.time.LocalDate.now().getYear() + 1);
+    model.addAttribute("editing", editing);
+    model.addAttribute("pageTitle", editing ? "Edit Student" : "Add Student");
+    model.addAttribute("pageSubtitle", editing ? "Update the student record" : "Create a complete student profile");
+    model.addAttribute("breadcrumbCurrent", editing ? "Edit student" : "Add student");
+    model.addAttribute("breadcrumbMiddle", editing
+        ? (student.firstName() == null ? "" : student.firstName())
+            + (student.lastName() == null ? "" : " " + student.lastName())
+        : null);
+    model.addAttribute("breadcrumbMiddleUrl", editing ? "/students/" + student.id() + "/view" : null);
+  }
+
+  @GetMapping(value = "/list", produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
+  public ApiResponseDto<?> list(
+      Authentication authentication,
+      @RequestParam(required = false) Integer page,
+      @RequestParam(required = false) Integer limit,
+      @RequestParam(required = false) String search,
+      @RequestParam(required = false) String sortBy,
+      @RequestParam(required = false) String sortOrder) {
+    return studentService.listByOrganization(
+        organizationId(authentication), authentication, page, limit, search, sortBy, sortOrder);
+  }
+
+  @GetMapping(value = "/email/{email}", produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   public ApiResponseDto<?> byEmail(Authentication authentication, @PathVariable String email) {
     return studentService.getByEmail(organizationId(authentication), email);
   }
 
-  @GetMapping({"/rollnumber/{rollNumber}", "/rollNumber/{rollNumber}"})
+  @GetMapping(value = {"/rollnumber/{rollNumber}", "/rollNumber/{rollNumber}"}, produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
   @RequiresPermission("VIEW_STUDENT")
   public ApiResponseDto<?> byRollNumber(
@@ -60,13 +137,15 @@ public class StudentController extends OrganizationScopedController {
   }
 
   @GetMapping("/getStudentExcelTemplate")
+  @ResponseBody
   @RequiresPermission("ADD_STUDENT")
   public ResponseEntity<byte[]> downloadStudentTemplate(Authentication authentication) {
     return attachment(
         importExportService.templateForCurrentOrganization(), "student_template.xlsx");
   }
 
-  @PostMapping(value = "/uploadStudentExcel", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  @PostMapping(value = "/uploadStudentExcel", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   @RequiresPermission("ADD_STUDENT")
   public ApiResponseDto<?> uploadStudentExcel(
       Authentication authentication,
@@ -81,7 +160,8 @@ public class StudentController extends OrganizationScopedController {
         importExportService.importForCurrentOrganization(standardId, file));
   }
 
-  @GetMapping("/organization/all")
+  @GetMapping(value = "/organization/all", produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
   @RequiresPermission("VIEW_STUDENT")
   public ApiResponseDto<?> organizationAll(Authentication authentication) {
@@ -89,35 +169,40 @@ public class StudentController extends OrganizationScopedController {
         organizationId(authentication), authentication, null, null, null, null, null);
   }
 
-  @GetMapping("/organization/search")
+  @GetMapping(value = "/organization/search", produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
   @RequiresPermission("VIEW_STUDENT")
   public ApiResponseDto<?> search(Authentication authentication, @NotBlank @RequestParam String query) {
     return studentService.search(organizationId(authentication), query);
   }
 
-  @GetMapping("/organization/status/{status}")
+  @GetMapping(value = "/organization/status/{status}", produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
   @RequiresPermission("VIEW_STUDENT")
   public ApiResponseDto<?> byStatus(Authentication authentication, @PathVariable String status) {
     return studentService.byStatus(organizationId(authentication), status);
   }
 
-  @GetMapping("/organization/count/active")
+  @GetMapping(value = "/organization/count/active", produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
   @RequiresPermission("VIEW_STUDENT")
   public ApiResponseDto<?> activeCount(Authentication authentication) {
     return studentService.activeCount(organizationId(authentication));
   }
 
-  @PostMapping("/getStudentByClassid")
+  @PostMapping(value = "/getStudentByClassid", produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
   public ApiResponseDto<?> listByStandard(
       Authentication authentication, @Valid @RequestBody StudentStandardQueryDto request) {
     return studentService.listByStandard(organizationId(authentication), request);
   }
 
-  @PostMapping("/move-class")
+  @PostMapping(value = "/move-class", produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   @RequiresPermission("EDIT_STUDENT")
   public ApiResponseDto<StudentMoveResponseDto> moveClass(
       Authentication authentication, @Valid @RequestBody StudentMoveRequestDto request) {
@@ -126,7 +211,8 @@ public class StudentController extends OrganizationScopedController {
         request.getStudentId(), request.getNewStandardId());
   }
 
-  @PostMapping("/move-class-bulk")
+  @PostMapping(value = "/move-class-bulk", produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   @RequiresPermission("EDIT_STUDENT")
   public ApiResponseDto<BulkStudentMoveResponseDto> moveClassBulk(
       Authentication authentication, @Valid @RequestBody StudentBulkMoveRequestDto request) {
@@ -135,19 +221,8 @@ public class StudentController extends OrganizationScopedController {
         request.getStudentIds(), request.getNewStandardId());
   }
 
-  @GetMapping
-  public ApiResponseDto<?> list(
-      Authentication authentication,
-      @RequestParam(required = false) Integer page,
-      @RequestParam(required = false) Integer limit,
-      @RequestParam(required = false) String search,
-      @RequestParam(required = false) String sortBy,
-      @RequestParam(required = false) String sortOrder) {
-    return studentService.listByOrganization(
-        organizationId(authentication), authentication, page, limit, search, sortBy, sortOrder);
-  }
-
-  @PostMapping
+  @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   @RequiresPermission(value = "ADD_STUDENT", allowScoped = true)
   public ResponseEntity<ApiResponseDto<StudentResponseDto>> create(
       Authentication authentication,
@@ -157,7 +232,8 @@ public class StudentController extends OrganizationScopedController {
         .body(studentService.create(organizationId(authentication), request));
   }
 
-  @PostMapping("/{id}/photo")
+  @PostMapping(value = "/{id}/photo", produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   @RequiresPermission("EDIT_STUDENT")
   public ApiResponseDto<?> uploadPhoto(
       Authentication authentication,
@@ -174,7 +250,8 @@ public class StudentController extends OrganizationScopedController {
         .body(studentService.photo(organizationId(authentication), id, filename));
   }
 
-  @PutMapping("/{id}/mark-left")
+  @PutMapping(value = "/{id}/mark-left", produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   @RequiresPermission("EDIT_STUDENT")
   public ApiResponseDto<?> markLeft(
       Authentication authentication,
@@ -195,7 +272,8 @@ public class StudentController extends OrganizationScopedController {
     return studentService.markLeft(organizationId(authentication), id, parsedDate, why);
   }
 
-  @PutMapping("/{id}")
+  @PutMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   @RequiresPermission(value = "EDIT_STUDENT", allowScoped = true)
   public ApiResponseDto<?> update(
       Authentication authentication,
@@ -204,19 +282,20 @@ public class StudentController extends OrganizationScopedController {
     return studentService.update(organizationId(authentication), id, request);
   }
 
-  @DeleteMapping("/{id}")
+  @DeleteMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   @RequiresPermission("DELETE_STUDENT")
   public ApiResponseDto<?> delete(Authentication authentication, @PathVariable Integer id) {
     return studentService.delete(organizationId(authentication), id);
   }
 
-  @GetMapping("/{id}")
+  @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   public ApiResponseDto<?> get(Authentication authentication, @PathVariable Integer id) {
     return studentService.getById(organizationId(authentication), id);
   }
 
   @GetMapping("/import-export/template/{standardId}")
-  @RequiresPermission("ADD_STUDENT")
   public ResponseEntity<byte[]> downloadTemplate(@PathVariable Integer standardId) {
     return attachment(
         importExportService.templateForCurrentOrganization(standardId),
@@ -224,7 +303,6 @@ public class StudentController extends OrganizationScopedController {
   }
 
   @GetMapping("/import-export/export/{standardId}")
-  @RequiresPermission("VIEW_STUDENT")
   public ResponseEntity<byte[]> exportStudents(@PathVariable Integer standardId) {
     return attachment(
         importExportService.exportForCurrentOrganization(standardId),
@@ -233,7 +311,9 @@ public class StudentController extends OrganizationScopedController {
 
   @PostMapping(
       value = "/import-export/import/{standardId}",
-      consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+      consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
+      produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   @RequiresPermission("ADD_STUDENT")
   public ApiResponseDto<?> importStudents(
       @PathVariable Integer standardId, @RequestParam("file") MultipartFile file) {
@@ -242,14 +322,16 @@ public class StudentController extends OrganizationScopedController {
         importExportService.importForCurrentOrganization(standardId, file));
   }
 
-  @PostMapping(value = "/import-export/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  @PostMapping(value = "/import-export/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   @RequiresPermission("ADD_STUDENT")
   public ApiResponseDto<?> previewImport(@RequestParam("file") MultipartFile file) {
     return ApiResponseDto.success(
         "Import preview loaded", importExportService.previewForCurrentOrganization(file));
   }
 
-  @PostMapping("/import-export/import-mapped")
+  @PostMapping(value = "/import-export/import-mapped", produces = MediaType.APPLICATION_JSON_VALUE)
+  @ResponseBody
   @RequiresPermission("ADD_STUDENT")
   public ApiResponseDto<?> importMapped(@jakarta.validation.Valid @RequestBody StudentMappedImportRequestDto request) {
     if (request.getRows() == null)

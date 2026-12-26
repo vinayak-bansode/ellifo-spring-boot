@@ -195,9 +195,9 @@ public class StandardService {
   @Transactional(readOnly = true)
   public ApiResponseDto<List<StandardResponseDto>> list(
       Integer organizationId, Integer academicYearId, Set<Integer> allowedStandardIds) {
-    List<StandardResponseDto> data =
-        standardRepository
-            .findAllByOrganization_IdAndAcademicYear_Id(organizationId, academicYearId)
+    List<StandardResponseDto> data = (academicYearId == null
+        ? standardRepository.findAllByOrganization_Id(organizationId)
+        : standardRepository.findAllByOrganization_IdAndAcademicYear_Id(organizationId, academicYearId))
             .stream()
             .filter(
                 standard ->

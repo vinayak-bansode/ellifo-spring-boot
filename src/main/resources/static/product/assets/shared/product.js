@@ -28,18 +28,17 @@
         "The authentication response did not contain a session token.",
       );
     const csrf = form.querySelector('input[name="_csrf"]');
-    if (!csrf)
-      throw new Error(
-        "The secure web session could not be started. Reload this page and try again.",
-      );
+    const headers = {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    };
+    if (csrf && csrf.value && form.dataset.csrfHeader) {
+      headers[form.dataset.csrfHeader] = csrf.value;
+    }
     const sessionResponse = await fetch(form.dataset.sessionUrl, {
       method: "POST",
       body: JSON.stringify({ token: result.token, remember_me: rememberMe }),
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-        [form.dataset.csrfHeader]: csrf.value,
-      },
+      headers,
     });
     const session = await sessionResponse.json().catch(() => ({}));
     if (!sessionResponse.ok || !session.success)

@@ -24,6 +24,7 @@ public record StudentResponseDto(
     @JsonProperty("parent_name") String parentName,
     @JsonProperty("parent_phone") String parentPhone,
     @JsonProperty("parent_email") String parentEmail,
+    @JsonProperty("parent_occupation") String parentOccupation,
     @JsonProperty("roll_number") String rollNumber,
     @JsonProperty("registration_number") String registrationNumber,
     @JsonProperty("class_name") String className,

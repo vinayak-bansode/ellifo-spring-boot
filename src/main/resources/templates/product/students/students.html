@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <title>Students · Ellifo</title>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
+  <link rel="stylesheet" th:href="@{/product/page-assets/students/students.css}" />
+</head>
+
+<body class="app-page">
+  <div class="app-frame">
+    <div class="sidebar-scrim" data-sidebar-close></div>
+    <aside th:replace="~{product/fragments/shell :: sidebar('students')}"></aside>
+    <main class="app-main">
+      <header
+        th:replace="~{product/fragments/shell :: topbar('Students', 'Student dashboard, records and class tools')}">
+      </header>
+      <div class="academic-page student-workspace">
+        <div class="page-alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
+        <div class="page-alert error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+        <nav class="student-tabs" aria-label="Student features"><button class="active" data-tab="dashboard"><i
+              class="iconsax icon-grid" aria-hidden="true"></i><span>Dashboard</span></button><button
+            data-tab="import"><i class="iconsax icon-import" aria-hidden="true"></i><span>Import /
+              export</span></button><button data-tab="move"><i class="iconsax icon-arrow-swap-horizontal"
+              aria-hidden="true"></i><span>Move / shift</span></button><button data-tab="electives"><i
+              class="iconsax icon-book" aria-hidden="true"></i><span>Elective subjects</span></button></nav>
+        <section class="student-pane active" data-pane="dashboard">
+          <article class="student-panel roster-panel">
+            <div class="roster-heading">
+              <div>
+                <h2>Students</h2>
+                <p data-roster-count>All enrolled students</p>
+              </div>
+              <div class="roster-tools"><label class="product-search"><i class="iconsax icon-search"
+                    aria-hidden="true"></i><input type="search" placeholder="Search students by name or roll number"
+                    aria-label="Search students" data-student-search /></label><select
+                  class="ui-select student-class-filter" data-class-filter aria-label="Filter students by class">
+                  <option value="">All classes</option>
+                  <option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}"
+                    th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' · ' + schoolClass.section : '')}">
+                    Class</option>
+                </select><button class="primary-button student-add-button" type="button" data-open-add-student><i
+                    class="iconsax icon-user-add" aria-hidden="true"></i><span>Add student</span></button></div>
+            </div>
+            <div class="responsive-table">
+              <table class="student-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Roll / GR</th>
+                    <th>Class</th>
+                    <th>Gender</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody data-student-rows>
+                  <tr th:each="student : ${students}"
+                    th:attr="data-id=${student.id},data-class-id=${student.standardId},data-gender=${student.gender},data-stream=${student.stream},data-name=${student.firstName + ' ' + (student.lastName != null ? student.lastName : '')},data-roll=${student.rollNumber != null ? student.rollNumber : ''},data-status=${student.active == false ? 'Left' : 'Active'},data-active=${student.active == false ? 'false' : 'true'}">
+                    <td><button class="student-person" type="button" data-student-detail
+                        th:attr="data-id=${student.id}"><span class="student-avatar"
+                          th:text="${student.firstName != null and !#strings.isEmpty(student.firstName) ? #strings.substring(student.firstName, 0, 1).toUpperCase() : 'S'}">S</span><span><b
+                            th:text="${student.firstName + ' ' + (student.lastName != null ? student.lastName : '')}">Student</b><small
+                            th:text="${student.email != null ? student.email : 'View student profile'}">profile</small></span></button>
+                    </td>
+                    <td><span class="gr-pill"
+                        th:text="${student.rollNumber != null ? student.rollNumber : '—'}">—</span></td>
+                    <td><span class="class-pill"
+                        th:text="${student.className != null ? student.className : 'Class'}">Class</span></td>
+                    <td th:text="${student.gender != null ? student.gender : '—'}">—</td>
+                    <td><span class="status-badge" th:classappend="${student.active == false ? ' exited' : ''}"
+                        th:text="${student.active == false ? 'Left' : 'Active'}">Active</span></td>
+                    <td><button type="button" class="row-menu" data-delete-student
+                        th:attr="data-id=${student.id},data-name=${student.firstName}">Delete</button></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="student-empty-state" data-empty-state hidden><span><i class="iconsax icon-search"
+                    aria-hidden="true"></i></span>
+                <h3>No students found</h3>
+                <p>Try another name, gender or class filter.</p>
+              </div>
+            </div>
+            <footer class="student-pagination" data-pagination><span data-pagination-info>Showing 0–0 of 0</span>
+              <div class="pagination-controls"><label>Rows <select class="ui-select pagination-size" data-page-size>
+                    <option>10</option>
+                    <option>20</option>
+                    <option>50</option>
+                    <option>100</option>
+                  </select></label><button class="pagination-btn" data-page-prev aria-label="Previous"><i
+                    class="iconsax icon-arrow-left" aria-hidden="true"></i></button>
+                <div class="pagination-pages" data-page-numbers></div><button class="pagination-btn" data-page-next
+                  aria-label="Next"><i class="iconsax icon-arrow-right" aria-hidden="true"></i></button>
+              </div>
+            </footer>
+          </article>
+        </section>
+        <section class="student-pane" data-pane="import">
+          <div class="tool-layout">
+            <div class="tool-download-row">
+              <article class="student-panel"><span class="panel-icon"><i class="iconsax icon-document-download"
+                    aria-hidden="true"></i></span>
+                <h2>Download template</h2>
+                <p>Use Ellifo’s student sheet with the correct fields and formatting.</p><select class="ui-select"
+                  data-template-class>
+                  <option value="">Choose class</option>
+                  <option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}"
+                    th:text="${schoolClass.className}">Class</option>
+                </select><a class="secondary-button disabled" data-template-link>Download template</a>
+              </article>
+              <article class="student-panel"><span class="panel-icon"><i class="iconsax icon-export"
+                    aria-hidden="true"></i></span>
+                <h2>Export class roster</h2>
+                <p>Download student records for a class as an Excel workbook.</p><select class="ui-select"
+                  data-export-class>
+                  <option value="">Choose class</option>
+                  <option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}"
+                    th:text="${schoolClass.className}">Class</option>
+                </select><a class="secondary-button disabled" data-export-link>Export students</a>
+              </article>
+            </div>
+            <article class="student-panel import-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Import students</h2>
+                  <p>Upload Excel or CSV, match its columns, review the preview, then import.</p>
+                </div><span class="panel-icon"><i class="iconsax icon-document-upload" aria-hidden="true"></i></span>
+              </div><label class="upload-drop"><input type="file" accept=".xlsx,.xls,.csv" data-import-file /><span
+                  class="upload-icon"><i class="iconsax icon-folder-open" aria-hidden="true"></i></span><b
+                  data-file-label>Choose an Excel or CSV file</b><small>First row should contain column names · up to
+                  100 preview rows</small></label>
+              <div class="mapping-area" data-mapping-area hidden><label class="class-dialog-field">Put students in class
+                  (required)<select class="ui-select" data-import-class>
+                    <option value="">Choose class</option>
+                    <option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}"
+                      th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' · ' + schoolClass.section : '')}">
+                      Class</option>
+                  </select></label>
+                <h3>Match columns</h3>
+                <div data-mapping-list></div>
+                <div class="import-preview" data-import-preview></div><button class="primary-button" data-run-import
+                  disabled>Import students</button>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="student-pane" data-pane="move">
+          <article class="student-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Move / shift students</h2>
+                <p>Select students in a source class and move them to a new class for this academic year.</p>
+              </div><span class="panel-icon"><i class="iconsax icon-arrow-swap-horizontal"
+                  aria-hidden="true"></i></span>
+            </div>
+            <div class="move-controls"><label class="class-dialog-field">Move from<select class="ui-select"
+                  data-move-from>
+                  <option value="">Choose current class</option>
+                  <option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}"
+                    th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' · ' + schoolClass.section : '')}">
+                    Class</option>
+                </select></label><span class="move-arrow"><i class="iconsax icon-arrow-right"
+                  aria-hidden="true"></i></span><label class="class-dialog-field">Move into<select class="ui-select"
+                  data-move-to>
+                  <option value="">Choose destination</option>
+                  <option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}"
+                    th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' · ' + schoolClass.section : '')}">
+                    Class</option>
+                </select></label><button class="primary-button" data-move-submit disabled>Move selected</button></div>
+            <div class="move-toolbar"><label><input type="checkbox" data-move-all /> Select all</label><span
+                data-move-count>Choose a class to load its students</span><input class="ui-input" type="search"
+                placeholder="Search students" data-move-search /></div>
+            <div class="move-cards" data-move-cards></div>
+            <div class="move-result" data-move-result hidden></div>
+          </article>
+        </section>
+        <section class="student-pane" data-pane="electives">
+          <article class="student-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Elective subject enrollment</h2>
+                <p>Choose which students take each elective subject in a class.</p>
+              </div><span class="panel-icon"><i class="iconsax icon-book" aria-hidden="true"></i></span>
+            </div>
+            <div class="move-controls"><label class="class-dialog-field">Class<select class="ui-select"
+                  data-elective-class>
+                  <option value="">Choose class</option>
+                  <option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}"
+                    th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' · ' + schoolClass.section : '')}">
+                    Class</option>
+                </select></label><button class="secondary-button" data-elective-discard hidden>Discard
+                changes</button><button class="primary-button" data-elective-save disabled>Save electives</button></div>
+            <div class="elective-matrix" data-elective-matrix>
+              <div class="student-empty-state"><span><i class="iconsax icon-book" aria-hidden="true"></i></span>
+                <h3>Choose a class</h3>
+                <p>Its elective subjects and students will appear here.</p>
+              </div>
+            </div>
+          </article>
+        </section>
+        <footer class="app-footer"><span>Ellifo · Student management</span></footer>
+      </div>
+    </main>
+  </div>
+  <script th:src="@{/product/assets/shared/product.js}" defer></script>
+  <script th:src="@{/product/page-assets/students/students.js}" defer></script>
+</body>
+
+</html>

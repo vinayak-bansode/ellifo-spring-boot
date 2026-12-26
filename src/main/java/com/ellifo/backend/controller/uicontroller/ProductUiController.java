@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseCookie;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -44,7 +45,6 @@ public class ProductUiController {
 
   @GetMapping("/login")
   public String loginPage(Authentication authentication, HttpServletRequest request, Model model) {
-    model.addAttribute("productApiBaseUrl", apiBaseUrl(request));
     var tenantSlug = tenantHostResolver.tenantSlug(request.getServerName());
     if (tenantSlug.isPresent()) {
       var tenant = organizationRepository
@@ -54,14 +54,31 @@ public class ProductUiController {
       model.addAttribute("tenantOrganizationId", tenant.get().getId());
       model.addAttribute("tenantOrganizationName", tenant.get().getName());
     }
-    return "redirect:/login";
+    if (authentication != null && authentication.isAuthenticated()
+        && !(authentication instanceof AnonymousAuthenticationToken)) {
+      return "redirect:/dashboard";
+    }
+    model.addAttribute("productApiBaseUrl", apiBaseUrl(request));
+    return "product/auth/login";
   }
 
   @GetMapping("/register")
   public String registerPage(Authentication authentication, HttpServletRequest request, Model model) {
+    var tenantSlug = tenantHostResolver.tenantSlug(request.getServerName());
+    if (tenantSlug.isPresent()) {
+      return organizationRepository
+          .findBySlugIgnoreCaseAndActiveTrueAndDeletedAtIsNull(tenantSlug.get())
+          .isPresent()
+          ? "redirect:/login"
+          : "forward:/index.html";
+    }
+    if (authentication != null && authentication.isAuthenticated()
+        && !(authentication instanceof AnonymousAuthenticationToken)) {
+      return "redirect:/dashboard";
+    }
     model.addAttribute("productApiBaseUrl", apiBaseUrl(request));
     model.addAttribute("tenantDomainSuffix", tenantDomainSuffix());
-    return "redirect:/register";
+    return "product/auth/register";
   }
 
   @GetMapping("/dashboard")
@@ -107,16 +124,16 @@ public class ProductUiController {
     SecurityContext context = SecurityContextHolder.createEmptyContext();
     context.setAuthentication(authentication);
     SecurityContextHolder.setContext(context);
-    request.changeSessionId();
-    request.getSession(true).setAttribute(
+    HttpSession session = request.getSession(true);
+    session.setAttribute(
         org.springframework.security.web.context.HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
         context);
     productSecurityContextRepository.saveContext(context, request, response);
   }
 
   private String apiBaseUrl(HttpServletRequest request) {
-    if (configuredApiBaseUrl == null || configuredApiBaseUrl.isBlank()) {
-      return request.getContextPath();
+    if (configuredApiBaseUrl == null || configuredApiBaseUrl.isBlank() || !configuredApiBaseUrl.startsWith("http")) {
+      return request.getContextPath() + "/api";
     }
     return configuredApiBaseUrl.replaceAll("/$", "");
   }

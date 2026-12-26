@@ -592,7 +592,7 @@ public class StudentService {
         student.getEmail(), student.getPhone(), student.getAlternatePhone(), student.getDateOfBirth(),
         student.getGender(), student.getBloodGroup(), student.getAddress(), student.getCity(),
         student.getState(), student.getPostalCode(), student.getCountry(), student.getParentName(),
-        student.getParentPhone(), student.getParentEmail(), student.getRollNumber(),
+        student.getParentPhone(), student.getParentEmail(), student.getParentOccupation(), student.getRollNumber(),
         student.getRegistrationNumber(), student.getClassName(), student.getSection(),
         student.getStream(), student.getAdmissionDate(), student.getAdmissionNumber(),
         student.getEnrollmentId(), student.getPhotoUrl(), student.getProfileImage(),
@@ -720,6 +720,13 @@ public class StudentService {
     if (data.getSignatureUrl() != null) s.setSignatureUrl(data.getSignatureUrl().trim());
     if (data.getDateOfBirth() != null) s.setDateOfBirth(data.getDateOfBirth());
     if (data.getAdmissionDate() != null) s.setAdmissionDate(data.getAdmissionDate());
+    if (!data.getAdditionalFields().isEmpty()) {
+      Map<String, Object> extraData = s.getExtraData() == null
+          ? new LinkedHashMap<>()
+          : new LinkedHashMap<>(s.getExtraData());
+      extraData.putAll(data.getAdditionalFields());
+      s.setExtraData(extraData);
+    }
   }
 
 }

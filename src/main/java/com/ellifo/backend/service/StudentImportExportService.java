@@ -9,6 +9,9 @@ import com.ellifo.backend.repository.StandardRepository;
 import com.ellifo.backend.repository.StudentRepository;
 import com.ellifo.backend.repository.StudentStandardRepository;
 import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.io.InputStreamReader;
+import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
@@ -28,6 +31,7 @@ import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.DateUtil;
 import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -119,38 +123,58 @@ public class StudentImportExportService {
 
   public Map<String, Object> previewForCurrentOrganization(MultipartFile file) {
     if (file == null || file.isEmpty()) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "An Excel file is required");
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A spreadsheet file is required");
     }
-    try (var workbook = new XSSFWorkbook(file.getInputStream())) {
-      var sheet = workbook.getNumberOfSheets() == 0 ? null : workbook.getSheetAt(0);
-      if (sheet == null)
-        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The spreadsheet is empty");
-      DataFormatter formatter = new DataFormatter(Locale.ROOT);
-      Row headerRow = sheet.getRow(sheet.getFirstRowNum());
-      if (headerRow == null)
-        throw new ResponseStatusException(
-            HttpStatus.BAD_REQUEST, "The spreadsheet has no header row");
-      List<String> headers = new ArrayList<>();
-      for (Cell cell : headerRow) headers.add(formatter.formatCellValue(cell).trim());
+    try {
+      List<String> headers;
       List<List<String>> rows = new ArrayList<>();
       int totalRows = 0;
-      for (int rowNumber = headerRow.getRowNum() + 1;
-          rowNumber <= sheet.getLastRowNum();
-          rowNumber++) {
-        Row row = sheet.getRow(rowNumber);
-        if (row == null || isBlank(row, formatter)) continue;
-        totalRows++;
-        if (rows.size() < 100) {
-          List<String> values = new ArrayList<>();
-          for (int column = 0; column < headers.size(); column++) {
-            Cell cell = row.getCell(column);
-            values.add(cell == null ? "" : formatter.formatCellValue(cell));
+      String filename = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
+      if (filename.endsWith(".csv")) {
+        try (var reader = new BufferedReader(new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
+          String headerLine = reader.readLine();
+          if (headerLine == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The spreadsheet is empty");
+          headers = parseCsvRow(headerLine);
+          String line;
+          while ((line = reader.readLine()) != null) {
+            List<String> values = parseCsvRow(line);
+            if (values.stream().allMatch(String::isBlank)) continue;
+            totalRows++;
+            if (rows.size() < 100) {
+              while (values.size() < headers.size()) values.add("");
+              rows.add(values.subList(0, Math.min(headers.size(), values.size())));
+            }
           }
-          rows.add(values);
+        }
+      } else {
+        try (var workbook = WorkbookFactory.create(file.getInputStream())) {
+          var sheet = workbook.getNumberOfSheets() == 0 ? null : workbook.getSheetAt(0);
+          if (sheet == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The spreadsheet is empty");
+          DataFormatter formatter = new DataFormatter(Locale.ROOT);
+          Row headerRow = sheet.getRow(sheet.getFirstRowNum());
+          if (headerRow == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The spreadsheet has no header row");
+          headers = new ArrayList<>();
+          for (int column = 0; column < headerRow.getLastCellNum(); column++) {
+            Cell cell = headerRow.getCell(column);
+            headers.add(cell == null ? "" : formatter.formatCellValue(cell).trim());
+          }
+          for (int rowNumber = headerRow.getRowNum() + 1; rowNumber <= sheet.getLastRowNum(); rowNumber++) {
+            Row row = sheet.getRow(rowNumber);
+            if (row == null || isBlank(row, formatter)) continue;
+            totalRows++;
+            if (rows.size() < 100) {
+              List<String> values = new ArrayList<>();
+              for (int column = 0; column < headers.size(); column++) {
+                Cell cell = row.getCell(column);
+                values.add(cell == null ? "" : formatter.formatCellValue(cell));
+              }
+              rows.add(values);
+            }
+          }
         }
       }
       Map<String, Object> preview = new LinkedHashMap<>();
-      preview.put("sheet", sheet.getSheetName());
+      preview.put("sheet", "Students");
       preview.put("headers", headers);
       preview.put("rows", rows);
       preview.put("total_rows", totalRows);
@@ -162,6 +186,27 @@ public class StudentImportExportService {
     } catch (IOException exception) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Could not read the spreadsheet");
     }
+  }
+
+  /** Parses one RFC 4180 style CSV row, including escaped quotes and commas in quoted cells. */
+  private List<String> parseCsvRow(String line) {
+    List<String> values = new ArrayList<>();
+    StringBuilder value = new StringBuilder();
+    boolean quoted = false;
+    for (int index = 0; index < line.length(); index++) {
+      char character = line.charAt(index);
+      if (character == '"') {
+        if (quoted && index + 1 < line.length() && line.charAt(index + 1) == '"') {
+          value.append('"');
+          index++;
+        } else quoted = !quoted;
+      } else if (character == ',' && !quoted) {
+        values.add(value.toString().trim());
+        value.setLength(0);
+      } else value.append(character);
+    }
+    values.add(value.toString().trim());
+    return values;
   }
 
   public Map<String, Object> importMappedForCurrentOrganization(Integer standardId, List<?> rows) {

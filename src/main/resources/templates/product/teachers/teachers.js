@@ -135,7 +135,7 @@
           <small>CLASS TEACHER (INCHARGE)</small>
           <b>${escapeHtml(stdName)}</b>
         </div>
-        <button type="button" class="remove-assignment-btn" title="Remove role" data-remove-id="${ctAssignment.id}">×</button>
+        <button type="button" class="remove-assignment-btn" title="Remove role" data-remove-id="${ctAssignment.id}"><i class="iconsax icon-close-circle" aria-hidden="true"></i></button>
       `;
       ctContainer.appendChild(ctCard);
     }
@@ -157,7 +157,7 @@
         chip.innerHTML = `
           <span class="chip-dot"></span>
           <span class="chip-title">${escapeHtml(sName)}${stdName ? ' · ' + escapeHtml(stdName) : ''}</span>
-          <button type="button" class="remove-assignment-btn" title="Remove assignment" data-remove-id="${a.id}">×</button>
+          <button type="button" class="remove-assignment-btn" title="Remove assignment" data-remove-id="${a.id}"><i class="iconsax icon-close-circle" aria-hidden="true"></i></button>
         `;
         listEl.appendChild(chip);
       });

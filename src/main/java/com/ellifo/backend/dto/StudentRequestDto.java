@@ -2,12 +2,29 @@ package com.ellifo.backend.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import lombok.Data;
 import jakarta.validation.constraints.NotBlank;
 
 @Data
 public class StudentRequestDto {
+  @JsonIgnore private final Map<String, Object> additionalFields = new LinkedHashMap<>();
+
+  /** Preserves the extended Flutter student form fields in the student extra_data JSON column. */
+  @JsonAnySetter
+  public void addAdditionalField(String name, Object value) {
+    additionalFields.put(name, value);
+  }
+
+  @JsonIgnore
+  public Map<String, Object> getAdditionalFields() {
+    return additionalFields;
+  }
+
   @NotBlank(groups = ValidationGroups.Create.class)
   @JsonProperty("first_name") private String firstName;
   @JsonProperty("middle_name") private String middleName;

@@ -193,6 +193,7 @@
             data-async-form
             data-auth-mode="login"
           >
+            <input type="hidden" name="_csrf" th:if="${_csrf != null}" th:value="${_csrf.token}" />
             <input
               th:if="${tenantOrganizationId != null}"
               type="hidden"

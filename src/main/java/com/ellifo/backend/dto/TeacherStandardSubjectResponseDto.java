@@ -21,6 +21,18 @@ public record TeacherStandardSubjectResponseDto(
     @JsonInclude(JsonInclude.Include.NON_NULL) @JsonProperty("Standard") Standard standard,
     @JsonInclude(JsonInclude.Include.NON_NULL) @JsonProperty("Subject") Subject subject) {
 
+  public boolean isClassTeacher() {
+    return classTeacher;
+  }
+
+  public String getTeacherName() {
+    return teacherName;
+  }
+
+  public String getTeacherEmail() {
+    return teacherEmail;
+  }
+
   public record Standard(
       Integer id,
       @JsonProperty("class_name") String className,

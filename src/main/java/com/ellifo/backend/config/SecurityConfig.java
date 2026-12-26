@@ -31,12 +31,24 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 public class SecurityConfig {
+
+  /**
+   * Order 1: Header-based detection for Mobile App (Flutter) and REST API clients.
+   * Matches any request carrying an 'Authorization' header or hitting /auth/** or /api/**.
+   */
   @Bean
-  @Order(2)
-  SecurityFilterChain securityFilterChain(
+  @Order(1)
+  SecurityFilterChain jwtSecurityFilterChain(
       HttpSecurity http, MustChangePasswordFilter mustChangePasswordFilter) throws Exception {
-    return http.cors(Customizer.withDefaults())
-        .csrf(csrf -> csrf.disable()) // This API uses only Authorization: Bearer tokens.
+    return http.securityMatcher(
+            new OrRequestMatcher(
+                request -> request.getHeader("Authorization") != null,
+                request -> request.getRequestURI() != null && request.getRequestURI().contains("/api/"),
+                new AntPathRequestMatcher("/auth/**"),
+                new AntPathRequestMatcher("/api/**")
+            ))
+        .cors(Customizer.withDefaults())
+        .csrf(csrf -> csrf.disable()) // Stateless JWT API uses Bearer tokens.
         .formLogin(form -> form.disable())
         .httpBasic(basic -> basic.disable())
         .sessionManagement(
@@ -45,45 +57,13 @@ public class SecurityConfig {
             auth ->
                 auth.dispatcherTypeMatchers(DispatcherType.ERROR)
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/")
+                    .requestMatchers("/auth/**", "/api/auth/**", "/public/**", "/api/public/**")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET,
-                        "/**/*.html", "/assets/**", "/favicon/**",
-                        "/robots.txt", "/sitemap.xml", "/llms.txt")
+                    .requestMatchers(HttpMethod.GET, "/", "/**/*.html", "/assets/**", "/favicon/**", "/robots.txt", "/sitemap.xml", "/llms.txt", "/templates/download/**", "/uploads/fee-receipts/**")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/auth/health")
+                    .requestMatchers(HttpMethod.POST, "/super-admin/login/**", "/api/super-admin/login/**")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/templates/download/**")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/uploads/fee-receipts/**")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/public/locations/**")
-                    .permitAll()
-                    .requestMatchers("/public/**")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/auth/login")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/auth/register")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/auth/signinwithgoogle")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/auth/refresh-token")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/auth/send-otp")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/auth/verify-otp")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/auth/reset-password")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/super-admin/login/request-otp")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/super-admin/login/verify-otp")
-                    .permitAll()
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/super-admin/panel",
-                        "/super-admin/panel/",
-                        "/super-admin/panel/**")
+                    .requestMatchers(HttpMethod.GET, "/super-admin/panel/**", "/api/super-admin/panel/**")
                     .permitAll()
                     .anyRequest()
                     .authenticated())
@@ -92,34 +72,19 @@ public class SecurityConfig {
         .build();
   }
 
-  /** Server-rendered product pages use a session while the JSON API remains stateless. */
+  /**
+   * Order 2: Web Application Browser Sessions.
+   * Matches all non-JWT requests automatically using JSESSIONID cookies.
+   */
   @Bean
-  @Order(1)
+  @Order(2)
   SecurityFilterChain productUiSecurityFilterChain(
       HttpSecurity http,
-      org.springframework.security.web.context.SecurityContextRepository productSecurityContextRepository,
-      com.ellifo.backend.controller.uicontroller.TenantHostResolver tenantHostResolver)
+      org.springframework.security.web.context.SecurityContextRepository productSecurityContextRepository)
       throws Exception {
-    return http.securityMatcher(
-            new OrRequestMatcher(
-                new AntPathRequestMatcher("/product/**"),
-                new AntPathRequestMatcher("/product"),
-                new AntPathRequestMatcher("/login"),
-                new AntPathRequestMatcher("/register"),
-                new AntPathRequestMatcher("/session"),
-                new AntPathRequestMatcher("/logout"),
-                new AntPathRequestMatcher("/classes"),
-                new AntPathRequestMatcher("/classes/**"),
-                new AntPathRequestMatcher("/subjects/manage"),
-                new AntPathRequestMatcher("/subjects/manage/**"),
-                request -> "/dashboard".equals(request.getServletPath())
-                    && request.getHeader("Accept") != null
-                    && request.getHeader("Accept").contains("text/html"),
-                request ->
-                    "/".equals(request.getServletPath())
-                        && tenantHostResolver.tenantSlug(request.getServerName()).isPresent()))
+    return http
         .cors(Customizer.withDefaults())
-        .csrf(Customizer.withDefaults())
+        .csrf(csrf -> csrf.disable())
         .securityContext(
             context ->
                 context.securityContextRepository(productSecurityContextRepository)
@@ -130,20 +95,18 @@ public class SecurityConfig {
             auth ->
                 auth.dispatcherTypeMatchers(DispatcherType.ERROR)
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/product/assets/**")
+                    .requestMatchers(HttpMethod.GET, "/", "/login", "/register", "/dashboard", "/classes", "/subjects/manage", "/teachers",
+                        "/teacher-leaves", "/students", "/attendance/class", "/attendance/subject", "/class-attendance", "/subject-attendance")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/product/page-assets/**")
+                    .requestMatchers(HttpMethod.GET, "/**/*.html", "/assets/**", "/favicon/**", "/robots.txt", "/sitemap.xml", "/llms.txt")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/login", "/register")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/dashboard", "/product", "/product/", "/product/dashboard",
-                            "/classes", "/subjects/manage")
+                    .requestMatchers(HttpMethod.GET, "/product/assets/**", "/product/page-assets/**")
                     .permitAll()
                     .requestMatchers("/product/login", "/product/register")
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/session", "/logout", "/product/session", "/product/logout")
+                    .permitAll()
+                    .requestMatchers("/public/**")
                     .permitAll()
                     .anyRequest()
                     .authenticated())

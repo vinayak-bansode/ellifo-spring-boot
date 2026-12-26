@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <title th:text="${pageTitle + ' · Ellifo'}">Ellifo</title>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}"/><link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}"/><link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}"/><link rel="stylesheet" th:href="@{/product/page-assets/module-workspace/module-workspace.css}"/>
+</head>
+<body class="app-page"><div class="app-frame"><div class="sidebar-scrim" data-sidebar-close></div><aside th:replace="~{product/fragments/shell :: sidebar(${activeNav})}"></aside><main class="app-main">
+  <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
+  <div class="academic-page module-workspace" th:attr="data-api-path=${moduleApiPath}">
+    <nav class="module-subnav" aria-label="Related pages" th:if="${moduleNav.size() > 1}"><a th:each="item : ${moduleNav}" th:href="${item.href}" th:text="${item.title}" th:classappend="${currentPath == item.href} ? ' active'">Page</a></nav>
+    <section class="module-panel">
+      <header class="module-panel-header"><div><span class="module-eyebrow">SCHOOL WORKSPACE</span><h2 th:text="${pageTitle}">Workspace</h2><p th:text="${pageSubtitle}">Manage school information.</p></div><button type="button" class="secondary-button module-refresh" data-module-refresh><i class="iconsax icon-refresh" aria-hidden="true"></i><span>Refresh</span></button></header>
+      <div class="module-feedback" data-module-feedback role="status" hidden></div>
+      <div class="module-loading" data-module-loading><span class="module-spinner"></span><span>Loading records…</span></div>
+      <div class="module-empty" data-module-empty hidden><span class="module-empty-icon"><i class="iconsax icon-document-text" aria-hidden="true"></i></span><h3 data-module-empty-title>No records to show</h3><p data-module-empty-copy>This page is connected to the school data service. There are no records available for the current account.</p></div>
+      <div class="module-table-wrap" data-module-table-wrap hidden><table class="module-table"><thead data-module-head></thead><tbody data-module-body></tbody></table></div>
+    </section>
+    <footer class="app-footer"><span>Ellifo | School workspace</span></footer>
+  </div>
+</main></div><script th:src="@{/product/assets/shared/product.js}" defer></script><script th:src="@{/product/page-assets/module-workspace/module-workspace.js}" defer></script></body></html>

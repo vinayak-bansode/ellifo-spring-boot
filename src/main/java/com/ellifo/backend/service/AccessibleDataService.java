@@ -78,8 +78,11 @@ public class AccessibleDataService {
     List<Integer> standardIds = currentUserService.accessibleStandardIds();
     if (requestedStudentId == null)
       return standardIds;
-    return currentUserService.accessibleStudentStandardIds().getOrDefault(
-        String.valueOf(requestedStudentId), List.of());
+    Object raw = currentUserService.accessibleStudentStandardIds().get(String.valueOf(requestedStudentId));
+    if (raw instanceof List<?> list) {
+      return list.stream().filter(Integer.class::isInstance).map(Integer.class::cast).toList();
+    }
+    return List.of();
   }
 
   private boolean same(String first, String second) {

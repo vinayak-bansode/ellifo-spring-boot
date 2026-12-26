@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title th:text="${pageTitle + ' · Ellifo'}">Timetable · Ellifo</title>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}"/>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}"/>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}"/>
+  <link rel="stylesheet" th:href="@{/product/page-assets/timetable/timetable.css}"/>
+</head>
+<body class="app-page">
+<div class="app-frame">
+  <div class="sidebar-scrim" data-sidebar-close></div>
+  <aside th:replace="~{product/fragments/shell :: sidebar('timetable')}"></aside>
+  <main class="app-main">
+    <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
+    <div class="timetable-page" data-timetable-root
+      th:attr="data-lecture-mode=${lectureMode},data-academic-year-id=${academicYearId},data-can-add=${canAddTimetable},data-can-edit=${canEditTimetable},data-can-delete=${canDeleteTimetable},data-initial-date=${selectedDate}">
+      <nav class="timetable-tabs" aria-label="Timetable type">
+        <a href="/timetable/class" th:classappend="${!lectureMode} ? ' active' : ''" th:attr="aria-current=${!lectureMode ? 'page' : null}"><i class="iconsax icon-building" aria-hidden="true"></i>Class timetable</a>
+        <a href="/lecture-timetable" th:classappend="${lectureMode} ? ' active' : ''" th:attr="aria-current=${lectureMode ? 'page' : null}"><i class="iconsax icon-calendar-1" aria-hidden="true"></i>Lecture timetable</a>
+      </nav>
+
+      <section class="timetable-board">
+        <header class="calendar-toolbar">
+          <div class="calendar-filters">
+            <div class="filter-mode" role="group" aria-label="Filter timetable by">
+              <button type="button" class="active" data-filter-mode="class" aria-pressed="true">Classes</button>
+              <button type="button" data-filter-mode="teacher" aria-pressed="false">Teachers</button>
+            </div>
+            <details class="multi-filter" data-class-filter>
+              <summary><i class="iconsax icon-building" aria-hidden="true"></i><span data-class-filter-label>Choose classes</span><i class="filter-chevron" aria-hidden="true"></i></summary>
+              <div class="multi-filter-panel"><div class="multi-filter-actions"><button type="button" data-select-classes>All classes</button><button type="button" data-clear-classes>Clear</button></div>
+                <label th:each="schoolClass : ${classes}" class="filter-option"><input type="checkbox" name="standardIds" th:value="${schoolClass.id}"/><span th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">Class</span></label>
+                <p class="filter-no-options" th:if="${#lists.isEmpty(classes)}">No classes are available.</p>
+              </div>
+            </details>
+            <details class="multi-filter" data-teacher-filter>
+              <summary><i class="iconsax icon-people" aria-hidden="true"></i><span data-teacher-filter-label>Choose teachers</span><i class="filter-chevron" aria-hidden="true"></i></summary>
+              <div class="multi-filter-panel"><div class="multi-filter-actions"><button type="button" data-select-teachers>All teachers</button><button type="button" data-clear-teachers>Clear</button></div>
+                <label th:each="teacher : ${teachers}" class="filter-option"><input type="checkbox" name="teacherIds" th:value="${teacher.id}"/><span th:text="${teacher.firstName + ' ' + teacher.lastName}">Teacher</span></label>
+                <p class="filter-no-options" th:if="${#lists.isEmpty(teachers)}">No teachers are available.</p>
+              </div>
+            </details>
+            <label class="calendar-search"><i class="iconsax icon-search" aria-hidden="true"></i><input type="search" placeholder="Search subjects, staff, rooms…" aria-label="Search timetable" data-timetable-search/><button type="button" data-clear-search aria-label="Clear search" hidden>&times;</button></label>
+          </div>
+          <div class="calendar-toolbar-actions">
+            <button type="button" class="calendar-tool-button" data-print-calendar><svg aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="M5.5 7V2.75h9V7M5.5 14.5H3.25V8.25h13.5v6.25H14.5M5.5 11.75h9v5.5h-9z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/><path d="M13.25 9.75h1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Print</span></button>
+            <button type="button" class="calendar-tool-button" data-open-palette th:if="${canAddTimetable}"><i class="iconsax icon-add" aria-hidden="true"></i><span>Schedule panel</span></button>
+            <button type="button" class="primary-button calendar-new-button" data-new-entry th:if="${canAddTimetable}"><i class="iconsax icon-add" aria-hidden="true"></i>New entry</button>
+          </div>
+        </header>
+
+        <section class="calendar-navigation" aria-label="Calendar controls">
+          <div class="calendar-range-heading"><span class="calendar-heading-icon"><i class="iconsax icon-calendar-1" aria-hidden="true"></i></span><h2 data-calendar-title>Loading calendar…</h2><button type="button" class="today-button" data-today>Today</button></div>
+          <div class="calendar-range-actions"><div class="view-switch" role="group" aria-label="Calendar view"><button type="button" data-view="day">Day</button><button type="button" class="active" data-view="week" aria-pressed="true">Week</button><button type="button" data-view="month">Month</button><button type="button" data-view="list"><i class="iconsax icon-category-2" aria-hidden="true"></i><span>List</span></button></div><div class="date-arrows"><button type="button" data-previous aria-label="Previous range"><i class="iconsax icon-arrow-left" aria-hidden="true"></i></button><button type="button" data-next aria-label="Next range"><i class="iconsax icon-arrow-right" aria-hidden="true"></i></button></div><button type="button" class="bulk-mode-button" data-bulk-start hidden>Bulk select</button><div class="bulk-controls" data-bulk-controls hidden><span data-bulk-count>0 selected</span><button type="button" data-bulk-all>Select all</button><button type="button" class="danger-button" data-bulk-delete disabled>Delete selected</button><button type="button" data-bulk-cancel>Cancel</button></div></div>
+        </section>
+
+        <div class="calendar-loading" data-calendar-loading><span class="loading-spinner"></span>Loading timetable…</div>
+        <div class="calendar-empty" data-calendar-empty hidden><span class="calendar-empty-icon"><i class="iconsax icon-calendar-1" aria-hidden="true"></i></span><h3>No timetable entries found</h3><p data-empty-message>Select a class or teacher, or create an entry to get started.</p><button type="button" class="primary-button" data-empty-add th:if="${canAddTimetable}">Add timetable entry</button></div>
+        <div class="calendar-content" data-calendar-content></div>
+      </section>
+      <footer class="app-footer"><span>Ellifo · Academic timetable</span></footer>
+    </div>
+  </main>
+</div>
+
+<aside class="schedule-panel" data-schedule-panel aria-label="Schedule builder" hidden>
+  <header class="schedule-panel-header"><div><span class="panel-eyebrow" th:text="${lectureMode ? 'DATED SCHEDULE' : 'WEEKLY SCHEDULE'}">WEEKLY SCHEDULE</span><h2 th:text="${lectureMode ? 'Schedule lectures' : 'Build class timetable'}">Build class timetable</h2></div><button type="button" class="dialog-close" data-close-palette aria-label="Close schedule panel">&times;</button></header>
+  <p class="schedule-panel-description">Choose a class and period length, then drag a subject onto a calendar time. You can also select a slot and choose a subject below.</p>
+  <div class="palette-class-picker"><label for="palette-class">Class</label><select id="palette-class" data-palette-class><option value="">Choose a class</option><option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">Class</option></select></div>
+  <div class="palette-length"><span>Period length</span><div><button type="button" data-period-length="30">30 min</button><button type="button" data-period-length="40">40 min</button><button type="button" data-period-length="45">45 min</button><button type="button" class="active" data-period-length="60">60 min</button><button type="button" data-custom-length>Custom</button></div></div>
+  <div class="palette-section"><h3>Subjects and teachers</h3><div class="palette-subjects" data-palette-subjects><p class="palette-hint">Choose a class to load its assigned subjects.</p></div></div>
+  <div class="palette-section"><h3>Other periods</h3><button class="palette-item neutral" type="button" data-palette-type="BREAK" data-palette-name="Break"><i class="iconsax icon-clock" aria-hidden="true"></i><span>Break</span><small>Drag or click</small></button><button class="palette-item violet" type="button" data-palette-type="ACTIVITY" data-palette-name="Activity"><i class="iconsax icon-award" aria-hidden="true"></i><span>Activity</span><small>Drag or click</small></button></div>
+  <div class="selected-slot" data-selected-slot hidden><i class="iconsax icon-clock" aria-hidden="true"></i><div><b data-selected-slot-label></b><small>Choose an item to schedule it in this slot</small></div><button type="button" data-clear-slot aria-label="Clear selected time">&times;</button></div>
+  <button type="button" class="panel-form-button" data-panel-open-form><i class="iconsax icon-edit" aria-hidden="true"></i>Add with form instead</button>
+</aside>
+
+  <dialog class="timetable-dialog entry-dialog" data-entry-dialog aria-labelledby="entry-dialog-title">
+  <form class="timetable-form" data-entry-form>
+    <header class="dialog-header"><span class="dialog-icon"><i class="iconsax icon-calendar-1" aria-hidden="true"></i></span><div><h2 id="entry-dialog-title" data-entry-title>New timetable entry</h2><p>Choose the class, lesson and time for this period.</p></div><button class="dialog-close" type="button" data-close-entry aria-label="Close">&times;</button></header>
+    <input type="hidden" name="id"/><input type="hidden" name="override_of_id"/><input type="hidden" name="override_date"/>
+    <div class="entry-form-grid">
+      <label class="form-field span-two">Class<select name="standard_id" required data-form-class><option value="">Select class</option><option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">Class</option></select></label>
+      <label class="form-field">Subject<select name="subject_id" data-form-subject><option value="">No subject / period</option></select></label>
+      <label class="form-field">Teacher<select name="user_id" data-form-teacher><option value="">No teacher</option></select></label>
+      <label class="form-field">Period type<select name="type" data-form-type><option value="LECTURE">Lecture</option><option value="LAB">Lab</option><option value="BREAK">Break</option><option value="ACTIVITY">Activity</option><option value="OTHER">Other</option></select></label>
+      <label class="form-field">Period name<input name="period_name" type="text" maxlength="120" placeholder="e.g. Morning assembly"/></label>
+      <label class="form-field">Start time<input name="start_time" type="time" value="09:00" required/></label>
+      <label class="form-field">End time<input name="end_time" type="time" value="10:00" required/></label>
+      <label class="form-field">Room<input name="room_info" type="text" maxlength="120" placeholder="Room or location"/></label>
+      <label class="form-field span-two" data-specific-date-field>Lecture date<input name="specific_date" type="date"/></label>
+      <fieldset class="day-picker span-two" data-week-days><legend>Repeat on</legend><div><label><input type="checkbox" value="MONDAY"/><span>Mon</span></label><label><input type="checkbox" value="TUESDAY"/><span>Tue</span></label><label><input type="checkbox" value="WEDNESDAY"/><span>Wed</span></label><label><input type="checkbox" value="THURSDAY"/><span>Thu</span></label><label><input type="checkbox" value="FRIDAY"/><span>Fri</span></label><label><input type="checkbox" value="SATURDAY"/><span>Sat</span></label><label><input type="checkbox" value="SUNDAY"/><span>Sun</span></label></div><small>Choose one or more days. The period repeats each week.</small></fieldset>
+    </div>
+    <p class="form-error" data-form-error hidden></p>
+    <footer class="dialog-actions"><button type="button" class="secondary-button" data-close-entry>Cancel</button><button type="submit" class="primary-button" data-save-entry>Save entry</button></footer>
+  </form>
+</dialog>
+
+<dialog class="timetable-dialog details-dialog" data-details-dialog aria-labelledby="details-title">
+  <section class="details-content"><header class="dialog-header"><span class="dialog-icon" data-detail-icon><i class="iconsax icon-book" aria-hidden="true"></i></span><div><h2 id="details-title" data-detail-title>Timetable entry</h2><p data-detail-subtitle></p></div><button class="dialog-close" type="button" data-close-details aria-label="Close">&times;</button></header><div class="details-badges" data-detail-badges></div><dl class="details-facts" data-detail-facts></dl><p class="form-error" data-detail-error hidden></p><footer class="dialog-actions" data-detail-actions></footer></section>
+</dialog>
+
+<dialog class="timetable-dialog custom-length-dialog" data-length-dialog aria-labelledby="length-title"><form data-length-form class="simple-dialog-form"><header class="dialog-header"><span class="dialog-icon"><i class="iconsax icon-clock" aria-hidden="true"></i></span><div><h2 id="length-title">Period length</h2><p>Set a custom duration for the next period.</p></div></header><div class="custom-length-fields"><label class="form-field">Hours<input type="number" min="0" max="8" value="1" name="hours"/></label><label class="form-field">Minutes<select name="minutes"><option>0</option><option>5</option><option>10</option><option>15</option><option>20</option><option>25</option><option>30</option><option>35</option><option>40</option><option>45</option><option>50</option><option>55</option></select></label></div><footer class="dialog-actions"><button type="button" class="secondary-button" data-close-length>Cancel</button><button type="submit" class="primary-button">Use duration</button></footer></form></dialog>
+
+<script th:src="@{/product/assets/shared/product.js}" defer></script>
+<script th:src="@{/product/page-assets/timetable/timetable.js}" defer></script>
+</body>
+</html>

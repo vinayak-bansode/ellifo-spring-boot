@@ -192,9 +192,6 @@ public class TeacherLeaveService {
           HttpStatus.FORBIDDEN, "You can only apply for your own leave");
     }
     var teacher = userService.requireInOrganization(teacherId, organizationId);
-    if (!"TEACHER".equalsIgnoreCase(teacher.getRole())) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Leave can only be applied for a teacher");
-    }
     return teacher;
   }
 

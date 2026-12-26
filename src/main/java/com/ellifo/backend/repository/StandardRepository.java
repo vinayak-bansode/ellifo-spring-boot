@@ -9,6 +9,9 @@ import org.springframework.data.jpa.repository.EntityGraph;
 public interface StandardRepository extends JpaRepository<Standard, Integer> {
 
   @EntityGraph(attributePaths = {"organization", "academicYear"})
+  List<Standard> findAllByOrganization_Id(Integer organizationId);
+
+  @EntityGraph(attributePaths = {"organization", "academicYear"})
   List<Standard> findAllByOrganization_IdAndAcademicYear_Id(
       Integer organizationId, Integer academicYearId);
 
