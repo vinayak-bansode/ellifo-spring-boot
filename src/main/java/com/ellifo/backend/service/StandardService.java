@@ -14,6 +14,9 @@ import com.ellifo.backend.repository.StudentStandardRepository;
 import com.ellifo.backend.repository.StudentSubjectRepository;
 import com.ellifo.backend.repository.SubjectRepository;
 import com.ellifo.backend.repository.TeacherStandardSubjectRepository;
+import com.ellifo.backend.repository.AttendanceRepository;
+import com.ellifo.backend.repository.SubjectAttendanceRepository;
+import com.ellifo.backend.repository.TimetableRepository;
 import com.ellifo.backend.security.RequiresPermission;
 import java.time.Instant;
 import java.util.List;
@@ -39,6 +42,9 @@ public class StandardService {
   private final SubjectRepository subjectRepository;
   private final StudentSubjectRepository studentSubjectRepository;
   private final StudentStandardRepository studentStandardRepository;
+  private final AttendanceRepository attendanceRepository;
+  private final SubjectAttendanceRepository subjectAttendanceRepository;
+  private final TimetableRepository timetableRepository;
 
   @RequiresPermission(value = "VIEW_STANDARD", allowScoped = true)
   @Transactional(readOnly = true)
@@ -254,6 +260,13 @@ public class StandardService {
             .findByIdAndOrganization_Id(id, orgId)
             .orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Standard not found"));
+    if (timetableRepository.existsByOrganization_IdAndStandard_Id(orgId, id)
+        || attendanceRepository.existsByOrganization_IdAndStandard_Id(orgId, id)
+        || subjectAttendanceRepository.existsByOrganization_IdAndStandard_Id(orgId, id)) {
+      throw new ResponseStatusException(
+          HttpStatus.CONFLICT,
+          "Class cannot be deleted while timetable or attendance records are linked to it");
+    }
     List<Integer> subjectIds =
         subjectRepository.findAllByOrganization_IdAndStandard_Id(orgId, id).stream()
             .map(com.ellifo.backend.entity.Subject::getId)
