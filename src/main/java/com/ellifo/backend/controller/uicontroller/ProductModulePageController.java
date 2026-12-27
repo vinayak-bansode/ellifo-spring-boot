@@ -42,22 +42,22 @@ public class ProductModulePageController {
               "exams")),
       Map.entry("/events",
           new ModulePage("Events and announcements",
-              "Manage school events and announcements for the academic calendar.", "/academic-planner/list", "events")),
+              "Manage school events and announcements for the academic calendar.", "/academic-planner/list?type=All&page=1&limit=500", "events")),
       Map.entry("/academic-planner/list",
           new ModulePage("Events and announcements",
-              "Manage school events and announcements for the academic calendar.", "/academic-planner/list", "events")),
+              "Manage school events and announcements for the academic calendar.", "/academic-planner/list?type=All&page=1&limit=500", "events")),
       Map.entry("/academic-planner",
           new ModulePage("Events and announcements",
-              "Manage school events and announcements for the academic calendar.", "/academic-planner/list", "events")),
+              "Manage school events and announcements for the academic calendar.", "/academic-planner/list?type=All&page=1&limit=500", "events")),
       Map.entry("/academic-planner/form",
           new ModulePage("Events and announcements",
-              "Manage school events and announcements for the academic calendar.", "/academic-planner/list", "events")),
+              "Manage school events and announcements for the academic calendar.", "/academic-planner/list?type=All&page=1&limit=500", "events")),
       Map.entry("/academic-planner/detail",
           new ModulePage("Events and announcements",
               "Manage school events and announcements for the academic calendar.", "/academic-planner", "events")),
       Map.entry("/holidays",
           new ModulePage("Holidays", "Review holidays and important dates in the school calendar.",
-              "/academic-planner/holidays/list", "holidays")),
+              "/academic-planner/list?type=Holiday&status=Published&page=1&limit=500", "holidays")),
       Map.entry("/admissions",
           new ModulePage("Admissions",
               "Review enquiries, manage admission applications, and convert accepted applicants.", "/admissions",
@@ -182,6 +182,7 @@ public class ProductModulePageController {
     model.addAttribute("moduleRecordId", request.getParameter("id"));
     model.addAttribute("moduleUnavailableReason", unavailableReason(request.getRequestURI()));
     model.addAttribute("activeNav", page.active());
+    model.addAttribute("moduleAssetKey", request.getRequestURI().substring(1).replace('/', '-'));
     model.addAttribute("currentPath", request.getRequestURI());
     model.addAttribute("moduleNav", navigationFor(page.active()));
     return "product/module-workspace";
@@ -201,7 +202,7 @@ public class ProductModulePageController {
           link("Fee collection", "/fee/collection"));
       case "admissions" -> List.of(link("Enquiries", "/enquiries"), link("Admissions", "/admissions"));
       case "syllabus" -> List.of(link("Syllabus library", "/syllabus-library"), link("Syllabus assignments", "/syllabus-library/assignments"), link("My syllabus", "/my-syllabus"));
-      case "events" -> List.of(link("Events", "/events"), link("Holidays", "/holidays"));
+      case "events" -> List.of();
       case "organization", "settings" ->
         List.of(link("Organization", "/organization/organization-page"), link("Settings", "/organization/configs"),
             link("Academic years", "/organization/academic-year"), link("Migration", "/organization/migration"));
@@ -215,7 +216,8 @@ public class ProductModulePageController {
       case "documents" -> List.of(link("Report cards", "/templates/report-cards"),
           link("Certificates", "/templates/certificates"), link("ID cards", "/templates/id-cards"),
           link("Leaving certificates", "/templates/leaving-certificates"), link("Bonafide", "/templates/bonafide"));
-      case "online-tests" -> List.of(link("Online tests", "/online-tests"));
+      case "exams", "online-tests", "skills" -> List.of(link("Exams", "/exams"),
+          link("Online tests", "/online-tests"), link("Skills", "/skills"));
       default -> List.of();
     };
   }

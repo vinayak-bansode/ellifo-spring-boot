@@ -1,0 +1,149 @@
+/* Lesson plan calendar overrides. Keep these scoped to the lesson plan page. */
+.syllabus-plan-view {
+  min-width: 0;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar-navigation {
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0 16px;
+  border-bottom: 1px solid #e5ebf0;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar-heading {
+  gap: 10px;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar-heading h3 {
+  min-width: 210px;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar {
+  min-height: 760px;
+  padding: 18px 0 0;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar > .fc {
+  min-height: 740px;
+  font-family: Inter, Arial, sans-serif;
+  --fc-border-color: #e2e8ef;
+  --fc-today-bg-color: #edf8f5;
+  --fc-page-bg-color: #fff;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar .fc-scrollgrid {
+  border-radius: 0;
+  overflow: visible;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar .fc-col-header-cell {
+  background: #f6f8fa;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar .fc-col-header-cell-cushion {
+  padding: 12px 5px;
+  color: #5d7180;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar .fc-daygrid-day-frame {
+  min-height: 150px;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar .fc-daygrid-day-number {
+  padding: 9px 10px;
+  color: #344d60;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar .fc-day-today .fc-daygrid-day-number {
+  color: #08796f;
+  font-weight: 750;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar .fc-timegrid-slot {
+  height: 2.75em;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar .fc-timegrid-slot-label {
+  color: #708391;
+  font-size: 11px;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar .fc-event {
+  min-height: 28px;
+  border: 0;
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-size: 11px;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar .lesson-plan-timetable-slot {
+  color: #245b83 !important;
+  border-left: 3px solid #5791bd !important;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar .lesson-plan-draft {
+  color: #9b362d !important;
+  background: #fff0ed !important;
+  border-left: 3px solid #d96b5c !important;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar .lesson-plan-published {
+  color: #215f9e !important;
+  background: #eaf3ff !important;
+  border-left: 3px solid #5f96ce !important;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar .lesson-plan-completed {
+  color: #13744d !important;
+  background: #e9f8ef !important;
+  border-left: 3px solid #4eae7c !important;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar .fc-timegrid-event .fc-event-main {
+  padding: 1px 0;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar .fc-daygrid-event {
+  margin: 2px 4px;
+}
+
+.syllabus-plan-view .syllabus-plan-calendar .fc-daygrid-more-link {
+  color: #08796f;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .syllabus-plan-view .syllabus-plan-calendar-navigation {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .syllabus-plan-view .syllabus-plan-calendar-heading {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .syllabus-plan-view .syllabus-plan-calendar-heading h3 {
+    min-width: 0;
+    flex: 1 1 160px;
+  }
+
+  .syllabus-plan-view .syllabus-plan-calendar-actions {
+    width: 100%;
+  }
+
+  .syllabus-plan-view .syllabus-plan-calendar-actions .homework-calendar-mode {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .syllabus-plan-view .syllabus-plan-calendar-actions .homework-calendar-mode button {
+    flex: 1 1 0;
+    padding: 0 7px;
+  }
+}

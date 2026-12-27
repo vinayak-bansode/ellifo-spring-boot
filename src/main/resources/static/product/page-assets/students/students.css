@@ -75,7 +75,6 @@
   background: #fff;
   border: 0px solid var(--line);
   border-radius: 0px;
-  margin-bottom: 17px;
   overflow: auto;
   box-shadow: 0 5px 18px rgba(24, 67, 100, 0.035);
 }
@@ -115,7 +114,6 @@
 .student-panel {
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 17px;
   box-shadow: 0 5px 20px rgba(24, 67, 100, 0.035);
 }
 .student-kpis article {

@@ -3295,58 +3295,128 @@
   }
   const lessonPlanDate = (value) => {
     if (!value) return null;
-    const [year, month, day] = String(value).slice(0, 10).split("-").map(Number);
+    const [year, month, day] = String(value)
+      .slice(0, 10)
+      .split("-")
+      .map(Number);
     return year && month && day ? new Date(year, month - 1, day) : null;
   };
   const lessonPlanIso = (date) =>
     `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   const lessonPlanViewName = (mode) =>
-    ({ day: "timeGridDay", week: "timeGridWeek", month: "dayGridMonth", list: "listWeek" })[mode] || "timeGridWeek";
+    ({
+      day: "timeGridDay",
+      week: "timeGridWeek",
+      month: "dayGridMonth",
+      list: "listWeek",
+    })[mode] || "timeGridWeek";
   function lessonPlanTimetableEvents(entries, start, end) {
-    const days = { SUNDAY: 0, MONDAY: 1, TUESDAY: 2, WEDNESDAY: 3, THURSDAY: 4, FRIDAY: 5, SATURDAY: 6 };
+    const days = {
+      SUNDAY: 0,
+      MONDAY: 1,
+      TUESDAY: 2,
+      WEDNESDAY: 3,
+      THURSDAY: 4,
+      FRIDAY: 5,
+      SATURDAY: 6,
+    };
     const plans = state.filtered || [];
     const events = [];
-    entries.filter((entry) => entry && entry.active !== false && !entry.is_cancelled && !entry.cancelled).forEach((entry) => {
-      const explicitDate = entry.specific_date || entry.specificDate || entry.override_date || entry.overrideDate;
-      const dates = [];
-      if (explicitDate) {
-        const date = lessonPlanDate(explicitDate);
-        if (date && date >= start && date < end) dates.push(date);
-      } else {
-        const weekday = days[String(entry.day_of_week || entry.dayOfWeek || "").toUpperCase()];
-        if (weekday == null) return;
-        for (let date = new Date(start); date < end; date.setDate(date.getDate() + 1))
-          if (date.getDay() === weekday) dates.push(new Date(date));
-      }
-      dates.forEach((date) => {
-        const iso = lessonPlanIso(date);
-        const startTime = String(entry.start_time || entry.startTime || "09:00").slice(0, 5);
-        const endTime = String(entry.end_time || entry.endTime || "").slice(0, 5);
-        const standardId = entry.standard_id ?? entry.standardId ?? entry.Standard?.id;
-        const subjectId = entry.subject_id ?? entry.subjectId ?? entry.Subject?.id;
-        const linkedPlan = plans.some((plan) => {
-          if (String(plan.timetable_id || "") === String(entry.id || "") && String(plan.planned_date || "").slice(0, 10) === iso) return true;
-          if (String(plan.standard_id) !== String(standardId) || String(plan.subject_id || "") !== String(subjectId || "") || String(plan.planned_date || "").slice(0, 10) !== iso) return false;
-          const planStart = String(plan.start_time || "").slice(0, 5);
-          return !planStart || planStart === startTime;
-        });
-        if (linkedPlan) return;
-        const standard = entry.Standard || {};
-        const subject = entry.Subject || {};
-        const teacher = entry.User || {};
-        const className = [standard.class_name || standard.className || "Class", standard.section].filter(Boolean).join(" - ");
-        const teacherName = [teacher.first_name || teacher.firstName, teacher.last_name || teacher.lastName].filter(Boolean).join(" ");
-        events.push({
-          id: `timetable-${entry.id}-${iso}`,
-          title: `${entry.period_name || entry.periodName || "Timetable slot"} · ${subject.name || "Subject"}`,
-          start: `${iso}T${startTime}:00`,
-          end: endTime ? `${iso}T${endTime}:00` : undefined,
-          classNames: ["lesson-plan-timetable-slot"],
-          editable: false,
-          extendedProps: { timetable: entry, date: iso, standardId, subjectId, teacherId: entry.user_id ?? entry.userId ?? teacher.id, className, teacherName, subjectName: subject.name || "Subject" },
+    entries
+      .filter(
+        (entry) =>
+          entry &&
+          entry.active !== false &&
+          !entry.is_cancelled &&
+          !entry.cancelled,
+      )
+      .forEach((entry) => {
+        const explicitDate =
+          entry.specific_date ||
+          entry.specificDate ||
+          entry.override_date ||
+          entry.overrideDate;
+        const dates = [];
+        if (explicitDate) {
+          const date = lessonPlanDate(explicitDate);
+          if (date && date >= start && date < end) dates.push(date);
+        } else {
+          const weekday =
+            days[
+              String(entry.day_of_week || entry.dayOfWeek || "").toUpperCase()
+            ];
+          if (weekday == null) return;
+          for (
+            let date = new Date(start);
+            date < end;
+            date.setDate(date.getDate() + 1)
+          )
+            if (date.getDay() === weekday) dates.push(new Date(date));
+        }
+        dates.forEach((date) => {
+          const iso = lessonPlanIso(date);
+          const startTime = String(
+            entry.start_time || entry.startTime || "09:00",
+          ).slice(0, 5);
+          const endTime = String(entry.end_time || entry.endTime || "").slice(
+            0,
+            5,
+          );
+          const standardId =
+            entry.standard_id ?? entry.standardId ?? entry.Standard?.id;
+          const subjectId =
+            entry.subject_id ?? entry.subjectId ?? entry.Subject?.id;
+          const linkedPlan = plans.some((plan) => {
+            if (
+              String(plan.timetable_id || "") === String(entry.id || "") &&
+              String(plan.planned_date || "").slice(0, 10) === iso
+            )
+              return true;
+            if (
+              String(plan.standard_id) !== String(standardId) ||
+              String(plan.subject_id || "") !== String(subjectId || "") ||
+              String(plan.planned_date || "").slice(0, 10) !== iso
+            )
+              return false;
+            const planStart = String(plan.start_time || "").slice(0, 5);
+            return !planStart || planStart === startTime;
+          });
+          if (linkedPlan) return;
+          const standard = entry.Standard || {};
+          const subject = entry.Subject || {};
+          const teacher = entry.User || {};
+          const className = [
+            standard.class_name || standard.className || "Class",
+            standard.section,
+          ]
+            .filter(Boolean)
+            .join(" - ");
+          const teacherName = [
+            teacher.first_name || teacher.firstName,
+            teacher.last_name || teacher.lastName,
+          ]
+            .filter(Boolean)
+            .join(" ");
+          events.push({
+            id: `timetable-${entry.id}-${iso}`,
+            title: `${entry.period_name || entry.periodName || "Timetable slot"} · ${subject.name || "Subject"}`,
+            start: `${iso}T${startTime}:00`,
+            end: endTime ? `${iso}T${endTime}:00` : undefined,
+            classNames: ["lesson-plan-timetable-slot"],
+            editable: false,
+            extendedProps: {
+              timetable: entry,
+              date: iso,
+              standardId,
+              subjectId,
+              teacherId: entry.user_id ?? entry.userId ?? teacher.id,
+              className,
+              teacherName,
+              subjectName: subject.name || "Subject",
+            },
+          });
         });
       });
-    });
     return events;
   }
   function renderLessonPlanPage() {

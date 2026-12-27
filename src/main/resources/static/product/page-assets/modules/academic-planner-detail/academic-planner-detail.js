@@ -18,7 +18,6 @@
   const addButton = $('[data-module-add]');
   const pagination = $('[data-module-pagination]');
   const homeworkControls = $('[data-homework-controls]');
-  const examControls = $('[data-exam-controls]');
   const homeworkCalendar = $('[data-homework-calendar]');
   const homeworkCalendarGrid = $('[data-homework-calendar-grid]');
   const formDialog = document.querySelector('[data-module-dialog]');
@@ -118,7 +117,7 @@
     {
       paths: ['/events', '/academic-planner', '/academic-planner/list', '/academic-planner/form', '/academic-planner/detail'], resource: '/academic-planner/list', createResource: '/academic-planner/create', title: 'Event or announcement',
       fields: [
-        field('type', 'Type', 'select', { required: true, options: ['Event', 'Announcement', 'Holiday', 'Other'] }),
+        field('type', 'Type', 'select', { required: true, options: ['Event', 'Announcement'] }),
         field('title', 'Title', 'text', { required: true }), field('body', 'Details', 'textarea'),
         field('start_date', 'Start date', 'date'), field('end_date', 'End date', 'date'), field('location', 'Location'),
         field('priority', 'Priority'), field('status', 'Status'), field('color_code', 'Color code'),
@@ -324,8 +323,7 @@
   }
   if (config?.title === 'Exam') {
     state.homeworkView = 'calendar';
-    examControls.hidden = false;
-    examControls.closest('.module-toolbar')?.classList.add('exam-toolbar');
+    homeworkControls.closest('.module-toolbar')?.classList.add('exam-toolbar');
     if (pageSizeInput) pageSizeInput.closest('.module-page-size').hidden = true;
     if (search) search.placeholder = 'Search exams by title, class, subject, or type…';
     if (addButton) addButton.innerHTML = '<i class="iconsax icon-add-copy" aria-hidden="true"></i><span>Create exam</span>';
@@ -1108,10 +1106,12 @@
     card.append(top, text, marks, explanation, options, addOption); container.insertBefore(card, container.firstChild);
   }
 
-  async function openForm(record = null) {
+  let lessonPlanFormTimetableId = null;
+  async function openForm(record = null, prefill = {}) {
     if (!config) return;
     if (isHomework()) await loadHomeworkOptions();
     state.editing = record;
+    if (isLessonPlan()) lessonPlanFormTimetableId = prefill.timetableId ?? record?.timetable_id ?? record?.timetableId ?? null;
     form.reset();
     formFields.replaceChildren();
     formError.hidden = true;
@@ -1127,6 +1127,12 @@
         subjectSelect.replaceChildren(new Option('Select subject', ''));
         state.homeworkSubjects.filter((item) => item.standardId == null || String(item.standardId) === String(classSelect.value)).forEach((item) => subjectSelect.add(new Option(item.label, item.id)));
         subjectSelect.value = '';
+      });
+    }
+    if (isLessonPlan() && prefill.values) {
+      Object.entries(prefill.values).forEach(([name, value]) => {
+        const input = form.elements.namedItem(name);
+        if (input && value != null) input.value = value;
       });
     }
     formDialog.showModal();
@@ -1161,6 +1167,7 @@
       else value = input.value.trim() === '' ? null : input.value.trim();
       if (value !== null || definition.required || definition.type === 'checkbox') data[definition.name] = value;
     }
+    if (isLessonPlan() && lessonPlanFormTimetableId != null) data.timetable_id = Number(lessonPlanFormTimetableId);
     return data;
   }
 
@@ -1337,6 +1344,7 @@
   let syllabusTreeData = [];
   let lessonPlanCalendarInstance = null;
   let lessonPlanCalendarMode = 'week';
+  let lessonPlanClassIds = [];
   const isSyllabusLibrary = () => config?.title === 'Syllabus library';
   const isSyllabusMapping = () => config?.title === 'Syllabus assignments';
   const isSyllabusViewer = () => config?.title === 'My syllabus';
@@ -1456,12 +1464,13 @@
       const startTime = row.start_time || row.startTime || '09:00';
       const endTime = row.end_time || row.endTime || '';
       const dateKey = String(date).slice(0, 10);
-      const editable = lessonPlanStatus(row) === 'draft';
+      const timetableLinked = row.timetable_id != null || row.timetableId != null;
+      const editable = lessonPlanStatus(row) === 'draft' && !timetableLinked;
       return {
         id: `plan-${idOf(row)}`, title: row.title || 'Lesson plan',
         start: `${dateKey}T${String(startTime).slice(0, 5)}:00`, end: endTime ? `${dateKey}T${String(endTime).slice(0, 5)}:00` : undefined,
         classNames: [`lesson-plan-${lessonPlanStatus(row)}`], editable, startEditable: editable, durationEditable: editable,
-        extendedProps: { record: row, timetable: false }
+        extendedProps: { record: row, timetable: false, timetableLinked }
       };
     }).filter(Boolean);
   }
@@ -1470,13 +1479,13 @@
     const events = [];
     for (const entry of entries || []) {
       if (entry.is_active === false || entry.is_cancelled === true) continue;
-      const explicitDate = entry.specific_date || entry.override_date;
+      const explicitDate = entry.specific_date || entry.specificDate || entry.override_date || entry.overrideDate;
       const dates = [];
       if (explicitDate) {
         const parsed = new Date(`${String(explicitDate).slice(0, 10)}T00:00:00`);
         if (parsed >= rangeStart && parsed < rangeEnd && !entry.is_cancelled) dates.push(parsed);
       } else {
-        const day = dayNumbers[String(entry.day_of_week || '').toUpperCase()];
+        const day = dayNumbers[String(entry.day_of_week || entry.dayOfWeek || '').toUpperCase()];
         if (day == null) continue;
         const cursor = new Date(rangeStart.getFullYear(), rangeStart.getMonth(), rangeStart.getDate());
         while (cursor < rangeEnd) {
@@ -1486,8 +1495,8 @@
       }
       for (const date of dates) {
         const dateKey = lessonPlanDateKey(date);
-        const standardId = entry.standard_id ?? entry.standard?.id;
-        const subjectId = entry.subject_id ?? entry.subject?.id;
+        const standardId = entry.standard_id ?? entry.standardId ?? entry.Standard?.id ?? entry.standard?.id;
+        const subjectId = entry.subject_id ?? entry.subjectId ?? entry.Subject?.id ?? entry.subject?.id;
         const linked = records.find((plan) => {
           const planDate = String(plan.planned_date || plan.plannedDate || '').slice(0, 10);
           if (planDate !== dateKey || String(plan.standard_id ?? plan.standardId) !== String(standardId)) return false;
@@ -1497,8 +1506,8 @@
           return String(planSubject) === String(subjectId) && (!planStart || planStart === String(entry.start_time || '').slice(0, 5));
         });
         if (linked) continue;
-        const startTime = String(entry.start_time || '09:00').slice(0, 5);
-        const endTime = String(entry.end_time || '').slice(0, 5);
+        const startTime = String(entry.start_time || entry.startTime || '09:00').slice(0, 5);
+        const endTime = String(entry.end_time || entry.endTime || '').slice(0, 5);
         const standard = entry.Standard || entry.standard || {};
         const subject = entry.Subject || entry.subject || {};
         const teacher = entry.User || entry.user || {};
@@ -1509,7 +1518,7 @@
           id: `timetable-${entry.id}-${dateKey}`, title: subjectName,
           start: `${dateKey}T${startTime}:00`, end: endTime ? `${dateKey}T${endTime}:00` : undefined,
           classNames: ['lesson-plan-timetable-slot'], editable: false, startEditable: false, durationEditable: false,
-          extendedProps: { timetable: true, date: dateKey, standardId, subjectId, teacherId: entry.user_id ?? entry.user?.id, standardName, subjectName, teacherName, periodName: entry.period_name || '' }
+          extendedProps: { timetable: true, entryId: entry.id, date: dateKey, standardId, subjectId, teacherId: entry.user_id ?? entry.userId ?? teacher.id, standardName, subjectName, teacherName, periodName: entry.period_name || entry.periodName || '' }
         });
       }
     }
@@ -1528,7 +1537,7 @@
     meta.className = 'lesson-plan-event-meta';
     if (props.timetable) {
       title.textContent = `${props.periodName ? `${props.periodName} · ` : ''}${props.subjectName || info.event.title}`;
-      meta.textContent = [props.standardName, props.teacherName].filter(Boolean).join(' · ') || 'Teacher not assigned';
+      meta.textContent = [props.standardName, props.teacherName || 'Teacher not assigned'].filter(Boolean).join(' · ');
     } else {
       const row = props.record || {};
       title.textContent = row.title || info.event.title;
@@ -1592,39 +1601,86 @@
           initialView: lessonPlanCalendarView(lessonPlanCalendarMode), firstDay: 1, height: 'auto', headerToolbar: false,
           nowIndicator: true, selectable: true, selectMirror: true, allDaySlot: false, dayMaxEvents: false,
           slotMinTime: '06:00:00', slotMaxTime: '22:00:00', slotDuration: '00:30:00', snapDuration: '00:30:00', slotLabelInterval: '01:00:00',
+          expandRows: false, fixedWeekCount: true, dayHeaderFormat: { weekday: 'short', day: 'numeric' }, eventDisplay: 'block',
           eventTimeFormat: { hour: 'numeric', minute: '2-digit', hour12: true },
           slotLabelFormat: { hour: 'numeric', minute: '2-digit', hour12: true }, stickyHeaderDates: true,
           eventContent: lessonPlanEventContent,
+          eventDidMount: (info) => {
+            const props = info.event.extendedProps || {};
+            const record = props.record || {};
+            const details = props.timetable
+              ? [props.subjectName, props.standardName, props.periodName, props.teacherName || 'Teacher not assigned']
+              : [record.title, record.standard_name || record.standardName, record.subject_name || record.subjectName, record.teacher_name || record.teacherName, readable(record.status || 'DRAFT')];
+            const time = info.event.start ? new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', hour12: true }).format(info.event.start) : '';
+            info.el.title = [time, ...details].filter(Boolean).join(' · ');
+            info.el.setAttribute('aria-label', info.el.title);
+          },
           datesSet: (info) => { lessonPlanCalendarTitle(info.view); surfaceModeButtons(); },
-          dateClick: (info) => { if (info.view.type === 'dayGridMonth') lessonPlanCalendarInstance.changeView('timeGridDay', info.date); },
+          dateClick: (info) => {
+            if (info.view.type === 'dayGridMonth') {
+              lessonPlanCalendarInstance.changeView('timeGridDay', info.date);
+              return;
+            }
+            const values = { planned_date: lessonPlanDateKey(info.date) };
+            if (info.dateStr.includes('T')) {
+              const start = new Date(info.date);
+              const end = new Date(start.getTime() + 45 * 60000);
+              const formatTime = (value) => `${String(value.getHours()).padStart(2, '0')}:${String(value.getMinutes()).padStart(2, '0')}`;
+              values.start_time = formatTime(start);
+              values.end_time = formatTime(end);
+              values.planned_duration_minutes = '45';
+            }
+            openForm(null, { values });
+          },
           eventClick: (info) => {
             if (!info.event.extendedProps.timetable) { showDetails(info.event.extendedProps.record, true); return; }
             const slot = info.event.extendedProps;
-            openForm().then(() => {
-              const values = { standard_id: slot.standardId, subject_id: slot.subjectId, teacher_id: slot.teacherId, timetable_id: Number(String(info.event.id).split('-')[1]), planned_date: slot.date, start_time: String(info.event.startStr).slice(11, 16), end_time: info.event.endStr ? String(info.event.endStr).slice(11, 16) : '', title: `${slot.subjectName} lesson` };
-              Object.entries(values).forEach(([name, value]) => { const input = form.elements.namedItem(name); if (input && value != null) input.value = value; });
-            });
+            openForm(null, { timetableId: slot.entryId, values: {
+              standard_id: slot.standardId, subject_id: slot.subjectId, teacher_id: slot.teacherId,
+              planned_date: slot.date, start_time: String(info.event.startStr).slice(11, 16),
+              end_time: info.event.endStr ? String(info.event.endStr).slice(11, 16) : '',
+              title: `${slot.subjectName} lesson`
+            } });
           },
-          select: (info) => { if (!info.startStr.includes('T')) return; openForm().then(() => { const values = { planned_date: info.startStr.slice(0, 10), start_time: info.startStr.slice(11, 16), end_time: info.endStr?.slice(11, 16) || '' }; const duration = Math.max(1, Math.round((info.end - info.start) / 60000)); values.planned_duration_minutes = String(duration); Object.entries(values).forEach(([name, value]) => { const field = form.elements.namedItem(name); if (field) field.value = value; }); }); },
+          select: (info) => {
+            if (!info.startStr.includes('T')) return;
+            if (lessonPlanDateKey(info.start) !== lessonPlanDateKey(new Date(info.end.getTime() - 1))) {
+              lessonPlanCalendarInstance.unselect();
+              showFeedback('Choose a lesson time within one day.', true);
+              return;
+            }
+            const duration = Math.max(30, Math.round((info.end - info.start) / 60000));
+            openForm(null, { values: {
+              planned_date: info.startStr.slice(0, 10), start_time: info.startStr.slice(11, 16),
+              end_time: info.endStr?.slice(11, 16) || '', planned_duration_minutes: String(duration)
+            } });
+          },
           eventDrop: (info) => { if (!info.event.extendedProps.timetable) persistLessonPlanMove(info); },
           eventResize: (info) => { if (!info.event.extendedProps.timetable) persistLessonPlanMove(info); },
           events: async (fetchInfo, success, failure) => {
             const plans = lessonPlanRecordEvents(state.filtered || []);
-            if (!classSelect.value) { success(plans); return; }
+            if (!lessonPlanClassIds.length) { success(plans); return; }
             const query = new URLSearchParams({ from: fetchInfo.startStr.slice(0, 10), to: fetchInfo.endStr.slice(0, 10), include_cancelled: 'false' });
             const academicYearId = document.querySelector('[data-academic-year-id]')?.value;
             if (academicYearId) query.set('academic_year_id', academicYearId);
             try {
-              const result = await request(`/timetables/standard/${encodeURIComponent(classSelect.value)}?${query}`);
+              const selectedIds = classSelect.value ? [classSelect.value] : lessonPlanClassIds;
+              const result = await request(`/timetables/standard/${selectedIds.join(',')}?${query}`);
               const slots = findRows(responseData(result));
-              success([...plans, ...lessonPlanTimetableEvents(slots, fetchInfo.start, fetchInfo.end, state.filtered || [])]);
+              const timetableEvents = lessonPlanTimetableEvents(slots, fetchInfo.start, fetchInfo.end, state.filtered || []);
+              const visibleTimetableEvents = timetableEvents.filter((event) => {
+                const props = event.extendedProps || {};
+                return (!subjectSelect.value || String(props.subjectId) === subjectSelect.value)
+                  && (!teacherSelect.value || String(props.teacherId) === teacherSelect.value);
+              });
+              success([...plans, ...visibleTimetableEvents]);
             } catch (error) { success(plans); showFeedback(`Could not load timetable slots: ${error.message}`, true); }
           }
         });
         lessonPlanCalendarInstance.render();
       } else lessonPlanCalendarInstance.refetchEvents();
     };
-    Promise.allSettled([request('/standards/list'), request('/subjects/list'), request('/teachers/list')]).then(([classes,subjects,teachers])=>{if(classes.status==='fulfilled')options('[data-lesson-plan-class]','All classes',findRows(responseData(classes.value)),classLabel);if(subjects.status==='fulfilled')options('[data-lesson-plan-subject]','All subjects',findRows(responseData(subjects.value)),subjectLabel);if(teachers.status==='fulfilled')options('[data-lesson-plan-teacher]','All teachers',findRows(responseData(teachers.value)),(x)=>[x.first_name||x.firstName,x.last_name||x.lastName].filter(Boolean).join(' ')||x.name||x.email||`Teacher ${x.id}`);[classSelect,subjectSelect,teacherSelect,statusSelect].forEach((control)=>control.onchange=applyFilters);applyFilters();});
+    Promise.allSettled([request('/standards/list'), request('/subjects/list'), request('/teachers/list')]).then(([classes,subjects,teachers])=>{if(classes.status==='fulfilled'){const classRows=findRows(responseData(classes.value));lessonPlanClassIds=classRows.filter((x)=>x.id!=null).map((x)=>String(x.id));options('[data-lesson-plan-class]','All classes',classRows,classLabel);}if(subjects.status==='fulfilled')options('[data-lesson-plan-subject]','All subjects',findRows(responseData(subjects.value)),subjectLabel);if(teachers.status==='fulfilled')options('[data-lesson-plan-teacher]','All teachers',findRows(responseData(teachers.value)),(x)=>[x.first_name||x.firstName,x.last_name||x.lastName].filter(Boolean).join(' ')||x.name||x.email||`Teacher ${x.id}`);[classSelect,subjectSelect,teacherSelect,statusSelect].forEach((control)=>control.onchange=applyFilters);applyFilters();});
     surface.querySelectorAll('[data-homework-view]').forEach((button)=>button.onclick=()=>{state.homeworkView=button.dataset.homeworkView;surface.querySelectorAll('[data-homework-view]').forEach((b)=>{const active=b===button;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});applyFilters()});
     $('[data-lesson-plan-today]').onclick = () => lessonPlanCalendarInstance?.today();
     $('[data-lesson-plan-previous]').onclick = () => lessonPlanCalendarInstance?.prev();
@@ -1678,6 +1734,9 @@
       if (!response.ok || payload.success === false) throw new Error(payload.message || `Could not load records (${response.status}).`);
       const data = payload.data ?? payload;
       state.records = findRows(data).filter((item) => item && typeof item === 'object' && !Array.isArray(item));
+      if (['/events', '/academic-planner', '/academic-planner/list', '/academic-planner/form', '/academic-planner/detail'].includes(root.dataset.pagePath)) {
+        state.records = state.records.filter((item) => ['event', 'announcement'].includes(String(item.type ?? '').toLowerCase()));
+      }
       const totalValue = payload.pagination?.total ?? data?.pagination?.total ?? payload.meta?.total;
       state.total = Number.isFinite(Number(totalValue)) ? Number(totalValue) : state.records.length;
       addButton.hidden = !config || config.allowCreate === false;
@@ -1737,7 +1796,7 @@
   pageSizeInput?.addEventListener('change', () => { state.size = Math.max(1, Number(pageSizeInput.value) || 10); state.page = 1; config?.serverPagination ? load() : render(); });
   $('[data-module-previous]')?.addEventListener('click', () => { state.page = Math.max(1, state.page - 1); config?.serverPagination ? load() : render(); });
   $('[data-module-next]')?.addEventListener('click', () => { state.page += 1; config?.serverPagination ? load() : render(); });
-  $('[data-module-refresh]')?.addEventListener('click', () => { if (config?.serverPagination) state.page = 1; load(); });
+  document.querySelectorAll('[data-module-refresh]').forEach((button) => button.addEventListener('click', () => { if (config?.serverPagination) state.page = 1; load(); }));
   $('[data-module-export]')?.addEventListener('click', exportExcel);
   addButton?.addEventListener('click', () => openForm());
   form?.addEventListener('submit', saveRecord);

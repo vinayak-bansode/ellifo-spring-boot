@@ -13,13 +13,20 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
-  <link rel="stylesheet"
-    th:href="@{/product/page-assets/module-workspace/module-workspace.css(v='20261227-homework-toolbar-7')}" />
+  <link rel="stylesheet" th:if="${activeNav != 'holidays'}"
+    th:href="@{|/product/page-assets/modules/${moduleAssetKey}/${moduleAssetKey}.css?v=20261227-page-assets-1|}" />
   <link rel="stylesheet" th:if="${pageTitle == 'Homework'}"
     th:href="@{/product/page-assets/homework/homework.css(v='20261227-homework-calendar-size-3')}" />
+  <link rel="stylesheet" th:if="${pageTitle == 'Lesson plans'}"
+    th:href="@{/product/page-assets/lesson-plans/lesson-plans.css(v='20261227-timetable-calendar-2')}" />
+  <link rel="stylesheet" th:if="${activeNav == 'exams' or activeNav == 'online-tests' or activeNav == 'skills'}"
+    th:href="@{|/product/page-assets/modules/${moduleAssetKey}/${moduleAssetKey}-extra.css?v=20261227-page-assets-1|}" />
+  <link rel="stylesheet" th:if="${activeNav == 'holidays'}"
+    th:href="@{/product/page-assets/holidays/holidays.css(v='20261227-holidays-1')}" />
 </head>
 
-<body class="app-page">
+<body class="app-page"
+  th:classappend="${activeNav == 'exams' or activeNav == 'online-tests' or activeNav == 'skills'} ? ' assessments-page'">
   <div class="app-frame">
     <div class="sidebar-scrim" data-sidebar-close></div>
     <aside th:replace="~{product/fragments/shell :: sidebar(${activeNav})}"></aside>
@@ -31,13 +38,55 @@
             th:each="item : ${moduleNav}" th:href="${item.href}" th:text="${item.title}"
             th:classappend="${currentPath == item.href} ? ' active'">Page</a></nav>
         <section class="module-panel">
-          <header class="module-panel-header" th:unless="${pageTitle == 'Homework'}">
+          <header class="module-panel-header"
+            th:unless="${pageTitle == 'Homework' or pageTitle == 'Assessments and exams' or pageTitle == 'Online tests' or pageTitle == 'Skills' or pageTitle == 'Events and announcements' or pageTitle == 'Holidays'}">
             <div><span class="module-eyebrow">SCHOOL WORKSPACE</span>
               <h2 th:text="${pageTitle}">Workspace</h2>
               <p th:text="${pageSubtitle}">Manage school information.</p>
             </div><button type="button" class="btn btn-outline-secondary secondary-button module-refresh"
               data-module-refresh><i class="iconsax icon-refresh-2" aria-hidden="true"></i><span>Refresh</span></button>
           </header>
+          <section class="holidays-workspace" th:if="${activeNav == 'holidays'}" data-holidays-workspace>
+            <header class="holidays-toolbar">
+              <div class="holidays-heading"><span class="module-eyebrow">SCHOOL CALENDAR</span>
+                <h1>Holidays</h1>
+                <p>Plan school holidays and keep families informed throughout the academic year.</p>
+              </div>
+              <div class="holidays-actions">
+                <button type="button" class="holidays-button" data-holidays-refresh>Refresh</button>
+                <label class="holidays-button" for="holiday-csv-file">Import CSV</label>
+                <input id="holiday-csv-file" type="file" accept=".csv,text/csv" data-holidays-import hidden />
+                <button type="button" class="holidays-button" data-holidays-export>Export CSV</button>
+                <button type="button" class="holidays-button holidays-button-primary" data-holidays-add>+ Add
+                  holiday</button>
+              </div>
+            </header>
+            <div class="holidays-stats" data-holidays-stats></div>
+            <div class="holidays-content">
+              <section class="holidays-list-panel">
+                <div class="holidays-list-heading">
+                  <div>
+                    <h2>Holiday calendar</h2>
+                    <p>Published dates for this academic year</p>
+                  </div>
+                  <label class="holidays-search"><span class="sr-only">Search holidays</span><input type="search"
+                      placeholder="Search holidays…" data-holidays-search /></label>
+                </div>
+                <div class="holidays-list" data-holidays-list></div>
+              </section>
+              <aside class="holidays-insights">
+                <section><span class="module-eyebrow">NEXT UP</span>
+                  <div data-holidays-next></div>
+                </section>
+                <section><span class="module-eyebrow">SCHOOL CALENDAR</span>
+                  <h3>Plan ahead</h3>
+                  <p>Published holidays appear here for staff and families to reference.</p>
+                </section>
+              </aside>
+            </div>
+            <div class="holidays-feedback" data-holidays-feedback role="status" hidden></div>
+            <div class="holidays-loading" data-holidays-loading>Loading holidays…</div>
+          </section>
           <div class="module-feedback" data-module-feedback role="status" hidden></div>
           <div class="module-loading" data-module-loading><span class="module-spinner"></span><span>Loading
               records…</span></div>
@@ -105,7 +154,8 @@
                     data-homework-view="calendar" class="active">Calendar</button><button type="button"
                     data-homework-view="list">List</button></div>
               </div>
-              <div class="syllabus-plan-calendar-navigation" data-lesson-plan-calendar-navigation aria-label="Calendar navigation">
+              <div class="syllabus-plan-calendar-navigation" data-lesson-plan-calendar-navigation
+                aria-label="Calendar navigation">
                 <div class="syllabus-plan-calendar-heading">
                   <button type="button" data-lesson-plan-today>Today</button>
                   <button type="button" data-lesson-plan-previous aria-label="Previous range">‹</button>
@@ -131,12 +181,6 @@
                 <select aria-label="Filter homework by subject" data-homework-subject-filter disabled>
                   <option value="">Select a class first</option>
                 </select>
-              </div>
-              <div class="homework-view-controls exam-view-controls" data-exam-controls hidden>
-                <div class="homework-view-switch" role="group" aria-label="Exam view"><button type="button"
-                    class="active" data-homework-view="calendar"><i class="iconsax icon-calendar-1-copy"
-                      aria-hidden="true"></i>Calendar</button><button type="button" data-homework-view="list"><i
-                      class="iconsax icon-category-2-copy" aria-hidden="true"></i>List</button></div>
               </div>
               <label class="module-search"><span class="sr-only">Search records</span><input type="search"
                   placeholder="Search records..." data-module-search /></label>
@@ -263,10 +307,34 @@
           data-module-grade-save>Save grade</button></footer>
     </form>
   </dialog>
+  <dialog class="holidays-dialog" data-holidays-dialog>
+    <form data-holidays-form>
+      <header>
+        <div><span class="module-eyebrow">SCHOOL CALENDAR</span>
+          <h2 data-holidays-dialog-title>Add holiday</h2>
+        </div><button type="button" class="holidays-close" data-holidays-close aria-label="Close">×</button>
+      </header>
+      <label><span>Holiday name *</span><input name="title" required maxlength="180"
+          placeholder="e.g. Diwali break" /></label>
+      <label><span>Details</span><textarea name="body" rows="3"
+          placeholder="Optional note for staff and families"></textarea></label>
+      <div class="holidays-form-grid"><label><span>Start date *</span><input name="start_date" type="date"
+            required /></label><label><span>End date</span><input name="end_date" type="date" /></label></div>
+      <label><span>Applies to</span><select name="target_audience" data-holidays-classes multiple
+          size="4"></select><small>Leave unselected to apply to the whole school. Use Ctrl/⌘ to select multiple
+          classes.</small></label>
+      <div class="holidays-form-error" data-holidays-form-error role="alert" hidden></div>
+      <footer><button type="button" class="holidays-button" data-holidays-cancel>Cancel</button><button type="submit"
+          class="holidays-button holidays-button-primary" data-holidays-save>Save holiday</button></footer>
+    </form>
+  </dialog>
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js" defer></script>
   <script th:src="@{/product/assets/shared/product.js}" defer></script>
-  <script th:src="@{/product/page-assets/module-workspace/module-workspace.js(v='20261227-syllabus-lessonplans-4')}"
+  <script th:if="${activeNav != 'holidays'}"
+    th:src="@{|/product/page-assets/modules/${moduleAssetKey}/${moduleAssetKey}.js?v=20261227-page-assets-1|}"
     defer></script>
+  <script th:if="${activeNav == 'holidays'}"
+    th:src="@{/product/page-assets/holidays/holidays.js(v='20261227-holidays-1')}" defer></script>
 </body>
 
 </html>

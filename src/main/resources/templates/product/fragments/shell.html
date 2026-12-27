@@ -23,7 +23,7 @@
         <a class="nav-link" th:classappend="${active == 'study-materials'} ? ' active'" th:href="@{/study-materials}"><i class="iconsax icon-book-1-copy nav-icon" aria-hidden="true"></i><span class="nav-label">Study Material</span><b class="active-rail"></b></a>
         <a class="nav-link" th:classappend="${active == 'syllabus'} ? ' active'" th:href="@{/syllabus}"><i class="iconsax icon-book-saved-copy nav-icon" aria-hidden="true"></i><span class="nav-label">Syllabus Library</span><b class="active-rail"></b></a>
         <a class="nav-link" th:classappend="${active == 'lesson-plans'} ? ' active'" th:href="@{/lesson-plans}"><i class="iconsax icon-task-square-copy nav-icon" aria-hidden="true"></i><span class="nav-label">Lesson Plans</span><b class="active-rail"></b></a>
-        <a class="nav-link" th:classappend="${active == 'exams'} ? ' active'" th:href="@{/exams}"><i class="iconsax icon-clipboard-tick-copy nav-icon" aria-hidden="true"></i><span class="nav-label">Assessments / Exams</span><b class="active-rail"></b></a>
+        <div class="nav-group" th:classappend="${active == 'exams' or active == 'online-tests' or active == 'skills'} ? ' active expanded'"><button type="button" class="nav-group-toggle" th:attr="aria-expanded=${active == 'exams' or active == 'online-tests' or active == 'skills'}" aria-expanded="false"><i class="iconsax icon-clipboard-tick-copy nav-icon" aria-hidden="true"></i><span class="nav-label">Assessments / Exams</span><i class="nav-chevron"></i></button><div class="nav-children"><a th:href="@{/exams}" th:classappend="${active == 'exams'} ? ' active'" th:attr="aria-current=${active == 'exams'} ? 'page' : null">Exams</a><a th:href="@{/online-tests}" th:classappend="${active == 'online-tests'} ? ' active'" th:attr="aria-current=${active == 'online-tests'} ? 'page' : null">Online tests</a><a th:href="@{/skills}" th:classappend="${active == 'skills'} ? ' active'" th:attr="aria-current=${active == 'skills'} ? 'page' : null">Skills</a></div></div>
         <a class="nav-link" th:classappend="${active == 'events'} ? ' active'" th:href="@{/events}"><i class="iconsax icon-volume-high-copy nav-icon" aria-hidden="true"></i><span class="nav-label">Events &amp; Announcements</span><b class="active-rail"></b></a>
         <a class="nav-link" th:classappend="${active == 'holidays'} ? ' active'" th:href="@{/holidays}"><i class="iconsax icon-calendar-2-copy nav-icon" aria-hidden="true"></i><span class="nav-label">Holidays</span><b class="active-rail"></b></a>
         <a class="nav-link" th:classappend="${active == 'admissions'} ? ' active'" th:href="@{/admissions}"><i class="iconsax icon-user-add-copy nav-icon" aria-hidden="true"></i><span class="nav-label">Admissions</span><b class="active-rail"></b></a>
@@ -46,7 +46,12 @@
         <button type="button" class="active" data-homework-view="calendar" aria-pressed="true"><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i><span>Calendar</span></button>
         <button type="button" data-homework-view="list" aria-pressed="false"><i class="iconsax icon-category-2-copy" aria-hidden="true"></i><span>List</span></button>
       </nav>
+      <nav class="topbar-module-tabs topbar-assessment-view" aria-label="Assessment views" th:if="${title == 'Assessments and exams'}">
+        <button type="button" class="active" data-homework-view="calendar" aria-pressed="true"><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i><span>Calendar</span></button>
+        <button type="button" data-homework-view="list" aria-pressed="false"><i class="iconsax icon-category-2-copy" aria-hidden="true"></i><span>List</span></button>
+      </nav>
       <div class="topbar-actions">
+        <button type="button" class="icon-button assessment-refresh" data-module-refresh aria-label="Refresh assessments" title="Refresh" th:if="${title == 'Assessments and exams' or title == 'Online tests' or title == 'Skills'}"><i class="iconsax icon-refresh-2" aria-hidden="true"></i></button>
         <div class="academic-pill"><span class="academic-dot"></span><span th:text="${academicYear}">Academic year</span><span class="academic-chevron" aria-hidden="true"></span></div>
         <details class="settings-menu">
           <summary class="icon-button settings-button" aria-label="Open settings menu" title="Settings">
