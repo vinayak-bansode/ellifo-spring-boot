@@ -15,12 +15,12 @@ import org.springframework.web.bind.annotation.*;
 public class OrganizationConfigurationController {
   private final OrganizationConfigurationService service;
 
-  @GetMapping
+  @GetMapping("/list")
   public ApiResponseDto<?> list(@jakarta.validation.Valid @ModelAttribute OrganizationConfigurationListQueryDto q) {
     return service.list(q);
   }
 
-  @PostMapping
+  @PostMapping("/create")
   @RequiresPermission("MANAGE_ORG_CONFIG")
   public ApiResponseDto<?> create(@org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody OrganizationConfigurationRequestDto body) {
     return service.create(body);

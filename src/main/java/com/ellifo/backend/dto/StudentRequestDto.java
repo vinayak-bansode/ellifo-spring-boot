@@ -31,7 +31,7 @@ public class StudentRequestDto {
   @NotBlank(groups = ValidationGroups.Create.class)
   @JsonProperty("last_name") private String lastName;
   private String email;
-  @NotBlank(groups = ValidationGroups.Create.class) private String phone;
+  private String phone;
   @JsonProperty("alternate_phone") @JsonAlias("alternatePhone") private String alternatePhone;
   @JsonProperty("date_of_birth") private LocalDate dateOfBirth;
   private String gender;

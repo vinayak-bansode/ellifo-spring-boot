@@ -37,7 +37,7 @@ public class HomeworkController {
     return service.list(standard_id);
   }
 
-  @PostMapping
+  @PostMapping("/create")
   @org.springframework.web.bind.annotation.ResponseStatus(HttpStatus.CREATED)
   @RequiresPermission(value = "ADD_HOMEWORK", allowScoped = true)
   public ApiResponseDto<?> create(@org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody HomeworkRequestDto b) {

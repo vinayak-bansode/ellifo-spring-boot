@@ -54,6 +54,7 @@
 
       if (activeRoleFilter === 'TEACHER') matchesRole = role === 'TEACHER' && status !== 'EXITED';
       else if (activeRoleFilter === 'ADMIN') matchesRole = role === 'ADMIN' && status !== 'EXITED';
+      else if (activeRoleFilter === 'CO_ORDINATOR' || activeRoleFilter === 'DRIVER') matchesRole = role === activeRoleFilter && status !== 'EXITED';
       else if (activeRoleFilter === 'EXITED') matchesRole = status === 'EXITED';
 
       const visible = matchesQuery && matchesRole;
@@ -130,12 +131,12 @@
       const ctCard = document.createElement('div');
       ctCard.className = 'ct-incharge-card';
       ctCard.innerHTML = `
-        <div class="ct-badge-icon"><i class="bi bi-award" aria-hidden="true"></i></div>
+        <div class="ct-badge-icon"><i class="iconsax icon-award-copy" aria-hidden="true"></i></div>
         <div class="ct-info">
           <small>CLASS TEACHER (INCHARGE)</small>
           <b>${escapeHtml(stdName)}</b>
         </div>
-        <button type="button" class="remove-assignment-btn" title="Remove role" data-remove-id="${ctAssignment.id}"><i class="bi bi-x-circle" aria-hidden="true"></i></button>
+        <button type="button" class="remove-assignment-btn" title="Remove role" data-remove-id="${ctAssignment.id}"><i class="iconsax icon-close-circle-copy" aria-hidden="true"></i></button>
       `;
       ctContainer.appendChild(ctCard);
     }
@@ -157,7 +158,7 @@
         chip.innerHTML = `
           <span class="chip-dot"></span>
           <span class="chip-title">${escapeHtml(sName)}${stdName ? ' · ' + escapeHtml(stdName) : ''}</span>
-          <button type="button" class="remove-assignment-btn" title="Remove assignment" data-remove-id="${a.id}"><i class="bi bi-x-circle" aria-hidden="true"></i></button>
+          <button type="button" class="remove-assignment-btn" title="Remove assignment" data-remove-id="${a.id}"><i class="iconsax icon-close-circle-copy" aria-hidden="true"></i></button>
         `;
         listEl.appendChild(chip);
       });
@@ -219,9 +220,9 @@
     const exitedBanner = document.querySelector('[data-detail-exited-banner]');
     if (exitedBanner) exitedBanner.hidden = status !== 'EXITED';
 
-    // Teaching Responsibilities (hidden for ADMIN, shown for TEACHER)
+    // Teaching responsibilities only apply to classroom teachers.
     const teachingSection = document.querySelector('[data-teaching-section]');
-    if (teachingSection) teachingSection.hidden = role === 'ADMIN';
+    if (teachingSection) teachingSection.hidden = role !== 'TEACHER';
 
     // Render assigned subjects & class teacher roles
     renderAssignments(selectedTeacherId);
@@ -255,22 +256,147 @@
   // --- Add / Edit Teacher Dialog ---
   const teacherFormDialog = document.querySelector('[data-teacher-form-dialog]');
   const teacherForm = document.querySelector('[data-teacher-form]');
+  const teachingSection = teacherForm?.querySelector('[data-teaching-section]');
+  const nonTeacherNotice = teacherForm?.querySelector('[data-non-teacher-notice]');
+  const roleBadge = teacherFormDialog?.querySelector('.modal-role-badge');
+  const subjectStandardFilter = teacherForm?.querySelector('[data-subject-standard-filter]');
+  const subjectOptionsPanel = teacherForm?.querySelector('[data-teacher-subject-options]');
+  const subjectOptions = [...(teacherForm?.querySelectorAll('.teacher-subject-option') || [])];
+  const subjectLoadChips = teacherForm?.querySelector('[data-teaching-load-chips]');
+  const subjectLoadCount = teacherForm?.querySelector('[data-teaching-load-count]');
+  let teacherFormLoadToken = 0;
+  let teacherAssignmentsLoaded = true;
 
-  function openTeacherForm(data = null) {
+  function selectedTeacherRole() {
+    return teacherForm?.querySelector('input[name="role"]:checked')?.value || 'TEACHER';
+  }
+
+  function updateTeacherRoleSections() {
+    const role = selectedTeacherRole();
+    if (teachingSection) teachingSection.hidden = role !== 'TEACHER';
+    if (nonTeacherNotice) nonTeacherNotice.hidden = role === 'TEACHER';
+    if (roleBadge) roleBadge.textContent = role.replaceAll('_', '-');
+  }
+
+  function updateSubjectLoadSummary() {
+    if (!subjectLoadChips) return;
+    const selected = subjectOptions.filter((option) => option.querySelector('input')?.checked);
+    if (subjectLoadCount) subjectLoadCount.textContent = `(${selected.length} ${selected.length === 1 ? 'Course' : 'Courses'})`;
+    subjectLoadChips.replaceChildren();
+    if (!selected.length) {
+      const empty = document.createElement('p');
+      empty.textContent = 'No subjects selected yet.';
+      subjectLoadChips.append(empty);
+      return;
+    }
+    selected.forEach((option) => {
+      const chip = document.createElement('span');
+      chip.className = 'teaching-load-chip';
+      const classOption = [...(teacherForm?.elements.classTeacherStandardId.options || [])]
+        .find((item) => item.value === option.dataset.standardId);
+      const label = document.createElement('span');
+      label.textContent = `${option.dataset.subjectName || 'Subject'} · ${classOption?.textContent.trim() || 'Class'}`;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', `Remove ${option.dataset.subjectName || 'subject'}`);
+      remove.textContent = '×';
+      remove.addEventListener('click', () => {
+        option.querySelector('input').checked = false;
+        updateSubjectLoadSummary();
+      });
+      chip.append(label, remove);
+      subjectLoadChips.append(chip);
+    });
+  }
+
+  function filterTeacherSubjectOptions() {
+    const standardId = subjectStandardFilter?.value || '';
+    if (subjectOptionsPanel) subjectOptionsPanel.hidden = !standardId;
+    let visibleCount = 0;
+    subjectOptions.forEach((option) => {
+      const visible = Boolean(standardId) && option.dataset.standardId === standardId;
+      option.hidden = !visible;
+      if (visible) visibleCount += 1;
+    });
+    const empty = subjectOptionsPanel?.querySelector('[data-teacher-subject-empty]');
+    if (empty) empty.hidden = !standardId || visibleCount > 0;
+  }
+
+  subjectStandardFilter?.addEventListener('change', filterTeacherSubjectOptions);
+  subjectOptions.forEach((option) => option.querySelector('input')?.addEventListener('change', updateSubjectLoadSummary));
+  teacherForm?.querySelectorAll('input[name="role"]').forEach((input) => input.addEventListener('change', updateTeacherRoleSections));
+  teacherForm?.querySelector('[data-clear-teaching-loads]')?.addEventListener('click', () => {
+    subjectOptions.forEach((option) => { option.querySelector('input').checked = false; });
+    updateSubjectLoadSummary();
+  });
+
+  async function responseData(response, fallbackMessage) {
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || payload.success === false) throw new Error(payload.message || fallbackMessage);
+    return payload.data;
+  }
+
+  async function loadExistingTeacherAssignments(id, token) {
+    const assignmentResponse = await fetch('/teacher-standard-subjects/list', { headers: { Accept: 'application/json' } });
+    const assignments = await responseData(assignmentResponse, 'Could not load teacher assignments.');
+    let profile = {};
+    try {
+      const profileResponse = await fetch(`/teachers/${encodeURIComponent(id)}`, { headers: { Accept: 'application/json' } });
+      profile = await responseData(profileResponse, 'Could not load the teacher profile.');
+    } catch (_) { /* A user with assignment access can still edit the loaded assignments. */ }
+    if (token !== teacherFormLoadToken) return;
+    const teacherAssignments = (Array.isArray(assignments) ? assignments : []).filter((assignment) =>
+      Number(assignment.user_id ?? assignment.userId) === Number(id));
+    const teacherProfile = profile?.teacher_profile || profile?.teacherProfile || profile || {};
+    teacherForm.elements.gender.value = teacherProfile.gender || '';
+    const classAssignment = teacherAssignments.find((assignment) =>
+      (assignment.type || '').toUpperCase() === 'CLASS_TEACHER' || assignment.class_teacher === true || assignment.classTeacher === true);
+    teacherForm.elements.classTeacherStandardId.value = classAssignment?.standard_id ?? classAssignment?.standardId ?? '';
+    const assignedSubjectIds = new Set(teacherAssignments
+      .filter((assignment) => (assignment.type || '').toUpperCase() === 'SUBJECT_TEACHER')
+      .map((assignment) => String(assignment.subject_id ?? assignment.subjectId)));
+    subjectOptions.forEach((option) => { option.querySelector('input').checked = assignedSubjectIds.has(option.dataset.subjectId); });
+    teacherAssignmentsLoaded = true;
+    updateSubjectLoadSummary();
+  }
+
+  async function openTeacherForm(data = null) {
     if (!teacherFormDialog || !teacherForm) return;
+    const token = ++teacherFormLoadToken;
+    teacherAssignmentsLoaded = !data?.id;
     teacherForm.reset();
     teacherForm.elements.id.value = data?.id || '';
     if (data) {
       const parts = (data.name || '').split(' ');
-      teacherForm.elements.firstName.value = parts[0] || '';
-      teacherForm.elements.lastName.value = parts.slice(1).join(' ') || '';
+      teacherForm.elements.firstName.value = data.firstName || data.first_name || parts[0] || '';
+      teacherForm.elements.lastName.value = data.lastName || data.last_name || parts.slice(1).join(' ') || '';
       teacherForm.elements.email.value = data.email || '';
       teacherForm.elements.phone.value = data.phone || '';
-      teacherForm.elements.role.value = data.role || 'TEACHER';
+      const role = (data.role || 'TEACHER').toUpperCase();
+      const roleInput = teacherForm.querySelector(`input[name="role"][value="${role}"]`);
+      if (roleInput) roleInput.checked = true;
     }
     teacherFormDialog.querySelector('[data-dialog-title]').textContent = data ? 'Edit Member' : 'Add Member';
     teacherFormDialog.querySelector('[data-teacher-submit-label]').textContent = data ? 'Update Member' : 'Create Member';
+    const assignedLoad = teacherForm.querySelector('[data-teacher-assignment-loading]');
+    const submitControl = teacherForm.querySelector('[data-teacher-submit-label]');
+    if (assignedLoad) assignedLoad.hidden = !data;
+    if (submitControl) submitControl.disabled = Boolean(data);
+    subjectOptions.forEach((option) => { option.querySelector('input').checked = false; });
+    updateTeacherRoleSections();
+    filterTeacherSubjectOptions();
+    updateSubjectLoadSummary();
     teacherFormDialog.showModal();
+    if (data?.id) {
+      try {
+        await loadExistingTeacherAssignments(data.id, token);
+      } catch (error) {
+        if (token === teacherFormLoadToken) showToast(error.message || 'Could not load teacher assignments.', 'error');
+      } finally {
+        if (token === teacherFormLoadToken && assignedLoad) assignedLoad.hidden = true;
+        if (token === teacherFormLoadToken && submitControl) submitControl.disabled = false;
+      }
+    }
   }
 
   document.querySelectorAll('[data-open-add-teacher]').forEach((btn) => {
@@ -284,48 +410,115 @@
     });
   });
 
-  document.querySelector('[data-close-teacher-dialog]')?.addEventListener('click', () => teacherFormDialog?.close());
+  document.querySelectorAll('[data-close-teacher-dialog]').forEach((button) => {
+    button.addEventListener('click', () => teacherFormDialog?.close());
+  });
 
   teacherForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
+    const id = teacherForm.elements.id.value;
+    if (id && selectedTeacherRole() === 'TEACHER' && !teacherAssignmentsLoaded) {
+      showToast('Teacher assignments have not loaded yet. Close and reopen this form before saving.', 'error');
+      return;
+    }
     const submitBtn = teacherForm.querySelector('button[type="submit"]');
     const originalText = submitBtn.textContent;
     submitBtn.disabled = true;
     submitBtn.textContent = 'Saving...';
 
-    const id = teacherForm.elements.id.value;
     const body = {
-      firstName: teacherForm.elements.firstName.value.trim(),
-      lastName: teacherForm.elements.lastName.value.trim(),
+      ...(id ? { id: Number(id) } : {}),
+      first_name: teacherForm.elements.firstName.value.trim(),
+      last_name: teacherForm.elements.lastName.value.trim(),
       email: teacherForm.elements.email.value.trim(),
       phone: teacherForm.elements.phone.value.trim(),
-      role: teacherForm.elements.role.value,
-      active: true
+      role: selectedTeacherRole(),
+      is_active: !id || (teacherFormDialog.querySelector(`[data-id="${CSS.escape(id)}"]`)?.dataset.active !== 'false'),
     };
 
     try {
-      const url = id ? `/teachers/${id}` : '/users';
-      const method = id ? 'PUT' : 'POST';
-      const response = await fetch(url, {
-        method,
+      const response = await fetch(id ? '/users/update' : '/users/create', {
+        method: id ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
       });
-      const data = await response.json().catch(() => ({}));
-      if (response.ok && data.success !== false) {
-        showToast(`Member ${id ? 'updated' : 'created'} successfully!`, 'success');
+      const userData = await responseData(response, 'Could not save member details.');
+      const userId = Number(id || userData?.id || userData?.user?.id || 0);
+      if (!userId) throw new Error('The saved member response did not include an ID.');
+
+      if (selectedTeacherRole() === 'TEACHER') {
+        const gender = teacherForm.elements.gender.value || null;
+        await responseData(await fetch(`/teachers/${encodeURIComponent(userId)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ gender }),
+        }), 'Could not save teacher gender.');
+        await saveTeachingAssignments(userId, id ? await getAssignmentsForTeacher(userId) : []);
+      }
+      showToast(`Member ${id ? 'updated' : 'created'} successfully!`, 'success');
         teacherFormDialog?.close();
         window.location.reload();
-      } else {
-        showToast(data.message || 'Could not save member details.', 'error');
-      }
-    } catch (_) {
-      showToast('Network error while saving member.', 'error');
+    } catch (error) {
+      showToast(error.message || 'Network error while saving member.', 'error');
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = originalText;
     }
   });
+
+  async function getAssignmentsForTeacher(userId) {
+    const response = await fetch('/teacher-standard-subjects/list', { headers: { Accept: 'application/json' } });
+    const assignments = await responseData(response, 'Could not load current assignments.');
+    return (Array.isArray(assignments) ? assignments : []).filter((assignment) =>
+      Number(assignment.user_id ?? assignment.userId) === Number(userId));
+  }
+
+  async function removeTeacherAssignment(assignmentId) {
+    const response = await fetch(`/teacher-standard-subjects/${encodeURIComponent(assignmentId)}`, {
+      method: 'DELETE', headers: { Accept: 'application/json' },
+    });
+    await responseData(response, 'Could not remove an existing teacher assignment.');
+  }
+
+  async function createTeacherAssignment(userId, type, standardId, subjectId = null) {
+    const response = await fetch('/teacher-standard-subjects/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        user_id: Number(userId), type, standard_id: Number(standardId), subject_id: subjectId == null ? null : Number(subjectId),
+        class_teacher: type === 'CLASS_TEACHER',
+      }),
+    });
+    await responseData(response, `Could not assign ${type === 'CLASS_TEACHER' ? 'class teacher role' : 'subject'}.`);
+  }
+
+  async function saveTeachingAssignments(userId, existing) {
+    const assignments = Array.isArray(existing) ? existing : [];
+    const selectedClassId = teacherForm.elements.classTeacherStandardId.value;
+    const existingClassAssignments = assignments.filter((assignment) =>
+      (assignment.type || '').toUpperCase() === 'CLASS_TEACHER' || assignment.class_teacher === true || assignment.classTeacher === true);
+    const matchingClassAssignment = existingClassAssignments.find((assignment) =>
+      String(assignment.standard_id ?? assignment.standardId ?? '') === String(selectedClassId));
+    for (const assignment of existingClassAssignments) {
+      if (!selectedClassId || assignment !== matchingClassAssignment) await removeTeacherAssignment(assignment.id);
+    }
+    if (selectedClassId && !matchingClassAssignment) await createTeacherAssignment(userId, 'CLASS_TEACHER', selectedClassId);
+
+    const selectedSubjectIds = new Set(subjectOptions
+      .filter((option) => option.querySelector('input')?.checked)
+      .map((option) => option.dataset.subjectId));
+    const existingSubjectAssignments = assignments.filter((assignment) => (assignment.type || '').toUpperCase() === 'SUBJECT_TEACHER');
+    const existingSubjectIds = new Set(existingSubjectAssignments.map((assignment) =>
+      String(assignment.subject_id ?? assignment.subjectId ?? '')));
+    for (const assignment of existingSubjectAssignments) {
+      if (!selectedSubjectIds.has(String(assignment.subject_id ?? assignment.subjectId ?? ''))) await removeTeacherAssignment(assignment.id);
+    }
+    for (const subjectId of selectedSubjectIds) {
+      if (existingSubjectIds.has(subjectId)) continue;
+      const subject = subjectOptions.find((option) => option.dataset.subjectId === subjectId);
+      if (subject) await createTeacherAssignment(userId, 'SUBJECT_TEACHER', subject.dataset.standardId, subjectId);
+    }
+  }
 
   // --- Exit / Rejoin Member Dialog ---
   const exitTeacherDialog = document.querySelector('[data-exit-teacher-dialog]');
@@ -434,7 +627,7 @@
     };
 
     try {
-      const response = await fetch('/teacher-standard-subjects', {
+      const response = await fetch('/teacher-standard-subjects/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
@@ -490,7 +683,7 @@
     };
 
     try {
-      const response = await fetch('/teacher-standard-subjects', {
+      const response = await fetch('/teacher-standard-subjects/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)

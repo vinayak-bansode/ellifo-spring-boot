@@ -26,7 +26,7 @@ public class AcademicPlannerController {
   private final AcademicPlannerService service;
   private final CurrentUserService currentUserService;
 
-  @GetMapping
+  @GetMapping("/list")
   public ApiResponseDto<PagedDataResponseDto<AcademicPlannerResponseDto>> list(
       @Valid @ModelAttribute AcademicPlannerListQueryDto query) {
     if (query.getAcademicYearId() == null)
@@ -74,7 +74,7 @@ public class AcademicPlannerController {
     return service.byEmail(email);
   }
 
-  @PostMapping
+  @PostMapping("/create")
   @RequiresRole({ "ADMIN", "CO_ORDINATOR", "TEACHER" })
   public ResponseEntity<ApiResponseDto<?>> create(
       @org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody AcademicPlannerRequestDto body) {

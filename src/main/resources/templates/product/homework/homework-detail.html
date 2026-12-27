@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <title>Homework submissions · Ellifo</title>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}"/>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}"/>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}"/>
+  <link rel="stylesheet" th:href="@{/product/page-assets/module-workspace/module-workspace.css(v='20261227-homework-detail-1')}"/>
+</head>
+<body class="app-page">
+  <div class="app-frame">
+    <div class="sidebar-scrim" data-sidebar-close></div>
+    <aside th:replace="~{product/fragments/shell :: sidebar(${activeNav})}"></aside>
+    <main class="app-main">
+      <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
+      <div class="academic-page homework-detail-page" th:attr="data-homework-detail-id=${homeworkId}">
+        <section class="module-panel homework-detail-panel">
+          <header class="module-panel-header homework-detail-header">
+            <div><span class="module-eyebrow">HOMEWORK</span><h2 data-homework-title>Loading assignment…</h2><p data-homework-description></p></div>
+            <a class="btn btn-outline-secondary secondary-button homework-back-link" th:href="@{/homework}">Back to homework</a>
+          </header>
+          <div class="homework-detail-meta" data-homework-meta hidden></div>
+          <div class="homework-detail-stats" data-homework-stats aria-label="Submission summary"></div>
+          <div class="homework-detail-toolbar">
+            <label class="homework-detail-search"><span class="sr-only">Search students</span><input type="search" placeholder="Search student or roll number…" data-homework-student-search/></label>
+            <label class="homework-detail-status-filter"><span class="sr-only">Filter by submission status</span><select data-homework-status-filter><option value="">All students</option><option value="NOT_SUBMITTED">Not submitted</option><option value="SUBMITTED">Submitted</option><option value="GRADED">Graded</option></select></label>
+          </div>
+          <div class="homework-detail-feedback" data-homework-detail-feedback role="alert" hidden></div>
+          <div class="homework-detail-loading" data-homework-detail-loading><span class="module-spinner"></span><span>Loading class roster…</span></div>
+          <div class="homework-detail-empty" data-homework-detail-empty hidden>No students match these filters.</div>
+          <div class="module-table-wrap homework-detail-table-wrap" data-homework-detail-table-wrap hidden>
+            <table class="module-table homework-detail-table">
+              <thead><tr><th>Student</th><th>Submission</th><th>Submitted at</th><th>Marks</th><th>Feedback</th><th>Action</th></tr></thead>
+              <tbody data-homework-student-rows></tbody>
+            </table>
+          </div>
+        </section>
+        <footer class="app-footer"><span>Ellifo | Homework submissions</span></footer>
+      </div>
+    </main>
+  </div>
+  <dialog class="module-dialog module-grade-dialog" data-homework-grade-dialog>
+    <form method="dialog" data-homework-grade-form novalidate>
+      <header><div><span class="module-eyebrow">HOMEWORK</span><h2 data-homework-grade-title>Grade submission</h2></div><button type="button" class="icon-button" data-homework-grade-close aria-label="Close">×</button></header>
+      <div class="module-dialog-fields">
+        <label class="module-form-field"><span>Marks obtained</span><input name="marks_obtained" type="number" min="0" step="0.01" required/></label>
+        <label class="module-form-field"><span>Status</span><select name="status" required><option value="APPROVED">Approved</option><option value="REWORK">Needs rework</option><option value="REJECTED">Rejected</option></select></label>
+        <label class="module-form-field"><span>Feedback</span><textarea name="feedback" rows="3"></textarea></label>
+        <div class="module-dialog-error" data-homework-grade-error role="alert" hidden></div>
+      </div>
+      <footer><button type="button" class="btn btn-outline-secondary secondary-button" data-homework-grade-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button" data-homework-grade-save>Save grade</button></footer>
+    </form>
+  </dialog>
+  <script th:src="@{/product/assets/shared/product.js}" defer></script>
+  <script th:src="@{/product/page-assets/homework/homework-detail.js(v='20261227-homework-detail-1')}" defer></script>
+</body>
+</html>

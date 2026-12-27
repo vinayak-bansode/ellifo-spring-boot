@@ -18,6 +18,16 @@
     month: new Date(today.getFullYear(), today.getMonth(), 1),
     roster: [],
     attendance: new Map(),
+    slot: 1,
+    periods: [],
+    timetable: [],
+    timetableClassId: '',
+    rosterFilter: 'All',
+    holidays: new Map(),
+    weekOffDays: [],
+    calendar: null,
+    reportCalendar: null,
+    personalCalendar: null,
     sort: 'rollNo',
     monthRows: [],
     monthKey: '',
@@ -91,16 +101,13 @@
     return [];
   }
 
-  function setMessage(element, message, colspan = 3) {
+  function setMessage(element, message) {
     if (!element) return;
     element.replaceChildren();
-    const row = document.createElement('tr');
-    const cell = document.createElement('td');
-    cell.colSpan = colspan;
-    cell.className = 'text-center-hint';
-    cell.textContent = message;
-    row.append(cell);
-    element.append(row);
+    const hint = document.createElement('p');
+    hint.className = 'text-center-hint';
+    hint.textContent = message;
+    element.append(hint);
   }
 
   function fullName(student) {
@@ -120,65 +127,181 @@
   function setModeVisibility() {
     const personal = mode === 'personal';
     const reports = mode === 'reports';
-    app.querySelectorAll('[data-staff-navigation], [data-staff-controls]').forEach((element) => {
+    app.querySelectorAll('[data-staff-controls]').forEach((element) => {
       element.hidden = personal || reports;
     });
     app.querySelector('[data-daily-view]').hidden = personal || reports;
     app.querySelector('[data-report-view]').hidden = personal || !reports;
     app.querySelector('[data-personal-view]').hidden = !personal;
     app.querySelector('[data-subject-filter]').hidden = mode !== 'subject';
-    app.querySelectorAll('[data-attendance-tab]').forEach((tab) => {
-      tab.classList.toggle('active', tab.dataset.attendanceTab === mode);
-    });
     if (dateInput) dateInput.value = state.date;
+    const workspaceTitle = app.querySelector('[data-workspace-title]');
+    const workspaceSubtitle = app.querySelector('[data-workspace-subtitle]');
     if (mode === 'subject') {
-      app.querySelector('[data-workspace-title]').textContent = 'Subject Attendance';
-      app.querySelector('[data-workspace-subtitle]').textContent = 'Mark subject-wise student attendance for specific subjects.';
+      if (workspaceTitle) workspaceTitle.textContent = 'Subject Attendance';
+      if (workspaceSubtitle) workspaceSubtitle.textContent = 'Mark subject-wise student attendance for specific subjects.';
     } else if (mode === 'class') {
-      app.querySelector('[data-workspace-title]').textContent = 'Class Attendance';
-      app.querySelector('[data-workspace-subtitle]').textContent = 'Mark daily general class attendance for all enrolled students.';
+      if (workspaceTitle) workspaceTitle.textContent = 'Class Attendance';
+      if (workspaceSubtitle) workspaceSubtitle.textContent = 'Mark daily general class attendance for all enrolled students.';
     }
+  }
+
+  function attendanceStatusByDate() {
+    const statusByDate = new Map();
+    for (const record of state.monthRows) {
+      const key = String(record.attendance_date || '').slice(0, 10);
+      if (!key) continue;
+      const aggregate = statusByDate.get(key) || { present: 0, absent: 0, slots: new Set() };
+      if (record.is_present) aggregate.present += 1;
+      else aggregate.absent += 1;
+      aggregate.slots.add(Number(record.slot || 1));
+      statusByDate.set(key, aggregate);
+    }
+    return statusByDate;
+  }
+
+  function isOffDay(date) {
+    const key = localDate(date);
+    const weekday = date.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
+    return state.holidays.has(key) || state.weekOffDays.includes(weekday);
+  }
+
+  function subjectPeriodsOn(date) {
+    if (mode !== 'subject' || !state.subjectId) return [];
+    const dateKey = localDate(date);
+    const weekday = date.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
+    const replacedIds = new Set(state.timetable
+      .filter((row) => String(row.override_date || '').slice(0, 10) === dateKey && row.override_of_id)
+      .map((row) => Number(row.override_of_id)));
+    let dayRows = state.timetable.filter((row) => {
+      if (row.cancelled || row.is_cancelled || row.active === false || row.is_active === false) return false;
+      if (row.specific_date) return String(row.specific_date).slice(0, 10) === dateKey;
+      if (String(row.override_date || '').slice(0, 10) === dateKey && row.override_of_id) return true;
+      if (replacedIds.has(Number(row.id))) return false;
+      return String(row.day_of_week || '').toUpperCase() === weekday;
+    });
+    const overrideIds = new Set(dayRows.filter((row) => row.override_of_id).map((row) => Number(row.override_of_id)));
+    dayRows = dayRows.filter((row) => !overrideIds.has(Number(row.id)));
+    dayRows.sort((a, b) => String(a.start_time || '').localeCompare(String(b.start_time || '')));
+    let periodNumber = 0;
+    let slot = 0;
+    return dayRows.flatMap((row) => {
+      const type = String(row.type || '').toUpperCase();
+      const subjectId = row.subject_id ?? row.Subject?.id;
+      const subjectName = String(row.Subject?.name || '').toLowerCase();
+      if (type === 'BREAK' || type === 'RECESS' || subjectName.includes('break') || subjectName.includes('recess')) return [];
+      periodNumber += 1;
+      if (String(subjectId) !== String(state.subjectId)) return [];
+      slot += 1;
+      const start = String(row.start_time || '').slice(0, 5);
+      const end = String(row.end_time || '').slice(0, 5);
+      const label = String(row.period_name || '').trim() || `P${periodNumber}`;
+      const teacher = [row.User?.first_name, row.User?.last_name].filter(Boolean).join(' ')
+        || [row.user?.first_name, row.user?.last_name].filter(Boolean).join(' ')
+        || String(row.teacher_name || row.faculty_name || '').trim();
+      const time = start ? `${formatLectureTime(start)}${end ? ` – ${formatLectureTime(end)}` : ''}` : '';
+      const details = [time, teacher || 'Faculty not assigned'].filter(Boolean).join(' · ');
+      return [{ slot, label, title: `${label}${details ? ` · ${details}` : ''}`, teacher, room: row.room_info || '' }];
+    });
+  }
+
+  function formatLectureTime(value) {
+    const match = String(value || '').match(/^(\d{1,2}):(\d{2})/);
+    if (!match) return String(value || '').trim();
+    const hour = Number(match[1]);
+    const minute = match[2];
+    if (hour > 23 || Number(minute) > 59) return String(value || '').trim();
+    const meridiem = hour >= 12 ? 'PM' : 'AM';
+    const displayHour = hour % 12 || 12;
+    return `${displayHour}:${minute} ${meridiem}`;
+  }
+
+  function selectedDateStatus(statusByDate, date) {
+    const key = localDate(date);
+    const status = statusByDate.get(key);
+    const future = key > localDate(today);
+    if (mode === 'subject' && state.timetable.length) {
+      const lectures = subjectPeriodsOn(date).length;
+      const taken = status?.slots?.size || 0;
+      if (lectures === 0) return taken ? 'present' : 'no-class';
+      if (taken >= lectures) return 'present';
+      if (isOffDay(date)) return taken ? 'pending' : 'off';
+      return future && !taken ? 'future' : 'pending';
+    }
+    // A class date is "taken" once a roll call exists, regardless of how many
+    // students were marked absent. This matches the Flutter month calendar.
+    if (status) return 'present';
+    if (isOffDay(date)) return 'off';
+    return future ? 'future' : 'pending';
   }
 
   function renderCalendar() {
     const container = app.querySelector('[data-attendance-calendar]');
     if (!container) return;
-    app.querySelector('[data-calendar-month]').textContent = monthLabel(state.month);
-    container.replaceChildren();
-    const first = new Date(state.month.getFullYear(), state.month.getMonth(), 1);
-    const offset = (first.getDay() + 6) % 7;
-    const days = new Date(state.month.getFullYear(), state.month.getMonth() + 1, 0).getDate();
-    const statusByDate = new Map();
-    for (const record of state.monthRows) {
-      const key = String(record.attendance_date || '').slice(0, 10);
-      if (!key) continue;
-      const aggregate = statusByDate.get(key) || { present: 0, absent: 0 };
-      if (record.is_present) aggregate.present += 1;
-      else aggregate.absent += 1;
-      statusByDate.set(key, aggregate);
+    const monthHeading = app.querySelector('[data-calendar-month]');
+    if (monthHeading) monthHeading.textContent = monthLabel(state.month);
+    state.calendar?.destroy();
+    state.calendar = null;
+    const statusByDate = attendanceStatusByDate();
+    if (!window.FullCalendar?.Calendar) {
+      container.innerHTML = '<p class="text-center-hint">Calendar library could not be loaded.</p>';
+      return;
     }
-    for (let index = 0; index < offset; index += 1) {
-      const empty = document.createElement('span');
-      empty.setAttribute('aria-hidden', 'true');
-      container.append(empty);
-    }
-    for (let day = 1; day <= days; day += 1) {
-      const key = localDate(new Date(state.month.getFullYear(), state.month.getMonth(), day));
-      const status = statusByDate.get(key);
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'attendance-day';
-      button.textContent = String(day);
-      button.dataset.date = key;
-      button.setAttribute('aria-label', `${dayLabel(key, { month: 'long', day: 'numeric' })}${status ? status.absent ? ', attendance marked' : ', attendance marked' : ''}`);
-      if (status) button.classList.add(status.absent > 0 && status.present === 0 ? 'is-absent' : 'is-present');
-      if (key === state.date) {
-        button.classList.add('is-selected');
-        button.setAttribute('aria-current', 'date');
-      }
-      if (!state.classId || (mode === 'subject' && !state.subjectId)) button.disabled = true;
-      container.append(button);
-    }
+    state.calendar = new FullCalendar.Calendar(container, {
+      initialView: 'dayGridMonth', initialDate: state.month, firstDay: 1, fixedWeekCount: false,
+      height: 'auto', contentHeight: 'auto', headerToolbar: false, dayMaxEvents: false,
+      dayCellClassNames: (arg) => {
+        const key = localDate(arg.date);
+        const classes = [`is-${selectedDateStatus(statusByDate, arg.date)}`];
+        if (key === state.date) classes.push('is-selected');
+        if (!state.classId || (mode === 'subject' && !state.subjectId)) classes.push('is-disabled');
+        return classes;
+      },
+      dayCellDidMount: (arg) => {
+        const key = localDate(arg.date);
+        const status = statusByDate.get(key);
+        const cell = arg.el;
+        const count = status ? (mode === 'subject' ? `${status.slots.size} roll call${status.slots.size === 1 ? '' : 's'}` : `${status.present}/${status.present + status.absent} marked`) : '';
+        cell.title = [state.holidays.get(key), count].filter(Boolean).join(' · ');
+        const frame = cell.querySelector('.fc-daygrid-day-frame');
+        if (frame) {
+          frame.dataset.attendanceCount = count;
+          const dayStatus = selectedDateStatus(statusByDate, arg.date);
+          if (dayStatus === 'present') {
+            cell.style.backgroundColor = '#e7f8ef';
+            frame.style.backgroundColor = '#e7f8ef';
+            frame.style.boxShadow = 'inset 0 0 0 1px #bcebd0';
+            frame.style.borderRadius = '8px';
+          } else if (dayStatus === 'absent') {
+            cell.style.backgroundColor = '#fff1f2';
+            frame.style.backgroundColor = '#fff1f2';
+            frame.style.boxShadow = 'inset 0 0 0 1px #fecdd3';
+            frame.style.borderRadius = '8px';
+          } else if (dayStatus === 'pending') {
+            cell.style.backgroundColor = '#fffbeb';
+            frame.style.backgroundColor = '#fffbeb';
+            frame.style.boxShadow = 'inset 0 0 0 1px #fde68a';
+            frame.style.borderRadius = '8px';
+          }
+          if (key === state.date) {
+            cell.style.backgroundColor = '#2563eb';
+            frame.style.backgroundColor = '#2563eb';
+            frame.style.boxShadow = 'inset 0 0 0 1px #1d4ed8';
+            frame.style.borderRadius = '9px';
+            const number = frame.querySelector('.fc-daygrid-day-number');
+            if (number) number.style.color = '#fff';
+          }
+        }
+      },
+      dateClick: (info) => {
+        if (!state.classId || (mode === 'subject' && !state.subjectId)) return;
+        state.date = info.dateStr;
+        state.slot = 1;
+        if (dateInput) dateInput.value = state.date;
+        loadDaily();
+      },
+    });
+    state.calendar.render();
   }
 
   function updateDailyKpis() {
@@ -196,7 +319,12 @@
   function renderRoster() {
     if (!rosterBody) return;
     const query = searchInput?.value.trim().toLowerCase() || '';
-    const filtered = state.roster.filter((student) => fullName(student).toLowerCase().includes(query) || String(student.roll_number || '').toLowerCase().includes(query));
+    const filtered = state.roster.filter((student) => {
+      const record = state.attendance.get(Number(student.id));
+      const matchesQuery = fullName(student).toLowerCase().includes(query) || String(student.roll_number || '').toLowerCase().includes(query);
+      const matchesStatus = state.rosterFilter === 'All' || (state.rosterFilter === 'Present' ? record?.present !== false : record?.present === false);
+      return matchesQuery && matchesStatus;
+    });
     filtered.sort((left, right) => {
       if (state.sort === 'firstName') return String(left.first_name || '').localeCompare(String(right.first_name || ''), undefined, { sensitivity: 'base' });
       if (state.sort === 'lastName') return String(left.last_name || '').localeCompare(String(right.last_name || ''), undefined, { sensitivity: 'base' });
@@ -210,6 +338,7 @@
     const summary = app.querySelector('[data-roster-summary]');
     if (dateHeading) dateHeading.textContent = dayLabel(state.date);
     if (summary) summary.textContent = `${filtered.length} of ${state.roster.length} students · ${state.classId ? (mode === 'subject' ? 'subject attendance' : 'class attendance') : 'select a class'}`;
+    renderPeriodBar();
     if (!state.classId) return setMessage(rosterBody, 'Select a class above to load its roster.');
     if (mode === 'subject' && !state.subjectId) return setMessage(rosterBody, 'Choose a subject for this class.');
     if (!state.roster.length) return setMessage(rosterBody, 'No active students are enrolled in this class.');
@@ -219,16 +348,86 @@
     for (const student of filtered) {
       const studentId = Number(student.id);
       const current = state.attendance.get(studentId) || { present: true, reason: '' };
-      const row = document.createElement('tr');
+      const name = fullName(student);
+      const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'S';
+      const row = document.createElement('article');
+      row.className = `attendance-student-row ${current.present ? 'is-present' : 'is-absent'}`;
       row.innerHTML = `
-        <td><b>${escapeHtml(student.roll_number || '—')}</b></td>
-        <td><b>${escapeHtml(fullName(student))}</b></td>
-        <td><div class="attendance-status-group" role="group" aria-label="Attendance for ${escapeHtml(fullName(student))}">
+        <span class="attendance-student-avatar" aria-hidden="true">${escapeHtml(initials)}</span>
+        <span class="attendance-student-identity"><b>${escapeHtml(name)}</b><small>Roll No: ${escapeHtml(student.roll_number || 'N/A')}</small></span>
+        <div class="attendance-status-group" role="group" aria-label="Attendance for ${escapeHtml(name)}">
           <button type="button" class="attendance-status" data-status="present" data-student-id="${studentId}" aria-pressed="${current.present}">Present</button>
           <button type="button" class="attendance-status" data-status="absent" data-student-id="${studentId}" aria-pressed="${!current.present}">Absent</button>
-        </div></td>`;
+        </div>`;
       rosterBody.append(row);
     }
+  }
+
+  function renderPeriodBar() {
+    const bar = app.querySelector('[data-period-bar]');
+    const select = app.querySelector('[data-attendance-period]');
+    const meta = app.querySelector('[data-period-meta]');
+    if (!bar || !select) return;
+    bar.hidden = mode !== 'subject' || !state.subjectId;
+    if (bar.hidden) return;
+    const periods = subjectPeriodsOn(parseDate(state.date) || today);
+    const dateRows = state.monthRows.filter((row) => String(row.attendance_date || '').slice(0, 10) === state.date);
+    const recordedSlots = [...new Set(dateRows.map((row) => Number(row.slot || 1)))].sort((a, b) => a - b);
+    const options = periods.map((period) => ({ value: period.slot, label: period.title, meta: period.room }));
+    for (const slot of recordedSlots) {
+      if (!options.some((option) => option.value === slot)) options.push({ value: slot, label: `Extra roll call · Slot ${slot}`, meta: 'Not linked to a timetable lecture' });
+    }
+    if (state.slot > periods.length && !options.some((option) => option.value === state.slot)) {
+      options.push({ value: state.slot, label: `Extra roll call · Slot ${state.slot}`, meta: 'Not linked to a timetable lecture' });
+    }
+    if (!options.length) options.push({ value: 1, label: 'Extra roll call · Slot 1', meta: 'No matching lecture in the timetable' });
+    if (!options.some((option) => option.value === state.slot)) state.slot = options[0].value;
+    select.replaceChildren(...options.map((option) => new Option(option.label, String(option.value))));
+    select.value = String(state.slot);
+    const selected = options.find((option) => option.value === state.slot);
+    const trigger = select.parentElement?.querySelector('.ellifo-dropdown-trigger');
+    if (trigger) trigger.title = selected?.label || '';
+    if (meta) meta.textContent = selected?.meta || `${periods.length} scheduled lecture${periods.length === 1 ? '' : 's'} for this subject`;
+  }
+
+  async function loadTimetable() {
+    if (mode !== 'subject' || !state.classId) { state.timetable = []; state.timetableClassId = ''; return; }
+    if (state.timetableClassId === state.classId) return;
+    try {
+      const entries = await request(`/timetables/standard/${encodeURIComponent(state.classId)}?include_cancelled=true`);
+      state.timetable = listFrom(entries);
+      state.timetableClassId = state.classId;
+    } catch (error) {
+      state.timetable = [];
+      state.timetableClassId = state.classId;
+      showToast(`Timetable periods could not be loaded: ${error.message}`, 'error');
+    }
+  }
+
+  async function loadCalendarMeta(year = today.getFullYear(), month = today.getMonth() + 1) {
+    const academicYear = app.dataset.academicYearId ? `&academic_year_id=${encodeURIComponent(app.dataset.academicYearId)}` : '';
+    try {
+      const payload = await request(`/academic-planner/holidays/list?year=${year}&month=${month}${academicYear}`);
+      const holidays = listFrom(payload);
+      for (const key of [...state.holidays.keys()]) {
+        const date = parseDate(key);
+        if (date?.getFullYear() === year && date.getMonth() + 1 === month) state.holidays.delete(key);
+      }
+      for (const holiday of holidays) {
+        const start = String(holiday.start_date || holiday.startDate || '').slice(0, 10);
+        const end = String(holiday.end_date || holiday.endDate || start).slice(0, 10) || start;
+        if (!start) continue;
+        const startDate = parseDate(start), endDate = parseDate(end);
+        for (let cursor = startDate; cursor && endDate && cursor <= endDate; cursor.setDate(cursor.getDate() + 1)) {
+          state.holidays.set(localDate(cursor), holiday.title || holiday.name || 'Holiday');
+        }
+      }
+    } catch (_) { /* calendar still works when holiday metadata is unavailable */ }
+    try {
+      const config = await request('/configs/type/weekday_config');
+      const data = config?.config_data || config;
+      if (Array.isArray(data?.week_off_days)) state.weekOffDays = data.week_off_days.map((day) => String(day).toUpperCase());
+    } catch (_) { /* optional school configuration */ }
   }
 
   function attendancePath() {
@@ -299,10 +498,19 @@
       if (selectedMonth.getMonth() !== state.month.getMonth() || selectedMonth.getFullYear() !== state.month.getFullYear()) {
         state.month = new Date(selectedMonth.getFullYear(), selectedMonth.getMonth(), 1);
         state.monthKey = '';
+        loadCalendarMeta(state.month.getFullYear(), state.month.getMonth() + 1).then(renderCalendar);
       }
-      await Promise.all([loadRoster(), loadMonthRows(forceMonth)]);
+      await Promise.all([loadRoster(), loadMonthRows(forceMonth), loadTimetable()]);
       if (requestId !== state.dailyRequest) return;
-      const rows = state.monthRows.filter((record) => String(record.attendance_date || '').slice(0, 10) === state.date);
+      const rowsForDate = state.monthRows.filter((record) => String(record.attendance_date || '').slice(0, 10) === state.date);
+      if (mode === 'subject') {
+        const periods = subjectPeriodsOn(parseDate(state.date) || today);
+        const takenSlots = [...new Set(rowsForDate.map((record) => Number(record.slot || 1)))].sort((a, b) => a - b);
+        const availableSlots = [...periods.map((period) => period.slot), ...takenSlots.filter((slot) => !periods.some((period) => period.slot === slot))];
+        if (state.slot > periods.length && !availableSlots.includes(state.slot)) availableSlots.push(state.slot);
+        if (!availableSlots.includes(state.slot)) state.slot = availableSlots[0] || 1;
+      } else state.slot = 1;
+      const rows = mode === 'subject' ? rowsForDate.filter((record) => Number(record.slot || 1) === Number(state.slot)) : rowsForDate;
       const byStudent = new Map(rows.map((record) => [Number(record.student_id), record]));
       state.attendance = new Map(state.roster.map((student) => {
         const record = byStudent.get(Number(student.id));
@@ -324,7 +532,7 @@
     if (!subjectSelect) return;
     subjectSelect.replaceChildren(new Option('Select subject', ''));
     if (!state.classId) return;
-    const payload = await request('/subjects');
+    const payload = await request('/subjects/list');
     const subjects = listFrom(payload).filter((subject) =>
       String(subject.standard_id) === String(state.classId) && subject.active !== false && subject.is_active !== false);
     for (const subject of subjects) subjectSelect.add(new Option(subject.name, subject.id));
@@ -348,6 +556,7 @@
     const targetDay = Math.min(parseDate(state.date).getDate(), new Date(state.month.getFullYear(), state.month.getMonth() + 1, 0).getDate());
     state.date = localDate(new Date(state.month.getFullYear(), state.month.getMonth(), targetDay));
     if (dateInput) dateInput.value = state.date;
+    loadCalendarMeta(state.month.getFullYear(), state.month.getMonth() + 1).then(renderCalendar);
     loadDaily();
   }
 
@@ -366,7 +575,7 @@
     }
     return {
       standard_id: Number(state.classId),
-      ...(mode === 'subject' ? { subject_id: Number(state.subjectId) } : {}),
+      ...(mode === 'subject' ? { subject_id: Number(state.subjectId), slot: Number(state.slot) } : {}),
       attendanceDate: state.date,
       attendanceRecords: state.roster.map((student) => ({
         student_id: Number(student.id),
@@ -416,6 +625,8 @@
       state.classId = classSelect.value;
       state.rosterKey = '';
       state.monthKey = '';
+      state.timetableClassId = '';
+      state.slot = 1;
       state.attendance.clear();
       if (mode === 'subject') {
         try {
@@ -432,11 +643,23 @@
       state.subjectId = subjectSelect.value;
       state.monthKey = '';
       state.rosterKey = '';
+      state.slot = 1;
       state.attendance.clear();
       loadDaily();
     });
     dateInput?.addEventListener('change', () => {
       state.date = dateInput.value;
+      state.slot = 1;
+      loadDaily();
+    });
+    app.querySelector('[data-attendance-period]')?.addEventListener('change', (event) => {
+      state.slot = Number(event.target.value) || 1;
+      loadDaily();
+    });
+    app.querySelector('[data-add-extra-period]')?.addEventListener('click', () => {
+      const periods = subjectPeriodsOn(parseDate(state.date) || today);
+      const existing = state.monthRows.filter((row) => String(row.attendance_date || '').slice(0, 10) === state.date).map((row) => Number(row.slot || 1));
+      state.slot = Math.max(0, periods.length, ...existing) + 1;
       loadDaily();
     });
     searchInput?.addEventListener('input', renderRoster);
@@ -457,12 +680,12 @@
     app.querySelector('[data-save-attendance]')?.addEventListener('click', saveAttendance);
     app.querySelector('[data-calendar-previous]')?.addEventListener('click', () => changeDailyMonth(-1));
     app.querySelector('[data-calendar-next]')?.addEventListener('click', () => changeDailyMonth(1));
-    app.querySelector('[data-attendance-calendar]')?.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-date]');
-      if (!button) return;
-      state.date = button.dataset.date;
-      if (dateInput) dateInput.value = state.date;
-      loadDaily();
+    app.querySelector('[data-roster-filter-group]')?.addEventListener('click', (event) => {
+      const filter = event.target.closest('[data-roster-filter]');
+      if (!filter) return;
+      state.rosterFilter = filter.dataset.rosterFilter;
+      app.querySelectorAll('[data-roster-filter]').forEach((button) => button.classList.toggle('active', button === filter));
+      renderRoster();
     });
   }
 
@@ -554,9 +777,13 @@
       <div class="attendance-kpi"><b>${matrix.class_average == null ? '—' : `${Number(matrix.class_average).toFixed(1)}%`}</b><span>Class Average</span></div>
       <div class="attendance-kpi"><b>${matrix.total_present_days ?? 0} / ${matrix.total_absent_days ?? 0}</b><span>Present / Absent student-days</span></div>
       <div class="attendance-kpi absent"><b>${matrix.defaulter_count ?? 0}</b><span>Defaulters (&lt;75%)</span></div>`;
-    app.querySelector('[data-filter-count="All"]').textContent = students.length;
-    app.querySelector('[data-filter-count="Defaulters"]').textContent = matrix.defaulter_count ?? 0;
-    app.querySelector('[data-filter-count="Exemplary"]').textContent = matrix.exemplary_count ?? 0;
+    const allCount = app.querySelector('[data-filter-count="All"]');
+    const defaulterCount = app.querySelector('[data-filter-count="Defaulters"]');
+    const exemplaryCount = app.querySelector('[data-filter-count="Exemplary"]');
+    if (allCount) allCount.textContent = students.length;
+    if (defaulterCount) defaulterCount.textContent = matrix.defaulter_count ?? 0;
+    if (exemplaryCount) exemplaryCount.textContent = matrix.exemplary_count ?? 0;
+    renderReportCalendar(matrix);
     if (!students.length) {
       target.innerHTML = '<p class="text-center-hint">No students are enrolled in this class.</p>';
       return;
@@ -578,6 +805,50 @@
       return `<tr><td class="matrix-student">${escapeHtml(student.name)}<small>${escapeHtml(student.roll_number ? `#${student.roll_number}` : '')}</small></td>${days}<td class="matrix-present">${student.present_count ?? 0}</td><td class="matrix-absent">${student.absent_count ?? 0}</td><td>${percentage}</td><td>${standing}</td></tr>`;
     }).join('');
     target.innerHTML = `<table class="attendance-matrix"><thead><tr><th scope="col">Student</th>${dayHeadings}<th scope="col">Present</th><th scope="col">Absent</th><th scope="col">Rate</th><th scope="col">Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  function renderReportCalendar(matrix) {
+    const target = app.querySelector('[data-report-calendar]');
+    if (!target || !window.FullCalendar?.Calendar) return;
+    state.reportCalendar?.destroy();
+    const selected = new Date(matrix.year || state.reportMonth.getFullYear(), (matrix.month || state.reportMonth.getMonth() + 1) - 1, 1);
+    const byDate = new Map();
+    for (const student of matrix.students || []) {
+      for (const [day, value] of Object.entries(student.days || {})) {
+        const key = localDate(new Date(selected.getFullYear(), selected.getMonth(), Number(day)));
+        const item = byDate.get(key) || { present: 0, absent: 0, holiday: 0 };
+        if (value === 'P') item.present += 1;
+        else if (value === 'A') item.absent += 1;
+        else if (value === 'H') item.holiday += 1;
+        byDate.set(key, item);
+      }
+    }
+    state.reportCalendar = new FullCalendar.Calendar(target, {
+      initialView: 'dayGridMonth', initialDate: selected, firstDay: 1, fixedWeekCount: false,
+      height: 'auto', contentHeight: 'auto', headerToolbar: false,
+      dayCellClassNames: (arg) => {
+        const key = localDate(arg.date), item = byDate.get(key);
+        if (!item || (!item.present && !item.absent)) return ['is-no-class'];
+        return [item.present ? 'is-present' : 'is-absent'];
+      },
+      dayCellDidMount: (arg) => {
+        const item = byDate.get(localDate(arg.date));
+        const frame = arg.el.querySelector('.fc-daygrid-day-frame');
+        if (frame && item) {
+          frame.dataset.attendanceCount = item.holiday && !item.present && !item.absent ? 'Holiday' : `${item.present}P · ${item.absent}A`;
+          const taken = item.present + item.absent > 0;
+          const color = taken ? (item.absent && !item.present ? '#fff1f2' : '#e7f8ef') : null;
+          if (color) {
+            arg.el.style.backgroundColor = color;
+            frame.style.backgroundColor = color;
+            frame.style.boxShadow = `inset 0 0 0 1px ${taken && item.absent && !item.present ? '#fecdd3' : '#bcebd0'}`;
+            frame.style.borderRadius = '8px';
+          }
+        }
+        if (item) arg.el.title = `${item.present} present · ${item.absent} absent`;
+      },
+    });
+    state.reportCalendar.render();
   }
 
   async function exportMonthlyReport() {
@@ -705,31 +976,48 @@
     const records = personalRecordsByDate();
     const present = report?.present_days ?? 0;
     const absent = report?.absent_days ?? 0;
+    if (!kpis || !calendar) return;
     kpis.innerHTML = `
       <div class="attendance-kpi present"><b>${present}</b><span>Present</span></div>
       <div class="attendance-kpi absent"><b>${absent}</b><span>Absent</span></div>
       <div class="attendance-kpi"><b>${Number(report?.attendance_percentage || 0).toFixed(1)}%</b><span>Attendance</span></div>`;
-    app.querySelector('[data-personal-month]').textContent = monthLabel(state.personalMonth);
-    app.querySelector('[data-personal-next]').disabled =
+    const personalMonth = app.querySelector('[data-personal-month]');
+    const personalNext = app.querySelector('[data-personal-next]');
+    if (personalMonth) personalMonth.textContent = monthLabel(state.personalMonth);
+    if (personalNext) personalNext.disabled =
       state.personalMonth.getFullYear() === today.getFullYear() && state.personalMonth.getMonth() === today.getMonth();
-    calendar.replaceChildren();
-    const first = new Date(state.personalMonth.getFullYear(), state.personalMonth.getMonth(), 1);
-    const offset = (first.getDay() + 6) % 7;
-    const dayCount = new Date(state.personalMonth.getFullYear(), state.personalMonth.getMonth() + 1, 0).getDate();
-    for (let index = 0; index < offset; index += 1) calendar.append(document.createElement('span'));
-    for (let day = 1; day <= dayCount; day += 1) {
-      const key = localDate(new Date(state.personalMonth.getFullYear(), state.personalMonth.getMonth(), day));
-      const record = records.overall.get(key);
-      const hasSubject = records.subject.has(key);
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'attendance-day';
-      button.textContent = String(day);
-      button.disabled = !record && !hasSubject;
-      button.dataset.personalDate = key;
-      if (record) button.classList.add(record.is_present ? 'is-present' : 'is-absent');
-      if (state.personalDate === key) button.classList.add('is-selected');
-      calendar.append(button);
+    state.personalCalendar?.destroy();
+    state.personalCalendar = null;
+    if (window.FullCalendar?.Calendar) {
+      state.personalCalendar = new FullCalendar.Calendar(calendar, {
+        initialView: 'dayGridMonth', initialDate: state.personalMonth, firstDay: 1, fixedWeekCount: false,
+        height: 'auto', contentHeight: 'auto', headerToolbar: false,
+        dayCellClassNames: (arg) => {
+          const record = records.overall.get(localDate(arg.date));
+          const classes = [record ? (record.is_present ? 'is-present' : 'is-absent') : 'is-no-class'];
+          if (state.personalDate === localDate(arg.date)) classes.push('is-selected');
+          return classes;
+        },
+        dayCellDidMount: (arg) => {
+          const key = localDate(arg.date), record = records.overall.get(key);
+          const frame = arg.el.querySelector('.fc-daygrid-day-frame');
+          if (frame && record) {
+            frame.dataset.attendanceCount = record.is_present ? 'Present' : 'Absent';
+            const color = record.is_present ? '#e7f8ef' : '#fff1f2';
+            arg.el.style.backgroundColor = color;
+            frame.style.backgroundColor = color;
+            frame.style.boxShadow = `inset 0 0 0 1px ${record.is_present ? '#bcebd0' : '#fecdd3'}`;
+            frame.style.borderRadius = '8px';
+          }
+          if (record) arg.el.title = [record.is_present ? 'Present' : 'Absent', record.reason].filter(Boolean).join(' · ');
+        },
+        dateClick: (info) => {
+          if (!records.overall.has(info.dateStr) && !records.subject.has(info.dateStr)) return;
+          state.personalDate = state.personalDate === info.dateStr ? null : info.dateStr;
+          renderPersonal();
+        },
+      });
+      state.personalCalendar.render();
     }
     renderPersonalDetails(records);
   }
@@ -773,12 +1061,6 @@
       state.personalMonth = new Date(state.personalMonth.getFullYear(), state.personalMonth.getMonth() + 1, 1);
       renderPersonal();
     });
-    app.querySelector('[data-personal-calendar]')?.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-personal-date]');
-      if (!button) return;
-      state.personalDate = state.personalDate === button.dataset.personalDate ? null : button.dataset.personalDate;
-      renderPersonal();
-    });
     app.querySelector('[data-personal-refresh]')?.addEventListener('click', () => {
       state.personalChildren.length ? loadPersonalStudent(state.personalChildIndex) : initPersonalView();
     });
@@ -787,7 +1069,7 @@
   async function initializePage() {
     try {
       const [profile, schoolClasses, academicYear] = await Promise.all([
-        request('/users/me'), request('/standards'), request('/academic-years/current/me').catch(() => null),
+        request('/users/me'), request('/standards/list'), request('/academic-years/current/me').catch(() => null),
       ]);
       const role = String(profile?.role || '').toUpperCase();
       if (role === 'STUDENT' || role === 'PARENT') mode = 'personal';
@@ -803,6 +1085,7 @@
         }
       }
       setModeVisibility();
+      await loadCalendarMeta(state.month.getFullYear(), state.month.getMonth() + 1);
       if (mode === 'personal') {
         initPersonalControls();
         initPersonalView();

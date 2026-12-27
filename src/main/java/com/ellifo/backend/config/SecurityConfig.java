@@ -3,6 +3,8 @@ package com.ellifo.backend.config;
 import com.ellifo.backend.security.MustChangePasswordFilter;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
@@ -12,6 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -21,7 +24,6 @@ import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
@@ -35,7 +37,8 @@ public class SecurityConfig {
 
   /**
    * Order 1: Header-based detection for Mobile App (Flutter) and REST API clients.
-   * Matches any request carrying an 'Authorization' header or hitting /auth/** or /api/**.
+   * Mobile API requests use bearer tokens. Browser API calls without an Authorization header
+   * are handled by the session chain below.
    */
   @Bean
   @Order(1)
@@ -45,9 +48,9 @@ public class SecurityConfig {
             new OrRequestMatcher(
                 request -> request.getHeader("Authorization") != null,
                 request -> request.getRequestURI() != null && request.getRequestURI().contains("/api/"),
-                new AntPathRequestMatcher("/users/**"),
                 new AntPathRequestMatcher("/auth/**"),
-                new AntPathRequestMatcher("/api/**")
+                new AntPathRequestMatcher("/api/**"),
+                new AntPathRequestMatcher("/super-admin/login/**")
             ))
         .cors(Customizer.withDefaults())
         .csrf(csrf -> csrf.disable()) // Stateless JWT API uses Bearer tokens.
@@ -59,20 +62,32 @@ public class SecurityConfig {
             auth ->
                 auth.dispatcherTypeMatchers(DispatcherType.ERROR)
                     .permitAll()
-                    .requestMatchers("/auth/**", "/api/auth/**", "/public/**", "/api/public/**")
+                    .requestMatchers(HttpMethod.GET, "/auth/health")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/", "/**/*.html", "/assets/**", "/favicon/**", "/webjars/**", "/_static/**", "/robots.txt", "/sitemap.xml", "/llms.txt", "/templates/download/**", "/uploads/fee-receipts/**")
+                    .requestMatchers(
+                        HttpMethod.POST,
+                        "/auth/login",
+                        "/auth/signinwithgoogle",
+                        "/auth/refresh-token",
+                        "/auth/send-otp",
+                        "/auth/verify-otp",
+                        "/auth/reset-password",
+                        "/auth/register")
+                    .permitAll()
+                    .requestMatchers("/public/**", "/api/public/**")
+                    .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/", "/**/*.html", "/assets/**", "/favicon/**", "/robots.txt", "/sitemap.xml", "/llms.txt", "/templates/download/**", "/uploads/fee-receipts/**")
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/super-admin/login/**", "/api/super-admin/login/**")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/super-admin/panel/**", "/api/super-admin/panel/**")
-                    .permitAll()
                     .anyRequest()
                     .authenticated())
-        .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()))
+        .oauth2ResourceServer(oauth -> oauth
+            .jwt(Customizer.withDefaults())
+            .authenticationEntryPoint((request, response, authException) -> writeUnauthorized(response, true)))
         .exceptionHandling(
             exceptions -> exceptions.authenticationEntryPoint(
-                new HttpStatusEntryPoint(org.springframework.http.HttpStatus.UNAUTHORIZED)))
+                (request, response, authException) -> writeUnauthorized(response, true)))
         .addFilterAfter(mustChangePasswordFilter, BearerTokenAuthenticationFilter.class)
         .build();
   }
@@ -100,10 +115,9 @@ public class SecurityConfig {
             auth ->
                 auth.dispatcherTypeMatchers(DispatcherType.ERROR)
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/", "/login", "/register", "/dashboard", "/product/dashboard", "/classes", "/subjects/manage", "/teachers",
-                        "/teacher-leaves", "/students", "/attendance/class", "/attendance/subject", "/class-attendance", "/subject-attendance")
+                    .requestMatchers(HttpMethod.GET, "/", "/login", "/register", "/product/login", "/product/register")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/**/*.html", "/assets/**", "/favicon/**", "/webjars/**", "/_static/**", "/robots.txt", "/sitemap.xml", "/llms.txt")
+                    .requestMatchers(HttpMethod.GET, "/**/*.html", "/assets/**", "/favicon/**", "/robots.txt", "/sitemap.xml", "/llms.txt")
                     .permitAll()
                     .requestMatchers(HttpMethod.GET, "/product/assets/**", "/product/page-assets/**")
                     .permitAll()
@@ -117,6 +131,18 @@ public class SecurityConfig {
                     .authenticated())
         .formLogin(form -> form.disable())
         .httpBasic(basic -> basic.disable())
+        .exceptionHandling(exceptions -> exceptions
+            .authenticationEntryPoint((request, response, authException) -> {
+              String accept = request.getHeader("Accept");
+              boolean browserPageRequest = HttpMethod.GET.matches(request.getMethod())
+                  && accept != null
+                  && accept.toLowerCase(java.util.Locale.ROOT).contains(MediaType.TEXT_HTML_VALUE);
+              if (browserPageRequest) {
+                response.sendRedirect(request.getContextPath() + "/login");
+              } else {
+                writeUnauthorized(response, false);
+              }
+            }))
         .build();
   }
 
@@ -216,5 +242,14 @@ public class SecurityConfig {
     } catch (NumberFormatException exception) {
       return false;
     }
+  }
+
+  private static void writeUnauthorized(HttpServletResponse response, boolean bearer) throws IOException {
+    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+    response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+    response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+    if (bearer) response.setHeader("WWW-Authenticate", "Bearer");
+    response.getWriter().write(
+        "{\"success\":false,\"message\":\"Authentication required\",\"data\":null}");
   }
 }

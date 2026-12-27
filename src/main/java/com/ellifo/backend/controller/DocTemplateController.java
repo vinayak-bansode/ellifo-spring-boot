@@ -23,7 +23,7 @@ public class DocTemplateController {
       MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   private final DocTemplateService docTemplateService;
 
-  @PostMapping
+  @PostMapping("/create")
   @RequiresRole("ADMIN")
   @RequiresPermission("ADD_DOC_TEMPLATE")
   public ResponseEntity<ApiResponseDto<DocTemplateResponseDto>> create(
@@ -31,7 +31,7 @@ public class DocTemplateController {
     return ResponseEntity.status(201).body(docTemplateService.create(request));
   }
 
-  @GetMapping
+  @GetMapping("/list")
   public ApiResponseDto<?> list() {
     return docTemplateService.listForCurrentOrganization();
   }

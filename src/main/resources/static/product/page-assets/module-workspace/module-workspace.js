@@ -8,6 +8,7 @@
   const emptyTitle = $('[data-module-empty-title]');
   const emptyCopy = $('[data-module-empty-copy]');
   const dataView = $('[data-module-data-view]');
+  const onlineSummary = $('[data-online-test-summary]');
   const wrap = $('[data-module-table-wrap]');
   const head = $('[data-module-head]');
   const body = $('[data-module-body]');
@@ -16,6 +17,10 @@
   const pageSizeInput = $('[data-module-page-size]');
   const addButton = $('[data-module-add]');
   const pagination = $('[data-module-pagination]');
+  const homeworkControls = $('[data-homework-controls]');
+  const examControls = $('[data-exam-controls]');
+  const homeworkCalendar = $('[data-homework-calendar]');
+  const homeworkCalendarGrid = $('[data-homework-calendar-grid]');
   const formDialog = document.querySelector('[data-module-dialog]');
   const form = $('[data-module-form]', formDialog);
   const formFields = $('[data-module-dialog-fields]', formDialog);
@@ -30,17 +35,18 @@
   const gradeError = $('[data-module-grade-error]', gradeDialog);
   let coverageTarget = null;
   let gradeSubmissionId = null;
+  const lookupLabels = { standard_id: new Map(), subject_id: new Map() };
 
   const field = (name, label, type = 'text', options = {}) => ({ name, label, type, ...options });
   const commonModules = [
     {
-      paths: ['/homework'], resource: '/homework', title: 'Homework',
+      paths: ['/homework'], resource: '/homework/class', createResource: '/homework/create', title: 'Homework',
       fields: [
-        field('standard_id', 'Class ID', 'number', { required: true }),
-        field('subject_id', 'Subject ID', 'number', { required: true }),
+        field('standard_id', 'Class', 'homework-class', { required: true }),
+        field('subject_id', 'Subject', 'homework-subject', { required: true }),
         field('title', 'Title', 'text', { required: true }),
         field('description', 'Description', 'textarea'),
-        field('due_date', 'Due date', 'date'),
+        field('due_date', 'Due date', 'date', { required: true }),
         field('total_marks', 'Total marks', 'number'),
         field('submission_type', 'Submission type', 'select', { options: ['SOFT_SUBMISSION', 'HARD_SUBMISSION'] }),
         field('status', 'Status', 'select', { options: ['DRAFT', 'PUBLISHED', 'CLOSED'] }),
@@ -52,14 +58,15 @@
       ],
     },
     {
-      paths: ['/study-materials'], resource: '/study-materials', title: 'Study material',
+      paths: ['/study-materials'], resource: '/study-materials/list', createResource: '/study-materials/create', title: 'Study material',
       serverPagination: true,
       filters: [
-        field('standard_id', 'Class', 'lookup', { lookupPath: '/standards', lookupLabel: (row) => [row.class_name ?? row.className ?? row.name, row.section].filter(Boolean).join(' - ') }),
-        field('subject_id', 'Subject', 'lookup', { lookupPath: '/subjects', lookupLabel: (row) => row.name ?? row.title ?? `Subject ${row.id}` }),
+        field('standard_id', 'Class', 'lookup', { lookupPath: '/standards/list', lookupLabel: (row) => [row.class_name ?? row.className ?? row.name, row.section].filter(Boolean).join(' - ') }),
+        field('subject_id', 'Subject', 'lookup', { lookupPath: '/subjects/list', lookupLabel: (row) => row.name ?? row.title ?? `Subject ${row.id}` }),
       ],
       fields: [
-        field('standard_id', 'Class ID', 'number'), field('subject_id', 'Subject ID', 'number'),
+        field('standard_id', 'Class', 'lookup', { lookupPath: '/standards/list', lookupLabel: (row) => [row.class_name ?? row.className ?? row.name, row.section].filter(Boolean).join(' - '), required: true }),
+        field('subject_id', 'Subject', 'lookup', { lookupPath: '/subjects/list', lookupLabel: (row) => row.name ?? row.title ?? `Subject ${row.id}`, required: true }),
         field('title', 'Title', 'text', { required: true }), field('description', 'Description', 'textarea'),
         field('material_type', 'Material type'), field('link_url', 'Link URL'),
         field('file', 'Upload file', 'file', { uploadPath: '/study-materials/upload' }),
@@ -67,19 +74,16 @@
       ],
     },
     {
-      paths: ['/lesson-plans'], resource: '/lesson-plans', title: 'Lesson plan',
-      serverPagination: true,
+      paths: ['/lesson-plans'], resource: '/lesson-plans/list', createResource: '/lesson-plans/create', title: 'Lesson plan',
       filters: [
-        field('academic_year_id', 'Academic year ID', 'number'),
-        field('standard_id', 'Class', 'lookup', { lookupPath: '/standards', lookupLabel: (row) => [row.class_name ?? row.className ?? row.name, row.section].filter(Boolean).join(' - ') }),
-        field('subject_id', 'Subject', 'lookup', { lookupPath: '/subjects', lookupLabel: (row) => row.name ?? row.title ?? `Subject ${row.id}` }),
-        field('teacher_id', 'Teacher ID', 'number'),
+        field('standard_id', 'Class', 'lookup', { lookupPath: '/standards/list', lookupLabel: (row) => [row.class_name ?? row.className ?? row.name, row.section].filter(Boolean).join(' - ') }),
+        field('subject_id', 'Subject', 'lookup', { lookupPath: '/subjects/list', lookupLabel: (row) => row.name ?? row.title ?? `Subject ${row.id}` }),
         field('status', 'Status', 'select', { options: ['DRAFT', 'PUBLISHED', 'COMPLETED'] }),
         field('start_date', 'From', 'date'), field('end_date', 'To', 'date'),
       ],
       fields: [
-        field('standard_id', 'Class ID', 'number', { required: true }), field('section_id', 'Section ID', 'number'),
-        field('subject_id', 'Subject ID', 'number'), field('teacher_id', 'Teacher ID', 'number'),
+        field('standard_id', 'Class', 'lookup', { lookupPath: '/standards/list', lookupLabel: (row) => [row.class_name ?? row.className ?? row.name, row.section].filter(Boolean).join(' - '), required: true }), field('section_id', 'Section ID', 'number'),
+        field('subject_id', 'Subject', 'lookup', { lookupPath: '/subjects/list', lookupLabel: (row) => row.name ?? row.title ?? `Subject ${row.id}` }), field('teacher_id', 'Teacher', 'lookup', { lookupPath: '/teachers/list', lookupLabel: (row) => [row.first_name ?? row.firstName, row.last_name ?? row.lastName].filter(Boolean).join(' ') || row.name || row.email || `Teacher ${row.id}` }),
         field('title', 'Title', 'text', { required: true }), field('description', 'Description', 'textarea'),
         field('learning_objectives', 'Learning objectives', 'textarea'), field('learning_outcomes', 'Learning outcomes', 'textarea'),
         field('planned_date', 'Planned date', 'date', { required: true }), field('start_time', 'Start time', 'time'),
@@ -92,14 +96,14 @@
       ],
     },
     {
-      paths: ['/exams'], resource: '/exams', title: 'Exam',
+      paths: ['/exams'], resource: '/exams/list', createResource: '/exams/create', title: 'Exam',
       filters: [
-        field('academic_year_id', 'Academic year ID', 'number'),
-        field('standard_id', 'Class', 'lookup', { lookupPath: '/standards', lookupLabel: (row) => [row.class_name ?? row.className ?? row.name, row.section].filter(Boolean).join(' - ') }),
+        field('standard_id', 'Class', 'lookup', { lookupPath: '/standards/list', lookupLabel: (row) => [row.class_name ?? row.className ?? row.name, row.section].filter(Boolean).join(' - ') }),
+        field('subject_id', 'Subject', 'lookup', { lookupPath: '/subjects/list', lookupLabel: (row) => row.name ?? row.title ?? `Subject ${row.id}` }),
       ],
       fields: [
-        field('academic_year_id', 'Academic year ID', 'number'), field('standard_id', 'Class ID', 'number', { required: true }),
-        field('subject_id', 'Subject ID', 'number', { required: true }), field('title', 'Title', 'text', { required: true }),
+        field('academic_year_id', 'Academic year ID', 'number'), field('standard_id', 'Class', 'lookup', { lookupPath: '/standards/list', lookupLabel: (row) => [row.class_name ?? row.className ?? row.name, row.section].filter(Boolean).join(' - '), required: true }),
+        field('subject_id', 'Subject', 'lookup', { lookupPath: '/subjects/list', lookupLabel: (row) => row.name ?? row.title ?? `Subject ${row.id}`, required: true }), field('title', 'Title', 'text', { required: true }),
         field('exam_code', 'Exam code'), field('exam_type', 'Exam type', 'select', { required: true, options: ['UNIT_TEST', 'MONTHLY', 'QUARTERLY', 'HALF_YEARLY', 'ANNUAL', 'CUSTOM'] }),
         field('description', 'Description', 'textarea'), field('max_marks', 'Maximum marks', 'number', { required: true, step: '0.01' }),
         field('start_date', 'Start date', 'date', { required: true }), field('end_date', 'End date', 'date', { required: true }),
@@ -112,7 +116,7 @@
       ],
     },
     {
-      paths: ['/events', '/academic-planner', '/academic-planner/list', '/academic-planner/form', '/academic-planner/detail'], resource: '/academic-planner', title: 'Event or announcement',
+      paths: ['/events', '/academic-planner', '/academic-planner/list', '/academic-planner/form', '/academic-planner/detail'], resource: '/academic-planner/list', createResource: '/academic-planner/create', title: 'Event or announcement',
       fields: [
         field('type', 'Type', 'select', { required: true, options: ['Event', 'Announcement', 'Holiday', 'Other'] }),
         field('title', 'Title', 'text', { required: true }), field('body', 'Details', 'textarea'),
@@ -125,13 +129,13 @@
       delete: (row) => ({ method: 'DELETE', path: `/academic-planner/delete?ids=${encodeURIComponent(row.id)}` }),
     },
     {
-      paths: ['/holidays'], resource: '/academic-planner', title: 'Holiday',
+      paths: ['/holidays'], resource: '/academic-planner/list', createResource: '/academic-planner/create', title: 'Holiday',
       fixed: { type: 'Holiday' },
       fields: [field('title', 'Holiday name', 'text', { required: true }), field('body', 'Details', 'textarea'), field('start_date', 'Start date', 'date'), field('end_date', 'End date', 'date'), field('location', 'Location'), field('status', 'Status')],
       delete: (row) => ({ method: 'DELETE', path: `/academic-planner/delete?ids=${encodeURIComponent(row.id)}` }),
     },
     {
-      paths: ['/enquiries'], resource: '/enquiries', title: 'Enquiry',
+      paths: ['/enquiries'], resource: '/enquiries/list', createResource: '/enquiries/create', title: 'Enquiry',
       fields: [
         field('first_name', 'First name', 'text', { required: true }), field('last_name', 'Last name', 'text', { required: true }),
         field('phone', 'Phone', 'tel', { required: true }), field('email', 'Email', 'email'), field('student_name', 'Student name'),
@@ -141,7 +145,7 @@
       actions: [{ label: 'Convert to admission', method: 'POST', path: (row) => `/enquiries/${row.id}/convert-to-admission`, confirm: 'Convert this enquiry to an admission?' }],
     },
     {
-      paths: ['/admissions'], resource: '/admissions', title: 'Admission',
+      paths: ['/admissions'], resource: '/admissions/list', createResource: '/admissions/create', title: 'Admission',
       fields: [
         field('first_name', 'First name', 'text', { required: true }), field('last_name', 'Last name', 'text', { required: true }),
         field('phone', 'Phone', 'tel', { required: true }), field('email', 'Email', 'email'), field('date_of_birth', 'Date of birth', 'date'),
@@ -152,13 +156,20 @@
       actions: [{ label: 'Convert to student', method: 'POST', path: (row) => `/admissions/${row.id}/convert-to-student`, confirm: 'Convert this admission to a student?' }],
     },
     {
-      paths: ['/skills'], resource: '/skills', title: 'Skill',
-      fields: [field('name', 'Name', 'text', { required: true }), field('type', 'Type', 'select', { options: ['Alphabetic', 'Behavior', 'Numeric'] }), field('level', 'Level', 'select', { options: ['School', 'Class', 'Subject'] }), field('standard_id', 'Class ID', 'number'), field('subject_id', 'Subject ID', 'number'), field('description', 'Description', 'textarea'), field('is_active', 'Active', 'checkbox'), field('is_published', 'Published', 'checkbox'), field('options', 'Options (JSON array)', 'json')],
+      paths: ['/skills'], resource: '/skills/list', createResource: '/skills/create', title: 'Skill',
+      filters: [field('standard_id', 'Class', 'lookup', { lookupPath: '/standards/list', lookupLabel: (row) => [row.class_name ?? row.className ?? row.name, row.section].filter(Boolean).join(' - ') }), field('subject_id', 'Subject', 'lookup', { lookupPath: '/subjects/list', lookupLabel: (row) => row.name ?? row.title ?? `Subject ${row.id}` }), field('type', 'Type', 'select', { options: ['Alphabetic', 'Behavior', 'Numeric'] }), field('level', 'Level', 'select', { options: ['School', 'Class', 'Subject'] }), field('is_active', 'Active', 'select', { options: ['true', 'false'] })],
+      fields: [field('name', 'Name', 'text', { required: true }), field('type', 'Type', 'select', { options: ['Alphabetic', 'Behavior', 'Numeric'] }), field('level', 'Level', 'select', { options: ['School', 'Class', 'Subject'] }), field('standard_id', 'Class', 'lookup', { lookupPath: '/standards/list', lookupLabel: (row) => [row.class_name ?? row.className ?? row.name, row.section].filter(Boolean).join(' - ') }), field('subject_id', 'Subject', 'lookup', { lookupPath: '/subjects/list', lookupLabel: (row) => row.name ?? row.title ?? `Subject ${row.id}` }), field('description', 'Description', 'textarea'), field('is_active', 'Active', 'checkbox'), field('is_published', 'Published', 'checkbox'), field('options', 'Options (JSON array)', 'json')],
+      actions: [{ label: 'View results', method: 'GET', path: (row) => `/skill-results/list?skill_id=${encodeURIComponent(row.id)}`, details: true }],
     },
     {
-      paths: ['/online-tests'], resource: '/online-tests', title: 'Online test',
-      fields: [field('standard_id', 'Class ID', 'number', { required: true }), field('subject_id', 'Subject ID', 'number', { required: true }), field('title', 'Title', 'text', { required: true }), field('instructions', 'Instructions', 'textarea'), field('duration_minutes', 'Duration (minutes)', 'number'), field('questions', 'Questions (JSON array)', 'json', { required: true, hint: 'Use question objects accepted by the existing online test API.' })],
-      actions: [{ label: 'View results', method: 'GET', path: (row) => `/online-tests/${row.id}/results`, details: true }],
+      paths: ['/online-tests'], resource: '/online-tests/list', createResource: '/online-tests/create', title: 'Online test',
+      fields: [field('standard_id', 'Class', 'lookup', { lookupPath: '/standards/list', lookupLabel: (row) => [row.class_name ?? row.className ?? row.name, row.section].filter(Boolean).join(' - '), required: true }), field('subject_id', 'Subject', 'lookup', { lookupPath: '/subjects/list', lookupLabel: (row) => row.name ?? row.title ?? `Subject ${row.id}`, required: true }), field('title', 'Title', 'text', { required: true }), field('instructions', 'Instructions', 'textarea'), field('duration_minutes', 'Duration (minutes)', 'number'), field('questions', 'Questions', 'question-builder', { required: true })],
+      filters: [field('standard_id', 'Class', 'lookup', { lookupPath: '/standards/list', lookupLabel: (row) => [row.class_name ?? row.className ?? row.name, row.section].filter(Boolean).join(' - ') }), field('subject_id', 'Subject', 'lookup', { lookupPath: '/subjects/list', lookupLabel: (row) => row.name ?? row.title ?? `Subject ${row.id}` }), field('status', 'Status', 'select', { options: ['DRAFT', 'ACTIVE', 'CLOSED'] })],
+      actions: [
+        { label: 'Copy share link', copyShareLink: true },
+        { label: 'View results', method: 'GET', path: (row) => `/online-tests/${row.id}/results`, details: true },
+        { label: 'Change test status', statusCycle: true },
+      ],
     },
     {
       paths: ['/transport/vehicles'], resource: '/transport/vehicles', title: 'Transport vehicle',
@@ -169,7 +180,7 @@
       fields: [field('name', 'Name', 'text', { required: true }), field('code', 'Code'), field('description', 'Description', 'textarea'), field('vehicle_id', 'Vehicle ID', 'number'), field('driver_id', 'Driver ID', 'number'), field('is_active', 'Active', 'checkbox'), field('stops', 'Stops (JSON array)', 'json')],
     },
     {
-      paths: ['/organization/academic-year'], resource: '/academic-years', title: 'Academic year',
+      paths: ['/organization/academic-year'], resource: '/academic-years/list', createResource: '/academic-years/create', title: 'Academic year',
       fields: [field('name', 'Name (YYYY-YYYY)', 'text', { required: true }), field('start_date', 'Start date', 'date', { required: true }), field('end_date', 'End date', 'date', { required: true }), field('is_current', 'Current year', 'checkbox'), field('status', 'Status'), field('extra_data', 'Extra data (JSON)', 'json')],
       actions: [
         { label: 'Set current', method: 'PUT', path: (row) => `/academic-years/${row.id}/set-current`, confirm: 'Set this as the current academic year?' },
@@ -205,26 +216,21 @@
       allowCreate: false, allowEdit: false, allowDelete: false, fields: [],
     },
     {
-      paths: ['/organization/configs', '/settings'], resource: '/configs', title: 'Organization configuration',
+      paths: ['/organization/configs', '/settings'], resource: '/configs/list', createResource: '/configs/create', title: 'Organization configuration',
       fields: [field('config_type', 'Configuration type', 'text', { required: true }), field('config_data', 'Configuration data (JSON)', 'json', { required: true }), field('description', 'Description', 'textarea'), field('is_active', 'Active', 'checkbox'), field('id', 'Configuration ID', 'number', { required: true })],
     },
     {
-      paths: ['/syllabus-library', '/syllabus-library/assignments', '/syllabus'], resource: '/syllabi/mappings', title: 'Syllabus mapping',
-      fields: [
-        field('syllabus_id', 'Syllabus ID', 'number', { required: true }),
-        field('assignments', 'Class and subject assignments (JSON array)', 'json', { required: true, hint: 'Each item must include standard_id and subject_id.' }),
-        field('notes', 'Notes', 'textarea'),
-      ],
-      updateResource: '/syllabi/mappings',
-      delete: (row) => ({ method: 'POST', path: `/syllabi/mappings/${encodeURIComponent(idOf(row))}/retire?confirm=true` }),
-      allowDelete: true,
+      paths: ['/syllabus-library', '/syllabus'], exact: true, resource: '/syllabi/list', title: 'Syllabus library', allowEdit: false, allowDelete: false, fields: [],
+    },
+    {
+      paths: ['/syllabus-library/assignments'], exact: true, resource: '/syllabi/mappings/options', title: 'Syllabus assignments', allowEdit: false, allowDelete: false, fields: [],
     },
     {
       paths: ['/my-syllabus'], resource: '/syllabi/viewer/mappings', title: 'My syllabus',
       allowCreate: false, allowEdit: false, allowDelete: false, fields: [],
     },
     {
-      paths: ['/templates'], exact: true, resource: '/templates', title: 'Document template',
+      paths: ['/templates'], exact: true, resource: '/templates/list', createResource: '/templates/create', title: 'Document template',
       fields: [
         field('title', 'Title', 'text', { required: true }), field('type', 'Type', 'text', { required: true }),
         field('category', 'Category', 'text', { required: true }), field('description', 'Description', 'textarea'),
@@ -248,7 +254,7 @@
       }],
     },
     {
-      paths: ['/team'], resource: '/users', title: 'Team member', updateResource: '/users',
+      paths: ['/team'], resource: '/users/list', createResource: '/users/create', title: 'Team member', updateResource: '/users/update',
       updateMethod: 'POST',
       fields: [
         field('first_name', 'First name', 'text', { required: true }), field('last_name', 'Last name', 'text', { required: true }),
@@ -304,8 +310,26 @@
 
   const pagePath = (root.dataset.pagePath || '').split('?')[0];
   const config = commonModules.find((item) => item.paths.some((path) => item.exact ? pagePath === path : (pagePath === path || pagePath.startsWith(`${path}/`))));
-  const state = { records: [], filtered: [], page: 1, size: config?.serverPagination ? 20 : Number(pageSizeInput?.value || 10), total: 0, sortKey: '', sortDirection: 1, editing: null };
+  const state = { records: [], filtered: [], page: 1, size: config?.serverPagination ? 20 : Number(pageSizeInput?.value || 10), total: 0, sortKey: '', sortDirection: 1, editing: null, homeworkView: 'calendar', homeworkCalendarMode: 'month', homeworkSelectedDate: new Date(), homeworkMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1), homeworkStandardId: '', homeworkSubjectId: '', homeworkClasses: [], homeworkSubjects: [] };
   if (config?.serverPagination && pageSizeInput) pageSizeInput.value = '20';
+  if (config?.title === 'Homework') {
+    homeworkControls.hidden = false;
+    homeworkControls.closest('.module-toolbar')?.classList.add('homework-toolbar');
+    homeworkControls.append(addButton);
+    $('[data-module-filters]')?.setAttribute('hidden', '');
+    if (pageSizeInput) pageSizeInput.closest('.module-page-size').hidden = true;
+    const exportButton = $('[data-module-export]'); if (exportButton) exportButton.hidden = true;
+    if (search) search.placeholder = 'Search by title, class, subject, or description…';
+    if (addButton) addButton.innerHTML = '<i class="iconsax icon-add-copy" aria-hidden="true"></i><span>Create homework</span>';
+  }
+  if (config?.title === 'Exam') {
+    state.homeworkView = 'calendar';
+    examControls.hidden = false;
+    examControls.closest('.module-toolbar')?.classList.add('exam-toolbar');
+    if (pageSizeInput) pageSizeInput.closest('.module-page-size').hidden = true;
+    if (search) search.placeholder = 'Search exams by title, class, subject, or type…';
+    if (addButton) addButton.innerHTML = '<i class="iconsax icon-add-copy" aria-hidden="true"></i><span>Create exam</span>';
+  }
 
   const readable = (key) => key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/^./, (c) => c.toUpperCase());
   const format = (value) => {
@@ -363,9 +387,212 @@
     return payload;
   }
 
+  const isHomework = () => config?.title === 'Homework';
+  const isExam = () => config?.title === 'Exam';
+  const classLabel = (item) => [item.class_name || item.className || item.name || `Class ${item.id}`, item.section].filter(Boolean).join(' - ');
+  const subjectLabel = (item) => item.name || item.subject_name || item.subjectName || `Subject ${item.id}`;
+  async function loadHomeworkOptions() {
+    if (!isHomework() || (state.homeworkClasses.length && state.homeworkSubjects.length)) return;
+    const [classResult, subjectResult] = await Promise.allSettled([request('/standards/list'), request('/subjects/list')]);
+    if (classResult.status === 'fulfilled') state.homeworkClasses = findRows(classResult.value.data ?? classResult.value).filter((item) => item?.id != null).map((item) => ({ id: String(item.id), label: classLabel(item) }));
+    if (subjectResult.status === 'fulfilled') state.homeworkSubjects = findRows(subjectResult.value.data ?? subjectResult.value).filter((item) => item?.id != null).map((item) => ({ id: String(item.id), standardId: item.standard_id ?? item.standardId, label: subjectLabel(item) }));
+    populateHomeworkFilters();
+  }
+  function populateHomeworkFilters() {
+    if (!isHomework()) return;
+    const classFilter = $('[data-homework-standard-filter]'); const subjectFilter = $('[data-homework-subject-filter]');
+    if (!classFilter || !subjectFilter) return;
+    classFilter.replaceChildren(new Option('All classes', ''));
+    state.homeworkClasses.forEach((item) => classFilter.add(new Option(item.label, item.id)));
+    classFilter.value = state.homeworkStandardId;
+    const chosen = Boolean(state.homeworkStandardId);
+    const subjects = state.homeworkSubjects.filter((item) => !chosen || item.standardId == null || String(item.standardId) === state.homeworkStandardId);
+    subjectFilter.replaceChildren(new Option(chosen ? 'All subjects' : 'Select a class first', ''));
+    subjects.forEach((item) => subjectFilter.add(new Option(item.label, item.id)));
+    subjectFilter.disabled = !chosen;
+    subjectFilter.value = subjects.some((item) => item.id === state.homeworkSubjectId) ? state.homeworkSubjectId : '';
+  }
+  function homeworkStatus(record) {
+    const status = String(record.status || '').toUpperCase();
+    if (status === 'DRAFT') return { label: 'Draft', kind: 'draft' };
+    if (status === 'CLOSED') return { label: 'Closed', kind: 'closed' };
+    if (Number(record.submitted_count || 0) > 0) return { label: 'Submitted', kind: 'submitted' };
+    const due = new Date(record.due_date || record.dueDate || '');
+    if (!Number.isNaN(due.valueOf()) && due.valueOf() < Date.now()) return { label: 'Overdue', kind: 'overdue' };
+    return { label: 'Published', kind: 'published' };
+  }
+  function homeworkDate(value, options = { month: 'short', day: '2-digit', year: 'numeric' }) {
+    const date = value instanceof Date ? value : new Date(value || '');
+    return Number.isNaN(date.valueOf()) ? 'No due date' : new Intl.DateTimeFormat(undefined, options).format(date);
+  }
+  function homeworkTime(value) {
+    const raw = String(value || '');
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? new Date(`${raw}T00:00:00`) : new Date(raw);
+    return Number.isNaN(date.valueOf()) ? '' : new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(date);
+  }
+  function renderHomework() {
+    dataView.hidden = false;
+    const pageCount = Math.max(1, Math.ceil(state.filtered.length / state.size)); state.page = Math.min(state.page, pageCount);
+    const start = (state.page - 1) * state.size; const rows = state.filtered.slice(start, start + state.size);
+    empty.hidden = state.filtered.length > 0 || state.homeworkView === 'calendar';
+    emptyTitle.textContent = state.records.length ? 'No matching homework' : 'No homework yet';
+    emptyCopy.textContent = state.records.length ? 'Change the search or class filters and try again.' : 'Create an assignment to add the first homework item.';
+    homeworkCalendar.hidden = state.homeworkView !== 'calendar';
+    wrap.hidden = state.homeworkView !== 'list' || !state.filtered.length;
+    pagination.hidden = state.homeworkView !== 'list' || !state.filtered.length;
+    $('[data-module-page-summary]').textContent = state.filtered.length ? `Showing ${start + 1}–${Math.min(start + state.size, state.filtered.length)} of ${state.filtered.length}` : 'Showing 0 homework items';
+    $('[data-module-page-label]').textContent = `Page ${state.page} of ${pageCount}`;
+    $('[data-module-previous]').disabled = state.page <= 1; $('[data-module-next]').disabled = state.page >= pageCount;
+    document.querySelectorAll('[data-homework-view]').forEach((button) => { const active = button.dataset.homeworkView === state.homeworkView; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
+    head.replaceChildren(); body.replaceChildren();
+    ['Title', 'Class', 'Subject', 'Due date', 'Total marks', 'Status', 'Actions'].forEach((label) => { const th = document.createElement('th'); th.textContent = label; head.append(th); });
+    rows.forEach((record) => {
+      const row = document.createElement('tr'); const titleCell = document.createElement('td'); titleCell.className = 'homework-title-cell';
+      const title = document.createElement('strong'); title.textContent = record.title || 'Untitled homework'; titleCell.append(title);
+      if (record.description) { const description = document.createElement('small'); description.textContent = record.description; titleCell.append(description); } row.append(titleCell);
+      const classCell = document.createElement('td'); classCell.textContent = record.standard_name || record.standardName || '—'; row.append(classCell);
+      const subjectCell = document.createElement('td'); subjectCell.textContent = record.subject_name || record.subjectName || '—'; row.append(subjectCell);
+      const dueCell = document.createElement('td'); dueCell.textContent = homeworkDate(record.due_date || record.dueDate); row.append(dueCell);
+      const marksCell = document.createElement('td'); marksCell.textContent = format(record.total_marks ?? record.totalMarks); row.append(marksCell);
+      const statusCell = document.createElement('td'); const status = homeworkStatus(record); const badge = document.createElement('span'); badge.className = `homework-status ${status.kind}`; badge.textContent = status.label; statusCell.append(badge); row.append(statusCell);
+      const actions = document.createElement('td'); actions.className = 'module-row-actions homework-row-actions';
+      const view = document.createElement('button'); view.type = 'button'; view.className = 'homework-icon-action'; view.title = 'View submissions'; view.setAttribute('aria-label', 'View submissions'); view.innerHTML = '<i class="iconsax icon-eye-copy" aria-hidden="true"></i>'; view.addEventListener('click', () => showHomeworkSubmissions(record)); actions.append(view);
+      if (config.allowEdit !== false) { const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'homework-icon-action'; edit.title = 'Edit homework'; edit.setAttribute('aria-label', 'Edit homework'); edit.innerHTML = '<i class="iconsax icon-edit-copy" aria-hidden="true"></i>'; edit.addEventListener('click', () => openForm(record)); actions.append(edit); }
+      for (const action of config.actions || []) { const button = document.createElement('button'); button.type = 'button'; button.className = 'homework-icon-action'; button.title = action.label; button.setAttribute('aria-label', action.label); button.textContent = action.submissions ? '⋯' : action.dueDate ? '↻' : '↗'; button.addEventListener('click', () => runAction(action, record)); actions.append(button); }
+      if (config.allowDelete !== false) { const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'homework-icon-action danger'; remove.title = 'Delete homework'; remove.setAttribute('aria-label', 'Delete homework'); remove.innerHTML = '<i class="iconsax icon-trash-copy" aria-hidden="true"></i>'; remove.addEventListener('click', () => removeRecord(record)); actions.append(remove); }
+      row.append(actions); body.append(row);
+    });
+    if (state.homeworkView === 'calendar') renderHomeworkCalendar();
+  }
+  let homeworkCalendarInstance = null;
+  function renderHomeworkCalendar() {
+    const heading = $('[data-homework-month]');
+    const viewNames = { month: 'dayGridMonth', week: 'timeGridWeek', day: 'timeGridDay' };
+    const makeEvent = (record) => {
+      const rawDate = isExam() ? (record.end_date || record.endDate || record.start_date || record.startDate) : (record.due_date || record.dueDate);
+      const date = rawDate instanceof Date ? rawDate : new Date(rawDate || '');
+      if (Number.isNaN(date.valueOf())) return null;
+      const status = isExam() ? examCalendarStatus(record) : homeworkStatus(record);
+      return { id: String(idOf(record) ?? `${record.title}-${date.toISOString()}`), title: record.title || (isExam() ? 'Untitled exam' : 'Untitled homework'), start: date, allDay: true, classNames: [`homework-event-${status.kind}`], extendedProps: { record, status } };
+    };
+    const eventContent = (arg) => {
+      const record = arg.event.extendedProps.record;
+      const status = arg.event.extendedProps.status;
+      const card = document.createElement('article'); card.className = `homework-calendar-card ${status.kind}${isExam() ? ' exam-calendar-card' : ''}`;
+      const top = document.createElement('div'); top.className = 'homework-calendar-card-top';
+      const time = document.createElement('span'); time.className = 'homework-calendar-time'; time.textContent = isExam() ? (record.exam_type || record.examType || status.label) : (arg.timeText || homeworkTime(record.due_date || record.dueDate) || '12:00 AM'); top.append(time);
+      const submittedCount = record.submitted_count ?? record.submittedCount;
+      const classSize = record.class_size ?? record.classSize;
+      if (submittedCount != null) { const count = document.createElement('span'); count.className = 'homework-submission-count'; count.textContent = classSize ? `${submittedCount}/${classSize}` : String(submittedCount); count.title = `${submittedCount} students submitted`; top.append(count); }
+      if (!isExam() && config.allowEdit !== false) { const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'homework-pill-action'; edit.title = 'Edit homework'; edit.setAttribute('aria-label', 'Edit homework'); edit.innerHTML = '<i class="iconsax icon-edit-copy" aria-hidden="true"></i>'; edit.addEventListener('click', (event) => { event.stopPropagation(); openForm(record); }); top.append(edit); }
+      if (!isExam() && config.allowDelete !== false) { const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'homework-pill-action'; remove.title = 'Delete homework'; remove.setAttribute('aria-label', 'Delete homework'); remove.innerHTML = '<i class="iconsax icon-trash-copy" aria-hidden="true"></i>'; remove.addEventListener('click', (event) => { event.stopPropagation(); removeRecord(record); }); top.append(remove); }
+      const className = document.createElement('strong'); className.className = 'homework-calendar-class'; className.textContent = record.standard_name || record.standardName || record.class_name || record.className || 'Class';
+      const title = document.createElement('span'); title.className = 'homework-calendar-title'; title.textContent = `${record.subject_name || record.subjectName ? `${record.subject_name || record.subjectName} · ` : ''}${record.title || (isExam() ? 'Untitled exam' : 'Untitled homework')}`; title.title = title.textContent;
+      card.append(top, className, title);
+      return { domNodes: [card] };
+    };
+    if (!homeworkCalendarInstance) {
+      if (!window.FullCalendar?.Calendar) {
+        heading.textContent = 'Calendar library unavailable';
+        homeworkCalendarGrid.replaceChildren();
+        return;
+      }
+      homeworkCalendarInstance = new FullCalendar.Calendar(homeworkCalendarGrid, {
+        initialView: viewNames[state.homeworkCalendarMode] || 'dayGridMonth',
+        initialDate: state.homeworkSelectedDate,
+        firstDay: 1,
+        height: 'auto',
+        headerToolbar: false,
+        dayMaxEvents: false,
+        expandRows: false,
+        fixedWeekCount: false,
+        eventDisplay: 'block',
+        eventContent,
+        eventClick: (info) => {
+          const record = info.event.extendedProps.record;
+          if (isHomework()) window.location.assign(`/homework/detail/${encodeURIComponent(idOf(record))}`);
+          else showDetails(record);
+        },
+        datesSet: (info) => {
+          const currentDate = info.view.currentStart;
+          state.homeworkSelectedDate = new Date(info.view.calendar.getDate());
+          state.homeworkMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+          state.homeworkCalendarMode = info.view.type === 'timeGridDay' ? 'day' : info.view.type === 'timeGridWeek' ? 'week' : 'month';
+          heading.textContent = state.homeworkCalendarMode === 'day'
+            ? homeworkDate(state.homeworkSelectedDate, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+            : state.homeworkCalendarMode === 'week'
+              ? `${homeworkDate(info.view.activeStart, { month: 'short', day: 'numeric' })} – ${homeworkDate(new Date(info.view.activeEnd.valueOf() - 86400000), { month: 'short', day: 'numeric', year: 'numeric' })}`
+              : new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(currentDate);
+          document.querySelectorAll('[data-homework-calendar-mode]').forEach((button) => { const active = button.dataset.homeworkCalendarMode === state.homeworkCalendarMode; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
+        },
+      });
+      homeworkCalendarInstance.render();
+    }
+    const desiredView = viewNames[state.homeworkCalendarMode] || 'dayGridMonth';
+    if (homeworkCalendarInstance.view.type !== desiredView) homeworkCalendarInstance.changeView(desiredView);
+    homeworkCalendarInstance.gotoDate(state.homeworkSelectedDate);
+    homeworkCalendarInstance.removeAllEvents();
+    homeworkCalendarInstance.addEventSource(state.filtered.map(makeEvent).filter(Boolean));
+  }
+
+  function examCalendarStatus(record) {
+    const value = String(record.status || '').toUpperCase();
+    if (value === 'DRAFT') return { label: 'Draft', kind: 'draft' };
+    if (value === 'COMPLETED' || value === 'PUBLISHED') return { label: value === 'PUBLISHED' ? 'Results published' : 'Completed', kind: 'submitted' };
+    return { label: value ? readable(value) : 'Scheduled', kind: 'published' };
+  }
+
   function render() {
+    if (isHomework()) {
+      const query = (search?.value || '').trim().toLocaleLowerCase();
+      state.filtered = state.records.filter((record) => {
+        if (state.homeworkStandardId && String(record.standard_id ?? record.standardId) !== state.homeworkStandardId) return false;
+        if (state.homeworkSubjectId && String(record.subject_id ?? record.subjectId) !== state.homeworkSubjectId) return false;
+        const searchable = [record.title, record.description, record.standard_name, record.standardName, record.subject_name, record.subjectName, homeworkDate(record.due_date || record.dueDate), homeworkStatus(record).label].join(' ').toLocaleLowerCase();
+        return !query || searchable.includes(query);
+      });
+      renderHomework(); return;
+    }
+    if (isExam()) {
+      const query = (search?.value || '').trim().toLocaleLowerCase();
+      const classValue = $('[data-module-filter="standard_id"]')?.value || '';
+      const subjectValue = $('[data-module-filter="subject_id"]')?.value || '';
+      state.filtered = state.records.filter((record) => {
+        if (classValue && String(record.standard_id ?? record.standardId) !== classValue) return false;
+        if (subjectValue && String(record.subject_id ?? record.subjectId) !== subjectValue) return false;
+        return !query || [record.title, record.exam_code, record.examCode, record.exam_type, record.examType, record.standard_name, record.standardName, record.subject_name, record.subjectName, record.status].join(' ').toLocaleLowerCase().includes(query);
+      });
+      const calendarView = state.homeworkView === 'calendar';
+      homeworkCalendar.hidden = !calendarView;
+      wrap.hidden = calendarView || !state.filtered.length;
+      pagination.hidden = calendarView || !state.filtered.length;
+      empty.hidden = state.filtered.length > 0 || calendarView;
+      emptyTitle.textContent = state.records.length ? 'No matching exams' : 'No exams scheduled';
+      emptyCopy.textContent = state.records.length ? 'Adjust the filters or search to see exams.' : 'Create an exam to add the first item to the calendar.';
+      document.querySelectorAll('[data-homework-view]').forEach((button) => { const active = button.dataset.homeworkView === state.homeworkView; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
+      if (calendarView) { dataView.hidden = false; renderHomeworkCalendar(); return; }
+    }
+    if (config?.title === 'Online test' && onlineSummary) {
+      const count = (status) => state.records.filter((record) => String(record.status || '').toUpperCase() === status).length;
+      onlineSummary.hidden = false;
+      onlineSummary.replaceChildren();
+      [['All tests', state.records.length], ['Active', count('ACTIVE')], ['Drafts', count('DRAFT')], ['Closed', count('CLOSED')]].forEach(([label, value]) => {
+        const card = document.createElement('div'); card.className = 'online-test-stat';
+        const number = document.createElement('strong'); number.textContent = String(value);
+        const caption = document.createElement('span'); caption.textContent = label;
+        card.append(number, caption); onlineSummary.append(card);
+      });
+    } else if (onlineSummary) onlineSummary.hidden = true;
     const query = (search?.value || '').trim().toLocaleLowerCase();
-    state.filtered = config?.serverPagination ? [...state.records] : state.records.filter((record) => !query || Object.entries(record).some(([key, value]) => `${readable(key)} ${format(value)}`.toLocaleLowerCase().includes(query)));
+    state.filtered = config?.serverPagination ? [...state.records] : state.records.filter((record) => {
+      const matchesFilters = [...(filtersRoot?.querySelectorAll('[data-module-filter]') || [])].every((control) => {
+        if (!control.value) return true;
+        const recordValue = findFieldValue(record, control.dataset.moduleFilter);
+        return String(recordValue ?? '') === String(control.value);
+      });
+      const matchesSearch = !query || Object.entries(record).some(([key, value]) => `${readable(key)} ${format(value)}`.toLocaleLowerCase().includes(query));
+      return matchesFilters && matchesSearch;
+    });
     if (state.sortKey) {
       state.filtered.sort((a, b) => format(a[state.sortKey]).localeCompare(format(b[state.sortKey]), undefined, { numeric: true }) * state.sortDirection);
     }
@@ -376,22 +603,26 @@
     const pageRows = config?.serverPagination ? state.filtered : state.filtered.slice(start, start + state.size);
     head.replaceChildren();
     body.replaceChildren();
+    const moduleColumns = {
+      'Study material': ['title', 'description', 'standard_id', 'subject_id', 'material_type', 'file_name', 'link_url'],
+      Exam: ['title', 'exam_code', 'standard_name', 'subject_name', 'exam_type', 'start_date', 'end_date', 'status', 'max_marks'],
+      Skill: ['name', 'type', 'level', 'standard_id', 'subject_id', 'is_active', 'is_published'],
+      'Online test': ['title', 'standard_id', 'Subject', 'duration_minutes', 'status', 'question_count', 'total_marks'],
+    };
     const keys = [...new Set(state.records.flatMap(Object.keys))].filter((key) => !['extra_data', 'schema_data'].includes(key));
     const preferred = ['id', 'name', 'title', 'code', 'status', 'start_date', 'date', 'created_at'];
     keys.sort((a, b) => (preferred.indexOf(a) < 0 ? 100 : preferred.indexOf(a)) - (preferred.indexOf(b) < 0 ? 100 : preferred.indexOf(b)));
-    const columns = keys.slice(0, 7);
+    const desiredColumns = moduleColumns[config?.title];
+    const columns = desiredColumns ? desiredColumns.filter((key) => state.records.some((record) => findFieldValue(record, key) !== '' && findFieldValue(record, key) != null)) : keys.slice(0, 7);
     for (const key of columns) {
       const th = document.createElement('th');
-      const sort = document.createElement('button');
-      sort.type = 'button';
-      sort.className = 'module-sort';
-      sort.textContent = `${readable(key)}${state.sortKey === key ? (state.sortDirection > 0 ? ' ↑' : ' ↓') : ''}`;
-      sort.addEventListener('click', () => {
-        state.sortDirection = state.sortKey === key ? -state.sortDirection : 1;
-        state.sortKey = key;
-        render();
-      });
-      th.append(sort);
+      th.textContent = ({ standard_id: 'Class', subject_id: 'Subject', Standard: 'Class', Subject: 'Subject' })[key] || readable(key);
+      if (!desiredColumns) {
+        const sort = document.createElement('button'); sort.type = 'button'; sort.className = 'module-sort';
+        sort.textContent = `${readable(key)}${state.sortKey === key ? (state.sortDirection > 0 ? ' ↑' : ' ↓') : ''}`;
+        sort.addEventListener('click', () => { state.sortDirection = state.sortKey === key ? -state.sortDirection : 1; state.sortKey = key; render(); });
+        th.replaceChildren(sort);
+      }
       head.append(th);
     }
     const actionHead = document.createElement('th');
@@ -401,7 +632,19 @@
       const row = document.createElement('tr');
       for (const key of columns) {
         const cell = document.createElement('td');
-        cell.textContent = format(record[key]);
+        let value = findFieldValue(record, key);
+        if (key === 'Standard' && value && typeof value === 'object') value = [value.class_name ?? value.className, value.section].filter(Boolean).join(' - ');
+        else if (key === 'Subject' && value && typeof value === 'object') value = value.name ?? value.title ?? '';
+        else if (key === 'standard_id') {
+          const standard = record.Standard || record.standard;
+          value = record.standard_name || record.standardName || (standard && typeof standard === 'object' ? [standard.class_name || standard.className || standard.name, standard.section].filter(Boolean).join(' - ') : '') || lookupLabels.standard_id.get(String(value)) || (value == null ? '' : `Class ${value}`);
+        } else if (key === 'subject_id') {
+          const subject = record.Subject || record.subject;
+          value = record.subject_name || record.subjectName || (subject && typeof subject === 'object' ? subject.name || subject.title || '' : '') || lookupLabels.subject_id.get(String(value)) || (value == null ? '' : `Subject ${value}`);
+        }
+        if (['file_url', 'link_url'].includes(key) && value) {
+          const link = document.createElement('a'); link.href = String(value); link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = key === 'link_url' ? 'Open link' : (findFieldValue(record, 'file_name') || 'Open file'); cell.append(link);
+        } else cell.textContent = format(value);
         row.append(cell);
       }
       const actions = document.createElement('td');
@@ -478,11 +721,13 @@
           for (const row of rows) {
             const id = row.id ?? row.standard_id ?? row.subject_id;
             if (id == null) continue;
+            if (definition.name in lookupLabels) lookupLabels[definition.name].set(String(id), definition.lookupLabel(row) || `${definition.label} ${id}`);
             const option = document.createElement('option');
             option.value = String(id);
             option.textContent = definition.lookupLabel(row) || `${definition.label} ${id}`;
             control.append(option);
           }
+          if (!dataView.hidden) render();
         }).catch(() => {
           control.disabled = true;
           control.title = `${definition.label} filter is unavailable for this role.`;
@@ -495,8 +740,11 @@
     let details = record;
     if ((forceFetch || config?.title === 'Lesson plan') && idOf(record) != null) {
       try {
-        const response = await request(`${config.resource}/${encodeURIComponent(idOf(record))}`);
-        details = response.data ?? response;
+        const detailPath = config?.title === 'Lesson plan'
+          ? `/lesson-plans/${encodeURIComponent(idOf(record))}`
+          : `${config.resource}/${encodeURIComponent(idOf(record))}`;
+        const response = await request(detailPath);
+        details = responseData(response);
       } catch (error) {
         showFeedback(error.message || 'Could not load lesson plan details.', true);
         return;
@@ -504,7 +752,12 @@
     }
     $('[data-module-details-title]', detailsDialog).textContent = `${config?.title || 'Record'} ${idOf(details) ?? ''}`.trim();
     detailsBody.replaceChildren();
-    if (config?.title === 'Lesson plan') renderLessonPlanDetails(details);
+    if (isHomework()) {
+      $('[data-module-details-title]', detailsDialog).textContent = details.title || 'Homework details';
+      const grid = document.createElement('dl'); grid.className = 'homework-details-grid'; const status = homeworkStatus(details);
+      [['Class', details.standard_name || details.standardName || '—'], ['Subject', details.subject_name || details.subjectName || '—'], ['Due date', homeworkDate(details.due_date || details.dueDate)], ['Total marks', format(details.total_marks ?? details.totalMarks)], ['Status', status.label], ['Submissions', `${details.submitted_count ?? 0} / ${details.class_size ?? 0}`], ['Description', details.description || 'No description']].forEach(([label, value]) => { const group = document.createElement('div'); const term = document.createElement('dt'); term.textContent = label; const description = document.createElement('dd'); description.textContent = value; group.append(term, description); grid.append(group); });
+      detailsBody.append(grid);
+    } else if (config?.title === 'Lesson plan') renderLessonPlanDetails(details);
     else {
       const pre = document.createElement('pre');
       pre.textContent = JSON.stringify(details, null, 2);
@@ -590,50 +843,8 @@
     }
   }
 
-  async function showHomeworkSubmissions(homework) {
-    try {
-      const response = await request(`/homework/${encodeURIComponent(idOf(homework))}/submissions`);
-      const rows = findRows(response.data ?? response);
-      $('[data-module-details-title]', detailsDialog).textContent = `Submissions · ${homework.title || 'Homework'}`;
-      detailsBody.replaceChildren();
-      const statistics = response.statistics ?? {};
-      const summary = document.createElement('p'); summary.className = 'module-results-note';
-      summary.textContent = `Submitted ${statistics.submitted ?? rows.length} of ${statistics.total_students ?? '—'} · Graded ${statistics.graded ?? 0}`;
-      detailsBody.append(summary);
-      if (!rows.length) {
-        const emptyCopy = document.createElement('p'); emptyCopy.className = 'module-results-note';
-        emptyCopy.textContent = 'No students have submitted this homework yet.';
-        detailsBody.append(emptyCopy);
-      }
-      for (const submission of rows) {
-        const card = document.createElement('article'); card.className = 'module-detail-item';
-        const name = document.createElement('strong'); name.textContent = submission.student_name ?? submission.Student?.first_name ?? `Student ${submission.student_id}`;
-        const status = document.createElement('span'); status.className = 'module-detail-status'; status.textContent = readable(submission.status || 'SUBMITTED');
-        card.append(name, status);
-        if (submission.submission_date) { const date = document.createElement('p'); date.textContent = `Submitted ${format(submission.submission_date)}`; card.append(date); }
-        if (submission.marks_obtained != null) { const marks = document.createElement('p'); marks.textContent = `Marks: ${submission.marks_obtained}`; card.append(marks); }
-        const fileDetails = submission.file_details;
-        if (Array.isArray(fileDetails)) {
-          for (const file of fileDetails) {
-            const key = file.file_id ?? file.file_key ?? file.id;
-            if (key == null) continue;
-            const download = document.createElement('button'); download.type = 'button'; download.className = 'btn btn-outline-secondary secondary-button';
-            download.textContent = `Download ${file.file_name ?? file.name ?? 'submission file'}`;
-            download.addEventListener('click', () => downloadHomeworkFile(key, file.file_name ?? file.name));
-            card.append(download);
-          }
-        }
-        if (submission.id != null) {
-          const grade = document.createElement('button'); grade.type = 'button'; grade.className = 'btn btn-outline-secondary secondary-button';
-          grade.textContent = 'Grade submission'; grade.addEventListener('click', () => openGrade(submission));
-          card.append(grade);
-        }
-        detailsBody.append(card);
-      }
-      detailsDialog.showModal();
-    } catch (error) {
-      showFeedback(error.message || 'Could not load homework submissions.', true);
-    }
+  function showHomeworkSubmissions(homework) {
+    window.location.assign(`/homework/detail/${encodeURIComponent(idOf(homework))}`);
   }
 
   function openGrade(submission) {
@@ -807,19 +1018,45 @@
     }
   }
 
-  function appendFormField(definition, record) {
-    const label = document.createElement('label');
+  async function appendFormField(definition, record) {
+    const label = document.createElement(definition.type === 'question-builder' ? 'div' : 'label');
     label.className = 'module-form-field';
     const caption = document.createElement('span');
     caption.textContent = definition.label;
     label.append(caption);
     const value = findFieldValue(record || {}, definition.name);
     let input;
-    if (definition.type === 'textarea' || definition.type === 'json') {
+    if (definition.type === 'question-builder') {
+      input = document.createElement('div'); input.className = 'online-question-builder'; input.dataset.questionBuilder = '';
+      const addQuestion = document.createElement('button'); addQuestion.type = 'button'; addQuestion.className = 'btn btn-outline-secondary secondary-button'; addQuestion.textContent = 'Add question';
+      addQuestion.addEventListener('click', () => addQuestionCard(input));
+      input.append(addQuestion);
+      (Array.isArray(value) ? value : []).forEach((question) => addQuestionCard(input, question));
+    } else if (definition.type === 'textarea' || definition.type === 'json') {
       input = document.createElement('textarea');
       input.rows = definition.type === 'json' ? 5 : 3;
       if (definition.type === 'json' && value && typeof value === 'object') input.value = JSON.stringify(value, null, 2);
       else input.value = value == null ? '' : String(value);
+    } else if (definition.type === 'homework-class') {
+      input = document.createElement('select'); input.append(new Option('Select class', ''));
+      state.homeworkClasses.forEach((item) => input.add(new Option(item.label, item.id)));
+      input.value = value == null ? '' : String(value);
+    } else if (definition.type === 'homework-subject') {
+      input = document.createElement('select'); input.append(new Option('Select subject', ''));
+      const standardId = form.elements.namedItem('standard_id')?.value || '';
+      state.homeworkSubjects.filter((item) => !standardId || item.standardId == null || String(item.standardId) === String(standardId)).forEach((item) => input.add(new Option(item.label, item.id)));
+      input.value = value == null ? '' : String(value);
+    } else if (definition.type === 'lookup') {
+      input = document.createElement('select');
+      input.append(new Option(`Select ${definition.label.toLowerCase()}`, ''));
+      try {
+        const payload = await request(definition.lookupPath);
+        findRows(payload.data ?? payload).forEach((row) => {
+          const id = row.id ?? row.standard_id ?? row.subject_id;
+          if (id != null) input.add(new Option(definition.lookupLabel(row) || `${definition.label} ${id}`, String(id)));
+        });
+      } catch (error) { input.disabled = true; input.title = error.message || 'Options are unavailable'; }
+      input.value = value == null ? '' : String(value);
     } else if (definition.type === 'select') {
       input = document.createElement('select');
       const blank = document.createElement('option'); blank.value = ''; blank.textContent = 'Select'; input.append(blank);
@@ -838,6 +1075,7 @@
       if (definition.step) input.step = definition.step;
     }
     input.name = definition.name;
+    if (definition.type === 'homework-class' || definition.type === 'homework-subject') input.dataset.homeworkField = definition.name;
     if (definition.required) input.required = true;
     label.append(input);
     if (definition.hint) {
@@ -846,8 +1084,33 @@
     formFields.append(label);
   }
 
-  function openForm(record = null) {
+  function addQuestionCard(container, question = {}) {
+    const card = document.createElement('section'); card.className = 'online-question-card';
+    const heading = document.createElement('strong'); heading.textContent = `Question ${container.querySelectorAll('.online-question-card').length + 1}`;
+    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'homework-icon-action danger'; remove.textContent = '×'; remove.title = 'Remove question'; remove.addEventListener('click', () => { card.remove(); container.querySelectorAll('.online-question-card > strong').forEach((item, index) => { item.textContent = `Question ${index + 1}`; }); });
+    const top = document.createElement('div'); top.className = 'online-question-card-head'; top.append(heading, remove);
+    const text = document.createElement('textarea'); text.dataset.questionText = ''; text.placeholder = 'Write the question'; text.required = true; text.value = question.question_text || question.questionText || '';
+    const marks = document.createElement('input'); marks.type = 'number'; marks.min = '1'; marks.step = '1'; marks.dataset.questionMarks = ''; marks.placeholder = 'Marks'; marks.value = question.marks ?? 1;
+    const explanation = document.createElement('input'); explanation.type = 'text'; explanation.dataset.questionExplanation = ''; explanation.placeholder = 'Explanation (optional)'; explanation.value = question.explanation || '';
+    const options = document.createElement('div'); options.className = 'online-question-options';
+    const addOption = document.createElement('button'); addOption.type = 'button'; addOption.className = 'btn btn-outline-secondary secondary-button'; addOption.textContent = 'Add option';
+    const addOptionRow = (option = {}) => {
+      const row = document.createElement('div'); row.className = 'online-question-option';
+      const optionText = document.createElement('input'); optionText.type = 'text'; optionText.placeholder = 'Option text'; optionText.dataset.optionText = ''; optionText.required = true; optionText.value = option.option_text || option.optionText || '';
+      const correct = document.createElement('input'); correct.type = 'checkbox'; correct.dataset.optionCorrect = ''; correct.checked = option.is_correct === true || option.isCorrect === true;
+      const caption = document.createElement('span'); caption.textContent = 'Correct';
+      const deleteOption = document.createElement('button'); deleteOption.type = 'button'; deleteOption.textContent = 'Remove'; deleteOption.className = 'online-option-remove'; deleteOption.addEventListener('click', () => row.remove());
+      row.append(optionText, correct, caption, deleteOption); options.insertBefore(row, addOption);
+    };
+    (Array.isArray(question.options) ? question.options : []).forEach(addOptionRow);
+    if (!question.options?.length) { addOptionRow(); addOptionRow(); }
+    addOption.addEventListener('click', () => addOptionRow());
+    card.append(top, text, marks, explanation, options, addOption); container.insertBefore(card, container.firstChild);
+  }
+
+  async function openForm(record = null) {
     if (!config) return;
+    if (isHomework()) await loadHomeworkOptions();
     state.editing = record;
     form.reset();
     formFields.replaceChildren();
@@ -856,7 +1119,15 @@
     $('[data-module-dialog-save]', formDialog).textContent = record ? 'Save changes' : 'Create';
     for (const definition of (record && config.editFields ? config.editFields : config.fields)) {
       if (config.fixed && Object.hasOwn(config.fixed, definition.name)) continue;
-      appendFormField(definition, record);
+      await appendFormField(definition, record);
+    }
+    if (isHomework()) {
+      const classSelect = form.elements.namedItem('standard_id'); const subjectSelect = form.elements.namedItem('subject_id');
+      classSelect?.addEventListener('change', () => {
+        subjectSelect.replaceChildren(new Option('Select subject', ''));
+        state.homeworkSubjects.filter((item) => item.standardId == null || String(item.standardId) === String(classSelect.value)).forEach((item) => subjectSelect.add(new Option(item.label, item.id)));
+        subjectSelect.value = '';
+      });
     }
     formDialog.showModal();
   }
@@ -866,6 +1137,18 @@
     for (const definition of (state.editing && config.editFields ? config.editFields : config.fields)) {
       if (config.fixed && Object.hasOwn(config.fixed, definition.name)) continue;
       const input = form.elements.namedItem(definition.name);
+      if (definition.type === 'question-builder') {
+        const editor = formFields.querySelector('[data-question-builder]');
+        const cards = [...(editor?.querySelectorAll('.online-question-card') || [])];
+        if (!cards.length) throw new Error('Add at least one question to the online test.');
+        data.questions = cards.map((card, index) => {
+          const options = [...card.querySelectorAll('.online-question-option')].map((row) => ({ option_text: row.querySelector('[data-option-text]').value.trim(), is_correct: row.querySelector('[data-option-correct]').checked })).filter((option) => option.option_text);
+          if (options.length < 2) throw new Error(`Question ${index + 1} needs at least two options.`);
+          if (!options.some((option) => option.is_correct)) throw new Error(`Choose a correct option for question ${index + 1}.`);
+          return { question_text: card.querySelector('[data-question-text]').value.trim(), marks: Number(card.querySelector('[data-question-marks]').value || 1), explanation: card.querySelector('[data-question-explanation]').value.trim() || null, options };
+        });
+        continue;
+      }
       if (!input) continue;
       if (definition.type === 'file' || definition.type === 'files') continue;
       let value;
@@ -874,7 +1157,7 @@
         if (!input.value.trim()) continue;
         try { value = JSON.parse(input.value); }
         catch { throw new Error(`${definition.label} must contain valid JSON.`); }
-      } else if (definition.type === 'number') value = input.value.trim() === '' ? null : Number(input.value);
+      } else if (['number', 'lookup', 'homework-class', 'homework-subject'].includes(definition.type)) value = input.value.trim() === '' ? null : Number(input.value);
       else value = input.value.trim() === '' ? null : input.value.trim();
       if (value !== null || definition.required || definition.type === 'checkbox') data[definition.name] = value;
     }
@@ -982,6 +1265,21 @@
         await changeHomeworkDueDate(record);
         return;
       }
+      if (action.statusCycle) {
+        const current = String(record.status || 'DRAFT').toUpperCase();
+        const next = current === 'ACTIVE' ? 'CLOSED' : current === 'CLOSED' ? 'DRAFT' : 'ACTIVE';
+        await request(`/online-tests/${encodeURIComponent(idOf(record))}/status`, { method: 'PATCH', body: JSON.stringify({ status: next }) });
+        await load();
+        showFeedback(`Online test status changed to ${readable(next)}.`);
+        return;
+      }
+      if (action.copyShareLink) {
+        if (!record.public_token && !record.publicToken) throw new Error('This test does not have a share token yet. Activate it first.');
+        const link = `${window.location.origin}/public/online-test/${encodeURIComponent(record.public_token || record.publicToken)}`;
+        await navigator.clipboard.writeText(link);
+        showFeedback('Online test share link copied.');
+        return;
+      }
       const path = action.path(record);
       if (action.download) {
         const response = await fetch(apiUrl(path), { credentials: 'same-origin', headers: { Accept: '*/*' } });
@@ -1031,6 +1329,317 @@
     document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
   }
 
+  const syllabusLibraryView = $('[data-syllabus-library]');
+  const syllabusMappingView = $('[data-syllabus-mapping]');
+  const syllabusViewerView = $('[data-syllabus-viewer]');
+  let syllabusRows = [];
+  let syllabusSelected = null;
+  let syllabusTreeData = [];
+  let lessonPlanCalendarInstance = null;
+  let lessonPlanCalendarMode = 'week';
+  const isSyllabusLibrary = () => config?.title === 'Syllabus library';
+  const isSyllabusMapping = () => config?.title === 'Syllabus assignments';
+  const isSyllabusViewer = () => config?.title === 'My syllabus';
+  const responseData = (result) => result?.data?.data ?? result?.data ?? result;
+  const syllabusName = (row) => row.subject_name || row.subjectName || row.title || 'Untitled subject';
+  const syllabusCourse = (row) => row.class_name || row.className || 'General';
+  function showSyllabusSurface(kind) {
+    dataView.hidden = false;
+    if (wrap) wrap.hidden = true;
+    if (pagination) pagination.hidden = true;
+    if (search) search.closest('.module-search').hidden = true;
+    if (filtersRoot) filtersRoot.hidden = true;
+    if (pageSizeInput) pageSizeInput.closest('.module-page-size').hidden = true;
+    const exportControl = $('[data-module-export]'); if (exportControl) exportControl.hidden = true;
+    if (addButton) addButton.hidden = true;
+    if (syllabusLibraryView) syllabusLibraryView.hidden = kind !== 'library';
+    if (syllabusMappingView) syllabusMappingView.hidden = kind !== 'mapping';
+    if (syllabusViewerView) syllabusViewerView.hidden = kind !== 'viewer';
+  }
+  function appendTreeItems(target, items, syllabusId, mappingId = null) {
+    target.replaceChildren();
+    if (!items?.length) { const note = document.createElement('div'); note.className = 'syllabus-plan-empty'; note.textContent = 'No chapters have been added yet.'; target.append(note); return; }
+    items.forEach((item) => {
+      const chapter = document.createElement('article'); chapter.className = 'syllabus-chapter';
+      const header = document.createElement('header'); const title = document.createElement('span'); title.textContent = `${item.title || 'Chapter'}${item.estimated_minutes ? ` · ${item.estimated_minutes} min` : ''}`; header.append(title);
+      if (isSyllabusLibrary()) { const add = document.createElement('button'); add.type = 'button'; add.className = 'secondary-button'; add.textContent = '+ Topic'; add.addEventListener('click', async () => { const name = prompt('Topic name'); if (!name?.trim()) return; try { await request(`/syllabi/${syllabusId}/items`, { method: 'POST', body: JSON.stringify({ title: name.trim(), item_type: 'TOPIC', parent_id: item.id }) }); await loadSyllabusTree(syllabusId); } catch (error) { showFeedback(error.message, true); } }); header.append(add); }
+      chapter.append(header);
+      const topics = document.createElement('div'); topics.className = 'syllabus-topic-list';
+      (item.children || []).forEach((topic) => { const row = document.createElement('div'); row.className = 'syllabus-topic'; const button = document.createElement('button'); button.type = 'button'; button.textContent = topic.title || 'Topic'; button.addEventListener('click', async () => { try { const result = await request(`/syllabi/${syllabusId}/items/${topic.id}/blocks${mappingId ? `?mapping_id=${mappingId}` : ''}`); const blocks = findRows(responseData(result)); topics.querySelectorAll('.syllabus-block').forEach((node) => node.remove()); blocks.forEach((block) => { const content = document.createElement('div'); content.className = 'syllabus-block'; content.textContent = block.body_html || block.bodyHtml || block.title || block.url || block.block_type || 'Content block'; row.append(content); }); } catch (error) { showFeedback(error.message, true); } }); row.append(button); topics.append(row); });
+      chapter.append(topics); target.append(chapter);
+    });
+  }
+  async function loadSyllabusTree(id, mappingId = null, target = $('[data-syllabus-tree]')) {
+    const result = await request(`/syllabi/${id}/tree${mappingId ? `?mapping_id=${mappingId}` : ''}`);
+    const tree = responseData(result); syllabusTreeData = tree.items || [];
+    appendTreeItems(target, syllabusTreeData, id, mappingId);
+    const meta = tree.syllabus || {};
+    const heading = isSyllabusViewer() ? $('[data-syllabus-viewer-title]') : $('[data-syllabus-title]');
+    if (heading) heading.textContent = `${meta.class_name || 'General'} · ${meta.subject_name || meta.title || 'Syllabus'}`;
+    const description = $('[data-syllabus-description]'); if (description) description.textContent = meta.description || 'Browse chapters and topics in this syllabus.';
+  }
+  async function loadSyllabusLibrary() {
+    showSyllabusSurface('library');
+    const result = await request('/syllabi/list?page=1&limit=100');
+    syllabusRows = findRows(responseData(result)).filter((row) => String(row.status || 'ACTIVE').toUpperCase() !== 'ARCHIVED');
+    const courses = [...new Set(syllabusRows.map(syllabusCourse))].sort((a,b) => a.localeCompare(b, undefined, {numeric:true}));
+    const select = $('[data-syllabus-course]'); const previous = select.value;
+    select.replaceChildren(...courses.map((course) => new Option(course, course)));
+    if (courses.includes(previous)) select.value = previous;
+    const renderSubjects = () => {
+      const currentCourse = select.value; const rows = syllabusRows.filter((row) => syllabusCourse(row) === currentCourse);
+      const list = $('[data-syllabus-subject-list]'); list.replaceChildren();
+      rows.forEach((row) => { const button = document.createElement('button'); button.type = 'button'; button.className = `syllabus-subject-option${String(row.id) === String(syllabusSelected?.id) ? ' active' : ''}`; button.textContent = syllabusName(row); button.addEventListener('click', async () => { syllabusSelected = row; renderSubjects(); try { await loadSyllabusTree(row.id); } catch (error) { showFeedback(error.message, true); } }); list.append(button); });
+      if (rows.length && !rows.some((row) => String(row.id) === String(syllabusSelected?.id))) { syllabusSelected = rows[0]; renderSubjects(); loadSyllabusTree(rows[0].id).catch((error) => showFeedback(error.message, true)); }
+      if (!rows.length) { syllabusSelected = null; $('[data-syllabus-tree]').replaceChildren(); $('[data-syllabus-title]').textContent = 'No subject in this course'; }
+    };
+    select.onchange = renderSubjects; renderSubjects();
+    $('[data-syllabus-add-course]').onclick = async () => { const standardId = prompt('Enter the class ID for this course'); const courseName = prompt('Course name'); if (!standardId || !courseName) return; try { await request('/syllabi/class-courses', { method:'POST', body: JSON.stringify({ standard_id:Number(standardId), course_name:courseName, academic_year_id:Number(document.querySelector('[data-academic-year-id]')?.value) || undefined }) }); await loadSyllabusLibrary(); } catch (error) { showFeedback(error.message, true); } };
+    $('[data-syllabus-add-subject]').onclick = async () => { const subject = prompt('Subject name'); if (!subject?.trim()) return; const course = select.value; try { const saved = await request('/syllabi/create', { method:'POST', body:JSON.stringify({ title:`${course} ${subject.trim()}`, class_name:course === 'General' ? '' : course, subject_name:subject.trim(), status:'ACTIVE' }) }); syllabusSelected = responseData(saved); await loadSyllabusLibrary(); } catch (error) { showFeedback(error.message, true); } };
+    const addChapter = $('[data-syllabus-add-topic]'); addChapter.hidden = false; addChapter.textContent = '+ Add chapter'; addChapter.onclick = async () => { if (!syllabusSelected) return; const title = prompt('Chapter name'); if (!title?.trim()) return; try { await request(`/syllabi/${syllabusSelected.id}/items`, { method:'POST', body:JSON.stringify({ title:title.trim(), item_type:'CHAPTER' }) }); await loadSyllabusTree(syllabusSelected.id); } catch (error) { showFeedback(error.message, true); } };
+  }
+  async function loadSyllabusMapping() {
+    showSyllabusSurface('mapping');
+    const [optionsResult, listResult] = await Promise.all([request('/syllabi/mappings/options'), request('/syllabi/list?page=1&limit=100')]);
+    const options = responseData(optionsResult); const available = findRows(responseData(listResult));
+    const container = $('[data-syllabus-mapping-classes]'); container.replaceChildren();
+    const assignments = [];
+    (options.classes || []).forEach((group) => {
+      const standard = group.standard || {}; const section = document.createElement('section'); section.className = 'syllabus-assignment'; const title = document.createElement('h4'); title.textContent = [standard.class_name, standard.section].filter(Boolean).join(' - ') || `Class ${standard.id}`; section.append(title);
+      const grid = document.createElement('div'); grid.className = 'syllabus-assignment-grid';
+      (group.subjects || []).forEach((subject) => { const field = document.createElement('label'); field.className = 'syllabus-assignment-subject'; const label = document.createElement('span'); label.textContent = subject.name || `Subject ${subject.id}`; const select = document.createElement('select'); select.className = 'syllabus-mapping-select'; select.dataset.standardId = standard.id; select.dataset.subjectId = subject.id; select.add(new Option('Not assigned', '')); available.filter((row) => String(row.status || '').toUpperCase() !== 'ARCHIVED').forEach((row) => select.add(new Option(`${syllabusCourse(row)} · ${syllabusName(row)}`, row.id))); const current = subject.mappings?.[0]; if (current) select.value = String(current.syllabus_id); select.dataset.mappingId = current?.id || ''; field.append(label, select); grid.append(field); });
+      section.append(grid); container.append(section);
+    });
+    $('[data-syllabus-mapping-refresh]').onclick = () => loadSyllabusMapping().catch((error) => showFeedback(error.message,true));
+    const save = document.createElement('button'); save.type = 'button'; save.className = 'primary-button'; save.textContent = 'Save assignments'; save.addEventListener('click', async () => { try { const selects = [...container.querySelectorAll('select')]; const creates = new Map(); for (const select of selects) { const mappingId = select.dataset.mappingId; const original = mappingId ? (options.classes || []).flatMap((x) => x.subjects || []).flatMap((subject) => subject.mappings || []).find((mapping) => String(mapping.id) === mappingId) : null; if (original && String(original.syllabus_id) === String(select.value)) continue; if (original) await request(`/syllabi/mappings/${original.id}/retire?confirm=true`, { method:'POST' }); if (!select.value) continue; const syllabusId=Number(select.value), pair={standard_id:Number(select.dataset.standardId),subject_id:Number(select.dataset.subjectId)}; const group=creates.get(syllabusId)||[];group.push(pair);creates.set(syllabusId,group); } for (const [syllabusId,pairs] of creates) await request('/syllabi/mappings',{method:'POST',body:JSON.stringify({syllabus_id:syllabusId,assignments:pairs})}); await loadSyllabusMapping(); showFeedback('Syllabus assignments saved.'); } catch (error) { showFeedback(error.message,true); } }); container.prepend(save);
+  }
+  async function loadSyllabusViewer() {
+    showSyllabusSurface('viewer'); const result = await request('/syllabi/viewer/mappings'); const rows = findRows(responseData(result)); const list = $('[data-syllabus-viewer-classes]'); list.replaceChildren();
+    const groups = new Map(); rows.forEach((row) => { const standard = row.standard || {}; const label = [standard.class_name || row.class_name || row.standard_name, standard.section || row.section].filter(Boolean).join(' - ') || `Class ${row.standard_id}`; const values = groups.get(label) || []; values.push(row); groups.set(label, values); });
+    groups.forEach((items, label) => { const button = document.createElement('button'); button.type='button'; button.className='syllabus-viewer-class'; button.textContent=`${label} · ${items.length} subjects`; button.addEventListener('click', () => { list.querySelectorAll('.active').forEach((x)=>x.classList.remove('active')); button.classList.add('active'); const first=items[0]; const target=$('[data-syllabus-viewer-tree]'); loadSyllabusTree(first.syllabus_id, first.id, target).catch((error)=>showFeedback(error.message,true)); }); list.append(button); });
+    if (!rows.length) list.innerHTML = '<div class="syllabus-plan-empty">No syllabus has been assigned to your classes.</div>';
+  }
+  const isLessonPlan = () => config?.title === 'Lesson plan';
+  function lessonPlanStatus(record) { const status = String(record.status || 'DRAFT').toLowerCase(); return ['published','completed'].includes(status) ? status : 'draft'; }
+  const lessonPlanCalendarView = (mode) => ({ day: 'timeGridDay', week: 'timeGridWeek', month: 'dayGridMonth' }[mode] || 'timeGridWeek');
+  const lessonPlanDateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  function lessonPlanCalendarTitle(view) {
+    const title = $('[data-lesson-plan-calendar-title]');
+    if (!title || !lessonPlanCalendarInstance) return;
+    const date = lessonPlanCalendarInstance.getDate();
+    const month = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
+    if (view.type === 'dayGridMonth') title.textContent = month.format(date);
+    else if (view.type === 'timeGridDay') title.textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+    else {
+      const start = view.activeStart;
+      const end = new Date(view.activeEnd.getTime() - 86400000);
+      const dateLabel = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
+      title.textContent = start.getMonth() === end.getMonth()
+        ? `${dateLabel.format(start)} – ${dateLabel.format(end)} ${start.getFullYear()}`
+        : `${dateLabel.format(start)} – ${dateLabel.format(end)} ${end.getFullYear()}`;
+    }
+    surfaceModeButtons();
+  }
+  function surfaceModeButtons() {
+    const current = ({ timeGridDay: 'day', timeGridWeek: 'week', dayGridMonth: 'month' })[lessonPlanCalendarInstance?.view?.type] || lessonPlanCalendarMode;
+    lessonPlanCalendarMode = current;
+    document.querySelectorAll('[data-lesson-plan-mode]').forEach((button) => {
+      const active = button.dataset.lessonPlanMode === current;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+  function lessonPlanRecordEvents(records) {
+    return records.map((row) => {
+      const date = row.planned_date || row.plannedDate;
+      if (!date) return null;
+      const startTime = row.start_time || row.startTime || '09:00';
+      const endTime = row.end_time || row.endTime || '';
+      const dateKey = String(date).slice(0, 10);
+      const editable = lessonPlanStatus(row) === 'draft';
+      return {
+        id: `plan-${idOf(row)}`, title: row.title || 'Lesson plan',
+        start: `${dateKey}T${String(startTime).slice(0, 5)}:00`, end: endTime ? `${dateKey}T${String(endTime).slice(0, 5)}:00` : undefined,
+        classNames: [`lesson-plan-${lessonPlanStatus(row)}`], editable, startEditable: editable, durationEditable: editable,
+        extendedProps: { record: row, timetable: false }
+      };
+    }).filter(Boolean);
+  }
+  function lessonPlanTimetableEvents(entries, rangeStart, rangeEnd, records) {
+    const dayNumbers = { SUNDAY: 0, MONDAY: 1, TUESDAY: 2, WEDNESDAY: 3, THURSDAY: 4, FRIDAY: 5, SATURDAY: 6 };
+    const events = [];
+    for (const entry of entries || []) {
+      if (entry.is_active === false || entry.is_cancelled === true) continue;
+      const explicitDate = entry.specific_date || entry.override_date;
+      const dates = [];
+      if (explicitDate) {
+        const parsed = new Date(`${String(explicitDate).slice(0, 10)}T00:00:00`);
+        if (parsed >= rangeStart && parsed < rangeEnd && !entry.is_cancelled) dates.push(parsed);
+      } else {
+        const day = dayNumbers[String(entry.day_of_week || '').toUpperCase()];
+        if (day == null) continue;
+        const cursor = new Date(rangeStart.getFullYear(), rangeStart.getMonth(), rangeStart.getDate());
+        while (cursor < rangeEnd) {
+          if (cursor >= rangeStart && cursor.getDay() === day) dates.push(new Date(cursor));
+          cursor.setDate(cursor.getDate() + 1);
+        }
+      }
+      for (const date of dates) {
+        const dateKey = lessonPlanDateKey(date);
+        const standardId = entry.standard_id ?? entry.standard?.id;
+        const subjectId = entry.subject_id ?? entry.subject?.id;
+        const linked = records.find((plan) => {
+          const planDate = String(plan.planned_date || plan.plannedDate || '').slice(0, 10);
+          if (planDate !== dateKey || String(plan.standard_id ?? plan.standardId) !== String(standardId)) return false;
+          if (plan.timetable_id != null || plan.timetableId != null) return String(plan.timetable_id ?? plan.timetableId) === String(entry.id);
+          const planSubject = plan.subject_id ?? plan.subjectId;
+          const planStart = String(plan.start_time || plan.startTime || '').slice(0, 5);
+          return String(planSubject) === String(subjectId) && (!planStart || planStart === String(entry.start_time || '').slice(0, 5));
+        });
+        if (linked) continue;
+        const startTime = String(entry.start_time || '09:00').slice(0, 5);
+        const endTime = String(entry.end_time || '').slice(0, 5);
+        const standard = entry.Standard || entry.standard || {};
+        const subject = entry.Subject || entry.subject || {};
+        const teacher = entry.User || entry.user || {};
+        const standardName = [standard.class_name || standard.className || standard.name, standard.section].filter(Boolean).join(' - ') || 'Class';
+        const subjectName = subject.name || subject.subject_name || `Subject ${subjectId || ''}`.trim();
+        const teacherName = [teacher.first_name || teacher.firstName, teacher.last_name || teacher.lastName].filter(Boolean).join(' ');
+        events.push({
+          id: `timetable-${entry.id}-${dateKey}`, title: subjectName,
+          start: `${dateKey}T${startTime}:00`, end: endTime ? `${dateKey}T${endTime}:00` : undefined,
+          classNames: ['lesson-plan-timetable-slot'], editable: false, startEditable: false, durationEditable: false,
+          extendedProps: { timetable: true, date: dateKey, standardId, subjectId, teacherId: entry.user_id ?? entry.user?.id, standardName, subjectName, teacherName, periodName: entry.period_name || '' }
+        });
+      }
+    }
+    return events;
+  }
+  function lessonPlanEventContent(info) {
+    const props = info.event.extendedProps || {};
+    const root = document.createElement('div');
+    root.className = `lesson-plan-event-content${info.view.type === 'dayGridMonth' ? ' compact' : ''}`;
+    const time = document.createElement('span');
+    time.className = 'lesson-plan-event-time';
+    time.textContent = info.timeText || '';
+    const title = document.createElement('strong');
+    title.className = 'lesson-plan-event-title';
+    const meta = document.createElement('span');
+    meta.className = 'lesson-plan-event-meta';
+    if (props.timetable) {
+      title.textContent = `${props.periodName ? `${props.periodName} · ` : ''}${props.subjectName || info.event.title}`;
+      meta.textContent = [props.standardName, props.teacherName].filter(Boolean).join(' · ') || 'Teacher not assigned';
+    } else {
+      const row = props.record || {};
+      title.textContent = row.title || info.event.title;
+      meta.textContent = [row.standard_name || row.standardName, row.subject_name || row.subjectName, row.teacher_name || row.teacherName].filter(Boolean).join(' · ');
+    }
+    if (time.textContent) root.append(time);
+    root.append(title);
+    if (meta.textContent && info.view.type !== 'dayGridMonth') root.append(meta);
+    return { domNodes: [root] };
+  }
+  function lessonPlanMovePayload(row, start, end) {
+    const date = lessonPlanDateKey(start);
+    const time = (value) => `${String(value.getHours()).padStart(2, '0')}:${String(value.getMinutes()).padStart(2, '0')}:00`;
+    const endValue = end || new Date(start.getTime() + 45 * 60000);
+    return {
+      planned_date: date,
+      start_time: time(start),
+      end_time: time(endValue),
+      planned_duration_minutes: Math.max(1, Math.round((endValue - start) / 60000))
+    };
+  }
+  async function persistLessonPlanMove(info) {
+    const row = info.event.extendedProps.record;
+    try {
+      const payload = lessonPlanMovePayload(row, info.event.start, info.event.end);
+      const response = await request(`/lesson-plans/${encodeURIComponent(idOf(row))}`, { method: 'PUT', body: JSON.stringify(payload) });
+      const saved = responseData(response);
+      Object.assign(row, saved || {}, payload);
+      info.event.setExtendedProp('record', row);
+      showFeedback('Lesson plan schedule updated.');
+    } catch (error) {
+      info.revert();
+      showFeedback(error.message || 'Could not update the lesson plan schedule.', true);
+    }
+  }
+  function renderLessonPlanPage() {
+    const surface = $('[data-lesson-plan-view]'); surface.hidden = false; dataView.hidden = false;
+    addButton.hidden = false;
+    addButton.textContent = 'Create lesson plan';
+    if (wrap) wrap.hidden = true; if (pagination) pagination.hidden = true;
+    if (search) search.closest('.module-search').hidden = true; if (filtersRoot) filtersRoot.hidden = true;
+    if (pageSizeInput) pageSizeInput.closest('.module-page-size').hidden = true;
+    const exportControl = $('[data-module-export]'); if (exportControl) exportControl.hidden = true;
+    const classSelect = $('[data-lesson-plan-class]'), subjectSelect = $('[data-lesson-plan-subject]'), teacherSelect = $('[data-lesson-plan-teacher]'), statusSelect = $('[data-lesson-plan-status]');
+    const options = (selector, label, rows, getLabel) => { const select = $(selector); const old = select.value; select.replaceChildren(new Option(label,''), ...rows.filter((x)=>x.id!=null).map((x)=>new Option(getLabel(x),x.id))); if ([...select.options].some((o)=>o.value===old)) select.value=old; };
+    const applyFilters = () => {
+      state.filtered = state.records.filter((row) => (!classSelect.value || String(row.standard_id)===classSelect.value) && (!subjectSelect.value || String(row.subject_id)===subjectSelect.value) && (!teacherSelect.value || String(row.teacher_id)===teacherSelect.value) && (!statusSelect.value || String(row.status).toUpperCase()===statusSelect.value));
+      const calendarNavigation = $('[data-lesson-plan-calendar-navigation]');
+      if (state.homeworkView === 'list') {
+        if (calendarNavigation) calendarNavigation.hidden = true;
+        $('[data-lesson-plan-calendar]').hidden = true; const list = $('[data-lesson-plan-list]'); list.hidden = false; list.replaceChildren();
+        if (!state.filtered.length) { list.innerHTML='<div class="syllabus-plan-empty">No lesson plans match these filters.</div>'; return; }
+        const table=document.createElement('table'); table.className='syllabus-plan-list'; table.innerHTML='<thead><tr><th>Date</th><th>Lesson</th><th>Class</th><th>Subject</th><th>Teacher</th><th>Status</th><th></th></tr></thead>'; const tbody=document.createElement('tbody');
+        state.filtered.forEach((row)=>{const tr=document.createElement('tr'); [row.planned_date,row.title,row.standard_name,row.subject_name,row.teacher_name,readable(row.status||'DRAFT')].forEach((v)=>{const td=document.createElement('td');td.textContent=format(v);tr.append(td)});const action=document.createElement('td');const view=document.createElement('button');view.type='button';view.className='secondary-button';view.textContent='Details';view.addEventListener('click',()=>showDetails(row));action.append(view);tr.append(action);tbody.append(tr)});table.append(tbody);list.append(table); return;
+      }
+      if (calendarNavigation) calendarNavigation.hidden = false;
+      $('[data-lesson-plan-list]').hidden = true; const calendarRoot = $('[data-lesson-plan-calendar]'); calendarRoot.hidden = false;
+      if (!window.FullCalendar?.Calendar) { calendarRoot.innerHTML='<div class="syllabus-plan-empty">The calendar could not load. Use the list view or refresh this page.</div>'; return; }
+      if (!lessonPlanCalendarInstance) {
+        lessonPlanCalendarInstance = new FullCalendar.Calendar(calendarRoot, {
+          initialView: lessonPlanCalendarView(lessonPlanCalendarMode), firstDay: 1, height: 'auto', headerToolbar: false,
+          nowIndicator: true, selectable: true, selectMirror: true, allDaySlot: false, dayMaxEvents: false,
+          slotMinTime: '06:00:00', slotMaxTime: '22:00:00', slotDuration: '00:30:00', snapDuration: '00:30:00', slotLabelInterval: '01:00:00',
+          eventTimeFormat: { hour: 'numeric', minute: '2-digit', hour12: true },
+          slotLabelFormat: { hour: 'numeric', minute: '2-digit', hour12: true }, stickyHeaderDates: true,
+          eventContent: lessonPlanEventContent,
+          datesSet: (info) => { lessonPlanCalendarTitle(info.view); surfaceModeButtons(); },
+          dateClick: (info) => { if (info.view.type === 'dayGridMonth') lessonPlanCalendarInstance.changeView('timeGridDay', info.date); },
+          eventClick: (info) => {
+            if (!info.event.extendedProps.timetable) { showDetails(info.event.extendedProps.record, true); return; }
+            const slot = info.event.extendedProps;
+            openForm().then(() => {
+              const values = { standard_id: slot.standardId, subject_id: slot.subjectId, teacher_id: slot.teacherId, timetable_id: Number(String(info.event.id).split('-')[1]), planned_date: slot.date, start_time: String(info.event.startStr).slice(11, 16), end_time: info.event.endStr ? String(info.event.endStr).slice(11, 16) : '', title: `${slot.subjectName} lesson` };
+              Object.entries(values).forEach(([name, value]) => { const input = form.elements.namedItem(name); if (input && value != null) input.value = value; });
+            });
+          },
+          select: (info) => { if (!info.startStr.includes('T')) return; openForm().then(() => { const values = { planned_date: info.startStr.slice(0, 10), start_time: info.startStr.slice(11, 16), end_time: info.endStr?.slice(11, 16) || '' }; const duration = Math.max(1, Math.round((info.end - info.start) / 60000)); values.planned_duration_minutes = String(duration); Object.entries(values).forEach(([name, value]) => { const field = form.elements.namedItem(name); if (field) field.value = value; }); }); },
+          eventDrop: (info) => { if (!info.event.extendedProps.timetable) persistLessonPlanMove(info); },
+          eventResize: (info) => { if (!info.event.extendedProps.timetable) persistLessonPlanMove(info); },
+          events: async (fetchInfo, success, failure) => {
+            const plans = lessonPlanRecordEvents(state.filtered || []);
+            if (!classSelect.value) { success(plans); return; }
+            const query = new URLSearchParams({ from: fetchInfo.startStr.slice(0, 10), to: fetchInfo.endStr.slice(0, 10), include_cancelled: 'false' });
+            const academicYearId = document.querySelector('[data-academic-year-id]')?.value;
+            if (academicYearId) query.set('academic_year_id', academicYearId);
+            try {
+              const result = await request(`/timetables/standard/${encodeURIComponent(classSelect.value)}?${query}`);
+              const slots = findRows(responseData(result));
+              success([...plans, ...lessonPlanTimetableEvents(slots, fetchInfo.start, fetchInfo.end, state.filtered || [])]);
+            } catch (error) { success(plans); showFeedback(`Could not load timetable slots: ${error.message}`, true); }
+          }
+        });
+        lessonPlanCalendarInstance.render();
+      } else lessonPlanCalendarInstance.refetchEvents();
+    };
+    Promise.allSettled([request('/standards/list'), request('/subjects/list'), request('/teachers/list')]).then(([classes,subjects,teachers])=>{if(classes.status==='fulfilled')options('[data-lesson-plan-class]','All classes',findRows(responseData(classes.value)),classLabel);if(subjects.status==='fulfilled')options('[data-lesson-plan-subject]','All subjects',findRows(responseData(subjects.value)),subjectLabel);if(teachers.status==='fulfilled')options('[data-lesson-plan-teacher]','All teachers',findRows(responseData(teachers.value)),(x)=>[x.first_name||x.firstName,x.last_name||x.lastName].filter(Boolean).join(' ')||x.name||x.email||`Teacher ${x.id}`);[classSelect,subjectSelect,teacherSelect,statusSelect].forEach((control)=>control.onchange=applyFilters);applyFilters();});
+    surface.querySelectorAll('[data-homework-view]').forEach((button)=>button.onclick=()=>{state.homeworkView=button.dataset.homeworkView;surface.querySelectorAll('[data-homework-view]').forEach((b)=>{const active=b===button;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});applyFilters()});
+    $('[data-lesson-plan-today]').onclick = () => lessonPlanCalendarInstance?.today();
+    $('[data-lesson-plan-previous]').onclick = () => lessonPlanCalendarInstance?.prev();
+    $('[data-lesson-plan-next]').onclick = () => lessonPlanCalendarInstance?.next();
+    surface.querySelectorAll('[data-lesson-plan-mode]').forEach((button) => { button.onclick = () => {
+      lessonPlanCalendarMode = button.dataset.lessonPlanMode;
+      if (state.homeworkView !== 'calendar') { state.homeworkView = 'calendar'; surface.querySelectorAll('[data-homework-view]').forEach((item) => { const active=item.dataset.homeworkView==='calendar'; item.classList.toggle('active',active); item.setAttribute('aria-pressed',String(active)); }); }
+      applyFilters();
+      if (lessonPlanCalendarInstance) lessonPlanCalendarInstance.changeView(lessonPlanCalendarView(lessonPlanCalendarMode));
+    }; });
+  }
+  async function loadLessonPlans() {
+    const result=await request('/lesson-plans/list?page=1&limit=100'); state.records=findRows(responseData(result)); state.total=Number(result.pagination?.total||state.records.length); renderLessonPlanPage();
+  }
+
   async function load() {
     const unavailableReason = root.dataset.unavailableReason;
     if (unavailableReason) {
@@ -1043,6 +1652,11 @@
     dataView.hidden = true;
     feedback.hidden = true;
     try {
+      if (isSyllabusLibrary()) { await loadSyllabusLibrary(); loading.hidden = true; return; }
+      if (isSyllabusMapping()) { await loadSyllabusMapping(); loading.hidden = true; return; }
+      if (isSyllabusViewer()) { await loadSyllabusViewer(); loading.hidden = true; return; }
+      if (isLessonPlan()) { await loadLessonPlans(); loading.hidden = true; return; }
+      if (isHomework()) await loadHomeworkOptions();
       let requestPath = root.dataset.apiPath;
       if (config?.serverPagination || config?.filters?.length) {
         const [path, existingQuery = ''] = requestPath.split('?', 2);
@@ -1109,6 +1723,16 @@
       searchTimer = setTimeout(load, 250);
     } else render();
   });
+  $('[data-homework-standard-filter]')?.addEventListener('change', (event) => { state.homeworkStandardId = event.target.value; state.homeworkSubjectId = ''; state.page = 1; populateHomeworkFilters(); render(); });
+  $('[data-homework-subject-filter]')?.addEventListener('change', (event) => { state.homeworkSubjectId = event.target.value; state.page = 1; render(); });
+  document.querySelectorAll('[data-homework-view]').forEach((button) => {
+    if (button.closest('[data-lesson-plan-view]')) return;
+    button.addEventListener('click', () => { state.homeworkView = button.dataset.homeworkView; render(); });
+  });
+  document.querySelectorAll('[data-homework-calendar-mode]').forEach((button) => button.addEventListener('click', () => { state.homeworkCalendarMode = button.dataset.homeworkCalendarMode; if (homeworkCalendarInstance) homeworkCalendarInstance.changeView({ month: 'dayGridMonth', week: 'timeGridWeek', day: 'timeGridDay' }[state.homeworkCalendarMode]); else renderHomeworkCalendar(); }));
+  $('[data-homework-previous]')?.addEventListener('click', () => homeworkCalendarInstance?.prev());
+  $('[data-homework-next]')?.addEventListener('click', () => homeworkCalendarInstance?.next());
+  $('[data-homework-today]')?.addEventListener('click', () => homeworkCalendarInstance?.today());
   filtersRoot?.addEventListener('change', () => { state.page = 1; load(); });
   pageSizeInput?.addEventListener('change', () => { state.size = Math.max(1, Number(pageSizeInput.value) || 10); state.page = 1; config?.serverPagination ? load() : render(); });
   $('[data-module-previous]')?.addEventListener('click', () => { state.page = Math.max(1, state.page - 1); config?.serverPagination ? load() : render(); });

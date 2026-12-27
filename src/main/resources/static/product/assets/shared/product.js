@@ -56,7 +56,7 @@
       button.dataset.visible = visible ? "true" : "false";
       const label = button.querySelector("[data-password-toggle-label]");
       if (label) label.textContent = visible ? "Hide" : "Show";
-      else if (!button.querySelector(".bi"))
+      else if (!button.querySelector(".iconsax"))
         button.textContent = visible ? "Hide" : "Show";
       button.setAttribute(
         "aria-label",

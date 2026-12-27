@@ -17,7 +17,7 @@
       button.disabled = true;
       button.textContent = 'Adding…';
       try {
-        const response = await fetch('/subjects', {
+        const response = await fetch('/subjects/list', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({ name, standard_id: standardId }),
@@ -76,18 +76,28 @@
     const submitBtn = form.querySelector('button[type="submit"]');
     const originalText = submitBtn.textContent;
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Assigning...';
+    submitBtn.textContent = 'Assigning…';
     try {
-      const formData = new FormData(form);
-      const response = await fetch(form.action, { method: 'POST', body: formData });
-      if (response.ok) {
+      const response = await fetch('/teacher-standard-subjects/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          user_id: Number(form.elements.userId.value),
+          standard_id: Number(form.elements.standardId.value),
+          type: 'CLASS_TEACHER',
+          class_teacher: true,
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (response.ok && result.success !== false) {
         classTeacherDialog?.close();
+        showToast('Class teacher assigned successfully.');
         window.location.reload();
       } else {
-        alert('Class teacher assignment failed. Please try again.');
+        showToast(result.message || 'Class teacher assignment failed.', 'error');
       }
-    } catch (_) {
-      alert('Network error. Please try again.');
+    } catch (error) {
+      showToast(error.message || 'Network error while assigning the class teacher.', 'error');
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = originalText;
@@ -163,13 +173,57 @@
   copySource?.addEventListener('change', () => {
     if (copySubmit) copySubmit.disabled = !copySource.value;
   });
-  copyDialog?.querySelector('form')?.addEventListener('submit', (event) => {
-    if (copySource?.value && copySource.value === copyTarget?.value) {
-      event.preventDefault();
+  copyDialog?.querySelector('form')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!copySource?.value || !copyTarget?.value) {
+      showToast('Choose a source class before copying subjects.', 'error');
+      return;
+    }
+    if (copySource.value === copyTarget.value) {
       copySource.setCustomValidity('Choose a different source class.');
       copySource.reportValidity();
-    } else {
-      copySource?.setCustomValidity('');
+      showToast('Choose a different source class.', 'error');
+      return;
+    }
+    copySource.setCustomValidity('');
+
+    const submitButton = copySubmit;
+    const originalLabel = submitButton?.innerHTML;
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = 'Copying…';
+    }
+
+    try {
+      const response = await fetch('/subjects/copy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          from_standard_id: Number(copySource.value),
+          to_standard_id: Number(copyTarget.value),
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success !== true) {
+        throw new Error(result.message || `Could not copy subjects (${response.status}).`);
+      }
+
+      const details = result.data || {};
+      const created = Number(details.created_count || 0);
+      const skipped = Number(details.skipped_count || 0);
+      const summary = created
+        ? `${created} subject${created === 1 ? '' : 's'} copied${skipped ? `; ${skipped} already existed` : ''}.`
+        : 'No new subjects copied; the target class already has them.';
+      copyDialog?.close();
+      showToast(summary, 'success');
+      window.setTimeout(() => window.location.reload(), 900);
+    } catch (error) {
+      showToast(error.message || 'Could not copy subjects.', 'error');
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.innerHTML = originalLabel || '<i class="iconsax icon-copy-copy" aria-hidden="true"></i>Copy subjects';
+      }
     }
   });
 
@@ -243,23 +297,183 @@
     }
   });
 
+  document.querySelectorAll('[data-class-subject-menu]').forEach((button) => {
+    button.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const menu = button.nextElementSibling;
+      const opening = !menu?.classList.contains('open');
+      document.querySelectorAll('.class-subject-menu.open').forEach((item) => item.classList.remove('open'));
+      document.querySelectorAll('[data-class-subject-menu][aria-expanded="true"]').forEach((item) => item.setAttribute('aria-expanded', 'false'));
+      if (opening) {
+        menu?.classList.add('open');
+        button.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+  document.querySelectorAll('[data-delete-class-subject]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const id = button.dataset.id;
+      const name = button.dataset.name || 'Subject';
+      if (!id || !window.confirm(`Delete subject "${name}"?`)) return;
+      button.disabled = true;
+      try {
+        const response = await fetch(`/subjects/${encodeURIComponent(id)}`, { method: 'DELETE', headers: { Accept: 'application/json' } });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || payload.success === false) throw new Error(payload.message || `Could not delete ${name}.`);
+        showToast(`Subject "${name}" deleted.`);
+        window.setTimeout(() => window.location.reload(), 500);
+      } catch (error) {
+        showToast(error.message || `Could not delete ${name}.`, 'error');
+        button.disabled = false;
+      }
+    });
+  });
+  const classSubjectAssignDialog = document.querySelector('[data-class-subject-assign-dialog]');
+  const classSubjectAssignForm = classSubjectAssignDialog?.querySelector('[data-class-subject-assign-form]');
+  document.querySelectorAll('[data-assign-class-subject]').forEach((button) => {
+    button.addEventListener('click', () => {
+      button.closest('.class-subject-menu')?.classList.remove('open');
+      button.closest('.class-subject-menu-wrap')?.querySelector('[data-class-subject-menu]')?.setAttribute('aria-expanded', 'false');
+      if (!classSubjectAssignForm || !classSubjectAssignDialog) return;
+      classSubjectAssignForm.reset();
+      classSubjectAssignForm.elements.subjectId.value = button.dataset.id || '';
+      classSubjectAssignForm.elements.standardId.value = button.dataset.standardId || '';
+      classSubjectAssignDialog.querySelector('[data-assign-subject-label]').textContent = `Assigning for ${button.dataset.name || 'this subject'}`;
+      classSubjectAssignDialog.showModal();
+    });
+  });
+  document.querySelectorAll('[data-close-class-subject-assign]').forEach((button) => {
+    button.addEventListener('click', () => classSubjectAssignDialog?.close());
+  });
+  classSubjectAssignForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submit = form.querySelector('button[type="submit"]');
+    const originalText = submit.textContent;
+    submit.disabled = true;
+    submit.textContent = 'Assigning…';
+    const body = {
+      user_id: Number(form.elements.userId.value),
+      standard_id: Number(form.elements.standardId.value),
+      subject_id: Number(form.elements.subjectId.value),
+      type: 'SUBJECT_TEACHER',
+      class_teacher: false,
+    };
+    try {
+      const response = await fetch('/teacher-standard-subjects/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success === false) throw new Error(result.message || 'Could not assign this teacher.');
+      classSubjectAssignDialog?.close();
+      showToast('Teacher assigned successfully.');
+      window.setTimeout(() => window.location.reload(), 450);
+    } catch (error) {
+      showToast(error.message || 'Could not assign this teacher.', 'error');
+    } finally {
+      submit.disabled = false;
+      submit.textContent = originalText;
+    }
+  });
+  const classSubjectEditDialog = document.querySelector('[data-class-subject-edit-dialog]');
+  const classSubjectEditForm = classSubjectEditDialog?.querySelector('[data-class-subject-edit-form]');
+  document.querySelectorAll('[data-edit-class-subject]').forEach((button) => {
+    button.addEventListener('click', () => {
+      button.closest('.class-subject-menu')?.classList.remove('open');
+      button.closest('.class-subject-menu-wrap')?.querySelector('[data-class-subject-menu]')?.setAttribute('aria-expanded', 'false');
+      if (!classSubjectEditForm || !classSubjectEditDialog) return;
+      classSubjectEditForm.elements.id.value = button.dataset.id || '';
+      classSubjectEditForm.elements.standardId.value = button.dataset.standardId || '';
+      classSubjectEditForm.elements.name.value = button.dataset.name || '';
+      classSubjectEditForm.elements.code.value = button.dataset.code || '';
+      classSubjectEditForm.elements.description.value = button.dataset.description || '';
+      classSubjectEditForm.elements.elective.checked = button.dataset.elective === 'true';
+      classSubjectEditForm.elements.active.checked = button.dataset.active !== 'false';
+      classSubjectEditDialog.showModal();
+    });
+  });
+  document.querySelectorAll('[data-close-class-subject-edit]').forEach((button) => {
+    button.addEventListener('click', () => classSubjectEditDialog?.close());
+  });
+  classSubjectEditForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submit = form.querySelector('button[type="submit"]');
+    const originalText = submit.textContent;
+    submit.disabled = true;
+    submit.textContent = 'Saving…';
+    const id = form.elements.id.value;
+    const body = {
+      standardId: Number(form.elements.standardId.value),
+      name: form.elements.name.value.trim(),
+      code: form.elements.code.value.trim() || null,
+      description: form.elements.description.value.trim() || null,
+      elective: form.elements.elective.checked,
+      active: form.elements.active.checked,
+    };
+    try {
+      const response = await fetch(`/subjects/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success === false) throw new Error(result.message || 'Could not update subject.');
+      classSubjectEditDialog?.close();
+      showToast('Subject updated successfully.');
+      window.setTimeout(() => window.location.reload(), 450);
+    } catch (error) {
+      showToast(error.message || 'Could not update subject.', 'error');
+    } finally {
+      submit.disabled = false;
+      submit.textContent = originalText;
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('.class-subject-menu-wrap')) return;
+    document.querySelectorAll('.class-subject-menu.open').forEach((menu) => menu.classList.remove('open'));
+    document.querySelectorAll('[data-class-subject-menu][aria-expanded="true"]').forEach((button) => button.setAttribute('aria-expanded', 'false'));
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    document.querySelectorAll('.class-subject-menu.open').forEach((menu) => menu.classList.remove('open'));
+    document.querySelectorAll('[data-class-subject-menu][aria-expanded="true"]').forEach((button) => button.setAttribute('aria-expanded', 'false'));
+  });
+
   function showToast(message, type = 'success') {
     let toastContainer = document.querySelector('[data-toast-container]');
     if (!toastContainer) {
       toastContainer = document.createElement('div');
       toastContainer.dataset.toastContainer = 'true';
-      toastContainer.style.cssText = 'position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:380px;pointer-events:none;';
+      toastContainer.className = 'app-toast-stack';
+      toastContainer.setAttribute('aria-live', 'polite');
+      toastContainer.setAttribute('aria-relevant', 'additions');
       document.body.appendChild(toastContainer);
     }
     const toast = document.createElement('div');
-    toast.className = `page-alert ${type}`;
-    toast.style.cssText = 'pointer-events:auto;box-shadow:0 10px 25px rgba(0,0,0,0.12);margin:0;font-weight:600;font-size:12px;padding:12px 16px;border-radius:10px;transition:all 0.3s ease;';
-    toast.textContent = message;
+    const isError = type === 'error';
+    toast.className = `app-toast ${isError ? 'app-toast-error' : 'app-toast-success'}`;
+    toast.setAttribute('role', isError ? 'alert' : 'status');
+    const icon = document.createElement('i');
+    icon.className = `iconsax ${isError ? 'icon-warning-2-copy' : 'icon-tick-circle-copy'}`;
+    icon.setAttribute('aria-hidden', 'true');
+    const text = document.createElement('span');
+    text.className = 'app-toast-message';
+    text.textContent = message;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'app-toast-close';
+    close.setAttribute('aria-label', 'Dismiss notification');
+    close.textContent = '×';
+    close.addEventListener('click', () => toast.remove());
+    toast.append(icon, text, close);
     toastContainer.appendChild(toast);
     setTimeout(() => {
-      toast.style.opacity = '0';
-      setTimeout(() => toast.remove(), 300);
-    }, 4000);
+      toast.classList.add('leaving');
+      setTimeout(() => toast.remove(), 220);
+    }, 4500);
   }
 
   document.querySelectorAll('[data-delete-class]').forEach((button) => {

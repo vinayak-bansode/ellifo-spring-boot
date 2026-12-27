@@ -40,25 +40,36 @@ public class UserController extends OrganizationScopedController {
     this.signatureStorageService = signatureStorageService;
   }
 
-  @GetMapping
+  @GetMapping("/list")
   public ApiResponseDto<List<UserListItemResponseDto>> list(Authentication authentication) {
     return userService.listByOrganization(organizationId(authentication));
   }
 
-  @GetMapping("/{id}")
+  @GetMapping({"/{id}", "/get/{id}"})
   public ApiResponseDto<UserResponseDto> get(Authentication authentication, @PathVariable Integer id) {
     return userService.getById(id, organizationId(authentication));
   }
 
-  @GetMapping("/email/{email}")
+  @GetMapping({"/email/{email}", "/get-by-email/{email}"})
   public ApiResponseDto<UserResponseDto> byEmail(Authentication authentication, @PathVariable String email) {
     return userService.getByEmail(email, organizationId(authentication));
   }
 
-  @PostMapping
+  @PostMapping("/create")
   @RequiresAnyPermission({"ADD_USER", "EDIT_USER", "ADD_TEACHER", "EDIT_TEACHER"})
   public ApiResponseDto<UserResponseDto> create(
       Authentication authentication, @jakarta.validation.Valid @RequestBody UserUpsertRequestDto request) {
+    return userService.createOrUpdate(request, organizationId(authentication));
+  }
+
+  @RequestMapping(value = "/update", method = {RequestMethod.POST, RequestMethod.PUT})
+  @RequiresAnyPermission({"EDIT_USER", "EDIT_TEACHER"})
+  public ApiResponseDto<UserResponseDto> update(
+      Authentication authentication, @jakarta.validation.Valid @RequestBody UserUpsertRequestDto request) {
+    if (request.getId() == null) {
+      throw new org.springframework.web.server.ResponseStatusException(
+          org.springframework.http.HttpStatus.BAD_REQUEST, "User id is required for update.");
+    }
     return userService.createOrUpdate(request, organizationId(authentication));
   }
 

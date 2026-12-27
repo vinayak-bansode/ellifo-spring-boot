@@ -651,7 +651,10 @@ public class AttendanceService {
     var subject = subjectService.reference(subjectId);
     Integer yearId = requireCurrentAcademicYearId();
     Map<Integer, Student> enrolledStudents = enrolledStudents(standardId, organizationId, yearId);
-    int slot = 1;
+    int slot = request.slot() == null ? 1 : request.slot();
+    if (slot < 1) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "slot must be greater than zero");
+    }
     Map<Integer, SubjectAttendance> existing = existingSubjectAttendance(
         organizationId, standardId, subjectId, yearId, attendanceDate, slot);
     Organization organization = entityManager.getReference(Organization.class, organizationId);
@@ -766,14 +769,22 @@ public class AttendanceService {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "A current academic year must be configured");
     }
-    long deleted = subjectAttendanceRepository
-        .deleteAllByOrganization_IdAndStandard_IdAndSubject_IdAndAcademicYear_IdAndAttendanceDate(
-            organizationId, filter.standardId(), filter.subjectId(), yearId, filter.date());
+    if (filter.slot() != null && filter.slot() < 1) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "slot must be greater than zero");
+    }
+    long deleted = filter.slot() == null
+        ? subjectAttendanceRepository
+            .deleteAllByOrganization_IdAndStandard_IdAndSubject_IdAndAcademicYear_IdAndAttendanceDate(
+                organizationId, filter.standardId(), filter.subjectId(), yearId, filter.date())
+        : subjectAttendanceRepository
+            .deleteAllByOrganization_IdAndStandard_IdAndSubject_IdAndAcademicYear_IdAndAttendanceDateAndSlot(
+                organizationId, filter.standardId(), filter.subjectId(), yearId, filter.date(), filter.slot());
     Map<String, Object> data = new LinkedHashMap<>();
     data.put("deleted_count", deleted);
     data.put("standard_id", filter.standardId());
     data.put("subject_id", filter.subjectId());
     data.put("date", filter.date());
+    if (filter.slot() != null) data.put("slot", filter.slot());
     return singleResponse("Subject attendance deleted successfully", data);
   }
 

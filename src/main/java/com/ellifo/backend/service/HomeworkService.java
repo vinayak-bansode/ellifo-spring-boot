@@ -155,21 +155,48 @@ public class HomeworkService {
   @Transactional(readOnly = true)
   public ApiResponseDto<?> submissions(Integer id) {
     Homework h = requireHomework(id);
-    List<Map<String, Object>> rows =
-        submissions.findAllByHomeworkId(id).stream().map(this::submissionMap).toList();
-    long expected =
-        enrollments
-            .findAllByStandard_IdAndOrganization_IdAndAcademicYear_Id(
-                h.getStandardId(), currentOrganizationId(), h.getAcademicYearId())
-            .size();
+    Map<Integer, HomeworkSubmission> submittedByStudent = new HashMap<>();
+    submissions.findAllByHomeworkId(id).forEach(row -> submittedByStudent.put(row.getStudentId(), row));
+    List<StudentStandard> roster = enrollments
+        .findAllByStandard_IdAndOrganization_IdAndAcademicYear_IdOrderByStudent_RollNumberAsc(
+            h.getStandardId(), currentOrganizationId(), h.getAcademicYearId());
+    List<Map<String, Object>> rows = new ArrayList<>(roster.size());
+    for (StudentStandard enrollment : roster) {
+      Student student = enrollment.getStudent();
+      if (student == null || student.getId() == null) continue;
+      HomeworkSubmission submission = submittedByStudent.get(student.getId());
+      Map<String, Object> row = new LinkedHashMap<>();
+      if (submission != null) {
+        row.put("id", submission.getId());
+        row.put("submission_date", submission.getSubmissionDate());
+        row.put("file_details", submission.getFileDetails());
+        row.put("marks_obtained", submission.getMarksObtained());
+        row.put("feedback", submission.getFeedback());
+      }
+      row.put("homework_id", id);
+      row.put("student_id", student.getId());
+      row.put("submitted", submission != null);
+      row.put("status", submission == null ? "NOT_SUBMITTED" : submission.getStatus());
+      Map<String, Object> studentData = new LinkedHashMap<>();
+      studentData.put("id", student.getId());
+      studentData.put("first_name", student.getFirstName());
+      studentData.put("last_name", student.getLastName());
+      studentData.put("roll_number", student.getRollNumber());
+      row.put("Student", studentData);
+      row.put("student_name", (Objects.toString(student.getFirstName(), "") + " "
+          + Objects.toString(student.getLastName(), "")).trim());
+      rows.add(row);
+    }
+    long expected = rows.size();
+    long submittedCount = rows.stream().filter(row -> Boolean.TRUE.equals(row.get("submitted"))).count();
     Map<String, Object> stats =
         Map.of(
             "total_students",
             expected,
             "submitted",
-            rows.size(),
+            submittedCount,
             "pending",
-            Math.max(0, expected - rows.size()),
+            Math.max(0, expected - submittedCount),
             "graded",
             rows.stream().filter(x -> x.get("marks_obtained") != null).count());
     return ApiResponseDto.success(rows).withExtra("statistics", stats);

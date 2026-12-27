@@ -7,16 +7,23 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
+  <link rel="stylesheet" th:href="@{/product/page-assets/students/students.css(v='20261227-student-tabs-2')}" />
   <link rel="stylesheet" th:href="@{/product/page-assets/student-tools/student-tools.css}" />
 </head>
 <body class="app-page">
   <div class="app-frame">
     <div class="sidebar-scrim" data-sidebar-close></div>
-    <aside th:replace="~{product/fragments/shell :: sidebar('students')}"></aside>
+    <aside th:replace="~{product/fragments/shell :: sidebar(${activeNav})}"></aside>
     <main class="app-main">
       <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
       <div class="academic-page student-tools" th:attr="data-tool-mode=${toolMode}">
         <div class="tool-feedback" data-tool-feedback role="status" hidden></div>
+        <nav class="student-tabs" aria-label="Student features">
+          <a href="/students"><i class="iconsax icon-category-2-copy" aria-hidden="true"></i><span>Dashboard</span></a>
+          <a href="/students/import-export" th:classappend="${toolMode == 'import-export'} ? ' active'" th:attr="aria-current=${toolMode == 'import-export'} ? 'page' : null"><i class="iconsax icon-document-upload-copy" aria-hidden="true"></i><span>Import / export</span></a>
+          <a href="/students/move-shift" th:classappend="${toolMode == 'move-shift'} ? ' active'" th:attr="aria-current=${toolMode == 'move-shift'} ? 'page' : null"><i class="iconsax icon-arrow-swap-horizontal-copy" aria-hidden="true"></i><span>Move / shift</span></a>
+          <a href="/students/electives" th:classappend="${toolMode == 'electives'} ? ' active'" th:attr="aria-current=${toolMode == 'electives'} ? 'page' : null"><i class="iconsax icon-book-copy" aria-hidden="true"></i><span>Elective subjects</span></a>
+        </nav>
         <section class="tool-panel" th:if="${toolMode == 'import-export'}">
           <div class="tool-panel-heading"><div><span class="module-eyebrow">STUDENT RECORDS</span><h2>Import from a spreadsheet</h2><p>Choose a spreadsheet, map its columns, review the preview, then import the mapped records.</p></div></div>
           <div class="tool-grid">

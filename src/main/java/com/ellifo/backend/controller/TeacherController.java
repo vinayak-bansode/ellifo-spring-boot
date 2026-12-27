@@ -22,19 +22,33 @@ public class TeacherController {
   private final SubjectService subjectService;
   private final TeacherStandardSubjectService assignmentService;
   private final CurrentUserService currentUserService;
+  private final UserService userService;
 
   public String teachersPage(Authentication authentication, Model model) {
     if (!(authentication instanceof JwtAuthenticationToken jwtAuthentication)) return "redirect:/login";
     Integer userId = Integer.valueOf(authentication.getName());
     Integer organizationId = currentUserService.organizationId();
 
-    Object rawData = service.list().data();
-    List<?> rawList = rawData instanceof List<?> l ? l : List.of();
+    // The Flutter team directory includes every staff role. TeacherManagementService.list()
+    // intentionally only returns TEACHER profiles, so use the organization staff list here.
+    List<Map<String, Object>> rawList = userService.listByOrganization(organizationId).data().stream()
+        .map(user -> {
+          Map<String, Object> row = new LinkedHashMap<>();
+          row.put("id", user.id());
+          row.put("first_name", user.firstName());
+          row.put("last_name", user.lastName());
+          row.put("email", user.email());
+          row.put("phone", user.phone());
+          row.put("role", user.role());
+          row.put("active", user.active());
+          return row;
+        })
+        .toList();
     model.addAttribute("teachers", rawList);
 
-    long activeCount = rawList.stream().filter(t -> t instanceof Map<?,?> m && Boolean.TRUE.equals(m.get("active"))).count();
-    long adminCount = rawList.stream().filter(t -> t instanceof Map<?,?> m && "ADMIN".equalsIgnoreCase(String.valueOf(m.get("role")))).count();
-    long facultyCount = rawList.stream().filter(t -> t instanceof Map<?,?> m && "TEACHER".equalsIgnoreCase(String.valueOf(m.get("role")))).count();
+    long activeCount = rawList.stream().filter(t -> Boolean.TRUE.equals(t.get("active"))).count();
+    long adminCount = rawList.stream().filter(t -> "ADMIN".equalsIgnoreCase(String.valueOf(t.get("role")))).count();
+    long facultyCount = rawList.stream().filter(t -> "TEACHER".equalsIgnoreCase(String.valueOf(t.get("role")))).count();
 
     model.addAttribute("totalCount", rawList.size());
     model.addAttribute("activeCount", activeCount);
@@ -53,7 +67,7 @@ public class TeacherController {
     return "product/teachers/teachers";
   }
 
-  @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+  @GetMapping(value = "/list", produces = MediaType.APPLICATION_JSON_VALUE)
   @ResponseBody
   @RequiresPermission("VIEW_TEACHER")
   public ApiResponseDto<?> list() {

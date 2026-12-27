@@ -47,4 +47,12 @@ public interface SubjectAttendanceRepository extends JpaRepository<SubjectAttend
       Integer subjectId,
       Integer academicYearId,
       LocalDate attendanceDate);
+
+  long deleteAllByOrganization_IdAndStandard_IdAndSubject_IdAndAcademicYear_IdAndAttendanceDateAndSlot(
+      Integer organizationId,
+      Integer standardId,
+      Integer subjectId,
+      Integer academicYearId,
+      LocalDate attendanceDate,
+      Integer slot);
 }

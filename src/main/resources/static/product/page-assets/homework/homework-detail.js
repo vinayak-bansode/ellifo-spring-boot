@@ -1,0 +1,169 @@
+(() => {
+  const root = document.querySelector('[data-homework-detail-id]');
+  if (!root) return;
+
+  const homeworkId = root.dataset.homeworkDetailId;
+  const $ = (selector) => root.querySelector(selector);
+  const title = $('[data-homework-title]');
+  const description = $('[data-homework-description]');
+  const meta = $('[data-homework-meta]');
+  const stats = $('[data-homework-stats]');
+  const loading = $('[data-homework-detail-loading]');
+  const empty = $('[data-homework-detail-empty]');
+  const tableWrap = $('[data-homework-detail-table-wrap]');
+  const rowsRoot = $('[data-homework-student-rows]');
+  const search = $('[data-homework-student-search]');
+  const statusFilter = $('[data-homework-status-filter]');
+  const feedback = $('[data-homework-detail-feedback]');
+  const gradeDialog = document.querySelector('[data-homework-grade-dialog]');
+  const gradeForm = gradeDialog.querySelector('[data-homework-grade-form]');
+  const gradeError = gradeDialog.querySelector('[data-homework-grade-error]');
+  let homework = null;
+  let students = [];
+  let gradingSubmissionId = null;
+
+  const apiUrl = (path) => `/api${path.startsWith('/') ? path : `/${path}`}`;
+  async function request(path, options = {}) {
+    const headers = new Headers(options.headers || {});
+    headers.set('Accept', 'application/json');
+    if (options.body) headers.set('Content-Type', 'application/json');
+    const response = await fetch(apiUrl(path), { credentials: 'same-origin', ...options, headers });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || payload.success === false) throw new Error(payload.message || `Request failed (${response.status}).`);
+    return payload;
+  }
+  const rowsFrom = (payload) => {
+    const value = payload?.data ?? payload;
+    if (Array.isArray(value)) return value;
+    if (value && typeof value === 'object') {
+      for (const key of ['items', 'rows', 'content', 'results']) if (Array.isArray(value[key])) return value[key];
+    }
+    return [];
+  };
+  const readable = (value) => String(value || '').toLowerCase().replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+  const studentName = (row) => row.student_name || [row.Student?.first_name, row.Student?.last_name].filter(Boolean).join(' ') || `Student ${row.student_id ?? ''}`;
+  const statusKind = (row) => !row.submitted ? 'not-submitted' : row.marks_obtained != null ? 'graded' : 'submitted';
+  const submissionLabel = (row) => !row.submitted ? 'Not submitted' : row.marks_obtained != null ? readable(row.status || 'GRADED') : readable(row.status || 'SUBMITTED');
+  const dateLabel = (value) => {
+    if (!value) return '—';
+    const date = new Date(value);
+    return Number.isNaN(date.valueOf()) ? '—' : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: value.includes?.('T') ? 'short' : undefined }).format(date);
+  };
+  const showError = (message) => { feedback.textContent = message; feedback.hidden = false; };
+
+  function renderMeta() {
+    const due = homework.due_date ?? homework.dueDate;
+    const items = [
+      ['Class', homework.standard_name || homework.standardName || '—'],
+      ['Subject', homework.subject_name || homework.subjectName || '—'],
+      ['Due date', dateLabel(due)],
+      ['Total marks', homework.total_marks ?? homework.totalMarks ?? '—'],
+    ];
+    meta.replaceChildren();
+    items.forEach(([label, value]) => {
+      const item = document.createElement('div');
+      const key = document.createElement('span'); key.textContent = label;
+      const val = document.createElement('strong'); val.textContent = value;
+      item.append(key, val); meta.append(item);
+    });
+    meta.hidden = false;
+  }
+
+  function renderStats(statistics) {
+    stats.replaceChildren();
+    const values = [
+      ['Total students', statistics.total_students ?? students.length, 'total'],
+      ['Submitted', statistics.submitted ?? students.filter((row) => row.submitted).length, 'submitted'],
+      ['Not submitted', statistics.pending ?? students.filter((row) => !row.submitted).length, 'pending'],
+      ['Graded', statistics.graded ?? students.filter((row) => row.marks_obtained != null).length, 'graded'],
+    ];
+    values.forEach(([label, value, kind]) => {
+      const card = document.createElement('article'); card.className = `homework-detail-stat ${kind}`;
+      const count = document.createElement('strong'); count.textContent = String(value);
+      const caption = document.createElement('span'); caption.textContent = label;
+      card.append(count, caption); stats.append(card);
+    });
+  }
+
+  function renderRows() {
+    const query = search.value.trim().toLocaleLowerCase();
+    const filter = statusFilter.value;
+    const filtered = students.filter((row) => {
+      const status = statusKind(row);
+      if (filter === 'NOT_SUBMITTED' && status !== 'not-submitted') return false;
+      if (filter === 'SUBMITTED' && status !== 'submitted') return false;
+      if (filter === 'GRADED' && status !== 'graded') return false;
+      return !query || `${studentName(row)} ${row.Student?.roll_number || ''}`.toLocaleLowerCase().includes(query);
+    });
+    rowsRoot.replaceChildren();
+    filtered.forEach((student) => {
+      const row = document.createElement('tr');
+      const studentCell = document.createElement('td'); studentCell.className = 'homework-detail-student';
+      const name = document.createElement('strong'); name.textContent = studentName(student);
+      const roll = document.createElement('small'); roll.textContent = `Roll No. ${student.Student?.roll_number || '—'}`;
+      studentCell.append(name, roll);
+      const statusCell = document.createElement('td');
+      const badge = document.createElement('span'); badge.className = `homework-detail-badge ${statusKind(student)}`; badge.textContent = submissionLabel(student); statusCell.append(badge);
+      const submittedAt = document.createElement('td'); submittedAt.textContent = dateLabel(student.submission_date);
+      const marks = document.createElement('td'); marks.textContent = student.marks_obtained == null ? '—' : `${student.marks_obtained} / ${homework.total_marks ?? homework.totalMarks ?? '—'}`;
+      const feedbackCell = document.createElement('td'); feedbackCell.className = 'homework-detail-feedback-cell'; feedbackCell.textContent = student.feedback || '—';
+      const action = document.createElement('td');
+      if (student.id != null && student.submitted) {
+        const grade = document.createElement('button'); grade.type = 'button'; grade.className = 'btn btn-outline-secondary secondary-button';
+        grade.textContent = student.marks_obtained == null ? 'Grade' : 'Update grade';
+        grade.addEventListener('click', () => openGrade(student)); action.append(grade);
+      } else {
+        const waiting = document.createElement('span'); waiting.className = 'homework-detail-no-action'; waiting.textContent = 'Waiting'; action.append(waiting);
+      }
+      row.append(studentCell, statusCell, submittedAt, marks, feedbackCell, action); rowsRoot.append(row);
+    });
+    tableWrap.hidden = filtered.length === 0;
+    empty.hidden = filtered.length !== 0;
+  }
+
+  function openGrade(submission) {
+    gradingSubmissionId = submission.id;
+    gradeDialog.querySelector('[data-homework-grade-title]').textContent = `Grade · ${studentName(submission)}`;
+    gradeForm.elements.namedItem('marks_obtained').value = submission.marks_obtained ?? '';
+    gradeForm.elements.namedItem('status').value = ['APPROVED', 'REWORK', 'REJECTED'].includes(submission.status) ? submission.status : 'APPROVED';
+    gradeForm.elements.namedItem('feedback').value = submission.feedback ?? '';
+    gradeError.hidden = true; gradeDialog.showModal();
+  }
+
+  async function load() {
+    loading.hidden = false; tableWrap.hidden = true; empty.hidden = true; feedback.hidden = true;
+    try {
+      const [homeworkResponse, rosterResponse] = await Promise.all([
+        request('/homework/class'), request(`/homework/${encodeURIComponent(homeworkId)}/submissions`),
+      ]);
+      homework = rowsFrom(homeworkResponse).find((record) => String(record.id) === String(homeworkId));
+      if (!homework) throw new Error('This homework is unavailable for your account.');
+      students = rowsFrom(rosterResponse);
+      title.textContent = homework.title || 'Homework submissions';
+      description.textContent = homework.description || 'Review the class roster and submission status.';
+      renderMeta(); renderStats(rosterResponse.statistics || {}); renderRows();
+    } catch (error) {
+      showError(error.message || 'Could not load homework submissions.');
+    } finally { loading.hidden = true; }
+  }
+
+  gradeForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (gradingSubmissionId == null || !gradeForm.reportValidity()) return;
+    const button = gradeDialog.querySelector('[data-homework-grade-save]'); button.disabled = true; gradeError.hidden = true;
+    try {
+      await request('/homework/grade', { method: 'PUT', body: JSON.stringify({
+        submission_id: Number(gradingSubmissionId),
+        marks_obtained: gradeForm.elements.namedItem('marks_obtained').valueAsNumber,
+        status: gradeForm.elements.namedItem('status').value,
+        feedback: gradeForm.elements.namedItem('feedback').value.trim(),
+      }) });
+      gradeDialog.close(); await load();
+    } catch (error) { gradeError.textContent = error.message || 'Could not save the grade.'; gradeError.hidden = false; }
+    finally { button.disabled = false; }
+  });
+  search.addEventListener('input', renderRows);
+  statusFilter.addEventListener('change', renderRows);
+  gradeDialog.querySelectorAll('[data-homework-grade-close], [data-homework-grade-cancel]').forEach((button) => button.addEventListener('click', () => gradeDialog.close()));
+  load();
+})();

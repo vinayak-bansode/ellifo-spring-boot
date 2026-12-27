@@ -124,6 +124,9 @@ public class StandardController {
     model.addAttribute("canEditClass", hasExactPermission(authentication, "EDIT_STANDARD"));
     model.addAttribute("canDeleteClass", hasExactPermission(authentication, "DELETE_STANDARD"));
     model.addAttribute("canAddSubject", hasExactPermission(authentication, "ADD_SUBJECT"));
+    model.addAttribute("canEditSubject", hasExactPermission(authentication, "EDIT_SUBJECT"));
+    model.addAttribute("canDeleteSubject", hasExactPermission(authentication, "DELETE_SUBJECT"));
+    model.addAttribute("canAssignTeacher", hasExactPermission(authentication, "ADD_TEACHER_ASSIGNMENT"));
     model.addAttribute("canManageSubject", hasExactPermission(authentication, "ADD_SUBJECT")
             || hasExactPermission(authentication, "EDIT_SUBJECT")
             || hasExactPermission(authentication, "DELETE_SUBJECT")
@@ -162,13 +165,13 @@ public class StandardController {
     return standardService.applySetup(classes);
   }
 
-  @GetMapping("/standards")
+  @GetMapping("/standards/list")
   @ResponseBody
   public ApiResponseDto<?> list(Authentication auth) {
     return standardService.listForUser(Integer.valueOf(auth.getName()));
   }
 
-  @PostMapping("/standards")
+  @PostMapping("/standards/create")
   @ResponseBody
   public ApiResponseDto<?> create(Authentication auth, @jakarta.validation.Valid @RequestBody StandardRequestDto request) {
     return standardService.createForUser(Integer.valueOf(auth.getName()), request);

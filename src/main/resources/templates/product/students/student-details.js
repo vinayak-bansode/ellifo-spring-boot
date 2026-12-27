@@ -58,9 +58,9 @@
       const canEdit = /ADMIN|SUPER_ADMIN/i.test(String(user.role || user.role_name || '')) || permissions.some((item) => String(item.permission ?? item.code ?? item).toUpperCase() === 'EDIT_STUDENT');
       if (!canEdit) root.querySelectorAll('[data-profile-edit]').forEach((link) => link.remove());
       const stats = root.querySelector('[data-profile-stats]');
-      addStat(stats, 'bi bi-telephone', 'Phone', get(student, 'phone'));
-      addStat(stats, 'bi bi-envelope', 'Email', get(student, 'email'));
-      addStat(stats, 'bi bi-building', 'Admission number', get(student, 'admission_number') || get(student, 'registration_number'));
+      addStat(stats, 'iconsax icon-call-copy', 'Phone', get(student, 'phone'));
+      addStat(stats, 'iconsax icon-sms-copy', 'Email', get(student, 'email'));
+      addStat(stats, 'iconsax icon-building-copy', 'Admission number', get(student, 'admission_number') || get(student, 'registration_number'));
       const sections = root.querySelector('[data-profile-sections]');
       addSection(sections, 'Personal information', 'Contact and identifying details', [
         ['Date of birth', get(student, 'date_of_birth')], ['Gender', get(student, 'gender')], ['Blood group', get(student, 'blood_group')],

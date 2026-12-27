@@ -20,6 +20,8 @@ public class WebsiteUiController {
   private String productApiBaseUrl;
   @Value("${app.product.tenant-domain-suffix:localhost}")
   private String tenantDomainSuffix;
+  @Value("${app.product.platform-host-label:app}")
+  private String platformHostLabel;
 
   public String home(HttpServletRequest request, Authentication authentication, Model model) {
     var tenantSlug = tenantHostResolver.tenantSlug(request.getServerName());
@@ -31,7 +33,10 @@ public class WebsiteUiController {
     }
     var tenant = organizationRepository
         .findBySlugIgnoreCaseAndActiveTrueAndDeletedAtIsNull(tenantSlug.get());
-    if (tenant.isEmpty()) return "forward:/index.html";
+    if (tenant.isEmpty()) {
+      if (platformHostLabel.equalsIgnoreCase(tenantSlug.get())) return platformLogin(model);
+      return "forward:/index.html";
+    }
     model.addAttribute("tenantOrganizationId", tenant.get().getId());
     model.addAttribute("tenantOrganizationName", tenant.get().getName());
     model.addAttribute("tenantOrganizationLogoUrl", tenant.get().getLogoUrl());
@@ -47,7 +52,10 @@ public class WebsiteUiController {
     }
     var tenant = organizationRepository
         .findBySlugIgnoreCaseAndActiveTrueAndDeletedAtIsNull(tenantSlug.get());
-    if (tenant.isEmpty()) return "forward:/index.html";
+    if (tenant.isEmpty()) {
+      if (platformHostLabel.equalsIgnoreCase(tenantSlug.get())) return platformLogin(model);
+      return "forward:/index.html";
+    }
     if (authentication != null && authentication.isAuthenticated()
         && !(authentication instanceof AnonymousAuthenticationToken)) {
       return "redirect:/dashboard";
@@ -55,6 +63,11 @@ public class WebsiteUiController {
     model.addAttribute("tenantOrganizationId", tenant.get().getId());
     model.addAttribute("tenantOrganizationName", tenant.get().getName());
     model.addAttribute("tenantOrganizationLogoUrl", tenant.get().getLogoUrl());
+    model.addAttribute("productApiBaseUrl", productApiBaseUrl);
+    return "product/auth/login";
+  }
+
+  private String platformLogin(Model model) {
     model.addAttribute("productApiBaseUrl", productApiBaseUrl);
     return "product/auth/login";
   }

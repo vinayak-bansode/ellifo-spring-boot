@@ -39,7 +39,7 @@ public class LessonPlanController {
     return service.upload(file);
   }
 
-  @GetMapping
+  @GetMapping("/list")
   @RequiresAnyPermission({
     "VIEW_LESSON_PLAN",
     "ADD_LESSON_PLAN",
@@ -73,7 +73,7 @@ public class LessonPlanController {
     return service.list(q);
   }
 
-  @PostMapping
+  @PostMapping("/create")
   @ResponseStatus(HttpStatus.CREATED)
   @RequiresAnyPermission({"ADD_LESSON_PLAN"})
   public ApiResponseDto<?> create(

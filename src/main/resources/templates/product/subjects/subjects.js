@@ -7,6 +7,29 @@
   let currentPage = 1;
   let sortColumn = "name";
   let sortAscending = true;
+  const overflowTrigger = document.querySelector('[data-subject-overflow]');
+  const overflowPanel = document.querySelector('[data-subject-overflow-panel]');
+
+  function closeOverflowMenu() {
+    if (!overflowTrigger || !overflowPanel) return;
+    overflowTrigger.setAttribute('aria-expanded', 'false');
+    overflowPanel.hidden = true;
+  }
+
+  overflowTrigger?.addEventListener('click', () => {
+    const isOpen = overflowTrigger.getAttribute('aria-expanded') === 'true';
+    overflowTrigger.setAttribute('aria-expanded', String(!isOpen));
+    if (overflowPanel) overflowPanel.hidden = isOpen;
+  });
+  overflowPanel?.querySelectorAll('[role="menuitem"]').forEach((item) => {
+    item.addEventListener('click', closeOverflowMenu);
+  });
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('.subject-overflow-menu')) closeOverflowMenu();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeOverflowMenu();
+  });
 
   function showToast(message, type = 'success') {
     let toastContainer = document.querySelector('[data-toast-container]');
@@ -164,7 +187,7 @@
       const subjectId = form.dataset.subjectId;
 
       try {
-        const response = await fetch("/teacher-standard-subjects", {
+        const response = await fetch("/teacher-standard-subjects/list", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -287,7 +310,7 @@
     };
 
     try {
-      const url = id ? `/subjects/${id}` : "/subjects";
+      const url = id ? `/subjects/${id}` : "/subjects/create";
       const method = id ? "PUT" : "POST";
       const response = await fetch(url, {
         method,
@@ -314,7 +337,10 @@
   const copyDialog = document.querySelector("[data-copy-dialog]");
   const copySubjectsForm = document.querySelector("[data-copy-subjects-form]");
 
-  document.querySelector("[data-open-copy-dialog]")?.addEventListener("click", () => copyDialog?.showModal());
+  document.querySelector("[data-open-copy-dialog]")?.addEventListener("click", () => {
+    closeOverflowMenu();
+    copyDialog?.showModal();
+  });
   document.querySelectorAll("[data-close-copy-dialog]").forEach((button) => {
     button.addEventListener("click", () => copyDialog?.close());
   });
@@ -462,8 +488,8 @@
     submitBtn.textContent = "Copying...";
 
     const body = {
-      fromStandardId: parseInt(form.elements.fromStandardId.value),
-      toStandardId: parseInt(form.elements.toStandardId.value)
+      from_standard_id: parseInt(form.elements.fromStandardId.value, 10),
+      to_standard_id: parseInt(form.elements.toStandardId.value, 10)
     };
 
     try {
@@ -505,5 +531,27 @@
     document.querySelectorAll(".subject-action-popover.open").forEach((menu) => menu.classList.remove("open"));
   });
 
+  const requestedAction = new URLSearchParams(window.location.search);
+  const requestedSubjectId = requestedAction.get('subjectId');
+  const requestedSubjectAction = requestedAction.get('subjectAction');
+  if (requestedSubjectId && requestedSubjectAction) {
+    const targetRow = rows.find((row) => row.dataset.subjectId === requestedSubjectId);
+    if (targetRow) {
+      if (classFilter) classFilter.value = targetRow.dataset.classId || '';
+      if (searchInput) searchInput.value = '';
+      currentPage = 1;
+      renderTable();
+      window.setTimeout(() => {
+        targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (requestedSubjectAction === 'edit') targetRow.querySelector('[data-edit-subject]')?.click();
+        if (requestedSubjectAction === 'students') targetRow.querySelector('[data-manage-elective]')?.click();
+        if (requestedSubjectAction === 'assign') {
+          const trigger = targetRow.querySelector('.subject-assign-trigger');
+          trigger?.click();
+          targetRow.querySelector('[data-assign-teacher-form] select[name="userId"]')?.focus();
+        }
+      }, 0);
+    }
+  }
   renderTable();
 })();

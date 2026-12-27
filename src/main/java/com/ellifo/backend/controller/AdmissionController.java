@@ -26,13 +26,13 @@ public class AdmissionController {
     return service.updateFormConfig(d);
   }
 
-  @GetMapping
+  @GetMapping("/list")
   @RequiresPermission("VIEW_ADMISSION")
   public ApiResponseDto<?> list(@jakarta.validation.Valid @ModelAttribute AdmissionListQueryDto query) {
     return service.list(query);
   }
 
-  @PostMapping
+  @PostMapping("/create")
   @ResponseStatus(HttpStatus.CREATED)
   @RequiresPermission("ADD_ADMISSION")
   public ApiResponseDto<?> create(

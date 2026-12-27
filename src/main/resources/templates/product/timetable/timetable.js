@@ -2,27 +2,46 @@
   const root = document.querySelector('[data-timetable-root]');
   if (!root) return;
   const readApi = async (path) => {
-    const response = await fetch(path, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+    const response = await fetch(path, {
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(10000),
+    });
     const payload = await response.json().catch(() => null);
     if (!response.ok || !payload || payload.success === false) throw new Error(payload?.message || `Could not load ${path}.`);
     return Object.prototype.hasOwnProperty.call(payload, 'data') ? payload.data : payload;
   };
-  let profile;
-  let classes;
-  let teachers;
-  let yearId;
-  try {
-    [profile, classes, teachers, yearId] = await Promise.all([
-      readApi('/users/me'), readApi('/standards'), readApi('/users'),
-      readApi('/academic-years/current/me').then((year) => year?.id || '').catch(() => ''),
-    ]);
-  } catch (error) {
+  const setupResults = await Promise.allSettled([
+    readApi('/users/me'),
+    readApi('/standards/list'),
+    readApi('/users/list'),
+    readApi('/academic-years/current/me'),
+  ]);
+  const [profileResult, classesResult, teachersResult, yearResult] = setupResults;
+  const profile = profileResult.status === 'fulfilled' ? profileResult.value || {} : {};
+  let classes = classesResult.status === 'fulfilled' ? classesResult.value : [];
+  let teachers = teachersResult.status === 'fulfilled' ? teachersResult.value : [];
+  const yearId = yearResult.status === 'fulfilled' ? yearResult.value?.id || '' : '';
+  const setupErrors = setupResults.slice(0, 3)
+    .map((result, index) => result.status === 'rejected'
+      ? `${['profile', 'classes', 'teachers'][index]}: ${result.reason?.name === 'TimeoutError' ? 'request timed out' : result.reason?.message || 'request failed'}`
+      : '')
+    .filter(Boolean);
+  if (setupErrors.length) {
     const loading = document.querySelector('[data-calendar-loading]');
-    if (loading) loading.textContent = error.message || 'Could not load timetable setup.';
-    return;
+    if (loading) {
+      loading.classList.add('calendar-loading-error');
+      loading.replaceChildren(document.createTextNode(`Timetable setup could not load (${setupErrors.join('; ')}). `));
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'btn btn-outline-secondary secondary-button';
+      retry.textContent = 'Retry';
+      retry.addEventListener('click', () => window.location.reload());
+      loading.append(retry);
+    }
   }
   const lectureMode = window.location.pathname === '/lecture-timetable';
-  const permissions = Array.isArray(profile.permissions) ? profile.permissions : [];
+  const permissions = Array.isArray(profile?.permissions) ? profile.permissions : [];
   const hasPermission = (name) => String(profile.role || '').toUpperCase() === 'ADMIN'
     || permissions.some((item) => {
       const grant = String(typeof item === 'string' ? item : item?.permission || item?.name || item?.key || '').toUpperCase();
@@ -32,7 +51,13 @@
   const canEdit = hasPermission('EDIT_TIMETABLE');
   const canDelete = hasPermission('DELETE_TIMETABLE');
   classes = (Array.isArray(classes) ? classes : []).map((item) => ({ id: String(item.id), label: [item.class_name || item.className, item.section].filter(Boolean).join(' - ') }));
-  teachers = (Array.isArray(teachers) ? teachers : []).filter((item) => item.active && String(item.role || '').toUpperCase() === 'TEACHER').map((item) => ({ id: String(item.id), label: `${item.firstName || ''} ${item.lastName || ''}`.trim() }));
+  teachers = (Array.isArray(teachers) ? teachers : [])
+    .filter((item) => Boolean(item.active ?? item.is_active)
+      && String(item.role || item.userType || item.user_type || '').toUpperCase() === 'TEACHER')
+    .map((item) => ({
+      id: String(item.id),
+      label: `${item.first_name || item.firstName || ''} ${item.last_name || item.lastName || ''}`.trim(),
+    }));
   const addOptions = (select, placeholder, values) => {
     if (!select) return;
     select.replaceChildren(new Option(placeholder, ''));
@@ -53,7 +78,11 @@
   populateChecks(document.querySelector('[data-teacher-options]'), 'teacherIds', teachers);
   addOptions(document.querySelector('[data-palette-class]'), 'Choose a class', classes);
   addOptions(document.querySelector('[data-form-class]'), 'Select class', classes);
-  document.querySelectorAll('[data-timetable-tab]').forEach((tab) => tab.classList.toggle('active', tab.dataset.timetableTab === (lectureMode ? 'lecture' : 'class')));
+  document.querySelectorAll('[data-timetable-tab]').forEach((tab) => {
+    const active = tab.dataset.timetableTab === (lectureMode ? 'lecture' : 'class');
+    tab.classList.toggle('active', active);
+    if (active) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
+  });
   document.querySelectorAll('[data-open-palette], [data-new-entry], [data-empty-add]').forEach((button) => { button.hidden = !canAdd; });
   document.querySelector('[data-schedule-eyebrow]').textContent = lectureMode ? 'DATED SCHEDULE' : 'WEEKLY SCHEDULE';
   document.querySelector('[data-schedule-title]').textContent = lectureMode ? 'Schedule lectures' : 'Build class timetable';
@@ -66,6 +95,8 @@
   let selectedDate = parseDate(root.dataset.initialDate) || new Date();
   let entries = [];
   let assignments = [];
+  let subjects = [];
+  let assignmentLoadPromise = null;
   let selectedClassIds = classes.length ? [classes[0].id] : [];
   let selectedTeacherIds = [];
   let filterMode = 'class';
@@ -78,6 +109,7 @@
   let loading = false;
   let bulkMode = false;
   let selectedBulkIds = new Set();
+  let copiedDay = null;
   let fetchSequence = 0;
   if (selectedClassIds.length) {
     const firstClass = document.querySelector(`[data-class-filter] input[value="${CSS.escape(selectedClassIds[0])}"]`);
@@ -92,19 +124,22 @@
   const entryForm = document.querySelector('[data-entry-form]');
   const detailDialog = document.querySelector('[data-details-dialog]');
   const schedulePanel = document.querySelector('[data-schedule-panel]');
+  let fullCalendar = null;
+  let externalDraggable = null;
   const toast = (message, type = 'success') => {
     let box = document.querySelector('[data-timetable-toast]');
     if (!box) { box = document.createElement('div'); box.dataset.timetableToast = ''; box.className = 'timetable-toast-stack'; document.body.append(box); }
     const item = document.createElement('div'); item.className = `timetable-toast ${type}`; item.textContent = message; box.append(item);
     window.setTimeout(() => { item.classList.add('leaving'); window.setTimeout(() => item.remove(), 220); }, 3600);
   };
+  if (setupErrors.length) toast(`Timetable setup could not load: ${setupErrors.join('; ')}`, 'error');
   const pad = (number) => String(number).padStart(2, '0');
   const iso = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-  const parseDate = (value) => {
+  function parseDate(value) {
     if (!value) return null;
     const parts = value.split('-').map(Number);
     return parts.length === 3 && parts.every(Number.isFinite) ? new Date(parts[0], parts[1] - 1, parts[2]) : null;
-  };
+  }
   const addDays = (date, amount) => { const next = new Date(date); next.setDate(next.getDate() + amount); return next; };
   const mondayOf = (date) => { const value = new Date(date.getFullYear(), date.getMonth(), date.getDate()); value.setDate(value.getDate() - ((value.getDay() + 6) % 7)); return value; };
   const timeLabel = (value) => {
@@ -114,6 +149,13 @@
   };
   const shortDate = (date, options = { month: 'short', day: 'numeric' }) => new Intl.DateTimeFormat(undefined, options).format(date);
   const fullDate = (date) => new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(date);
+  const tooltipText = (entry, date) => {
+    const subject = entry.Subject?.name || entry.period_name || entry.type || 'Period';
+    const className = entry.Standard ? `${entry.Standard.class_name || ''}${entry.Standard.section ? ` ${entry.Standard.section}` : ''}`.trim() : 'Class not set';
+    const teacher = entry.User ? `${entry.User.first_name || ''} ${entry.User.last_name || ''}`.trim() : 'No teacher assigned';
+    const schedule = entry.specific_date ? fullDate(date) : `Every ${dayNames[(date.getDay() + 6) % 7]}`;
+    return [subject, className, schedule, `${timeLabel(entry.start_time)} – ${timeLabel(entry.end_time)}`, teacher, entry.room_info ? `Room: ${entry.room_info}` : '', entry.type ? `Type: ${entry.type}` : '', entry.is_cancelled ? 'Cancelled' : ''].filter(Boolean).join(' · ');
+  };
   const minutes = (time) => { const [h, m] = String(time || '00:00').split(':').map(Number); return h * 60 + m; };
   const currentFilters = () => ({
     classes: selectedClassIds,
@@ -171,7 +213,11 @@
       path = `/timetables/teacher/${selectedTeacherIds.join(',')}`;
     }
     try {
-      const response = await fetch(`${path}?${params}`);
+      const response = await fetch(`${path}?${params}`, {
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(10000),
+      });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || payload.success === false) throw new Error(payload.message || 'Could not load the timetable.');
       if (sequence === fetchSequence) entries = Array.isArray(payload.data) ? payload.data : [];
@@ -243,7 +289,8 @@
     button.dataset.entryId = entry.id;
     button.dataset.occurrenceDate = iso(date);
     button.draggable = canEdit && !(isReadonlyWeekly(entry) && !lectureMode);
-    button.title = `${displayName(entry)} · ${start}–${end}${teacher ? ` · ${teacher}` : ''}${entry.room_info ? ` · ${entry.room_info}` : ''}`;
+    button.title = tooltipText(entry, date);
+    button.setAttribute('aria-label', button.title);
     const time = document.createElement('span'); time.className = 'calendar-event-time'; time.textContent = `${start} – ${end}`;
     const name = document.createElement('strong'); name.className = 'calendar-event-name'; name.textContent = displayName(entry);
     button.append(time, name);
@@ -255,27 +302,208 @@
       resize.addEventListener('pointerdown', (event) => {
         event.preventDefault(); event.stopPropagation(); resize.setPointerCapture(event.pointerId);
         const originY = event.clientY; const originalEnd = minutes(entry.end_time);
+        const originalHeight = button.getBoundingClientRect().height;
+        let latestY = originY;
+        button.draggable = false;
+        button.classList.add('is-resizing');
+        resize.onpointermove = (move) => {
+          if (move.pointerId !== event.pointerId) return;
+          latestY = move.clientY;
+          const delta = Math.round((latestY - originY) / 44) * 44;
+          const minHeight = Math.max(22, (15 / 30) * 44);
+          const maxHeight = Math.max(minHeight, ((endMinute - minutes(entry.start_time)) / 30) * 44 - 4);
+          button.style.height = `${Math.max(minHeight, Math.min(maxHeight, originalHeight + delta))}px`;
+        };
         resize.onpointerup = async (up) => {
-          resize.onpointerup = null;
-          const durationDelta = Math.round((up.clientY - originY) / 44) * 30;
+          up.preventDefault(); up.stopPropagation();
+          resize.onpointerup = null; resize.onpointermove = null; resize.onpointercancel = null;
+          button.classList.remove('is-resizing'); button.draggable = canEdit && !(isReadonlyWeekly(entry) && !lectureMode);
+          const durationDelta = Math.round((latestY - originY) / 44) * 30;
           const nextEnd = Math.max(minutes(entry.start_time) + 15, Math.min(endMinute, originalEnd + durationDelta));
-          if (nextEnd === originalEnd) return;
+          if (nextEnd === originalEnd) { button.style.height = `${originalHeight}px`; return; }
           const body = { ...entryBodyFrom(entry), id: entry.id, end_time: `${pad(Math.floor(nextEnd / 60))}:${pad(nextEnd % 60)}` };
           if (lectureMode && !entry.specific_date) { delete body.id; body.override_of_id = entry.id; body.override_date = iso(date); body.specific_date = iso(date); body.day_of_week = days[(date.getDay() + 6) % 7]; }
           else if (entry.specific_date) body.specific_date = iso(date);
           else body.day_of_week = days[(date.getDay() + 6) % 7];
-          await saveEntry(body, false);
+          if (!await saveEntry(body, false)) button.style.height = `${originalHeight}px`;
+        };
+        resize.onpointercancel = () => {
+          resize.onpointerup = null; resize.onpointermove = null; resize.onpointercancel = null;
+          button.classList.remove('is-resizing'); button.draggable = canEdit && !(isReadonlyWeekly(entry) && !lectureMode); button.style.height = `${originalHeight}px`;
         };
       });
+      resize.addEventListener('click', (event) => { event.preventDefault(); event.stopPropagation(); });
       button.append(resize);
     }
     button.addEventListener('click', (event) => { event.stopPropagation(); openDetails(entry, date); });
     button.addEventListener('dragstart', (event) => {
-      event.dataTransfer?.setData('application/x-timetable-entry', JSON.stringify({ id: entry.id, date: iso(date) }));
+      const payload = JSON.stringify({ source: 'entry', id: entry.id, date: iso(date) });
+      event.dataTransfer?.setData('application/x-timetable-entry', payload);
+      event.dataTransfer?.setData('text/plain', payload);
       if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
     });
     button.addEventListener('dragend', () => document.querySelectorAll('.calendar-drop-target').forEach((node) => node.classList.remove('calendar-drop-target')));
     return button;
+  }
+
+  function dateTime(date, time) {
+    const [hour, minute] = String(time || '00:00').split(':').map(Number);
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour || 0, minute || 0);
+  }
+
+  function dateTimeValue(date) {
+    return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
+  function calendarEvents() {
+    return occurrences().map(({ entry, date }) => ({
+      id: `${entry.id}-${iso(date)}`,
+      title: displayName(entry),
+      start: dateTime(date, entry.start_time),
+      end: dateTime(date, entry.end_time),
+      classNames: ['calendar-event', eventColor(entry), entry.is_cancelled ? 'cancelled' : '', isReadonlyWeekly(entry) ? 'readonly' : ''].filter(Boolean),
+      editable: mode !== 'month' && canEdit && !(lectureMode && !entry.specific_date),
+      startEditable: mode !== 'month' && canEdit && !(lectureMode && !entry.specific_date),
+      durationEditable: mode !== 'month' && canEdit && !(lectureMode && !entry.specific_date),
+      extendedProps: { entry, occurrenceDate: iso(date), teacher: entry.User ? `${entry.User.first_name || ''} ${entry.User.last_name || ''}`.trim() : '', className: entry.Standard ? `${entry.Standard.class_name || ''}${entry.Standard.section ? ` · ${entry.Standard.section}` : ''}` : '' },
+    }));
+  }
+
+  function renderFullCalendar() {
+    if (!window.FullCalendar?.Calendar) {
+      if (mode === 'month') renderMonth(); else renderWeek();
+      return;
+    }
+    if (!fullCalendar) {
+      content.replaceChildren();
+      fullCalendar = new FullCalendar.Calendar(content, {
+        initialView: mode === 'day' ? 'timeGridDay' : mode === 'month' ? 'dayGridMonth' : 'timeGridWeek',
+        initialDate: selectedDate,
+        headerToolbar: false,
+        firstDay: 1,
+        nowIndicator: true,
+        allDaySlot: false,
+        slotMinTime: '06:00:00',
+        slotMaxTime: '22:00:00',
+        slotDuration: '00:30:00',
+        snapDuration: '00:30:00',
+        slotLabelInterval: '01:00:00',
+        height: 'auto',
+        expandRows: false,
+        stickyHeaderDates: true,
+        dayMaxEvents: 3,
+        eventTimeFormat: { hour: 'numeric', minute: '2-digit', hour12: true },
+        slotLabelFormat: { hour: 'numeric', minute: '2-digit', hour12: true },
+        eventDisplay: 'block',
+        selectable: canAdd,
+        droppable: canAdd,
+        selectMirror: true,
+        editable: canEdit,
+        eventStartEditable: canEdit,
+        eventDurationEditable: canEdit,
+        eventResizableFromStart: false,
+        dayHeaderFormat: { weekday: 'short', day: 'numeric' },
+        views: { dayGridMonth: { fixedWeekCount: true, showNonCurrentDates: true }, listWeek: { buttonText: 'List' } },
+        events: [],
+      eventDidMount(info) {
+        const entry = info.event.extendedProps.entry;
+        const date = parseDate(info.event.extendedProps.occurrenceDate);
+        if (!entry || !date) return;
+        info.el.title = tooltipText(entry, date);
+        info.el.setAttribute('aria-label', info.el.title);
+      },
+        select(info) {
+          const date = new Date(info.start.getFullYear(), info.start.getMonth(), info.start.getDate());
+          if (iso(date) !== iso(info.end)) {
+            fullCalendar.unselect();
+            toast('Select a time range on one day.', 'error');
+            return;
+          }
+          const start = info.start.getHours() * 60 + info.start.getMinutes();
+          const endDate = info.end;
+          const end = endDate.getHours() * 60 + endDate.getMinutes();
+          fullCalendar.unselect();
+          if (mode === 'month') return;
+          slotClick(date, start, end || Math.min(start + periodMinutes, endMinute))();
+        },
+        dateClick(info) {
+          if (mode === 'month') {
+            selectedDate = new Date(info.date.getFullYear(), info.date.getMonth(), info.date.getDate());
+            setView('day');
+            fetchEntries();
+          }
+        },
+        eventClick(info) {
+          info.jsEvent.preventDefault();
+          openDetails(info.event.extendedProps.entry, parseDate(info.event.extendedProps.occurrenceDate));
+        },
+        eventContent(info) {
+          const entry = info.event.extendedProps.entry;
+          const box = document.createElement('div'); box.className = 'fc-event-content';
+          const time = document.createElement('span'); time.className = 'calendar-event-time'; time.textContent = `${timeLabel(entry.start_time)} – ${timeLabel(entry.end_time)}`;
+          const name = document.createElement('strong'); name.className = 'calendar-event-name'; name.textContent = displayName(entry);
+          box.append(time, name);
+          const metaText = lectureMode ? info.event.extendedProps.className : info.event.extendedProps.teacher;
+          if (metaText && info.view.type !== 'dayGridMonth') { const meta = document.createElement('span'); meta.className = 'calendar-event-meta'; meta.textContent = metaText; box.append(meta); }
+          if (entry.room_info && info.view.type !== 'dayGridMonth') { const room = document.createElement('span'); room.className = 'calendar-event-room'; room.textContent = entry.room_info; box.append(room); }
+          if (entry.is_cancelled) { const badge = document.createElement('span'); badge.className = 'cancelled-badge'; badge.textContent = 'Cancelled'; box.append(badge); }
+          return { domNodes: [box] };
+        },
+        eventDrop: (info) => persistCalendarMove(info),
+        eventResize: (info) => persistCalendarMove(info),
+        eventReceive(info) {
+          const item = info.event.extendedProps.paletteItem || {};
+          const startDate = info.event.start;
+          const start = startDate.getHours() * 60 + startDate.getMinutes();
+          info.event.remove();
+          openEntryForm(null, { date: new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate()), start, end: Math.min(start + periodMinutes, endMinute), standardId: item.standardId || document.querySelector('[data-palette-class]')?.value || selectedClassIds[0], subjectId: item.subjectId, teacherId: item.teacherId, type: item.type || 'LECTURE', periodName: item.periodName });
+        },
+        datesSet(info) {
+          const current = info.view.currentStart;
+          selectedDate = mode === 'month' ? new Date(current.getFullYear(), current.getMonth(), 1) : new Date(current.getFullYear(), current.getMonth(), current.getDate());
+          title.textContent = rangeTitle();
+        },
+      });
+      fullCalendar.render();
+      if (window.FullCalendar.Draggable && schedulePanel && !externalDraggable) {
+        externalDraggable = new FullCalendar.Draggable(schedulePanel, {
+          itemSelector: '.palette-item',
+          eventData(element) {
+            const hours = Math.floor(periodMinutes / 60);
+            const remainder = periodMinutes % 60;
+            return { title: element.querySelector('span')?.textContent || 'Period', duration: `${pad(hours)}:${pad(remainder)}:00`, extendedProps: { paletteItem: { standardId: element.dataset.paletteClass, subjectId: element.dataset.paletteSubject, teacherId: element.dataset.paletteTeacher, type: element.dataset.paletteType || 'LECTURE', periodName: element.dataset.paletteName || '' } } };
+          },
+        });
+      }
+    }
+    const wantedView = mode === 'day' ? 'timeGridDay' : mode === 'month' ? 'dayGridMonth' : 'timeGridWeek';
+    if (fullCalendar.view.type !== wantedView) fullCalendar.changeView(wantedView, selectedDate);
+    else if (iso(fullCalendar.getDate()) !== iso(selectedDate)) fullCalendar.gotoDate(selectedDate);
+    fullCalendar.removeAllEvents();
+    fullCalendar.addEventSource(calendarEvents());
+    if (weekOffDays.length) {
+      content.querySelectorAll('.fc-daygrid-day, .fc-timegrid-col').forEach((cell) => {
+        const date = parseDate(cell.dataset.date);
+        if (date) cell.classList.toggle('week-off', weekOffDays.includes(days[(date.getDay() + 6) % 7]));
+      });
+    }
+  }
+
+  async function persistCalendarMove(info) {
+    const event = info.event;
+    const entry = event.extendedProps.entry;
+    const date = new Date(event.start.getFullYear(), event.start.getMonth(), event.start.getDate());
+    const end = event.end || new Date(event.start.getTime() + periodMinutes * 60000);
+    const body = { ...entryBodyFrom(entry), id: entry.id, start_time: dateTimeValue(event.start), end_time: dateTimeValue(end) };
+    if (lectureMode && !entry.specific_date) {
+      delete body.id;
+      body.override_of_id = entry.id;
+      body.override_date = iso(date);
+      body.specific_date = iso(date);
+      body.day_of_week = days[(date.getDay() + 6) % 7];
+    } else if (entry.specific_date) body.specific_date = iso(date);
+    else body.day_of_week = days[(date.getDay() + 6) % 7];
+    if (!await saveEntry(body, false)) info.revert();
   }
 
   function slotClick(date, start, end) {
@@ -291,6 +519,77 @@
     };
   }
 
+  function dayEntries(date) {
+    const dateKey = iso(date);
+    const weekday = days[(date.getDay() + 6) % 7];
+    return entries.filter((entry) => entry.is_active !== false && !entry.is_cancelled && (
+      entry.specific_date ? entry.specific_date === dateKey : String(entry.day_of_week || '').toUpperCase() === weekday
+    ));
+  }
+
+  function selectCalendarDay(date) {
+    selectedDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    render();
+  }
+
+  function copySelectedDay() {
+    const source = dayEntries(selectedDate);
+    if (!source.length) { toast('There are no timetable entries on this day to copy.', 'error'); return; }
+    copiedDay = { date: iso(selectedDate), entries: source.map((entry) => ({ ...entry })) };
+    const pasteButton = document.querySelector('[data-paste-day]');
+    if (pasteButton) pasteButton.disabled = false;
+    toast(`Copied ${source.length} timetable ${source.length === 1 ? 'entry' : 'entries'}. Select a day and press Ctrl+V.`);
+  }
+
+  async function pasteCopiedDay() {
+    if (!copiedDay?.entries?.length) { toast('Copy a timetable day first with Ctrl+C.', 'error'); return; }
+    const targetDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
+    const targetKey = iso(targetDate);
+    if (targetKey === copiedDay.date) { toast('Choose a different day before pasting.', 'error'); return; }
+    const weekday = days[(targetDate.getDay() + 6) % 7];
+    const payloadEntries = copiedDay.entries.map((entry) => {
+      const body = entryBodyFrom(entry);
+      delete body.override_of_id;
+      delete body.override_date;
+      delete body.is_cancelled;
+      if (lectureMode) {
+        body.specific_date = targetKey;
+        body.day_of_week = weekday;
+      } else {
+        body.specific_date = null;
+        body.day_of_week = weekday;
+      }
+      return body;
+    });
+    const saveButton = document.querySelector('[data-paste-day]');
+    const saveLabel = saveButton?.querySelector('span');
+    if (saveButton) { saveButton.disabled = true; if (saveLabel) saveLabel.textContent = 'Pasting…'; }
+    try {
+      const groups = new Map();
+      payloadEntries.forEach((body) => {
+        const key = String(body.standard_id);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(body);
+      });
+      for (const [standardId, group] of groups) {
+        const response = await fetch('/timetables/bulk-upsert', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ standard_id: Number(standardId), academic_year_id: Number(yearId), continue_on_error: false, entries: group }),
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || payload.success === false) throw new Error(payload.message || 'Could not paste the timetable day.');
+      }
+      toast(`Added ${payloadEntries.length} timetable ${payloadEntries.length === 1 ? 'entry' : 'entries'} to ${fullDate(targetDate)}.`);
+      await fetchEntries();
+    } catch (error) {
+      toast(error.message || 'Could not paste the timetable day.', 'error');
+    } finally {
+      if (saveButton) { saveButton.disabled = false; if (saveLabel) saveLabel.textContent = 'Paste day'; }
+    }
+  }
+
   function renderWeek() {
     const dates = visibleDates();
     const all = occurrences();
@@ -300,6 +599,10 @@
     for (const date of dates) {
       const day = document.createElement('div'); day.className = `week-day-heading ${iso(date) === iso(new Date()) ? 'is-today' : ''}`;
       day.innerHTML = `<span>${new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(date)}</span><b>${date.getDate()}</b>${weekOffDays.includes(days[(date.getDay() + 6) % 7]) ? '<small>Week off</small>' : ''}`;
+      day.tabIndex = 0; day.setAttribute('role', 'button'); day.setAttribute('aria-label', `Select ${fullDate(date)} for copy or paste`);
+      day.classList.toggle('is-selected-day', iso(date) === iso(selectedDate));
+      day.addEventListener('click', () => selectCalendarDay(date));
+      day.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectCalendarDay(date); } });
       header.append(day);
     }
     grid.append(header);
@@ -331,7 +634,14 @@
         event.style.left = '3px'; event.style.right = '3px';
         column.append(event);
       });
-      column.addEventListener('dragover', (event) => { if (event.dataTransfer?.types.includes('application/x-timetable-palette') || event.dataTransfer?.types.includes('application/x-timetable-entry')) { event.preventDefault(); column.classList.add('calendar-drop-target'); } });
+      column.addEventListener('dragover', (event) => {
+        const types = Array.from(event.dataTransfer?.types || [], (type) => String(type).toLowerCase());
+        if (types.includes('application/x-timetable-palette') || types.includes('application/x-timetable-entry') || types.includes('text/plain')) {
+          event.preventDefault();
+          if (event.dataTransfer) event.dataTransfer.dropEffect = types.includes('application/x-timetable-palette') ? 'copy' : 'move';
+          column.classList.add('calendar-drop-target');
+        }
+      });
       column.addEventListener('dragleave', (event) => { if (!column.contains(event.relatedTarget)) column.classList.remove('calendar-drop-target'); });
       column.addEventListener('drop', (event) => handleCalendarDrop(event, column, date));
       body.append(column);
@@ -346,6 +656,7 @@
     for (const date of dates) {
       const cell = document.createElement('section'); cell.className = `month-day ${date.getMonth() !== selectedDate.getMonth() ? 'outside-month' : ''} ${iso(date) === iso(new Date()) ? 'is-today' : ''}`;
       const dayButton = document.createElement('button'); dayButton.type = 'button'; dayButton.className = 'month-date'; dayButton.textContent = String(date.getDate()); dayButton.title = `Show ${fullDate(date)}`;
+      dayButton.classList.toggle('is-selected-day', iso(date) === iso(selectedDate));
       dayButton.addEventListener('click', () => { selectedDate = date; setView('day'); fetchEntries(); }); cell.append(dayButton);
       const items = all.filter((item) => iso(item.date) === iso(date)).sort((a, b) => minutes(a.entry.start_time) - minutes(b.entry.start_time));
       items.slice(0, 3).forEach((item) => cell.append(eventMarkup(item, true)));
@@ -390,17 +701,23 @@
     loadingState.hidden = !loading;
     const hasSelection = selectedClassIds.length > 0 || selectedTeacherIds.length > 0;
     const data = occurrences();
-    emptyState.hidden = loading || !hasSelection || data.length > 0;
-    content.hidden = loading || !hasSelection || data.length === 0;
+    const showEmptyState = !hasSelection || (mode === 'list' && data.length === 0);
+    emptyState.hidden = loading || !showEmptyState;
+    content.hidden = loading || showEmptyState;
     const bulkStart = document.querySelector('[data-bulk-start]');
     const bulkControls = document.querySelector('[data-bulk-controls]');
     if (bulkStart) bulkStart.hidden = !canDelete || mode !== 'list' || bulkMode;
     if (bulkControls) bulkControls.hidden = !canDelete || mode !== 'list' || !bulkMode;
     updateBulkControls();
     if (!hasSelection) document.querySelector('[data-empty-message]').textContent = 'Select a class or teacher to view its timetable.';
-    else document.querySelector('[data-empty-message]').textContent = 'Try another date or filter, or create an entry to get started.';
-    if (loading || !hasSelection || data.length === 0) { content.replaceChildren(); return; }
-    if (mode === 'month') renderMonth(); else if (mode === 'list') renderList(); else renderWeek();
+    else document.querySelector('[data-empty-message]').textContent = 'No periods are scheduled in this date range. Add a timetable entry to get started.';
+    if (loading || !hasSelection) return;
+    if (mode === 'list') {
+      if (fullCalendar) { fullCalendar.destroy(); fullCalendar = null; }
+      renderList();
+    } else {
+      renderFullCalendar();
+    }
   }
 
   function updateBulkControls() {
@@ -449,11 +766,12 @@
   }
 
   async function loadAssignments() {
-    try {
-      const response = await fetch('/teacher-standard-subjects');
-      const payload = await response.json().catch(() => ({}));
-      if (response.ok && payload.success !== false) assignments = Array.isArray(payload.data) ? payload.data : [];
-    } catch (_) { assignments = []; }
+    const [assignmentResult, subjectResult] = await Promise.allSettled([
+      readApi('/teacher-standard-subjects/list'),
+      readApi('/subjects/list'),
+    ]);
+    assignments = assignmentResult.status === 'fulfilled' && Array.isArray(assignmentResult.value) ? assignmentResult.value : [];
+    subjects = subjectResult.status === 'fulfilled' && Array.isArray(subjectResult.value) ? subjectResult.value : [];
     renderPalette();
   }
 
@@ -461,19 +779,30 @@
     const target = document.querySelector('[data-palette-subjects]');
     if (!target) return;
     const classId = document.querySelector('[data-palette-class]')?.value;
-    const pairs = assignments.filter((item) => String(item.standard_id) === String(classId) && item.subject_id && item.user_id && item.type === 'SUBJECT_TEACHER');
-    if (!classId) { target.innerHTML = '<p class="palette-hint">Choose a class to load its assigned subjects.</p>'; return; }
-    if (!pairs.length) { target.innerHTML = '<p class="palette-hint">No subject teachers are assigned to this class yet.</p>'; return; }
-    target.replaceChildren(...pairs.map((pair) => {
+    if (!classId) { target.innerHTML = '<p class="palette-hint">Choose a class to load its subjects.</p>'; return; }
+    const classSubjects = subjects.filter((item) => String(item.standard_id) === String(classId) && item.active !== false && item.is_active !== false);
+    if (!classSubjects.length) { target.innerHTML = '<p class="palette-hint">No subjects are available for this class.</p>'; return; }
+    const pairs = classSubjects.flatMap((subject) => {
+      const teacherRows = assignments.filter((item) => String(item.standard_id) === String(classId)
+        && String(item.subject_id) === String(subject.id) && item.user_id && item.type === 'SUBJECT_TEACHER');
+      const uniqueTeachers = [...new Map(teacherRows.map((row) => [String(row.user_id), row])).values()];
+      return uniqueTeachers.length ? uniqueTeachers.map((assignment) => ({ subject, assignment })) : [{ subject, assignment: null }];
+    });
+    target.replaceChildren(...pairs.map(({ subject: subjectRow, assignment }) => {
       const button = document.createElement('button'); button.type = 'button'; button.className = 'palette-item'; button.draggable = true;
-      button.dataset.paletteSubject = pair.subject_id; button.dataset.paletteTeacher = pair.user_id; button.dataset.paletteClass = pair.standard_id;
-      const subject = pair.Subject?.name || 'Subject'; const teacher = pair.teacher_name || 'Teacher';
-      const icon = document.createElement('i'); icon.className = 'bi bi-book'; icon.setAttribute('aria-hidden', 'true');
+      button.dataset.paletteSubject = subjectRow.id; button.dataset.paletteTeacher = assignment?.user_id || ''; button.dataset.paletteClass = classId;
+      const subject = subjectRow.name || 'Subject'; const teacher = assignment?.teacher_name || 'No teacher assigned';
+      const icon = document.createElement('i'); icon.className = 'iconsax icon-book-copy'; icon.setAttribute('aria-hidden', 'true');
       const name = document.createElement('span'); name.textContent = subject;
       const owner = document.createElement('small'); owner.textContent = teacher;
       button.append(icon, name, owner);
-      button.addEventListener('dragstart', (event) => { event.dataTransfer?.setData('application/x-timetable-palette', JSON.stringify({ standard_id: pair.standard_id, subject_id: pair.subject_id, user_id: pair.user_id, label: subject, type: 'LECTURE' })); if (event.dataTransfer) event.dataTransfer.effectAllowed = 'copy'; });
-      button.addEventListener('click', () => { if (selectedSlot) openEntryForm(null, { ...selectedSlot, standardId: pair.standard_id, subjectId: pair.subject_id, teacherId: pair.user_id, type: 'LECTURE' }); else openEntryForm(null, { standardId: pair.standard_id, subjectId: pair.subject_id, teacherId: pair.user_id }); });
+      button.addEventListener('dragstart', (event) => {
+        const payload = JSON.stringify({ source: 'palette', standard_id: classId, subject_id: subjectRow.id, user_id: assignment?.user_id || null, label: subject, type: 'LECTURE' });
+        event.dataTransfer?.setData('application/x-timetable-palette', payload);
+        event.dataTransfer?.setData('text/plain', payload);
+        if (event.dataTransfer) event.dataTransfer.effectAllowed = 'copy';
+      });
+      button.addEventListener('click', () => { if (selectedSlot) openEntryForm(null, { ...selectedSlot, standardId: classId, subjectId: subjectRow.id, teacherId: assignment?.user_id || '', type: 'LECTURE' }); else openEntryForm(null, { standardId: classId, subjectId: subjectRow.id, teacherId: assignment?.user_id || '' }); });
       return button;
     }));
   }
@@ -483,15 +812,17 @@
     const bounds = column.getBoundingClientRect();
     const elapsed = Math.max(0, Math.min(endMinute - startMinute - 30, Math.floor((event.clientY - bounds.top) / 44) * 30));
     const start = startMinute + elapsed;
-    const raw = event.dataTransfer?.getData('application/x-timetable-palette');
-    if (raw) {
-      try { const item = JSON.parse(raw); openEntryForm(null, { date, start, end: Math.min(start + periodMinutes, endMinute), standardId: item.standard_id, subjectId: item.subject_id, teacherId: item.user_id, type: item.type }); } catch (_) { toast('Could not read dragged schedule item.', 'error'); }
-      return;
-    }
-    const move = event.dataTransfer?.getData('application/x-timetable-entry');
-    if (!move) return;
+    const raw = event.dataTransfer?.getData('application/x-timetable-palette')
+      || event.dataTransfer?.getData('application/x-timetable-entry')
+      || event.dataTransfer?.getData('text/plain');
+    if (!raw) return;
     try {
-      const data = JSON.parse(move); const entry = entries.find((item) => String(item.id) === String(data.id)); if (!entry) return;
+      const data = JSON.parse(raw);
+      if (data.source === 'palette' || (data.standard_id && !data.id)) {
+        openEntryForm(null, { date, start, end: Math.min(start + periodMinutes, endMinute), standardId: data.standard_id, subjectId: data.subject_id, teacherId: data.user_id, type: data.type || 'LECTURE' });
+        return;
+      }
+      const entry = entries.find((item) => String(item.id) === String(data.id)); if (!entry) return;
       const duration = Math.max(30, minutes(entry.end_time) - minutes(entry.start_time));
       const body = { ...entryBodyFrom(entry), id: entry.id, start_time: `${pad(Math.floor(start / 60))}:${pad(start % 60)}`, end_time: `${pad(Math.floor(Math.min(start + duration, endMinute) / 60))}:${pad(Math.min(start + duration, endMinute) % 60)}` };
       if (lectureMode && !entry.specific_date) { delete body.id; body.override_of_id = entry.id; body.override_date = iso(date); body.specific_date = iso(date); body.day_of_week = days[(date.getDay() + 6) % 7]; }
@@ -508,9 +839,8 @@
   function fillDependentFields(standardId, subjectId, teacherId) {
     const subjectSelect = entryForm.elements.subject_id;
     const teacherSelect = entryForm.elements.user_id;
-    const rows = assignments.filter((item) => String(item.standard_id) === String(standardId) && item.subject_id && item.user_id && item.type === 'SUBJECT_TEACHER');
-    const subjects = new Map(); rows.forEach((item) => subjects.set(String(item.subject_id), item.Subject?.name || 'Subject'));
-    subjectSelect.replaceChildren(new Option('No subject / period', ''), ...[...subjects].map(([id, name]) => new Option(name, id)));
+    const classSubjects = subjects.filter((item) => String(item.standard_id) === String(standardId) && item.active !== false && item.is_active !== false);
+    subjectSelect.replaceChildren(new Option('No subject / period', ''), ...classSubjects.map((item) => new Option(item.name || 'Subject', item.id)));
     if (subjectId) subjectSelect.value = String(subjectId);
     updateTeachers(teacherId);
   }
@@ -520,13 +850,15 @@
     const subjectId = entryForm.elements.subject_id.value;
     const rows = assignments.filter((item) => String(item.standard_id) === String(standardId) && item.subject_id && String(item.subject_id) === String(subjectId) && item.user_id && item.type === 'SUBJECT_TEACHER');
     const select = entryForm.elements.user_id;
-    select.replaceChildren(new Option('No teacher', ''), ...rows.map((item) => new Option(item.teacher_name || `Teacher ${item.user_id}`, item.user_id)));
+    const uniqueRows = [...new Map(rows.map((item) => [String(item.user_id), item])).values()];
+    select.replaceChildren(new Option('No teacher', ''), ...uniqueRows.map((item) => new Option(item.teacher_name || `Teacher ${item.user_id}`, item.user_id)));
     if (preferredId) select.value = String(preferredId);
   }
 
   function timeInput(value) { const [h, m] = String(value || '09:00').split(':'); return `${pad(Number(h) || 0)}:${pad(Number(m) || 0)}`; }
 
-  function openEntryForm(entry = null, options = {}) {
+  async function openEntryForm(entry = null, options = {}) {
+    if (assignmentLoadPromise) await assignmentLoadPromise;
     if (!entryDialog || !entryForm) return;
     entryForm.reset();
     const form = entryForm.elements;
@@ -730,6 +1062,18 @@
   document.querySelectorAll('[data-palette-type]').forEach((button) => button.addEventListener('click', () => addPaletteItem({ type: button.dataset.paletteType, periodName: button.dataset.paletteName })));
   document.querySelector('[data-print-calendar]')?.addEventListener('click', () => window.print());
   document.querySelector('[data-copy-week]')?.addEventListener('click', copyWeek);
+  if (canAdd) {
+    document.querySelector('[data-copy-day]')?.addEventListener('click', copySelectedDay);
+    document.querySelector('[data-paste-day]')?.addEventListener('click', pasteCopiedDay);
+    document.addEventListener('keydown', (event) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      const target = event.target;
+      if (target instanceof Element && (target.closest('input, textarea, select, [contenteditable="true"]') || target.closest('dialog[open]'))) return;
+      const key = event.key.toLowerCase();
+      if (key === 'c') { event.preventDefault(); copySelectedDay(); }
+      if (key === 'v') { event.preventDefault(); pasteCopiedDay(); }
+    });
+  }
   document.querySelector('[data-bulk-start]')?.addEventListener('click', () => { bulkMode = true; selectedBulkIds.clear(); render(); });
   document.querySelector('[data-bulk-cancel]')?.addEventListener('click', () => { bulkMode = false; selectedBulkIds.clear(); render(); });
   document.querySelector('[data-bulk-all]')?.addEventListener('click', () => {
@@ -742,11 +1086,11 @@
 
   fetch('/configs/type/weekday_config').then((response) => response.json()).then((payload) => { const weekOff = payload.data?.config_data?.week_off_days || payload.config_data?.week_off_days; if (Array.isArray(weekOff) && weekOff.length) { weekOffDays = weekOff.map((day) => String(day).toUpperCase()); render(); } }).catch(() => {});
   updateFilterLabels();
-  loadAssignments();
-  if (lectureMode && canAdd) {
-    const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'calendar-tool-button'; copy.dataset.copyWeek = ''; copy.innerHTML = '<i class="bi bi-copy" aria-hidden="true"></i><span>Copy week to next</span>';
-    document.querySelector('.calendar-toolbar-actions')?.insertBefore(copy, document.querySelector('[data-open-palette]') || document.querySelector('[data-new-entry]'));
-    copy.addEventListener('click', copyWeek);
-  }
+  assignmentLoadPromise = loadAssignments();
+  const moreMenu = document.querySelector('[data-calendar-more-menu]');
+  if (moreMenu && !canAdd) moreMenu.querySelectorAll('[data-copy-day], [data-paste-day], [data-copy-week]').forEach((button) => button.hidden = true);
+  if (moreMenu && !lectureMode) moreMenu.querySelector('[data-copy-week]')?.setAttribute('hidden', '');
+  moreMenu?.querySelectorAll('[role="menuitem"]').forEach((item) => item.addEventListener('click', () => { moreMenu.open = false; }));
+  document.addEventListener('click', (event) => { if (moreMenu?.open && !moreMenu.contains(event.target)) moreMenu.open = false; });
   fetchEntries();
 })();

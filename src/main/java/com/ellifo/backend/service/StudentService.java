@@ -230,6 +230,9 @@ public class StudentService {
     Student student = new Student();
     student.setOrganization(entityManager.getReference(Organization.class, organizationId));
     applyFields(student, input);
+    // Flutter treats phone as optional, while the deployed students table keeps
+    // this column NOT NULL. Persist an empty value when no phone was supplied.
+    if (student.getPhone() == null) student.setPhone("");
     if (student.getAdmissionDate() == null) student.setAdmissionDate(LocalDate.now());
     student.setStatus(student.getStatus() == null ? "ACTIVE" : student.getStatus());
     student.setActive(input.getActive() != null

@@ -164,7 +164,7 @@
       const subjectId = form.dataset.subjectId;
 
       try {
-        const response = await fetch("/teacher-standard-subjects", {
+        const response = await fetch("/teacher-standard-subjects/list", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -287,7 +287,7 @@
     };
 
     try {
-      const url = id ? `/subjects/${id}` : "/subjects";
+      const url = id ? `/subjects/${id}` : "/subjects/create";
       const method = id ? "PUT" : "POST";
       const response = await fetch(url, {
         method,

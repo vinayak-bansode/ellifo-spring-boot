@@ -14,6 +14,7 @@ public class SuperAdminController {
   private final SuperAdminManagementService service;
 
   @GetMapping({ "/panel", "/panel/" })
+  @RequiresRole("SUPER_ADMIN")
   public String panel() {
     return service.panel();
   }

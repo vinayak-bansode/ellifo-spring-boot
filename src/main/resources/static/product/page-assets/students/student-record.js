@@ -8,6 +8,62 @@
   const photoPlaceholder = form.querySelector('[data-photo-placeholder]');
   const photoName = form.querySelector('[data-photo-name]');
 
+  // Keep the required identity and enrollment fields visible first. The rest
+  // of the Flutter student record is available in focused, collapsible groups.
+  const sectionOrder = [
+    'Personal information', 'Address information', 'Academic information',
+    'Guardian information', "Father's information", "Mother's information",
+    'Demographic information', 'Government IDs', 'Social and religious information',
+    'Disability information (CWSN)', 'Admission details', 'Scholarship information',
+    'School services', 'Languages and promotion', 'Health information',
+    'Dropout information', 'Profile photo',
+  ];
+  const submitActions = form.querySelector('.record-form-actions');
+  const studentSections = [...form.querySelectorAll('[data-student-section]')]
+    .sort((left, right) => {
+      const leftTitle = left.querySelector('h2')?.textContent.trim().toLowerCase() || '';
+      const rightTitle = right.querySelector('h2')?.textContent.trim().toLowerCase() || '';
+      const leftIndex = sectionOrder.findIndex((title) => title.toLowerCase() === leftTitle);
+      const rightIndex = sectionOrder.findIndex((title) => title.toLowerCase() === rightTitle);
+      return (leftIndex < 0 ? sectionOrder.length : leftIndex) - (rightIndex < 0 ? sectionOrder.length : rightIndex);
+    });
+  studentSections.forEach((section) => form.insertBefore(section, submitActions));
+  studentSections.forEach((section, index) => {
+    const heading = section.querySelector('.record-section-heading');
+    if (!heading) return;
+
+    const content = document.createElement('div');
+    content.className = 'record-section-content';
+    const children = [...section.children].filter((child) => child !== heading);
+    children.forEach((child) => content.append(child));
+    section.append(content);
+
+    const contentId = `student-section-content-${index + 1}`;
+    content.id = contentId;
+    heading.setAttribute('role', 'button');
+    heading.setAttribute('tabindex', '0');
+    heading.setAttribute('aria-controls', contentId);
+    heading.setAttribute('aria-expanded', index === 0 ? 'true' : 'false');
+
+    const chevron = document.createElement('i');
+    chevron.className = 'iconsax icon-arrow-down-copy record-section-chevron';
+    chevron.setAttribute('aria-hidden', 'true');
+    heading.append(chevron);
+
+    const setExpanded = (expanded) => {
+      heading.setAttribute('aria-expanded', String(expanded));
+      content.hidden = !expanded;
+      section.classList.toggle('is-collapsed', !expanded);
+    };
+    setExpanded(index === 0);
+    heading.addEventListener('click', () => setExpanded(content.hidden));
+    heading.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      setExpanded(content.hidden);
+    });
+  });
+
   photoInput?.addEventListener('change', () => {
     const file = photoInput.files?.[0];
     if (!file) return;
@@ -50,7 +106,7 @@
 
     try {
       let studentId = form.dataset.studentId || '';
-      const response = await fetch(studentId ? `/students/${studentId}` : '/students', {
+      const response = await fetch(studentId ? `/students/${studentId}` : '/students/create', {
         method: studentId ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),

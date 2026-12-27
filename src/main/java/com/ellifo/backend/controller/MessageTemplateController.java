@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 public class MessageTemplateController {
   private final MessageTemplateService service;
 
-  @GetMapping
+  @GetMapping("/list")
   @RequiresPermission("VIEW_NOTIFICATION")
   public ApiResponseDto<?> list(@RequestParam(required=false) String channel,
       @RequestParam(required=false) Boolean active) {
@@ -27,7 +27,7 @@ public class MessageTemplateController {
     return service.get(id);
   }
 
-  @PostMapping
+  @PostMapping("/create")
   @ResponseStatus(HttpStatus.CREATED)
   @RequiresPermission("SEND_NOTIFICATION")
   public ApiResponseDto<?> create(@org.springframework.validation.annotation.Validated(MessageTemplateRequestDto.Create.class) @RequestBody MessageTemplateRequestDto body) {

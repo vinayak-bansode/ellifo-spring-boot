@@ -54,7 +54,7 @@
   }
 
   async function loadClasses() {
-    const payload = await request('/standards');
+    const payload = await request('/standards/list');
     state.classes = rowsOf(payload.data ?? payload);
     for (const selector of ['[data-import-class]', '[data-template-class]', '[data-export-class]', '[data-move-from]', '[data-move-to]', '[data-elective-class]']) {
       fillClasses($(selector));
@@ -247,7 +247,7 @@
     $('[data-elective-message]').textContent = classId ? 'Loading elective subjects and students…' : 'Select a class to load its elective subjects.';
     if (!classId) return;
     try {
-      const [subjectsPayload] = await Promise.all([request('/subjects')]);
+      const [subjectsPayload] = await Promise.all([request('/subjects/list')]);
       state.electives = rowsOf(subjectsPayload.data ?? subjectsPayload).filter((subject) => Number(subject.standard_id ?? subject.standardId) === Number(classId) && (subject.is_elective ?? subject.elective) === true);
       const results = await Promise.all(state.electives.map((subject) => request(`/subjects/${subject.id}/students`)));
       state.electives.forEach((subject, index) => {

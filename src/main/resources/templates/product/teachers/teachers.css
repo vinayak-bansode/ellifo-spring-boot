@@ -592,11 +592,123 @@ dialog.edit-dialog::backdrop {
   backdrop-filter: blur(4px) !important;
 }
 
+/* Assignment dialogs use the class page's compact form treatment. */
+dialog.class-action-dialog {
+  width: min(450px, calc(100vw - 28px)) !important;
+  max-height: min(92vh, 760px);
+  border-radius: 24px !important;
+  overflow: auto;
+}
+.class-action-form {
+  display: grid;
+  gap: 20px;
+  padding: 32px;
+}
+.class-form-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+.class-form-icon {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: #e6f7f3;
+  color: #0b8177;
+}
+.class-form-icon .iconsax { font-size: 24px; }
+.class-form-icon.class-teacher-icon { background: #eef2ff; color: #4338ca; }
+.class-form-heading > span:last-child { min-width: 0; display: grid; gap: 4px; }
+.class-form-heading h2 {
+  margin: 0;
+  color: #0f172a;
+  font: 800 20px/1.25 Inter, Arial, sans-serif;
+  letter-spacing: -.5px;
+}
+.class-form-heading small { color: #718096; font: 500 12px/1.4 Inter, Arial, sans-serif; }
+.class-action-form > .class-dialog-field {
+  display: grid;
+  gap: 8px;
+  color: #334155;
+  font: 600 12px/1.35 Inter, Arial, sans-serif;
+}
+.class-dialog-control { position: relative; display: flex; align-items: center; min-width: 0; }
+.class-dialog-control > .iconsax,
+.class-dialog-control > .class-field-symbol {
+  position: absolute;
+  z-index: 2;
+  left: 14px;
+  color: #94a3b8;
+  pointer-events: none;
+}
+.class-dialog-control > .iconsax { font-size: 17px; }
+.class-dialog-control > select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 14px 0 43px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  outline: 0;
+  appearance: none;
+  background: #f8fafc;
+  color: #0f172a;
+  font: 600 13px/1.35 Inter, Arial, sans-serif;
+  cursor: pointer;
+}
+.class-dialog-control > select:focus {
+  border-color: #0b8177;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(11, 129, 119, .12);
+}
+.class-current-teacher {
+  margin: -8px 0 -6px;
+  padding: 12px;
+  border: 1px solid #e0e7ff;
+  border-radius: 12px;
+  background: #f8faff;
+  color: #4338ca;
+  font: 500 12px/1.4 Inter, Arial, sans-serif;
+}
+.class-action-form .dialog-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+.class-action-form .dialog-actions button {
+  width: 100%;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border-radius: 12px;
+  font: 800 13px/1 Inter, Arial, sans-serif;
+}
+.class-action-form .dialog-actions .secondary-button { border: 1px solid #e2e8f0; background: #fff; color: #64748b; }
+.class-action-form .dialog-actions .primary-button { border: 0; background: #086d65; color: #fff !important; }
+.class-action-form .dialog-actions .primary-button:hover { background: #075b55; }
+@media (max-width: 480px) {
+  .class-action-form { gap: 17px; padding: 23px 20px; }
+  .class-form-heading { gap: 12px; }
+  .class-form-heading h2 { font-size: 19px; }
+}
+
 /* 420px Assign Dialogs (Screenshots 1 & 2) */
 dialog.flutter-modal-dialog {
   width: min(420px, calc(100vw - 32px)) !important;
 }
 .flutter-modal-form {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 32px;
   display: grid;
   gap: 24px;
@@ -678,18 +790,28 @@ dialog.flutter-modal-dialog {
 /* --- 2-Column Onboarding Modal (Screenshots 3 & 4!) --- */
 dialog.flutter-onboarding-modal {
   width: min(860px, calc(100vw - 32px)) !important;
-  max-height: calc(100vh - 40px);
+  max-width: calc(100vw - 32px);
+  height: min(780px, calc(100dvh - 32px));
+  max-height: calc(100dvh - 32px);
+  box-sizing: border-box;
+  overflow: hidden;
 }
 .onboarding-modal-container {
   display: flex;
   align-items: stretch;
-  min-height: 520px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  box-sizing: border-box;
   overflow: hidden;
   border-radius: 24px;
 }
 .onboarding-sidebar {
   width: 280px;
   flex: none;
+  min-width: 0;
+  box-sizing: border-box;
   background: linear-gradient(135deg, #086d65, #0a8177);
   padding: 36px 28px;
   color: #fff;
@@ -760,9 +882,15 @@ dialog.flutter-onboarding-modal {
 .onboarding-form-body {
   flex: 1;
   min-width: 0;
-  padding: 32px;
+  max-width: 100%;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0;
   background: #fff;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
 }
 .onboarding-form-header {
   display: flex;
@@ -784,9 +912,10 @@ dialog.flutter-onboarding-modal {
 
 .form-input-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
+.form-input-grid > .flutter-input-label { min-width: 0; }
 .flutter-input-label { color: #0b1b50; font-size: 12px; font-weight: 700; display: grid; gap: 6px; }
 .flutter-input-label small { color: #94a3b8; font-weight: 500; }
 .input-wrap {
@@ -800,7 +929,7 @@ dialog.flutter-onboarding-modal {
   border: 1px solid #e2e8f0;
 }
 .input-wrap i { color: #94a3b8; font-size: 16px; }
-.input-wrap input { flex: 1; border: 0; background: transparent; color: #0b1b50; font-size: 13px; font-weight: 600; }
+.input-wrap input { flex: 1; min-width: 0; border: 0; background: transparent; color: #0b1b50; font-size: 13px; font-weight: 600; }
 .input-wrap input:focus { outline: none; }
 
 .role-selector-cards {
@@ -810,6 +939,7 @@ dialog.flutter-onboarding-modal {
 }
 .role-card-item input { display: none; }
 .role-card-inner {
+  min-width: 0;
   padding: 14px;
   border-radius: 16px;
   border: 2px solid #e2e8f0;
@@ -835,8 +965,138 @@ dialog.flutter-onboarding-modal {
 }
 .role-icon-box.purple { background: #f3e8ff; color: #7e22ce; }
 .role-icon-box.teal { background: #e6f7f3; color: #086d65; }
+.role-icon-box.navy { background: #e8eef8; color: #52698b; }
+.role-icon-box.amber { background: #fff3d9; color: #b7791f; }
 .role-card-text b { display: block; color: #0b1b50; font-size: 13px; font-weight: 800; }
-.role-card-text small { color: #64748b; font-size: 10px; }
+.role-card-text { min-width: 0; }
+.role-card-text small { color: #64748b; font-size: 10px; overflow-wrap: anywhere; }
+.role-selector-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.role-card-inner { min-height: 78px; }
+.role-card-item input:focus-visible + .role-card-inner { outline: 3px solid rgba(8, 109, 101, .22); outline-offset: 2px; }
+.teacher-academic-section {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e6edf0;
+  border-radius: 12px;
+  background: #f8fafb;
+}
+.teacher-academic-section > .form-block-eyebrow {
+  min-width: 0;
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e4ecef;
+  line-height: 1.35;
+}
+.teacher-academic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+.teacher-academic-grid > .flutter-input-label { min-width: 0; align-content: start; }
+.teacher-field-caption { min-width: 0; display: block; line-height: 1.35; }
+.teacher-field-caption small { display: inline; margin-left: 3px; white-space: nowrap; }
+.select-input-wrap { position: relative; }
+.teacher-academic-grid .select-input-wrap { width: 100%; min-width: 0; box-sizing: border-box; padding: 0 10px; gap: 8px; }
+.input-wrap select {
+  flex: 1;
+  width: 0;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  appearance: none;
+  background: transparent;
+  color: #0b1b50;
+  font: 600 12px Inter, Arial, sans-serif;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.input-wrap.select-input-wrap > i { flex: none; }
+.curricular-allocation-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 190px);
+  align-items: end;
+  gap: 12px;
+  min-width: 0;
+  margin-top: 2px;
+}
+.curricular-allocation-heading > .curricular-allocation-copy { min-width: 0; display: grid; gap: 4px; }
+.curricular-allocation-copy b { color: #0b1b50; font-size: 12px; font-weight: 800; }
+.curricular-allocation-copy small { color: #718096; font-size: 10px; line-height: 1.4; }
+.curricular-allocation-heading > .flutter-input-label { width: auto; min-width: 0; }
+.subject-standard-filter {
+  box-sizing: border-box;
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid #dce5eb;
+  border-radius: 9px;
+  background: #fff;
+  color: #334155;
+  font: 600 11px Inter, Arial, sans-serif;
+}
+.teacher-subject-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.teacher-subject-options[hidden] { display: none; }
+.teacher-assignment-loading { margin: -6px 0; color: #718096; font-size: 10px; }
+.teacher-assignment-loading[hidden] { display: none; }
+.teacher-subject-option {
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid #e0e8ed;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+.teacher-subject-option[hidden] { display: none; }
+.teacher-subject-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.teacher-subject-option:has(input:checked) { border-color: #0b8177; background: #f0fdfa; }
+.teacher-subject-option:has(input:focus-visible) { outline: 3px solid rgba(8, 109, 101, .2); outline-offset: 1px; }
+.teacher-subject-check {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  color: transparent;
+  font-size: 13px;
+}
+.teacher-subject-option:has(input:checked) .teacher-subject-check { border-color: #0b8177; background: #0b8177; color: #fff; }
+.teacher-subject-copy { min-width: 0; display: grid; gap: 2px; }
+.teacher-subject-copy b { overflow: hidden; color: #263f53; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.teacher-subject-copy small { color: #8998a5; font-size: 9px; }
+.teacher-subject-empty { grid-column: 1 / -1; margin: 7px 0; color: #8795a5; font-size: 10px; }
+.teaching-load-summary {
+  padding: 12px;
+  border: 1px solid #e0e8ed;
+  border-radius: 12px;
+  background: #fff;
+}
+.teaching-load-summary > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.teaching-load-summary > header b { color: #708092; font-size: 10px; font-weight: 800; }
+.teaching-load-summary > header button { border: 0; background: transparent; color: #c2414b; font: 700 10px Inter, Arial, sans-serif; cursor: pointer; }
+.teaching-load-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.teaching-load-chips > p { margin: 0; color: #94a3b8; font-size: 10px; }
+.teaching-load-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 8px; border-radius: 8px; background: #edf6f4; color: #23675f; font-size: 9px; font-weight: 700; }
+.teaching-load-chip button { padding: 0; border: 0; background: transparent; color: #76918d; font-size: 14px; line-height: 1; cursor: pointer; }
+.teacher-role-notice { grid-template-columns: auto 1fr; align-items: center; gap: 12px; padding: 16px; border-radius: 14px; background: #f1f5f9; color: #52677a; }
+.teacher-role-notice > i { color: #52698b; font-size: 20px; }
+.teacher-role-notice p { margin: 0; font-size: 11px; line-height: 1.5; }
+.teacher-role-notice[hidden], .teacher-academic-section[hidden] { display: none; }
 
 .onboarding-form-footer {
   display: flex;
@@ -868,6 +1128,23 @@ dialog.flutter-onboarding-modal {
 @media (max-width: 1000px) {
   .team-layout-grid { flex-direction: column; }
   .team-details-sidebar { width: 100%; }
+  .onboarding-sidebar { width: 240px; padding: 28px 22px; }
+  .onboarding-form-body { padding: 0; }
+  .flutter-modal-form { padding: 24px; }
+}
+@media (max-width: 760px) {
   .onboarding-modal-container { flex-direction: column; }
-  .onboarding-sidebar { width: 100%; }
+  .onboarding-sidebar { width: 100%; flex: none; }
+  .onboarding-form-body { width: 100%; flex: 1; }
+}
+@media (max-width: 640px) {
+  .flutter-modal-form { padding: 16px; }
+  .role-selector-cards { grid-template-columns: 1fr; }
+  .form-input-grid { grid-template-columns: 1fr; }
+  .teacher-academic-grid { grid-template-columns: 1fr; }
+  .curricular-allocation-heading { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+  .curricular-allocation-heading > .flutter-input-label { width: 100%; }
+  .teacher-subject-options { grid-template-columns: 1fr; }
+  .onboarding-form-footer { align-items: stretch; flex-direction: column; }
+  .footer-btn-row { justify-content: flex-end; }
 }

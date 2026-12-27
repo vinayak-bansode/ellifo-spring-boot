@@ -126,13 +126,13 @@ public class SubjectController extends OrganizationScopedController {
               .body(workbook);
   }
 
-  @GetMapping
+  @GetMapping("/list")
   @ResponseBody
   public ApiResponseDto<?> list(Authentication authentication) {
     return subjectService.listByOrganization(organizationId(authentication));
   }
 
-  @PostMapping
+  @PostMapping("/create")
   @ResponseBody
   public ApiResponseDto<?> create(@jakarta.validation.Valid @RequestBody SubjectRequestDto request) {
     if (request.getAcademicYearId() == null) request.setAcademicYearId(academicYearId());

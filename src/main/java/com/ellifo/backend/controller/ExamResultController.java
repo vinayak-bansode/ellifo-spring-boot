@@ -53,13 +53,13 @@ public class ExamResultController {
     return service.calculate(examId);
   }
 
-  @GetMapping
+  @GetMapping("/list")
   @RequiresPermission("VIEW_EXAM_RESULT")
   public ApiResponseDto<?> all() {
     return service.all();
   }
 
-  @PostMapping
+  @PostMapping("/create")
   @RequiresPermission("ADD_EXAM_RESULT")
   public ApiResponseDto<?> create(@Valid @RequestBody ExamResultRequestDto body) {
     return service.create(body);

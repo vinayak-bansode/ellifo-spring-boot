@@ -20,7 +20,7 @@ public class StudyMaterialController {
   private final StudyMaterialService service;
   private final CurrentUserService currentUserService;
 
-  @GetMapping
+  @GetMapping("/list")
   public ApiResponseDto<?> list(@jakarta.validation.Valid @ModelAttribute StudyMaterialListQueryDto query) {
     if (query.getAcademicYearId() == null)
       query.setAcademicYearId(currentUserService.academicYearId());
@@ -38,7 +38,7 @@ public class StudyMaterialController {
     return service.upload(file);
   }
 
-  @PostMapping
+  @PostMapping("/create")
   @ResponseStatus(HttpStatus.CREATED)
   @RequiresAnyPermission({"ADD_STUDY_MATERIAL", "EDIT_STUDY_MATERIAL"})
   public ApiResponseDto<?> create(@org.springframework.validation.annotation.Validated(ValidationGroups.Create.class) @RequestBody StudyMaterialRequestDto b) {

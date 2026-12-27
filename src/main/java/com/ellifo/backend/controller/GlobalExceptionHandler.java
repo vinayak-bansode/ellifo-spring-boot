@@ -3,6 +3,7 @@ package com.ellifo.backend.controller;
 import com.ellifo.backend.dto.ApiResponseDto;
 import com.ellifo.backend.exception.ApiContractException;
 import jakarta.validation.ConstraintViolationException;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -86,6 +88,18 @@ public class GlobalExceptionHandler {
     log.warn("Request path was not found: {}", exception.getResourcePath());
     return ResponseEntity.status(HttpStatus.NOT_FOUND)
         .body(new ApiResponseDto<>(false, "Requested endpoint was not found", null));
+  }
+
+  @ExceptionHandler(HttpMediaTypeNotAcceptableException.class)
+  public ResponseEntity<ApiResponseDto<Void>> mediaTypeNotAcceptable(
+      HttpMediaTypeNotAcceptableException exception, HttpServletRequest request) {
+    if (Boolean.TRUE.equals(request.getAttribute(
+        com.ellifo.backend.config.ApiPrefixFilter.API_PREFIX_REQUEST_ATTRIBUTE))) {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND)
+          .body(new ApiResponseDto<>(false, "Requested API endpoint was not found", null));
+    }
+    return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE)
+        .body(new ApiResponseDto<>(false, "Requested response format is not supported", null));
   }
 
   @ExceptionHandler(HttpRequestMethodNotSupportedException.class)

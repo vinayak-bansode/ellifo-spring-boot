@@ -179,33 +179,33 @@ public class ProductController {
   }
 
   @GetMapping(value = "/attendance", produces = MediaType.TEXT_HTML_VALUE)
-  public String attendance(Authentication authentication) {
-    return authenticatedPage(authentication, "product/attendance/class-attendance");
+  public String attendance(Authentication authentication, Model model) {
+    return attendancePage(authentication, "attendance-class", model);
   }
 
   @GetMapping(value = "/attendance/class", produces = MediaType.TEXT_HTML_VALUE)
-  public String classAttendance(Authentication authentication) {
-    return authenticatedPage(authentication, "product/attendance/class-attendance");
+  public String classAttendance(Authentication authentication, Model model) {
+    return attendancePage(authentication, "attendance-class", model);
   }
 
   @GetMapping(value = "/attendance/subject", produces = MediaType.TEXT_HTML_VALUE)
-  public String subjectAttendance(Authentication authentication) {
-    return authenticatedPage(authentication, "product/attendance/class-attendance");
+  public String subjectAttendance(Authentication authentication, Model model) {
+    return attendancePage(authentication, "attendance-subject", model);
   }
 
   @GetMapping(value = "/attendance/reports", produces = MediaType.TEXT_HTML_VALUE)
-  public String attendanceReports(Authentication authentication) {
-    return authenticatedPage(authentication, "product/attendance/class-attendance");
+  public String attendanceReports(Authentication authentication, Model model) {
+    return attendancePage(authentication, "attendance-reports", model);
   }
 
   @GetMapping(value = "/class-attendance", produces = MediaType.TEXT_HTML_VALUE)
-  public String legacyClassAttendance(Authentication authentication) {
-    return authenticatedPage(authentication, "product/attendance/class-attendance");
+  public String legacyClassAttendance(Authentication authentication, Model model) {
+    return attendancePage(authentication, "attendance-class", model);
   }
 
   @GetMapping(value = "/subject-attendance", produces = MediaType.TEXT_HTML_VALUE)
-  public String legacySubjectAttendance(Authentication authentication) {
-    return authenticatedPage(authentication, "product/attendance/class-attendance");
+  public String legacySubjectAttendance(Authentication authentication, Model model) {
+    return attendancePage(authentication, "attendance-subject", model);
   }
 
   @GetMapping(value = {"/timetable", "/timetable/class", "/lecture-timetable"}, produces = MediaType.TEXT_HTML_VALUE)
@@ -227,13 +227,24 @@ public class ProductController {
     model.addAttribute("toolMode", mode);
     model.addAttribute("pageTitle", title);
     model.addAttribute("pageSubtitle", "Manage student records with the school data service.");
-    model.addAttribute("activeNav", "students");
+    model.addAttribute("activeNav", switch (mode) {
+      case "import-export" -> "students-import";
+      case "move-shift" -> "students-move";
+      default -> "students-electives";
+    });
     return "product/students/student-tools";
   }
 
   private String authenticatedPage(Authentication authentication, String view) {
     return authentication == null || !authentication.isAuthenticated()
         || authentication instanceof AnonymousAuthenticationToken ? "redirect:/login" : view;
+  }
+
+  private String attendancePage(Authentication authentication, String activeNav, Model model) {
+    if (authentication == null || !authentication.isAuthenticated()
+        || authentication instanceof AnonymousAuthenticationToken) return "redirect:/login";
+    model.addAttribute("activeNav", activeNav);
+    return "product/attendance/class-attendance";
   }
 
   @GetMapping(value = {
@@ -251,6 +262,15 @@ public class ProductController {
   }, produces = MediaType.TEXT_HTML_VALUE)
   public String modulePage(HttpServletRequest request, Model model) {
     return modulePageController.modulePage(request, model);
+  }
+
+  @GetMapping(value = "/homework/detail/{id}", produces = MediaType.TEXT_HTML_VALUE)
+  public String homeworkDetail(@PathVariable Integer id, Model model) {
+    model.addAttribute("pageTitle", "Homework submissions");
+    model.addAttribute("pageSubtitle", "Review each student’s submission and grading status.");
+    model.addAttribute("activeNav", "homework");
+    model.addAttribute("homeworkId", id);
+    return "product/homework/homework-detail";
   }
 
   @GetMapping(value = "/public/enquiry/{publicToken}/form", produces = MediaType.TEXT_HTML_VALUE)

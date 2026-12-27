@@ -130,20 +130,6 @@ public class StudentController extends OrganizationScopedController {
         organizationId(authentication), authentication, page, limit, search, sortBy, sortOrder);
   }
 
-  /** Keeps Flutter's GET /students contract alongside the HTML directory route. */
-  @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-  @ResponseBody
-  public ApiResponseDto<?> listRoot(
-      Authentication authentication,
-      @RequestParam(required = false) Integer page,
-      @RequestParam(required = false) Integer limit,
-      @RequestParam(required = false) String search,
-      @RequestParam(required = false) String sortBy,
-      @RequestParam(required = false) String sortOrder) {
-    return studentService.listByOrganization(
-        organizationId(authentication), authentication, page, limit, search, sortBy, sortOrder);
-  }
-
   @GetMapping(value = "/email/{email}", produces = MediaType.APPLICATION_JSON_VALUE)
   @ResponseBody
   public ApiResponseDto<?> byEmail(Authentication authentication, @PathVariable String email) {
@@ -246,7 +232,7 @@ public class StudentController extends OrganizationScopedController {
         request.getStudentIds(), request.getNewStandardId());
   }
 
-  @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+  @PostMapping(value = "/create", produces = MediaType.APPLICATION_JSON_VALUE)
   @ResponseBody
   @RequiresPermission(value = "ADD_STUDENT", allowScoped = true)
   public ResponseEntity<ApiResponseDto<StudentResponseDto>> create(

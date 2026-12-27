@@ -11,6 +11,7 @@ public record AttendanceBulkMarkDto(
                 @NotNull @JsonProperty("standard_id") Integer standardId,
                 @JsonProperty("subject_id") Integer subjectId,
                 @NotNull LocalDate attendanceDate,
+                Integer slot,
                 @NotEmpty List<@Valid AttendanceMarkItemDto> attendanceRecords) {
 
         public record AttendanceMarkItemDto(

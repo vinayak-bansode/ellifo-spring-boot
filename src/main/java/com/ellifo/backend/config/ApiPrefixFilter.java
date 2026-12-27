@@ -10,6 +10,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /** Exposes the existing API controller mappings under /api without moving MVC product pages. */
 public class ApiPrefixFilter extends OncePerRequestFilter {
+  public static final String API_PREFIX_REQUEST_ATTRIBUTE = "ellifo.apiPrefixRequest";
+
   @Override
   protected void doFilterInternal(
       HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -24,6 +26,7 @@ public class ApiPrefixFilter extends OncePerRequestFilter {
 
     String mappedPath = contextRelativePath.substring("/api".length());
     if (mappedPath.isEmpty()) mappedPath = "/";
+    request.setAttribute(API_PREFIX_REQUEST_ATTRIBUTE, Boolean.TRUE);
     String finalMappedPath = mappedPath;
     HttpServletRequest wrapped =
         new HttpServletRequestWrapper(request) {

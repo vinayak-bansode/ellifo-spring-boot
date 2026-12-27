@@ -13,18 +13,13 @@
   justify-content: space-between;
   align-items: center;
   gap: 24px;
-  padding: 27px 30px;
+  padding: 8px 0 18px;
   margin-bottom: 18px;
-  border-radius: 22px;
-  background:
-    radial-gradient(
-      circle at 82% 10%,
-      rgba(20, 184, 166, 0.19),
-      transparent 30%
-    ),
-    linear-gradient(115deg, #fff 0%, #f3fbfa 100%);
-  border: 1px solid #dcefeb;
-  box-shadow: 0 12px 34px rgba(24, 67, 100, 0.045);
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #e7edf5;
+  box-shadow: none;
 }
 .eyebrow {
   font-size: 10px;
@@ -79,7 +74,10 @@
   overflow: auto;
   box-shadow: 0 5px 18px rgba(24, 67, 100, 0.035);
 }
-.student-tabs button {
+.student-tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   border: 0;
   background: transparent;
   color: #65758e;
@@ -90,8 +88,9 @@
     sans-serif;
   white-space: nowrap;
   cursor: pointer;
+  text-decoration: none;
 }
-.student-tabs button.active {
+.student-tabs a.active {
   background: #e6f7f4;
   color: #087c73;
 }
@@ -848,7 +847,7 @@
 .move-controls .primary-button {
   height: 38px;
 }
-.student-tabs button:focus-visible,
+.student-tabs a:focus-visible,
 .primary-button:focus-visible,
 .student-person:focus-visible {
   outline: 3px solid #74cbc1;
@@ -886,15 +885,15 @@
   .student-hero {
     align-items: flex-start;
     flex-direction: column;
-    padding: 21px;
+    padding: 8px 0 16px;
   }
   .student-hero h1 {
     font-size: 22px;
   }
-  .student-tabs button {
+  .student-tabs a {
     padding: 10px 12px;
   }
-  .student-tabs button span {
+  .student-tabs a span {
     font-size: 10px;
   }
   .student-kpis {
@@ -963,12 +962,12 @@
 .profile-edit {
   margin: 0 0 14px;
 }
-.student-tabs button {
+.student-tabs a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
-.student-tabs .bi {
+.student-tabs .iconsax {
   font-size: 15px;
 }
 .student-hero .primary-button {
@@ -976,10 +975,10 @@
   align-items: center;
   gap: 8px;
 }
-.panel-icon .bi {
+.panel-icon .iconsax {
   font-size: 17px;
 }
-.upload-icon .bi {
+.upload-icon .iconsax {
   font-size: 20px;
 }
 .move-select-indicator {
@@ -991,7 +990,7 @@
 .move-card.selected .move-select-indicator {
   color: #0a8e82;
 }
-.student-form .modal-icon-box .bi {
+.student-form .modal-icon-box .iconsax {
   font-size: 17px;
 }
 
@@ -1555,7 +1554,7 @@
   min-height: 39px;
   padding: 0 14px;
 }
-.student-add-button .bi {
+.student-add-button .iconsax {
   font-size: 14px;
 }
 .roster-panel > .roster-heading {

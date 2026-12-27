@@ -356,7 +356,7 @@
                 .slice(0, 2)
                 .join("")
                 .toUpperCase(),
-            )}</span><span><b>${esc(studentName(s))}</b><small>Roll ${esc(s.rollNumber || s.roll_number || "—")}</small></span><span class="move-select-indicator">${sel ? '<i class="bi bi-check-circle" aria-hidden="true"></i>' : '<i class="bi bi-circle" aria-hidden="true"></i>'}</span></button>`;
+            )}</span><span><b>${esc(studentName(s))}</b><small>Roll ${esc(s.rollNumber || s.roll_number || "—")}</small></span><span class="move-select-indicator">${sel ? '<i class="iconsax icon-tick-circle-copy" aria-hidden="true"></i>' : '<i class="iconsax icon-record-circle-copy" aria-hidden="true"></i>'}</span></button>`;
           })
           .join("")
       : '<div class="student-empty-state"><h3>No students found</h3></div>';
@@ -429,7 +429,7 @@
     state.electiveSets.clear();
     state.savedElectives.clear();
     try {
-      const r = await api("/subjects");
+      const r = await api("/subjects/list");
       state.subjects = (dataOf(r) || []).filter(
         (s) =>
           String(s.standardId ?? s.standard_id) === String(classId) &&
@@ -437,7 +437,7 @@
       );
       if (!state.subjects.length) {
         root.innerHTML =
-          '<div class="student-empty-state"><span><i class="bi bi-book" aria-hidden="true"></i></span><h3>No elective subjects in this class</h3><p>Mark a subject as elective on the Subjects page to manage enrollment here.</p></div>';
+          '<div class="student-empty-state"><span><i class="iconsax icon-book-copy" aria-hidden="true"></i></span><h3>No elective subjects in this class</h3><p>Mark a subject as elective on the Subjects page to manage enrollment here.</p></div>';
         return;
       }
       const responses = await Promise.all(
