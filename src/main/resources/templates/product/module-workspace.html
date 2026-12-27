@@ -151,8 +151,8 @@
                   <option>COMPLETED</option>
                 </select>
                 <div class="homework-view-switch" role="group" aria-label="Lesson plan display"><button type="button"
-                    data-homework-view="calendar" class="active">Calendar</button><button type="button"
-                    data-homework-view="list">List</button></div>
+                    data-module-calendar-view="calendar" class="active">Calendar</button><button type="button"
+                    data-module-calendar-view="list">List</button></div>
               </div>
               <div class="syllabus-plan-calendar-navigation" data-lesson-plan-calendar-navigation
                 aria-label="Calendar navigation">
@@ -174,11 +174,11 @@
               <div data-lesson-plan-list hidden></div>
             </section>
             <div class="module-toolbar">
-              <div class="homework-view-controls" data-homework-controls hidden>
-                <select aria-label="Filter homework by class" data-homework-standard-filter>
+              <div class="homework-view-controls" data-module-calendar-controls hidden>
+                <select aria-label="Filter by class" data-module-class-filter>
                   <option value="">All classes</option>
                 </select>
-                <select aria-label="Filter homework by subject" data-homework-subject-filter disabled>
+                <select aria-label="Filter by subject" data-module-subject-filter disabled>
                   <option value="">Select a class first</option>
                 </select>
               </div>
@@ -196,25 +196,25 @@
                 Excel</button>
               <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
             </div>
-            <section class="homework-calendar" data-homework-calendar hidden aria-label="Due date calendar">
+            <section class="homework-calendar" data-module-calendar hidden aria-label="Module calendar">
               <header class="homework-calendar-toolbar">
                 <div class="homework-month-actions"><button type="button"
-                    class="btn btn-outline-secondary secondary-button" data-homework-today>Today</button><button
-                    type="button" class="homework-calendar-arrow" data-homework-previous
+                    class="btn btn-outline-secondary secondary-button" data-module-calendar-today>Today</button><button
+                    type="button" class="homework-calendar-arrow" data-module-calendar-previous
                     aria-label="Previous range">‹</button><button type="button" class="homework-calendar-arrow"
-                    data-homework-next aria-label="Next range">›</button>
-                  <h3 data-homework-month></h3>
+                    data-module-calendar-next aria-label="Next range">›</button>
+                  <h3 data-module-calendar-title></h3>
                 </div>
                 <div class="homework-calendar-tools">
                   <div class="homework-calendar-mode" role="group" aria-label="Calendar display"><button type="button"
-                      data-homework-calendar-mode="day">Day</button><button type="button"
-                      data-homework-calendar-mode="week">Week</button><button type="button" class="active"
-                      data-homework-calendar-mode="month">Month</button></div>
+                      data-module-calendar-mode="day">Day</button><button type="button"
+                      data-module-calendar-mode="week">Week</button><button type="button" class="active"
+                      data-module-calendar-mode="month">Month</button></div>
                   <div class="homework-calendar-legend"><span><i class="is-published"></i>Published</span><span><i
                         class="is-overdue"></i>Overdue</span><span><i class="is-submitted"></i>Submitted</span></div>
                 </div>
               </header>
-              <div class="homework-calendar-grid" data-homework-calendar-grid></div>
+              <div class="homework-calendar-grid" data-module-calendar-grid></div>
             </section>
             <div class="module-table-wrap" data-module-table-wrap>
               <table class="module-table">

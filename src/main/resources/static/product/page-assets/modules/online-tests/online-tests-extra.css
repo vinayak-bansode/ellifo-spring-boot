@@ -190,10 +190,6 @@
   margin: 22px;
 }
 
-.assessments-page .assessment-refresh {
-  color: var(--assessment-teal);
-}
-
 @media (max-width: 900px) {
   .assessments-page .module-toolbar.exam-toolbar {
     align-items: stretch;
