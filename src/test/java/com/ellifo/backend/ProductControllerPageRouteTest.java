@@ -18,6 +18,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.ui.Model;
 import org.springframework.ui.ConcurrentModel;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.web.context.SecurityContextRepository;
@@ -41,12 +42,13 @@ class ProductControllerPageRouteTest {
     Authentication authentication = new UsernamePasswordAuthenticationToken(
         "42", "", List.of());
 
-    assertThat(controller.attendance(authentication)).isEqualTo("product/attendance/class-attendance");
-    assertThat(controller.classAttendance(authentication)).isEqualTo("product/attendance/class-attendance");
-    assertThat(controller.subjectAttendance(authentication)).isEqualTo("product/attendance/class-attendance");
-    assertThat(controller.attendanceReports(authentication)).isEqualTo("product/attendance/class-attendance");
-    assertThat(controller.legacyClassAttendance(authentication)).isEqualTo("product/attendance/class-attendance");
-    assertThat(controller.legacySubjectAttendance(authentication)).isEqualTo("product/attendance/class-attendance");
+    Model model = new ConcurrentModel();
+    assertThat(controller.attendance(authentication, model)).isEqualTo("product/attendance/class-attendance");
+    assertThat(controller.classAttendance(authentication, model)).isEqualTo("product/attendance/class-attendance");
+    assertThat(controller.subjectAttendance(authentication, model)).isEqualTo("product/attendance/class-attendance");
+    assertThat(controller.attendanceReports(authentication, model)).isEqualTo("product/attendance/class-attendance");
+    assertThat(controller.legacyClassAttendance(authentication, model)).isEqualTo("product/attendance/class-attendance");
+    assertThat(controller.legacySubjectAttendance(authentication, model)).isEqualTo("product/attendance/class-attendance");
     assertThat(controller.timetable(authentication)).isEqualTo("product/timetable/calendar");
 
     verifyNoInteractions(website, standards, students, teachers, subjects, teacherLeaves, publicPages);
@@ -94,7 +96,12 @@ class ProductControllerPageRouteTest {
 
       assertThat(controller.studentTools(request, model)).isEqualTo("product/students/student-tools");
       assertThat(model.getAttribute("toolMode")).isEqualTo(entry.getValue());
-      assertThat(model.getAttribute("activeNav")).isEqualTo("students");
+      String expectedNav = switch (entry.getValue()) {
+        case "import-export" -> "students-import";
+        case "move-shift" -> "students-move";
+        default -> "students-electives";
+      };
+      assertThat(model.getAttribute("activeNav")).isEqualTo(expectedNav);
     }
   }
 
