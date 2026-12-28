@@ -1,10 +1,340 @@
 (() => {
-  const page=document.querySelector('[data-api-path]');if(!page)return;const head=page.querySelector('[data-module-head]'),body=page.querySelector('[data-module-body]'),loading=page.querySelector('[data-module-loading]'),empty=page.querySelector('[data-module-empty]'),wrap=page.querySelector('[data-module-table-wrap]'),feedback=page.querySelector('[data-module-feedback]'),dialog=page.querySelector('[data-module-dialog]'),form=page.querySelector('[data-module-form]');let plans=[],editingId=null;
-  async function request(url,options={}){const response=await fetch(url,{credentials:'same-origin',headers:{Accept:'application/json',...(options.body?{'Content-Type':'application/json'}:{})},...options});const result=await response.json().catch(()=>null);if(!response.ok||result?.success===false)throw new Error(result?.message||`Request failed (${response.status}).`);return result?.data??result;}
-  function notify(text,error=false){feedback.textContent=text;feedback.classList.toggle('error',error);feedback.hidden=false;}
-  function openPlan(plan){editingId=plan?.id??null;form.reset();if(plan)for(const key of ['standard_id','section_id','subject_id','teacher_id','title','description','learning_objectives','learning_outcomes','planned_date','start_time','end_time','planned_duration_minutes']){const input=form.elements.namedItem(key);if(input)input.value=plan[key]??'';}page.querySelector('[data-module-dialog-title]').textContent=plan?'Edit lesson plan':'Add lesson plan';dialog.showModal();}
-  function renderPlans(){head.innerHTML='<tr><th>Date</th><th>Plan</th><th>Class</th><th>Subject</th><th>Teacher</th><th>Status</th><th>Actions</th></tr>';body.replaceChildren();plans.forEach((plan)=>{const tr=document.createElement('tr');[plan.planned_date,plan.title,plan.standard_name??plan.standard_id,plan.subject_name??plan.subject_id,plan.teacher_name??plan.teacher_id,plan.status].forEach((value)=>{const td=document.createElement('td');td.textContent=value??'—';tr.append(td);});const actions=document.createElement('td');const edit=document.createElement('button');edit.type='button';edit.className='secondary-button';edit.textContent='Edit';edit.addEventListener('click',()=>openPlan(plan));const publish=document.createElement('button');publish.type='button';publish.className='secondary-button';publish.textContent='Publish';publish.addEventListener('click',async()=>{publish.disabled=true;try{await request(`/api/lesson-plans/${encodeURIComponent(plan.id)}/publish`,{method:'POST'});notify('Lesson plan published.');await loadPlans();}catch(error){notify(error.message,true);}finally{publish.disabled=false;}});const complete=document.createElement('button');complete.type='button';complete.className='secondary-button';complete.textContent='Mark complete';complete.addEventListener('click',async()=>{complete.disabled=true;try{await request(`/api/lesson-plans/${encodeURIComponent(plan.id)}/complete`,{method:'POST'});notify('Lesson plan marked complete.');await loadPlans();}catch(error){notify(error.message,true);}finally{complete.disabled=false;}});const remove=document.createElement('button');remove.type='button';remove.className='secondary-button danger';remove.textContent='Delete';remove.addEventListener('click',async()=>{if(!confirm(`Delete lesson plan “${plan.title}”?`))return;try{await request(`/api/lesson-plans/${encodeURIComponent(plan.id)}`,{method:'DELETE'});notify('Lesson plan deleted.');await loadPlans();}catch(error){notify(error.message,true);}});actions.append(edit,publish,complete,remove);tr.append(actions);body.append(tr);});const has=plans.length>0;wrap.hidden=!has;empty.hidden=has;page.querySelector('[data-module-data-view]').hidden=false;}
-  async function loadPlans(){loading.hidden=false;try{const result=await request('/api/lesson-plans/list?page=1&limit=100');const data=result?.data??result;plans=Array.isArray(data)?data:Array.isArray(data?.content)?data.content:[];renderPlans();}catch(error){notify(error.message,true);wrap.hidden=true;empty.hidden=false;}finally{loading.hidden=true;}}
-  form.addEventListener('submit',async(event)=>{event.preventDefault();const save=form.querySelector('[data-module-dialog-save]');save.disabled=true;try{const values=Object.fromEntries(new FormData(form).entries());for(const key of ['standard_id','section_id','subject_id','teacher_id','planned_duration_minutes'])values[key]=values[key]?Number(values[key]):null;values.items=[];const editing=editingId!=null;await request(editing?`/api/lesson-plans/${encodeURIComponent(editingId)}`:'/api/lesson-plans/create',{method:editing?'PUT':'POST',body:JSON.stringify(values)});dialog.close();notify(editing?'Lesson plan updated.':'Lesson plan created.');await loadPlans();}catch(error){const target=form.querySelector('[data-module-dialog-error]');target.textContent=error.message;target.hidden=false;}finally{save.disabled=false;}});
-  const add=page.querySelector('[data-module-add]');add.hidden=false;add.textContent='Add lesson plan';add.addEventListener('click',()=>openPlan());page.querySelector('[data-module-refresh]')?.addEventListener('click',loadPlans);page.querySelector('[data-module-dialog-close]')?.addEventListener('click',()=>dialog.close());page.querySelector('[data-module-dialog-cancel]')?.addEventListener('click',()=>dialog.close());loadPlans();
+  const page = document.querySelector('[data-api-path]');
+  const section = page?.querySelector('[data-lesson-plan-view]');
+  if (!page || !section) return;
+
+  const calendarEl = section.querySelector('[data-lesson-plan-calendar]');
+  const listEl = section.querySelector('[data-lesson-plan-list]');
+  const calendarTitle = section.querySelector('[data-lesson-plan-calendar-title]');
+  const classFilter = section.querySelector('[data-lesson-plan-class]');
+  const subjectFilter = section.querySelector('[data-lesson-plan-subject]');
+  const teacherFilter = section.querySelector('[data-lesson-plan-teacher]');
+  const statusFilter = section.querySelector('[data-lesson-plan-status]');
+  const detailDialog = document.querySelector('[data-module-details-dialog]');
+  const coverageDialog = document.querySelector('[data-module-coverage-dialog]');
+  const coverageForm = coverageDialog?.querySelector('[data-module-coverage-form]');
+  const feedback = page.querySelector('[data-module-feedback]');
+  const loading = page.querySelector('[data-module-loading]');
+  let plans = [];
+  let activePlan = null;
+  let viewMode = 'calendar';
+  let calendarMode = 'week';
+  let calendar;
+  let search = '';
+  let standards = [];
+  let subjectOptions = [];
+  let teacherOptions = [];
+  let timetableEntries = [];
+  let coverageTarget = null;
+
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+  const label = (value) => String(value ?? '').replaceAll('_', ' ').toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
+  const nameOf = (plan, key, fallback) => {
+    const object = plan[key];
+    return object ? [object.first_name, object.last_name, object.class_name, object.section, object.name].filter(Boolean).join(' ') : (plan[fallback] ?? '');
+  };
+  const className = (plan) => plan.Standard ? [plan.Standard.class_name, plan.Standard.section].filter(Boolean).join(' - ') : (plan.standard_name || plan.standard_id || '');
+  const subjectName = (plan) => plan.Subject?.name || plan.subject_name || (plan.subject_id ? `Subject ${plan.subject_id}` : '');
+  const teacherName = (plan) => plan.Teacher ? [plan.Teacher.first_name, plan.Teacher.last_name].filter(Boolean).join(' ') : (plan.teacher_name || '');
+  const statusClass = (status) => `lesson-plan-${String(status || 'draft').toLowerCase()}`;
+  const localDate = (date) => {
+    const value = date instanceof Date ? date : new Date(date);
+    return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
+  };
+  const localTime = (date) => `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:00`;
+  const rowsFrom = (value) => Array.isArray(value) ? value : Array.isArray(value?.items) ? value.items : Array.isArray(value?.content) ? value.content : [];
+
+  async function request(url, options = {}) {
+    const isFormData = options.body instanceof FormData;
+    const response = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json', ...(options.body && !isFormData ? { 'Content-Type': 'application/json' } : {}) }, ...options });
+    const result = await response.json().catch(() => null);
+    if (!response.ok || result?.success === false) throw new Error(result?.message || `Request failed (${response.status}).`);
+    return result?.data ?? result;
+  }
+  function notify(message, error = false) {
+    if (!feedback) return;
+    feedback.textContent = message;
+    feedback.classList.toggle('error', error);
+    feedback.hidden = false;
+    window.setTimeout(() => { feedback.hidden = true; }, 4000);
+  }
+  function filteredPlans() {
+    const classId = classFilter.value;
+    const subjectId = subjectFilter.value;
+    const teacherId = teacherFilter.value;
+    const status = statusFilter.value;
+    return plans.filter((plan) => {
+      if (classId && String(plan.standard_id) !== classId) return false;
+      if (subjectId && String(plan.subject_id) !== subjectId) return false;
+      if (teacherId && String(plan.teacher_id) !== teacherId) return false;
+      if (status && String(plan.status || '').toUpperCase() !== status) return false;
+      if (search) return [plan.title, plan.description, className(plan), subjectName(plan), teacherName(plan), plan.status].join(' ').toLowerCase().includes(search);
+      return true;
+    });
+  }
+  function populateFilters() {
+    const populate = (select, values, placeholder) => {
+      const chosen = select.value;
+      select.replaceChildren(new Option(placeholder, ''));
+      [...values.entries()].sort((a, b) => a[1].localeCompare(b[1])).forEach(([id, text]) => select.add(new Option(text, id)));
+      if ([...select.options].some((option) => option.value === chosen)) select.value = chosen;
+    };
+    const classes = new Map(standards.map((standard) => [String(standard.id), [standard.class_name || standard.className || `Class ${standard.id}`, standard.section].filter(Boolean).join(' - ')]));
+    const subjects = new Map(subjectOptions.map((subject) => [String(subject.id), subject.name || `Subject ${subject.id}`]));
+    const teachers = new Map(teacherOptions.map((teacher) => [String(teacher.id), [teacher.first_name, teacher.last_name].filter(Boolean).join(' ') || teacher.name || `Teacher ${teacher.id}`]));
+    plans.forEach((plan) => {
+      if (plan.standard_id != null) classes.set(String(plan.standard_id), className(plan));
+      if (plan.subject_id != null) subjects.set(String(plan.subject_id), subjectName(plan));
+      if (plan.teacher_id != null) teachers.set(String(plan.teacher_id), teacherName(plan));
+    });
+    populate(classFilter, classes, 'All classes');
+    populate(subjectFilter, subjects, 'All subjects');
+    populate(teacherFilter, teachers, 'All teachers');
+  }
+  function eventFor(plan) {
+    const start = plan.start_time ? `${plan.planned_date}T${String(plan.start_time).slice(0, 8)}` : plan.planned_date;
+    const end = plan.end_time ? `${plan.planned_date}T${String(plan.end_time).slice(0, 8)}` : undefined;
+    return { id: String(plan.id), title: plan.title || 'Lesson plan', start, end, allDay: !plan.start_time, editable: String(plan.status || '').toUpperCase() === 'DRAFT' && !plan.timetable_id, durationEditable: String(plan.status || '').toUpperCase() === 'DRAFT' && !plan.timetable_id, classNames: [statusClass(plan.status)], extendedProps: { plan } };
+  }
+  function timetableEvents() {
+    if (!calendar || !classFilter.value || !timetableEntries.length) return [];
+    const start = calendar.view.activeStart; const end = calendar.view.activeEnd;
+    const weekdays = { SUNDAY: 0, MONDAY: 1, TUESDAY: 2, WEDNESDAY: 3, THURSDAY: 4, FRIDAY: 5, SATURDAY: 6 };
+    const events = [];
+    for (const entry of timetableEntries) {
+      if (!entry.active || entry.cancelled || String(entry.standard_id) !== classFilter.value) continue;
+      const specificDate = entry.specific_date || entry.override_date;
+      for (let date = new Date(start); date < end; date.setDate(date.getDate() + 1)) {
+        const day = localDate(date);
+        if (specificDate && String(specificDate).slice(0, 10) !== day) continue;
+        if (!specificDate && weekdays[String(entry.day_of_week || '').toUpperCase()] !== date.getDay()) continue;
+        if (plans.some((plan) => String(plan.timetable_id) === String(entry.id) && String(plan.planned_date).slice(0, 10) === day)) continue;
+        const from = String(entry.start_time || '09:00').slice(0, 8); const to = String(entry.end_time || '10:00').slice(0, 8);
+        events.push({ id: `timetable-${entry.id}-${day}`, title: entry.subject?.name || entry.Subject?.name || entry.period_name || 'Timetable period', start: `${day}T${from}`, end: `${day}T${to}`, classNames: ['lesson-plan-timetable-slot'], editable: false, extendedProps: { timetableEntry: entry } });
+      }
+    }
+    return events;
+  }
+  function renderList(items) {
+    if (!items.length) { listEl.innerHTML = '<div class="syllabus-plan-empty">No lesson plans match these filters.</div>'; return; }
+    listEl.innerHTML = `<div class="syllabus-plan-list-wrap"><table class="syllabus-plan-list"><thead><tr><th>Date and time</th><th>Lesson plan</th><th>Class</th><th>Subject</th><th>Teacher</th><th>Status</th><th>Actions</th></tr></thead><tbody>${items.map((plan) => {
+      const draft = String(plan.status || '').toUpperCase() === 'DRAFT';
+      return `<tr><td>${escapeHtml(plan.planned_date)}${plan.start_time ? `<small>${escapeHtml(String(plan.start_time).slice(0, 5))}${plan.end_time ? ` – ${escapeHtml(String(plan.end_time).slice(0, 5))}` : ''}</small>` : ''}</td><td><button class="lesson-plan-title-link" type="button" data-plan-open="${escapeHtml(plan.id)}">${escapeHtml(plan.title)}</button><small>${escapeHtml(plan.description || '')}</small></td><td>${escapeHtml(className(plan))}</td><td>${escapeHtml(subjectName(plan) || '—')}</td><td>${escapeHtml(teacherName(plan) || '—')}</td><td><span class="lesson-plan-status ${statusClass(plan.status)}">${escapeHtml(label(plan.status))}</span></td><td><button class="lesson-plan-row-action" type="button" data-plan-open="${escapeHtml(plan.id)}">View</button>${draft ? `<button class="lesson-plan-row-action" type="button" data-plan-edit="${escapeHtml(plan.id)}">Edit</button><button class="lesson-plan-row-action danger" type="button" data-plan-delete="${escapeHtml(plan.id)}">Delete</button>` : ''}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+  }
+  function render() {
+    const items = filteredPlans();
+    section.hidden = false;
+    page.querySelector('[data-module-data-view]').hidden = false;
+    page.querySelector('[data-module-empty]').hidden = true;
+    if (calendar) {
+      calendar.removeAllEvents();
+      calendar.addEventSource([...items.map(eventFor), ...timetableEvents()]);
+      calendar.updateSize();
+    }
+    renderList(items);
+    page.querySelector('[data-module-table-wrap]').hidden = true;
+    page.querySelector('[data-module-pagination]').hidden = true;
+  }
+  function initCalendar() {
+    if (!window.FullCalendar) {
+      calendarEl.innerHTML = '<div class="syllabus-plan-empty">Calendar could not load. Refresh the page to try again.</div>';
+      return;
+    }
+    calendar = new FullCalendar.Calendar(calendarEl, {
+      initialView: 'timeGridWeek',
+      height: 'auto',
+      expandRows: true,
+      dayMaxEvents: true,
+      nowIndicator: true,
+      headerToolbar: false,
+      allDaySlot: true,
+      eventDisplay: 'block',
+      firstDay: 1,
+      slotMinTime: '07:00:00',
+      slotMaxTime: '20:00:00',
+      slotDuration: '00:30:00',
+      dateClick(info) { openPlan(null, info.date); },
+      eventClick(info) { info.jsEvent.preventDefault(); const plan = info.event.extendedProps.plan; if (plan) openDetails(plan); else if (info.event.extendedProps.timetableEntry) openPlan(null, info.event.start, info.event.extendedProps.timetableEntry); },
+      eventDrop(info) { saveSchedule(info); },
+      eventResize(info) { saveSchedule(info); },
+      eventContent(info) {
+        const content = document.createElement('div'); content.className = 'lesson-plan-event-content';
+        const title = document.createElement('strong'); title.textContent = info.event.title;
+        content.append(title);
+        const plan = info.event.extendedProps.plan; const entry = info.event.extendedProps.timetableEntry;
+        const meta = document.createElement('small'); meta.textContent = plan ? [subjectName(plan), className(plan), teacherName(plan)].filter(Boolean).join(' · ') : [entry?.Standard?.class_name, entry?.Subject?.name, entry?.period_name].filter(Boolean).join(' · ');
+        if (meta.textContent) content.append(meta);
+        return { domNodes: [content] };
+      },
+      datesSet(info) {
+        calendarMode = info.view.type === 'dayGridMonth' ? 'month' : info.view.type === 'timeGridDay' ? 'day' : 'week';
+        calendarTitle.textContent = info.view.title;
+        section.querySelectorAll('[data-module-calendar-view]').forEach((button) => {
+          const active = button.dataset.moduleCalendarView === calendarMode;
+          button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active));
+        });
+        loadTimetableSlots();
+      },
+    });
+    calendar.render();
+  }
+  async function loadOptions() {
+    const [classResult, subjectResult, teacherResult] = await Promise.allSettled([
+      request('/api/standards/list'), request('/api/subjects/list'), request('/api/teachers/list'),
+    ]);
+    standards = classResult.status === 'fulfilled' ? rowsFrom(classResult.value) : [];
+    subjectOptions = subjectResult.status === 'fulfilled' ? rowsFrom(subjectResult.value) : [];
+    teacherOptions = teacherResult.status === 'fulfilled' ? rowsFrom(teacherResult.value).filter((teacher) => !teacher.role || String(teacher.role).toUpperCase() === 'TEACHER') : [];
+    populateFilters();
+  }
+  async function loadTimetableSlots() {
+    if (!calendar || !classFilter.value) { timetableEntries = []; if (calendar) render(); return; }
+    const params = new URLSearchParams({ from: localDate(calendar.view.activeStart), to: localDate(calendar.view.activeEnd), include_cancelled: 'false' });
+    try { timetableEntries = rowsFrom(await request(`/api/timetables/standard/${encodeURIComponent(classFilter.value)}?${params}`)); render(); }
+    catch (_) { timetableEntries = []; render(); }
+  }
+  async function saveSchedule(info) {
+    const plan = info.event.extendedProps.plan;
+    if (String(plan.status || '').toUpperCase() !== 'DRAFT' || plan.timetable_id) {
+      info.revert(); notify(plan.timetable_id ? 'Timetable-linked lesson plans stay on their timetable slot.' : 'Only draft lesson plans can be moved.', true); return;
+    }
+    const start = info.event.start; const end = info.event.end;
+    const duration = end ? Math.max(1, Math.round((end - start) / 60000)) : Number(plan.planned_duration_minutes) || null;
+    try {
+      await request(`/api/lesson-plans/${encodeURIComponent(plan.id)}`, { method: 'PUT', body: JSON.stringify({ planned_date: localDate(start), start_time: info.event.allDay ? null : localTime(start), end_time: !info.event.allDay && end ? localTime(end) : null, planned_duration_minutes: duration }) });
+      notify('Lesson plan schedule updated.'); await loadPlans();
+    } catch (error) { info.revert(); notify(error.message, true); }
+  }
+  function openPlan(plan, prefilledDate = null, timetableEntry = null) {
+    const query = new URLSearchParams();
+    if (plan?.id) query.set('id', plan.id);
+    else {
+      if (prefilledDate) query.set('date', localDate(prefilledDate));
+      if (timetableEntry?.standard_id) query.set('standard_id', timetableEntry.standard_id);
+      else if (classFilter.value) query.set('standard_id', classFilter.value);
+      if (timetableEntry?.subject_id) query.set('subject_id', timetableEntry.subject_id);
+      if (timetableEntry?.user_id) query.set('teacher_id', timetableEntry.user_id);
+      if (timetableEntry?.id) query.set('timetable_id', timetableEntry.id);
+      if (timetableEntry?.start_time) query.set('start_time', String(timetableEntry.start_time).slice(0, 5));
+      if (timetableEntry?.end_time) query.set('end_time', String(timetableEntry.end_time).slice(0, 5));
+      if (timetableEntry?.start_time && timetableEntry?.end_time) {
+        const start = new Date(`1970-01-01T${timetableEntry.start_time}`);
+        const end = new Date(`1970-01-01T${timetableEntry.end_time}`);
+        query.set('planned_duration_minutes', Math.max(1, Math.round((end - start) / 60000)));
+      }
+    }
+    window.location.assign(`/lesson-plans/form${query.size ? `?${query}` : ''}`);
+  }
+  function detailsRow(title, content) { return `<div class="lesson-plan-detail-row"><dt>${escapeHtml(title)}</dt><dd>${content || '—'}</dd></div>`; }
+  async function openDetails(plan) {
+    try { plan = await request(`/api/lesson-plans/${encodeURIComponent(plan.id)}`); }
+    catch (error) { notify(error.message, true); return; }
+    activePlan = plan;
+    detailDialog.querySelector('[data-module-details-title]').textContent = plan.title || 'Lesson plan';
+    const body = detailDialog.querySelector('[data-module-details-body]');
+    const items = Array.isArray(plan.items) ? plan.items : [];
+    const resources = [...(Array.isArray(plan.attachments) ? plan.attachments : []), ...(Array.isArray(plan.references) ? plan.references : [])];
+    const notes = Array.isArray(plan.notes) ? plan.notes : [];
+    const topicsMarkup = items.length ? `<section class="lesson-plan-detail-section"><h3>Topics and coverage</h3>${items.map((item) => `<article class="lesson-plan-topic"><div><b>${escapeHtml(item.title)}</b>${item.description ? `<p>${escapeHtml(item.description)}</p>` : ''}</div><span class="lesson-plan-status">${escapeHtml(label(item.coverage_status || 'NOT_STARTED'))}</span><button type="button" class="lesson-plan-row-action" data-coverage-item="${escapeHtml(item.id)}">Record coverage</button></article>`).join('')}</section>` : '';
+    const resourcesMarkup = resources.length ? `<section class="lesson-plan-detail-section"><h3>Study references and attachments</h3>${resources.map((item) => `<div class="lesson-plan-resource">${item.url ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.title || item.file_name || item.url)}</a>` : `<span>${escapeHtml(item.title || item.file_name || 'Attachment')}</span>`}${item.description ? `<small>${escapeHtml(item.description)}</small>` : ''}</div>`).join('')}</section>` : '';
+    const notesMarkup = notes.length ? `<section class="lesson-plan-detail-section"><h3>Notes</h3>${notes.map((item) => `<p class="lesson-plan-note">${escapeHtml(item.content)}</p>`).join('')}</section>` : '';
+    body.innerHTML = `<span class="lesson-plan-status ${statusClass(plan.status)}">${escapeHtml(label(plan.status))}</span><dl class="lesson-plan-details-grid">${detailsRow('Date', escapeHtml(plan.planned_date))}${detailsRow('Time', escapeHtml([plan.start_time, plan.end_time].filter(Boolean).map((value) => String(value).slice(0, 5)).join(' – ')))}${detailsRow('Class', escapeHtml(className(plan)))}${detailsRow('Subject', escapeHtml(subjectName(plan)))}${detailsRow('Teacher', escapeHtml(teacherName(plan)))}${detailsRow('Description', escapeHtml(plan.description))}${detailsRow('Learning objectives', escapeHtml(plan.learning_objectives))}${detailsRow('Learning outcomes', escapeHtml(plan.learning_outcomes))}</dl>${topicsMarkup}${resourcesMarkup}${notesMarkup}`;
+    const footer = detailDialog.querySelector('.module-details footer');
+    const draft = String(plan.status || '').toUpperCase() === 'DRAFT';
+    const published = String(plan.status || '').toUpperCase() === 'PUBLISHED';
+    footer.innerHTML = `<button type="button" class="btn btn-outline-secondary secondary-button" data-detail-close>Close</button>${draft ? '<button type="button" class="btn btn-outline-secondary secondary-button" data-detail-edit>Edit</button><button type="button" class="btn btn-primary primary-button" data-detail-publish>Publish</button><button type="button" class="btn btn-outline-secondary secondary-button danger" data-detail-delete>Delete</button>' : ''}${published ? '<button type="button" class="btn btn-primary primary-button" data-detail-complete>Mark complete</button>' : ''}`;
+    footer.querySelector('[data-detail-close]').addEventListener('click', () => detailDialog.close());
+    footer.querySelector('[data-detail-edit]').addEventListener('click', () => { detailDialog.close(); openPlan(plan); });
+    footer.querySelector('[data-detail-publish]')?.addEventListener('click', () => changeStatus(plan, 'publish'));
+    footer.querySelector('[data-detail-complete]')?.addEventListener('click', () => changeStatus(plan, 'complete'));
+    footer.querySelector('[data-detail-delete]')?.addEventListener('click', () => deletePlan(plan));
+    body.querySelectorAll('[data-coverage-item]').forEach((button) => button.addEventListener('click', () => openCoverage(plan, items.find((item) => String(item.id) === button.dataset.coverageItem))));
+    detailDialog.showModal();
+  }
+  function openCoverage(plan, item) {
+    if (!coverageForm || !item) return;
+    coverageTarget = { plan, item };
+    coverageDialog.querySelector('[data-module-coverage-title]').textContent = `Record coverage · ${item.title || 'Topic'}`;
+    coverageForm.elements.namedItem('coverage_status').value = item.coverage_status || 'NOT_STARTED';
+    coverageForm.elements.namedItem('covered_minutes').value = item.covered_minutes ?? '';
+    coverageForm.elements.namedItem('coverage_notes').value = item.coverage_notes || '';
+    coverageForm.querySelector('[data-module-coverage-error]').hidden = true;
+    coverageDialog.showModal();
+  }
+  async function changeStatus(plan, action) {
+    try { await request(`/api/lesson-plans/${encodeURIComponent(plan.id)}/${action}`, { method: 'POST' }); detailDialog.close(); notify(action === 'publish' ? 'Lesson plan published.' : 'Lesson plan marked complete.'); await loadPlans(); }
+    catch (error) { notify(error.message, true); }
+  }
+  async function deletePlan(plan) {
+    if (!window.confirm(`Delete lesson plan “${plan.title}”?`)) return;
+    try { await request(`/api/lesson-plans/${encodeURIComponent(plan.id)}`, { method: 'DELETE' }); detailDialog.close(); notify('Lesson plan deleted.'); await loadPlans(); }
+    catch (error) { notify(error.message, true); }
+  }
+  async function loadPlans() {
+    loading.hidden = false;
+    try {
+      plans = [];
+      for (let pageNumber = 1; pageNumber <= 100; pageNumber += 1) {
+        const result = await request(`/api/lesson-plans/list?page=${pageNumber}&limit=100`);
+        const batch = Array.isArray(result) ? result : Array.isArray(result?.content) ? result.content : Array.isArray(result?.items) ? result.items : [];
+        plans.push(...batch);
+        if (batch.length < 100) break;
+      }
+      populateFilters(); render();
+    } catch (error) { notify(error.message, true); }
+    finally { loading.hidden = true; }
+  }
+
+  initCalendar();
+  const add = page.querySelector('[data-module-add]');
+  add.hidden = false; add.textContent = 'Add lesson plan'; add.addEventListener('click', () => openPlan());
+  page.querySelectorAll('[data-module-refresh]').forEach((button) => button.addEventListener('click', loadPlans));
+  detailDialog.querySelector('[data-module-details-close]')?.addEventListener('click', () => detailDialog.close());
+  detailDialog.querySelector('[data-module-details-dismiss]')?.addEventListener('click', () => detailDialog.close());  section.querySelectorAll('[data-module-calendar-view]').forEach((button) => button.addEventListener('click', () => {
+    const mode = button.dataset.moduleCalendarView;
+    if (mode === 'list') {
+      viewMode = 'list'; calendarEl.hidden = true; listEl.hidden = false;
+      section.querySelector('[data-lesson-plan-calendar-navigation]').hidden = true;
+    } else {
+      viewMode = 'calendar'; calendarEl.hidden = false; listEl.hidden = true;
+      section.querySelector('[data-lesson-plan-calendar-navigation]').hidden = false;
+      calendarMode = mode; calendar?.changeView({ day: 'timeGridDay', week: 'timeGridWeek', month: 'dayGridMonth' }[mode]);
+    }
+    section.querySelectorAll('[data-module-calendar-view]').forEach((item) => { const active = item === button; item.classList.toggle('active', active); item.setAttribute('aria-pressed', String(active)); });
+    calendar?.updateSize();
+  }));
+  coverageDialog?.querySelector('[data-module-coverage-close]')?.addEventListener('click', () => coverageDialog.close());
+  coverageForm?.querySelector('[data-module-coverage-cancel]')?.addEventListener('click', () => coverageDialog.close());
+  coverageForm?.addEventListener('submit', async (event) => {
+    event.preventDefault(); if (!coverageTarget) return;
+    const save = coverageForm.querySelector('[data-module-coverage-save]'); const errorBox = coverageForm.querySelector('[data-module-coverage-error]'); save.disabled = true;
+    try {
+      const values = Object.fromEntries(new FormData(coverageForm).entries());
+      values.covered_minutes = values.covered_minutes ? Number(values.covered_minutes) : null;
+      await request(`/api/lesson-plans/${encodeURIComponent(coverageTarget.plan.id)}/items/${encodeURIComponent(coverageTarget.item.id)}/coverage`, { method: 'POST', body: JSON.stringify(values) });
+      const targetPlan = coverageTarget.plan;
+      coverageDialog.close();
+      if (detailDialog.open) detailDialog.close();
+      notify('Lesson coverage recorded.'); await loadPlans(); await openDetails(targetPlan);
+    } catch (error) { errorBox.textContent = error.message; errorBox.hidden = false; }
+    finally { save.disabled = false; }
+  });
+  section.querySelector('[data-lesson-plan-today]').addEventListener('click', () => calendar?.today());
+  section.querySelector('[data-lesson-plan-previous]').addEventListener('click', () => calendar?.prev());
+  section.querySelector('[data-lesson-plan-next]').addEventListener('click', () => calendar?.next());
+  [subjectFilter, teacherFilter, statusFilter].forEach((select) => select.addEventListener('change', render));
+  classFilter.addEventListener('change', () => { render(); loadTimetableSlots(); });
+  page.querySelector('[data-module-search]')?.addEventListener('input', (event) => { search = event.target.value.trim().toLowerCase(); render(); });
+  listEl.addEventListener('click', (event) => {
+    const target = event.target.closest('[data-plan-open], [data-plan-edit], [data-plan-delete]'); if (!target) return;
+    const plan = plans.find((item) => String(item.id) === (target.dataset.planOpen || target.dataset.planEdit || target.dataset.planDelete));
+    if (!plan) return;
+    if (target.hasAttribute('data-plan-edit')) openPlan(plan); else if (target.hasAttribute('data-plan-delete')) deletePlan(plan); else openDetails(plan);
+  });
+  loadOptions().then(loadPlans).catch((error) => notify(error.message, true));
+  if (new URLSearchParams(window.location.search).get('saved') === '1') {
+    notify('Lesson plan saved.');
+    window.history.replaceState({}, '', '/lesson-plans');
+  }
 })();

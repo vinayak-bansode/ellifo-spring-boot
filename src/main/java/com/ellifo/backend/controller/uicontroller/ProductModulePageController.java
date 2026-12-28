@@ -3,7 +3,6 @@ package com.ellifo.backend.controller.uicontroller;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
-import java.time.LocalDate;
 import org.springframework.stereotype.Component;
 import org.springframework.ui.Model;
 
@@ -64,7 +63,7 @@ public class ProductModulePageController {
               "admissions")),
       Map.entry("/enquiries",
           new ModulePage("Enquiries", "Track prospective families and manage enquiry follow-ups.", "/enquiries",
-              "admissions")),
+              "enquiries")),
       Map.entry("/fees",
           new ModulePage("Fee management", "Review fee structures, assignments, and collection activity.",
               "/fee/summary", "fees")),
@@ -73,12 +72,12 @@ public class ProductModulePageController {
               "/fee/summary", "fees")),
       Map.entry("/fee/fee-structures",
           new ModulePage("Fee structures", "Configure the fees available for each class and academic year.",
-              "/fee/structure", "fees")),
+              "/fee/structure", "fee-structures")),
       Map.entry("/fee/assign",
           new ModulePage("Assign fees", "Assign a fee structure to students and review their balances.", "/fee/pending",
-              "fees")),
+              "fee-assign")),
       Map.entry("/fee/collection",
-          new ModulePage("Fee collection", "Record and review fee payments.", "/fee/pending", "fees")),
+          new ModulePage("Fee collection", "Record and review fee payments.", "/fee/pending", "fee-collection")),
       Map.entry("/reports",
           new ModulePage("Reports", "Review generated school reports and download completed files.", "/reports/list",
               "reports")),
@@ -163,10 +162,6 @@ public class ProductModulePageController {
     if (page == null)
       return "error";
     String endpoint = page.endpoint();
-    if ("/holidays".equals(request.getRequestURI())) {
-      LocalDate today = LocalDate.now();
-      endpoint += "?year=" + today.getYear() + "&month=" + today.getMonthValue();
-    }
     if (request.getRequestURI().startsWith("/transport/routes/")
         || request.getRequestURI().equals("/transport/trips/detail")) {
       String id = request.getParameter("id");
@@ -182,7 +177,8 @@ public class ProductModulePageController {
     model.addAttribute("moduleRecordId", request.getParameter("id"));
     model.addAttribute("moduleUnavailableReason", unavailableReason(request.getRequestURI()));
     model.addAttribute("activeNav", page.active());
-    String pageAssetKey = request.getRequestURI().substring(1).replace('/', '-');
+    String pageAssetKey = "/fee".equals(request.getRequestURI()) ? "fees"
+        : request.getRequestURI().substring(1).replace('/', '-');
     model.addAttribute("currentPath", request.getRequestURI());
     model.addAttribute("moduleNav", navigationFor(page.active()));
     return "product/" + pageAssetKey + "/" + pageAssetKey;
@@ -198,9 +194,10 @@ public class ProductModulePageController {
 
   private List<Map<String, String>> navigationFor(String active) {
     return switch (active) {
-      case "fees" -> List.of(link("Fee structures", "/fee/fee-structures"), link("Assign fees", "/fee/assign"),
-          link("Fee collection", "/fee/collection"));
-      case "admissions" -> List.of(link("Enquiries", "/enquiries"), link("Admissions", "/admissions"));
+      case "fees", "fee-structures", "fee-assign", "fee-collection" -> List.of(
+          link("Fee dashboard", "/fees"), link("Fee structures", "/fee/fee-structures"),
+          link("Assign fees", "/fee/assign"), link("Fee collection", "/fee/collection"));
+      case "admissions", "enquiries" -> List.of(link("Enquiries", "/enquiries"), link("Admissions", "/admissions"));
       case "syllabus" -> List.of(link("Syllabus library", "/syllabus-library"), link("Syllabus assignments", "/syllabus-library/assignments"), link("My syllabus", "/my-syllabus"));
       case "events" -> List.of();
       case "organization", "settings" ->

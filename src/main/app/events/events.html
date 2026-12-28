@@ -56,9 +56,13 @@
             
             <div class="module-toolbar">
               
-              <label class="module-search"><span class="sr-only">Search records</span><input type="search"
-                  placeholder="Search records..." data-module-search /></label>
-              <div class="module-filters" data-module-filters></div>
+              <label class="module-search"><span class="sr-only">Search events and announcements</span><input type="search"
+                  placeholder="Search events and announcements" data-module-search /></label>
+              <div class="module-filters" data-module-filters>
+                <label class="events-type-filter"><span>Type</span><select data-event-type-filter>
+                    <option value="all">All types</option><option value="Event">Events</option><option value="Announcement">Announcements</option>
+                  </select></label>
+              </div>
               <label class="module-page-size"><span>Rows</span><select data-module-page-size>
                   <option>10</option>
                   <option>20</option>
@@ -67,7 +71,7 @@
                   <option>100</option>
                 </select></label>
               <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export
-                Excel</button>
+                CSV</button>
               <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
             </div>
             
@@ -88,45 +92,6 @@
       </div>
     </main>
   </div>
-  <dialog class="module-dialog" data-module-dialog>
-    <form method="dialog" data-module-form novalidate>
-      <header>
-        <div><span class="module-eyebrow" data-module-dialog-eyebrow>RECORD</span>
-          <h2 data-module-dialog-title>Add record</h2>
-        </div><button type="button" class="icon-button" data-module-dialog-close aria-label="Close">×</button>
-      </header>
-      <div class="module-dialog-fields" data-module-dialog-fields>
-        <label class="module-form-field"><span>Type</span><select name="type"><option value="Event">Event</option><option value="Announcement">Announcement</option></select></label>
-        <label class="module-form-field"><span>Title</span><input name="title" required /></label>
-        <label class="module-form-field"><span>Details</span><textarea name="body" rows="4"></textarea></label>
-        <label class="module-form-field"><span>Start date</span><input name="start_date" type="date" /></label>
-        <label class="module-form-field"><span>End date</span><input name="end_date" type="date" /></label>
-        <label class="module-form-field"><span>Location</span><input name="location" /></label>
-        <label class="module-form-field"><span>Priority</span><input name="priority" /></label>
-        <label class="module-form-field"><span>Status</span><input name="status" /></label>
-        <label class="module-form-field"><span>Color code</span><input name="color_code" /></label>
-        <label class="module-form-field"><span>Recurring</span><input name="is_recurring" type="checkbox" /></label>
-        <label class="module-form-field"><span>Recurrence rule (JSON)</span><textarea name="recurrence_rule">{}</textarea></label>
-        <label class="module-form-field"><span>Target audience IDs (JSON array)</span><textarea name="target_audience">[]</textarea></label>
-      </div>
-      <div class="module-dialog-error" data-module-dialog-error role="alert" hidden></div>
-      <footer><button type="button" class="btn btn-outline-secondary secondary-button"
-          data-module-dialog-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button"
-          data-module-dialog-save>Save</button></footer>
-    </form>
-  </dialog>
-  <dialog class="module-dialog" data-module-details-dialog>
-    <div class="module-details">
-      <header>
-        <div><span class="module-eyebrow">RECORD DETAILS</span>
-          <h2 data-module-details-title>Record details</h2>
-        </div><button type="button" class="icon-button" data-module-details-close aria-label="Close">×</button>
-      </header>
-      <div class="module-details-body" data-module-details-body></div>
-      <footer><button type="button" class="btn btn-outline-secondary secondary-button"
-          data-module-details-dismiss>Close</button></footer>
-    </div>
-  </dialog>
   <script th:src="@{/product/assets/shared/product.js}" defer></script>
   <script
     th:src="@{|/product/page-assets/events/events.js|}"

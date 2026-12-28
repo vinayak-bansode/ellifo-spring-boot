@@ -239,21 +239,57 @@
           ></i
           ><span class="nav-label">Holidays</span><b class="active-rail"></b
         ></a>
-        <a
-          class="nav-link"
-          th:classappend="${active == 'admissions'} ? ' active'"
-          th:href="@{/admissions}"
-          ><i class="iconsax icon-user-add-copy nav-icon" aria-hidden="true"></i
-          ><span class="nav-label">Admissions</span><b class="active-rail"></b
-        ></a>
-        <a
-          class="nav-link"
-          th:classappend="${active == 'fees'} ? ' active'"
-          th:href="@{/fees}"
-          ><i class="iconsax icon-money-3-copy nav-icon" aria-hidden="true"></i
-          ><span class="nav-label">Fee Management</span
-          ><b class="active-rail"></b
-        ></a>
+        <div
+          class="nav-group"
+          th:classappend="${active == 'admissions' or active == 'enquiries'} ? ' active expanded'"
+        >
+          <button
+            type="button"
+            class="nav-group-toggle"
+            th:attr="aria-expanded=${active == 'admissions' or active == 'enquiries'}"
+            aria-expanded="false"
+          >
+            <i class="iconsax icon-user-add-copy nav-icon" aria-hidden="true"></i
+            ><span class="nav-label">Enrollment</span><i class="nav-chevron"></i>
+          </button>
+          <div class="nav-children">
+            <a
+              th:href="@{/enquiries}"
+              th:classappend="${active == 'enquiries'} ? ' active'"
+              th:attr="aria-current=${active == 'enquiries'} ? 'page' : null"
+              >Enquiries</a
+            ><a
+              th:href="@{/admissions}"
+              th:classappend="${active == 'admissions'} ? ' active'"
+              th:attr="aria-current=${active == 'admissions'} ? 'page' : null"
+              >Admissions</a
+            >
+          </div>
+        </div>
+        <div
+          class="nav-group"
+          th:classappend="${active == 'fees' or active == 'fee-structures' or active == 'fee-assign' or active == 'fee-collection'} ? ' active expanded'"
+        >
+          <button
+            type="button"
+            class="nav-group-toggle"
+            th:attr="aria-expanded=${active == 'fees' or active == 'fee-structures' or active == 'fee-assign' or active == 'fee-collection'}"
+            aria-expanded="false"
+          >
+            <i class="iconsax icon-money-3-copy nav-icon" aria-hidden="true"></i
+            ><span class="nav-label">Fee Management</span><i class="nav-chevron"></i>
+          </button>
+          <div class="nav-children">
+            <a th:href="@{/fees}" th:classappend="${active == 'fees'} ? ' active'"
+              th:attr="aria-current=${active == 'fees'} ? 'page' : null">Fee dashboard</a
+            ><a th:href="@{/fee/fee-structures}" th:classappend="${active == 'fee-structures'} ? ' active'"
+              th:attr="aria-current=${active == 'fee-structures'} ? 'page' : null">Fee structures</a
+            ><a th:href="@{/fee/assign}" th:classappend="${active == 'fee-assign'} ? ' active'"
+              th:attr="aria-current=${active == 'fee-assign'} ? 'page' : null">Assign fees</a
+            ><a th:href="@{/fee/collection}" th:classappend="${active == 'fee-collection'} ? ' active'"
+              th:attr="aria-current=${active == 'fee-collection'} ? 'page' : null">Fee collection</a>
+          </div>
+        </div>
         <div class="nav-group">
           <button type="button" class="nav-group-toggle" aria-expanded="false">
             <i class="iconsax icon-bus-copy nav-icon" aria-hidden="true"></i
@@ -369,13 +405,13 @@
         <button
           type="button"
           class="active"
-          data-homework-view="calendar"
+          data-assessment-view="calendar"
           aria-pressed="true"
         >
           <i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i
           ><span>Calendar</span>
         </button>
-        <button type="button" data-homework-view="list" aria-pressed="false">
+        <button type="button" data-assessment-view="list" aria-pressed="false">
           <i class="iconsax icon-category-2-copy" aria-hidden="true"></i
           ><span>List</span>
         </button>

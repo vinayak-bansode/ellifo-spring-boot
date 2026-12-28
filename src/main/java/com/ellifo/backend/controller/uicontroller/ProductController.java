@@ -274,6 +274,33 @@ public class ProductController {
     return modulePageController.modulePage(request, model);
   }
 
+  @GetMapping(value = "/enquiries/form", produces = MediaType.TEXT_HTML_VALUE)
+  public String enquiryForm(@RequestParam(required = false) Integer id, Model model) {
+    model.addAttribute("pageTitle", id == null ? "Add enquiry" : "Edit enquiry");
+    model.addAttribute("pageSubtitle", "Capture a prospective family and record their enquiry details.");
+    model.addAttribute("activeNav", "enquiries");
+    model.addAttribute("enquiryId", id);
+    return "product/enquiries/enquiry-form";
+  }
+
+  @GetMapping(value = "/admissions/form", produces = MediaType.TEXT_HTML_VALUE)
+  public String admissionForm(@RequestParam(required = false) Integer id, Model model) {
+    model.addAttribute("pageTitle", id == null ? "Add admission" : "Edit admission");
+    model.addAttribute("pageSubtitle", "Enter applicant details and review the application information.");
+    model.addAttribute("activeNav", "admissions");
+    model.addAttribute("admissionId", id);
+    return "product/admissions/admission-form";
+  }
+
+  @GetMapping(value = "/lesson-plans/form", produces = MediaType.TEXT_HTML_VALUE)
+  public String lessonPlanForm(@RequestParam(required = false) Integer id, Model model) {
+    model.addAttribute("pageTitle", id == null ? "Create lesson plan" : "Edit lesson plan");
+    model.addAttribute("pageSubtitle", "Plan a lesson, add teaching content, and connect it to your timetable.");
+    model.addAttribute("activeNav", "lesson-plans");
+    model.addAttribute("lessonPlanId", id);
+    return "product/lesson-plans/lesson-plan-form";
+  }
+
   @GetMapping(value = "/homework/detail/{id}", produces = MediaType.TEXT_HTML_VALUE)
   public String homeworkDetail(@PathVariable Integer id, Model model) {
     model.addAttribute("pageTitle", "Homework submissions");
@@ -281,6 +308,57 @@ public class ProductController {
     model.addAttribute("activeNav", "homework");
     model.addAttribute("homeworkId", id);
     return "product/homework/homework-detail";
+  }
+
+  @GetMapping(value = "/exams/{id}/results", produces = MediaType.TEXT_HTML_VALUE)
+  public String examResults(@PathVariable Integer id, Model model) {
+    model.addAttribute("pageTitle", "Exam result entry");
+    model.addAttribute("pageSubtitle", "Enter and review marks for each student.");
+    model.addAttribute("activeNav", "exams");
+    model.addAttribute("examId", id);
+    return "product/exams/exam-results";
+  }
+
+  @GetMapping(value = "/skills/{id}/results", produces = MediaType.TEXT_HTML_VALUE)
+  public String skillResults(@PathVariable Integer id, Model model) {
+    model.addAttribute("pageTitle", "Skill results");
+    model.addAttribute("pageSubtitle", "Enter and review results for each student.");
+    model.addAttribute("activeNav", "skills");
+    model.addAttribute("skillId", id);
+    return "product/skills/skill-results";
+  }
+
+  @GetMapping(value = "/public/online-test/{publicToken}/take", produces = MediaType.TEXT_HTML_VALUE)
+  public String takeOnlineTest(@PathVariable String publicToken, Model model) {
+    model.addAttribute("publicToken", publicToken);
+    return "product/online-tests/online-test-take";
+  }
+
+  @GetMapping(value = "/events/new", produces = MediaType.TEXT_HTML_VALUE)
+  public String newEvent(Model model) {
+    model.addAttribute("pageTitle", "Create event or announcement");
+    model.addAttribute("pageSubtitle", "Compose a message and choose its audience.");
+    model.addAttribute("activeNav", "events");
+    model.addAttribute("eventId", null);
+    return "product/events/event-form";
+  }
+
+  @GetMapping(value = "/events/{id}/edit", produces = MediaType.TEXT_HTML_VALUE)
+  public String editEvent(@PathVariable Integer id, Model model) {
+    model.addAttribute("pageTitle", "Edit event or announcement");
+    model.addAttribute("pageSubtitle", "Update the message, dates, and audience.");
+    model.addAttribute("activeNav", "events");
+    model.addAttribute("eventId", id);
+    return "product/events/event-form";
+  }
+
+  @GetMapping(value = "/events/{id}", produces = MediaType.TEXT_HTML_VALUE)
+  public String eventDetail(@PathVariable Integer id, Model model) {
+    model.addAttribute("pageTitle", "Event or announcement details");
+    model.addAttribute("pageSubtitle", "Review the published message and event information.");
+    model.addAttribute("activeNav", "events");
+    model.addAttribute("eventId", id);
+    return "product/events/event-detail";
   }
 
   @GetMapping(value = "/public/enquiry/{publicToken}/form", produces = MediaType.TEXT_HTML_VALUE)

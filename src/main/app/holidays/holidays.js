@@ -47,7 +47,17 @@
   };
   const startOf = (row) => dateOf(row.start_date ?? row.startDate);
   const statusFor = (row) => { const start = startOf(row); const end = dateOf(row.end_date ?? row.endDate) || start; if (!start) return 'upcoming'; if (today > end) return 'past'; if (today >= start && today <= end) return 'today'; return 'upcoming'; };
-  const showMessage = (message, isError = false) => { feedback.textContent = message; feedback.classList.toggle('error', isError); feedback.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { feedback.hidden = true; }, 4200); };
+  const showMessage = (message, isError = false) => {
+    if (typeof window.showToast === 'function') {
+      window.showToast(message, isError ? 'error' : 'success');
+      return;
+    }
+    feedback.textContent = message;
+    feedback.classList.toggle('error', isError);
+    feedback.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { feedback.hidden = true; }, 4200);
+  };
   const classLabel = (row) => [row.class_name ?? row.className ?? row.name ?? `Class ${row.id}`, row.section].filter(Boolean).join(' - ');
   const rowTitle = (row) => row.title ?? row.name ?? 'Holiday';
   const audienceText = (row) => { const ids = row.target_audience ?? row.targetAudience ?? []; if (!Array.isArray(ids) || !ids.length) return 'Whole school'; return `${ids.length} ${ids.length === 1 ? 'class' : 'classes'}`; };

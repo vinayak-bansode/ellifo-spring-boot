@@ -355,6 +355,9 @@
 .exam-calendar-card.closed {
   background: #64748b;
 }
+.exam-calendar-card.completed {
+  background: #64748b;
+}
 .exam-calendar-card-top {
   min-width: 0;
   display: flex;
@@ -510,6 +513,7 @@
   color: #08796f;
   background: transparent;
   font-size: 16px;
+  text-decoration: none;
 }
 .exam-icon-action:hover {
   border-color: #cae9e1;
@@ -805,8 +809,15 @@
 .exam-calendar-grid .fc .fc-scrollgrid,
 .exam-calendar-grid .fc .fc-scrollgrid-section table {
   width: 100% !important;
-  table-layout: fixed;
   border: 1px solid #e4ebef;
+}
+.exam-calendar-grid .fc .fc-scrollgrid-section table {
+  table-layout: fixed !important;
+}
+.exam-calendar-grid .fc .fc-col-header,
+.exam-calendar-grid .fc .fc-scrollgrid-sync-table,
+.exam-calendar-grid .fc .fc-daygrid-body {
+  width: 100% !important;
 }
 .exam-calendar-grid .fc .fc-scrollgrid {
   border-radius: 10px;
@@ -881,19 +892,6 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-}
-
-.assessments-page .module-subnav {
-  margin: 0;
-  border-radius: 0;
-  border-right: 0;
-  border-left: 0;
-  background: #f8fafb;
-}
-
-.assessments-page .module-subnav a {
-  min-height: 48px;
-  padding-inline: 18px;
 }
 
 .assessments-page .module-toolbar.exam-toolbar {
@@ -972,6 +970,10 @@
   height: 270px !important;
   min-height: 270px !important;
 }
+.exam-calendar-grid .fc .fc-daygrid-day-frame {
+  height: 270px !important;
+  min-height: 270px !important;
+}
 
 .assessments-page .exam-calendar-grid .fc .fc-timegrid-slot {
   height: 20px !important;
@@ -1011,11 +1013,51 @@
   color: rgba(255, 255, 255, .9);
 }
 
+.assessments-page .exam-calendar-card-top {
+  gap: 4px;
+}
+
+.assessments-page .exam-calendar-actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.assessments-page .exam-calendar-action {
+  width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: #fff;
+  background: rgba(255, 255, 255, .17);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.assessments-page .exam-calendar-action:hover {
+  background: rgba(255, 255, 255, .32);
+}
+
+.assessments-page .exam-calendar-action.danger:hover {
+  color: #fff;
+  background: #c73e49;
+}
+
+.assessments-page .exam-calendar-card {
+  cursor: pointer;
+}
+
 .assessments-page .module-table-wrap {
-  margin: 0 22px 22px;
+  width: 100%;
+  margin: 0;
   overflow: auto;
-  border: 1px solid var(--assessment-line);
-  border-radius: 11px;
+  border: 0;
+  border-top: 1px solid var(--assessment-line);
+  border-radius: 0;
   background: #fff;
 }
 
@@ -1057,7 +1099,8 @@
 }
 
 .assessments-page .module-pagination {
-  margin: 0 22px 20px;
+  margin: 0;
+  padding: 14px 22px 20px;
 }
 
 .assessments-page .module-empty {
@@ -1102,7 +1145,5 @@
     min-height: 270px !important;
   }
 
-  .assessments-page .module-table-wrap {
-    margin-inline: 12px;
-  }
+  .assessments-page .module-pagination { padding-inline: 12px; }
 }

@@ -26,7 +26,7 @@
       <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
       <div class="academic-page module-page"
         th:attr="data-api-path=${moduleApiPath},data-page-path=${currentPath},data-page-mode=${modulePageMode},data-record-id=${moduleRecordId},data-unavailable-reason=${moduleUnavailableReason}">
-        <nav class="module-subnav" aria-label="Related pages" th:if="${moduleNav.size() > 1}"><a
+        <nav class="module-subnav" aria-label="Related pages" th:if="${moduleNav.size() > 1 and activeNav != 'admissions' and activeNav != 'enquiries'}"><a
             th:each="item : ${moduleNav}" th:href="${item.href}" th:text="${item.title}"
             th:classappend="${currentPath == item.href} ? ' active'">Page</a></nav>
         <section class="module-panel">
@@ -88,30 +88,6 @@
       </div>
     </main>
   </div>
-  <dialog class="module-dialog" data-module-dialog>
-    <form method="dialog" data-module-form novalidate>
-      <header>
-        <div><span class="module-eyebrow" data-module-dialog-eyebrow>RECORD</span>
-          <h2 data-module-dialog-title>Add record</h2>
-        </div><button type="button" class="icon-button" data-module-dialog-close aria-label="Close">×</button>
-      </header>
-      <div class="module-dialog-fields" data-module-dialog-fields>
-        <label class="module-form-field"><span>First name</span><input name="first_name" required /></label>
-        <label class="module-form-field"><span>Last name</span><input name="last_name" required /></label>
-        <label class="module-form-field"><span>Phone</span><input name="phone" type="tel" required /></label>
-        <label class="module-form-field"><span>Email</span><input name="email" type="email" /></label>
-        <label class="module-form-field"><span>Student name</span><input name="student_name" /></label>
-        <label class="module-form-field"><span>Class</span><input name="enquiry_for_class" /></label>
-        <label class="module-form-field"><span>Source</span><input name="source" /></label>
-        <label class="module-form-field"><span>Status</span><input name="status" /></label>
-        <label class="module-form-field"><span>Notes</span><textarea name="notes" rows="3"></textarea></label>
-      </div>
-      <div class="module-dialog-error" data-module-dialog-error role="alert" hidden></div>
-      <footer><button type="button" class="btn btn-outline-secondary secondary-button"
-          data-module-dialog-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button"
-          data-module-dialog-save>Save</button></footer>
-    </form>
-  </dialog>
   <dialog class="module-dialog" data-module-details-dialog>
     <div class="module-details">
       <header>

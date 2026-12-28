@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <title th:text="${pageTitle + ' · Ellifo'}">Event form · Ellifo</title>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
+  <link rel="stylesheet" th:href="@{/product/page-assets/events/event-form.css}" />
+</head>
+<body class="app-page">
+  <div class="app-frame">
+    <div class="sidebar-scrim" data-sidebar-close></div>
+    <aside th:replace="~{product/fragments/shell :: sidebar(${activeNav})}"></aside>
+    <main class="app-main">
+      <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
+      <div class="academic-page event-form-page" data-event-form-page th:attr="data-event-id=${eventId}">
+        <a class="event-form-back" th:href="@{/events}"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i> Back to events and announcements</a>
+        <form class="event-form-card" data-event-form novalidate>
+          <header class="event-form-header">
+            <div><span class="module-eyebrow">SCHOOL COMMUNICATION</span><h1 data-event-form-heading th:text="${pageTitle}">Create event or announcement</h1><p>Write the message, set dates, and choose who can see it.</p></div>
+          </header>
+          <div class="event-form-content">
+            <section class="event-form-section">
+              <div class="event-form-section-heading"><span class="event-form-step">01</span><div><h2>Message</h2><p>Choose a type and write your announcement.</p></div></div>
+              <div class="event-form-grid">
+                <label class="event-field"><span>Type <b>*</b></span><select name="type" required><option value="Announcement">Announcement</option><option value="Event">Event</option></select></label>
+                <label class="event-field"><span>Title <b>*</b></span><input name="title" required maxlength="250" placeholder="Add a clear title" /></label>
+                <label class="event-field event-field-full"><span>Description</span><textarea id="event-message" name="body"></textarea></label>
+              </div>
+            </section>
+            <section class="event-form-section">
+              <div class="event-form-section-heading"><span class="event-form-step">02</span><div><h2>Schedule and audience</h2><p>Dates and audience are optional for announcements.</p></div></div>
+              <div class="event-form-grid">
+                <label class="event-field"><span>Start date</span><input name="start_date" type="date" /></label>
+                <label class="event-field"><span>End date</span><input name="end_date" type="date" /></label>
+                <label class="event-field"><span>Location</span><input name="location" placeholder="Optional" /></label>
+                <label class="event-field"><span>Priority</span><select name="priority"><option value="">Normal</option><option>Low</option><option>Medium</option><option>High</option><option>Urgent</option></select></label>
+                <label class="event-field"><span>Status</span><select name="status"><option value="Published">Published</option><option value="Draft">Draft</option><option value="Archived">Archived</option><option value="Cancelled">Cancelled</option></select></label>
+                <label class="event-field"><span>Color</span><input name="color_code" type="color" value="#0b8177" /></label>
+                <label class="event-field event-field-full"><span>Audience</span><select name="target_audience" data-event-audience multiple size="5"></select><small>Leave all classes unselected to share with the whole school. Use Ctrl or Command to select multiple classes.</small></label>
+              </div>
+            </section>
+            <section class="event-form-section">
+              <div class="event-form-section-heading"><span class="event-form-step">03</span><div><h2>Attachments <span>Optional</span></h2><p>Add documents or other files for recipients.</p></div></div>
+              <label class="event-file-picker"><i class="iconsax icon-folder-open-copy" aria-hidden="true"></i><span><strong>Choose files</strong><small>Up to 10 files, 20 MB each</small></span><input type="file" data-event-files multiple /></label>
+              <div class="event-attachment-list" data-event-attachments></div>
+            </section>
+          </div>
+          <div class="event-form-error" data-event-form-error role="alert" hidden></div>
+          <footer class="event-form-actions"><a class="event-cancel-button" th:href="@{/events}">Cancel</a><button type="submit" class="event-save-button" data-event-save>Save</button></footer>
+        </form>
+        <footer class="app-footer"><span>Ellifo | Events and announcements</span></footer>
+      </div>
+    </main>
+  </div>
+  <div th:replace="~{product/fragments/toast :: toast}"></div>
+  <script th:src="@{/product/assets/shared/product.js}" defer></script>
+  <script th:src="@{/product/assets/vendor/tinymce/tinymce.min.js}" defer></script>
+  <script th:src="@{/product/page-assets/events/event-form.js}" defer></script>
+</body>
+</html>

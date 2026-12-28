@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Online test · Ellifo</title>
+    <link
+      rel="stylesheet"
+      th:href="@{/product/page-assets/online-tests/online-test-take.css}"
+    />
+  </head>
+  <body>
+    <main
+      class="test-take-page"
+      data-test-take
+      th:attr="data-public-token=${publicToken}"
+    >
+      <header class="test-take-brand">
+        <a href="/" aria-label="Ellifo home">Ellifo</a
+        ><span>Online assessment</span>
+      </header>
+      <section class="test-take-card" data-test-loading>
+        <div class="test-take-spinner"></div>
+        <p>Loading test…</p>
+      </section>
+      <section class="test-take-card" data-test-intro hidden>
+        <span class="test-take-eyebrow" data-test-organization
+          >ONLINE TEST</span
+        >
+        <h1 data-test-title>Online test</h1>
+        <p class="test-take-instructions" data-test-instructions></p>
+        <div class="test-take-meta">
+          <div><span>Duration</span><strong data-test-duration>—</strong></div>
+          <div><span>Total marks</span><strong data-test-total>—</strong></div>
+          <div><span>Questions</span><strong data-test-count>—</strong></div>
+        </div>
+        <form class="test-guest-form" data-test-guest-form>
+          <h2>Student details</h2>
+          <p>
+            Sign in to the school account to use your existing student profile.
+            For a public test, fill in all fields.
+          </p>
+          <div class="test-guest-fields">
+            <label
+              >First name<input
+                name="first_name"
+                autocomplete="given-name" /></label
+            ><label
+              >Last name<input
+                name="last_name"
+                autocomplete="family-name" /></label
+            ><label
+              >Email<input
+                name="email"
+                type="email"
+                autocomplete="email" /></label
+            ><label
+              >Phone<input name="phone" type="tel" autocomplete="tel"
+            /></label>
+          </div>
+          <button class="test-start-button" type="submit" data-test-start>
+            Start test
+          </button>
+        </form>
+        <div class="test-take-error" data-test-error hidden></div>
+      </section>
+      <section
+        class="test-take-card test-question-page"
+        data-test-taking
+        hidden
+      >
+        <header class="test-taking-header">
+          <div>
+            <span class="test-take-eyebrow">IN PROGRESS</span>
+            <h1 data-test-active-title></h1>
+          </div>
+          <div class="test-timer" data-test-timer>00:00</div>
+        </header>
+        <form data-test-answer-form>
+          <div class="test-take-questions" data-test-questions></div>
+          <div class="test-take-error" data-test-answer-error hidden></div>
+          <footer>
+            <span data-test-progress></span
+            ><button class="test-start-button" type="submit" data-test-submit>
+              Submit answers
+            </button>
+          </footer>
+        </form>
+      </section>
+      <section
+        class="test-take-card test-take-complete"
+        data-test-complete
+        hidden
+      >
+        <div class="test-complete-icon">✓</div>
+        <h1 data-test-complete-title>Test submitted</h1>
+        <p data-test-complete-message>Your answers have been recorded.</p>
+        <a href="/" class="test-finish-link">Done</a>
+      </section>
+      <section
+        class="test-take-card test-take-error-page"
+        data-test-unavailable
+        hidden
+      >
+        <h1>Test unavailable</h1>
+        <p data-test-unavailable-copy>
+          This test link is invalid or has expired.
+        </p>
+      </section>
+      <footer class="test-take-footer">Ellifo · Online assessment</footer>
+    </main>
+    <script
+      th:src="@{/product/page-assets/online-tests/online-test-take.js}"
+      defer
+    ></script>
+  </body>
+</html>

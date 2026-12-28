@@ -307,6 +307,20 @@
       if (opening) {
         menu?.classList.add('open');
         button.setAttribute('aria-expanded', 'true');
+        if (menu) {
+          menu.style.visibility = 'hidden';
+          const rect = button.getBoundingClientRect();
+          const width = menu.offsetWidth;
+          const height = menu.offsetHeight;
+          const left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.right - width));
+          const top = rect.bottom + height + 8 <= window.innerHeight
+            ? rect.bottom + 5
+            : Math.max(8, rect.top - height - 5);
+          menu.style.left = `${left}px`;
+          menu.style.right = 'auto';
+          menu.style.top = `${top}px`;
+          menu.style.visibility = '';
+        }
       }
     });
   });
@@ -441,6 +455,10 @@
     document.querySelectorAll('.class-subject-menu.open').forEach((menu) => menu.classList.remove('open'));
     document.querySelectorAll('[data-class-subject-menu][aria-expanded="true"]').forEach((button) => button.setAttribute('aria-expanded', 'false'));
   });
+  window.addEventListener('scroll', () => {
+    document.querySelectorAll('.class-subject-menu.open').forEach((menu) => menu.classList.remove('open'));
+    document.querySelectorAll('[data-class-subject-menu][aria-expanded="true"]').forEach((button) => button.setAttribute('aria-expanded', 'false'));
+  }, true);
 
   function showToast(message, type = 'success') {
     let toastContainer = document.querySelector('[data-toast-container]');

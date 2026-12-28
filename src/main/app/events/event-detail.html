@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <title th:text="${pageTitle + ' · Ellifo'}">Event details · Ellifo</title>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
+  <link rel="stylesheet" th:href="@{/product/page-assets/events/event-detail.css}" />
+</head>
+<body class="app-page">
+  <div class="app-frame">
+    <div class="sidebar-scrim" data-sidebar-close></div>
+    <aside th:replace="~{product/fragments/shell :: sidebar(${activeNav})}"></aside>
+    <main class="app-main">
+      <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
+      <div class="academic-page event-detail-page" data-event-detail-page th:attr="data-event-id=${eventId}">
+        <a class="event-detail-back" th:href="@{/events}"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i> Back to events and announcements</a>
+        <article class="event-detail-card">
+          <header class="event-detail-header">
+            <div><span class="module-eyebrow" data-event-detail-type>EVENT</span><h1 data-event-detail-title>Loading…</h1><p data-event-detail-byline></p></div>
+            <div class="event-detail-actions"><a class="event-detail-edit" data-event-detail-edit>Edit</a><button type="button" class="event-detail-delete" data-event-detail-delete>Delete</button></div>
+          </header>
+          <div class="event-detail-meta" data-event-detail-meta></div>
+          <div class="event-detail-body" data-event-detail-body><div class="event-detail-loading">Loading details…</div></div>
+          <section class="event-detail-attachments" data-event-detail-attachments hidden><h2>Attachments</h2><div data-event-detail-files></div></section>
+          <div class="event-detail-error" data-event-detail-error hidden></div>
+        </article>
+        <footer class="app-footer"><span>Ellifo | Events and announcements</span></footer>
+      </div>
+    </main>
+  </div>
+  <div th:replace="~{product/fragments/toast :: toast}"></div>
+  <script th:src="@{/product/assets/shared/product.js}" defer></script>
+  <script th:src="@{/product/page-assets/events/event-detail.js}" defer></script>
+</body>
+</html>

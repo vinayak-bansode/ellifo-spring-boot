@@ -17,7 +17,7 @@
     th:href="@{|/product/page-assets/fee-assign/fee-assign.css|}" />
 </head>
 
-<body class="app-page"
+<body class="app-page fee-assignment-page"
   th:classappend="${activeNav == 'exams' or activeNav == 'online-tests' or activeNav == 'skills'} ? ' assessments-page'">
   <div class="app-frame">
     <div class="sidebar-scrim" data-sidebar-close></div>
@@ -26,9 +26,6 @@
       <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
       <div class="academic-page module-page"
         th:attr="data-api-path=${moduleApiPath},data-page-path=${currentPath},data-page-mode=${modulePageMode},data-record-id=${moduleRecordId},data-unavailable-reason=${moduleUnavailableReason}">
-        <nav class="module-subnav" aria-label="Related pages" th:if="${moduleNav.size() > 1}"><a
-            th:each="item : ${moduleNav}" th:href="${item.href}" th:text="${item.title}"
-            th:classappend="${currentPath == item.href} ? ' active'">Page</a></nav>
         <section class="module-panel">
           <header class="module-panel-header"
             th:unless="${pageTitle == 'Homework' or pageTitle == 'Assessments and exams' or pageTitle == 'Online tests' or pageTitle == 'Skills' or pageTitle == 'Events and announcements' or pageTitle == 'Holidays'}">
@@ -66,8 +63,7 @@
                   <option>50</option>
                   <option>100</option>
                 </select></label>
-              <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export
-                Excel</button>
+              <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export CSV</button>
               <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
             </div>
             
@@ -96,8 +92,8 @@
         </div><button type="button" class="icon-button" data-module-dialog-close aria-label="Close">×</button>
       </header>
       <div class="module-dialog-fields" data-module-dialog-fields>
-        <label class="module-form-field"><span>Fee structure ID</span><input name="fee_structure_id" type="number" min="1" required /></label>
-        <label class="module-form-field"><span>Student IDs (JSON array)</span><textarea name="student_ids" placeholder="[12, 15]" required></textarea></label>
+        <label class="module-form-field"><span>Fee structure</span><select name="fee_structure_id" data-fee-structure required><option value="">Select a fee structure</option></select></label>
+        <div class="module-form-field fee-student-picker"><span class="fee-field-label">Students</span><div class="fee-student-picker-panel"><div class="fee-student-picker-toolbar"><label><span class="sr-only">Search students</span><input type="search" data-fee-student-search placeholder="Search by student name or class" /></label><label class="fee-student-class-filter"><span class="sr-only">Filter students by class</span><select data-fee-student-class><option value="">All classes</option></select></label><div><button type="button" data-fee-select-visible>Select visible</button><button type="button" data-fee-clear-selection>Clear</button></div></div><div class="fee-student-options" data-fee-student-options><p class="fee-student-loading">Loading students…</p></div><div class="fee-student-selection-count" data-fee-selection-count>0 selected</div></div></div>
         <label class="module-form-field"><span>Amount</span><input name="amount" type="number" min="0" step="0.01" /></label>
         <label class="module-form-field"><span>Custom amount</span><input name="custom_amount" type="number" min="0" step="0.01" /></label>
         <label class="module-form-field"><span>Start date</span><input name="start_date" type="date" /></label>

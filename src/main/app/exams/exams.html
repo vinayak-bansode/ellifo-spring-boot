@@ -26,9 +26,6 @@
       <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
       <div class="academic-page module-page"
         th:attr="data-api-path=${moduleApiPath},data-page-path=${currentPath},data-page-mode=${modulePageMode},data-record-id=${moduleRecordId},data-unavailable-reason=${moduleUnavailableReason}">
-        <nav class="module-subnav" aria-label="Related pages" th:if="${moduleNav.size() > 1}"><a
-            th:each="item : ${moduleNav}" th:href="${item.href}" th:text="${item.title}"
-            th:classappend="${currentPath == item.href} ? ' active'">Page</a></nav>
         <section class="module-panel">
           <header class="module-panel-header"
             th:unless="${pageTitle == 'Homework' or pageTitle == 'Assessments and exams' or pageTitle == 'Online tests' or pageTitle == 'Skills' or pageTitle == 'Events and announcements' or pageTitle == 'Holidays'}">

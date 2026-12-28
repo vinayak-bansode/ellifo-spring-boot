@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <title>Exam result entry · Ellifo</title>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
+  <link rel="stylesheet" th:href="@{/product/page-assets/exams/exam-results.css}" />
+</head>
+<body class="app-page">
+  <div class="app-frame">
+    <div class="sidebar-scrim" data-sidebar-close></div>
+    <aside th:replace="~{product/fragments/shell :: sidebar(${activeNav})}"></aside>
+    <main class="app-main">
+      <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
+      <div class="academic-page exam-results-page" data-exam-result-entry th:attr="data-exam-id=${examId}">
+        <section class="exam-results-panel">
+          <header class="exam-results-header">
+            <div>
+              <a class="exam-results-back" th:href="@{/exams}"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i> Back to exams</a>
+              <span class="module-eyebrow">STUDENT RESULT ENTRY</span>
+              <h1 data-exam-result-title>Loading exam…</h1>
+              <p data-exam-result-description>Enter marks for the students enrolled in this exam.</p>
+            </div>
+            <div class="exam-results-header-actions">
+              <button type="button" class="btn btn-outline-secondary secondary-button" data-exam-result-calculate>Calculate results</button>
+              <button type="button" class="btn btn-primary primary-button" data-exam-result-save>Save results</button>
+            </div>
+          </header>
+          <div class="exam-results-meta" data-exam-result-meta hidden></div>
+          <div class="exam-results-summary" data-exam-result-summary></div>
+          <div class="exam-results-toolbar">
+            <label class="exam-results-search"><span class="sr-only">Search students</span><input type="search" placeholder="Search student or roll number…" data-exam-result-search /></label>
+            <span class="exam-results-save-hint" data-exam-result-save-hint>Marks are saved for entered students.</span>
+          </div>
+          <div class="exam-results-feedback" data-exam-result-feedback role="alert" hidden></div>
+          <div class="exam-results-loading" data-exam-result-loading><span class="module-spinner"></span><span>Loading student roster…</span></div>
+          <div class="exam-results-empty" data-exam-result-empty hidden>No students found for this exam.</div>
+          <div class="exam-results-table-wrap" data-exam-result-table-wrap hidden>
+            <table class="exam-results-table">
+              <thead><tr><th class="exam-results-number">#</th><th>Student</th><th>Roll number</th><th>Marks earned</th><th>Absent</th><th>Grade</th><th>Comment</th></tr></thead>
+              <tbody data-exam-result-rows></tbody>
+            </table>
+          </div>
+        </section>
+        <footer class="app-footer"><span>Ellifo | Exam result entry</span></footer>
+      </div>
+    </main>
+  </div>
+  <div th:replace="~{product/fragments/toast :: toast}"></div>
+  <script th:src="@{/product/assets/shared/product.js}" defer></script>
+  <script th:src="@{/product/page-assets/exams/exam-results.js}" defer></script>
+</body>
+</html>

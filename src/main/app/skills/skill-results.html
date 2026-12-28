@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <title th:text="${pageTitle + ' · Ellifo'}">Skill results · Ellifo</title>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
+  <link rel="stylesheet" th:href="@{/product/page-assets/skills/skill-results.css}" />
+</head>
+<body class="app-page assessments-page">
+  <div class="app-frame">
+    <div class="sidebar-scrim" data-sidebar-close></div>
+    <aside th:replace="~{product/fragments/shell :: sidebar(${activeNav})}"></aside>
+    <main class="app-main">
+      <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
+      <div class="academic-page skill-results-page" data-skill-results-page th:attr="data-skill-id=${skillId}">
+        <a class="skill-results-back" th:href="@{/skills}">← Back to skills</a>
+        <section class="skill-results-heading"><div><span class="skill-results-eyebrow">ASSESSMENT RECORDS</span><h1 data-skill-name>Loading skill…</h1><p data-skill-scope></p></div><button type="button" class="skill-record-open" data-skill-record-open>Record result</button></section>
+        <section class="skill-result-entry-panel" data-skill-entry-panel hidden>
+          <header><div><span class="skill-results-eyebrow">STUDENT RESULT</span><h2 data-skill-entry-heading>Record result</h2></div><button type="button" class="skill-entry-cancel-icon" data-skill-entry-close aria-label="Close">×</button></header>
+          <form data-skill-entry-form novalidate>
+            <div class="skill-entry-grid"><label><span>Student <b>*</b></span><select name="student_id" data-skill-student required><option value="">Choose student</option></select></label><label><span>Term</span><input name="term" placeholder="e.g. Term 1" /></label><label class="skill-entry-value"><span>Result <b>*</b></span><input name="value" data-skill-value required /></label><label class="skill-entry-comment"><span>Comment</span><textarea name="comment" rows="3"></textarea></label></div>
+            <div class="skill-entry-error" data-skill-entry-error role="alert" hidden></div>
+            <footer><button type="button" class="skill-entry-cancel" data-skill-entry-cancel>Cancel</button><button type="submit" class="skill-entry-save" data-skill-entry-save>Save result</button></footer>
+          </form>
+        </section>
+        <section class="skill-results-list-card">
+          <div class="skill-results-toolbar"><div><h2>Student results</h2><p data-skill-result-count>Loading results…</p></div><label class="skill-results-search"><span class="sr-only">Search student results</span><input type="search" placeholder="Search student or result…" data-skill-result-search /></label></div>
+          <div class="skill-results-table-wrap"><table class="skill-results-table"><thead><tr><th>Student</th><th>Term</th><th>Result</th><th>Comment</th><th>Visibility</th><th>Actions</th></tr></thead><tbody data-skill-results-rows></tbody></table></div>
+          <div class="skill-results-empty" data-skill-results-empty hidden><span>◎</span><h3>No results recorded</h3><p>Record the first student result for this skill.</p></div>
+          <div class="skill-results-error" data-skill-results-error hidden></div>
+        </section>
+        <footer class="app-footer"><span>Ellifo | Skill assessment</span></footer>
+      </div>
+    </main>
+  </div>
+  <div th:replace="~{product/fragments/toast :: toast}"></div>
+  <script th:src="@{/product/assets/shared/product.js}" defer></script>
+  <script th:src="@{/product/page-assets/skills/skill-results.js}" defer></script>
+</body>
+</html>

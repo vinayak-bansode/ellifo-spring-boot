@@ -14,7 +14,7 @@
   const calendar = $('[data-module-calendar]');
   const calendarGrid = $('[data-module-calendar-grid]');
   const calendarTitle = $('[data-module-calendar-title]');
-  const calendarButtons = [...document.querySelectorAll('[data-homework-view]')];
+  const calendarButtons = [...document.querySelectorAll('[data-assessment-view]')];
   const calendarModeButtons = [...page.querySelectorAll('[data-module-calendar-mode]')];
   const calendarControls = $('[data-module-calendar-controls]');
   const classFilter = $('[data-module-class-filter]');
@@ -83,19 +83,11 @@
     }).format(new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
   }
 
-  function datePlusOne(value) {
+  function shiftDate(value, amount) {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateValue(value));
-    if (!match) return undefined;
+    if (!match) return dateValue(value);
     const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-    date.setDate(date.getDate() + 1);
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  }
-
-  function dateMinusOne(value) {
-    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateValue(value));
-    if (!match) return undefined;
-    const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-    date.setDate(date.getDate() - 1);
+    date.setDate(date.getDate() + amount);
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   }
 
@@ -256,6 +248,12 @@
       edit.setAttribute('aria-label', 'Edit exam');
       edit.innerHTML = '<i class="iconsax icon-edit-copy" aria-hidden="true"></i>';
       edit.addEventListener('click', () => editExam(item));
+      const results = document.createElement('a');
+      results.className = 'exam-icon-action';
+      results.href = `/exams/${encodeURIComponent(item.id)}/results`;
+      results.title = 'Enter student results';
+      results.setAttribute('aria-label', 'Enter student results');
+      results.innerHTML = '<i class="iconsax icon-document-text-copy" aria-hidden="true"></i>';
       const publish = document.createElement('button');
       publish.type = 'button';
       publish.className = 'exam-icon-action';
@@ -270,7 +268,7 @@
       remove.setAttribute('aria-label', 'Delete exam');
       remove.innerHTML = '<i class="iconsax icon-trash-copy" aria-hidden="true"></i>';
       remove.addEventListener('click', () => deleteExam(item, remove));
-      actionGroup.append(edit, publish, remove);
+      actionGroup.append(edit, results, publish, remove);
       actions.append(actionGroup);
       row.append(actions);
       body.append(row);
@@ -287,12 +285,10 @@
     return items.flatMap((exam) => {
       const start = dateValue(exam.start_date);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return [];
-      const end = datePlusOne(exam.end_date || exam.start_date);
       return [{
         id: String(exam.id),
         title: exam.title || 'Exam',
         start,
-        ...(end ? { end } : {}),
         allDay: true,
         extendedProps: { exam, kind: examStatusKind(exam) },
       }];
@@ -303,6 +299,16 @@
     const exam = info.event.extendedProps.exam;
     const card = document.createElement('div');
     card.className = `exam-calendar-card ${info.event.extendedProps.kind}`;
+    card.title = [
+      exam.title || 'Exam',
+      `Dates: ${dateLabel(exam.start_date)} – ${dateLabel(exam.end_date || exam.start_date)}`,
+      `Class: ${exam.standard_name || '—'}`,
+      `Subject: ${exam.subject_name || '—'}`,
+      `Type: ${readable(exam.exam_type)}`,
+      `Maximum marks: ${exam.max_marks ?? '—'}`,
+      `Status: ${readable(exam.status)}`,
+      exam.description || '',
+    ].filter(Boolean).join('\n');
     const top = document.createElement('div');
     top.className = 'exam-calendar-card-top';
     const type = document.createElement('span');
@@ -313,6 +319,32 @@
     status.className = 'exam-calendar-class';
     status.textContent = readable(exam.status);
     top.append(status);
+    const actions = document.createElement('div');
+    actions.className = 'exam-calendar-actions';
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'exam-calendar-action';
+    edit.title = `Edit ${exam.title || 'exam'}`;
+    edit.setAttribute('aria-label', edit.title);
+    edit.innerHTML = '<i class="iconsax icon-edit-copy" aria-hidden="true"></i>';
+    edit.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      editExam(exam);
+    });
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'exam-calendar-action danger';
+    remove.title = `Delete ${exam.title || 'exam'}`;
+    remove.setAttribute('aria-label', remove.title);
+    remove.innerHTML = '<i class="iconsax icon-trash-copy" aria-hidden="true"></i>';
+    remove.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      deleteExam(exam, remove);
+    });
+    actions.append(edit, remove);
+    top.append(actions);
     const title = document.createElement('span');
     title.className = 'exam-calendar-title';
     title.textContent = info.event.title;
@@ -336,7 +368,7 @@
     exportButton.hidden = showCalendar;
     empty.hidden = hasItems;
     calendarButtons.forEach((button) => {
-      const active = button.dataset.homeworkView === currentView;
+      const active = button.dataset.assessmentView === currentView;
       button.classList.toggle('active', active);
       button.setAttribute('aria-pressed', String(active));
     });
@@ -353,14 +385,18 @@
         height: 'auto',
         dayMaxEvents: true,
         editable: true,
-        eventDurationEditable: true,
+        eventDurationEditable: false,
         eventContent,
         events,
-        eventClick: (info) => editExam(info.event.extendedProps.exam),
+        eventClick: (info) => {
+          info.jsEvent.preventDefault();
+          window.location.assign(`/exams/${encodeURIComponent(info.event.id)}/results`);
+        },
         eventDrop: async (info) => {
           const exam = info.event.extendedProps.exam;
-          const start = info.event.startStr.slice(0, 10);
-          const end = dateMinusOne(info.event.endStr) || start;
+          const movedDays = Number(info.delta?.days) || 0;
+          const start = shiftDate(dateValue(exam.start_date), movedDays);
+          const end = shiftDate(dateValue(exam.end_date || exam.start_date), movedDays);
           try {
             await request(`/api/exams/${encodeURIComponent(exam.id)}`, {
               method: 'PUT',
@@ -407,10 +443,13 @@
   }
 
   function render() {
+    // FullCalendar must measure a visible host; initializing under the hidden
+    // data view collapses its header and day columns until a hard refresh.
+    page.querySelector('[data-module-data-view]').hidden = false;
     const items = visibleExams();
     renderRows(items);
     syncCalendar(items);
-    page.querySelector('[data-module-data-view]').hidden = false;
+    requestAnimationFrame(() => calendarInstance?.updateSize());
   }
 
   async function loadExams() {
@@ -426,6 +465,7 @@
       tableWrap.hidden = true;
       calendar.hidden = true;
       empty.hidden = false;
+      page.querySelector('[data-module-data-view]').hidden = false;
     } finally {
       loading.hidden = true;
     }
@@ -494,7 +534,7 @@
   exportButton.addEventListener('click', () => exportExams(visibleExams()));
   calendarButtons.forEach((button) => {
     button.addEventListener('click', () => {
-      currentView = button.dataset.homeworkView;
+      currentView = button.dataset.assessmentView;
       render();
       calendarInstance?.updateSize();
     });

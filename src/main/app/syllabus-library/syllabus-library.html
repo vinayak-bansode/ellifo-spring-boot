@@ -52,23 +52,19 @@
             
             <section class="syllabus-library-view" data-syllabus-library hidden aria-label="Syllabus library">
               <aside class="syllabus-library-sidebar">
-                <div class="syllabus-library-actions"><label class="syllabus-course-field"><span>Course</span><select
-                      data-syllabus-course></select></label><button type="button" class="secondary-button"
-                    data-syllabus-add-course>+ Course</button></div>
-                <div class="syllabus-subject-heading">
-                  <h3>Subjects</h3><button type="button" class="secondary-button" data-syllabus-add-subject>+
-                    Subject</button>
-                </div>
+                <div class="syllabus-course-heading"><span>ACTIVE COURSE</span><b data-syllabus-course-count>0 courses</b></div>
+                <label class="syllabus-course-field"><span class="sr-only">Active course</span><select data-syllabus-course aria-label="Active course"></select></label>
+                <p class="syllabus-course-subject-count"><i></i><span data-syllabus-subject-count>0 subjects</span></p>
+                <div class="syllabus-subject-heading"><h3><i class="iconsax icon-book-1-copy" aria-hidden="true"></i> Learning Subject</h3><button type="button" data-syllabus-add-subject>+ Subject</button></div>
                 <div class="syllabus-subject-list" data-syllabus-subject-list></div>
+                <form class="syllabus-inline-add" data-syllabus-inline-subject hidden><input name="subject_name" maxlength="100" placeholder="Subject name" required /><button type="submit">Save</button><button type="button" data-syllabus-subject-cancel>Cancel</button></form>
+                <div class="syllabus-grade-heading"><h3><i class="iconsax icon-layers-copy" aria-hidden="true"></i> Manage Grades</h3><button type="button" data-syllabus-add-course>+ Grade</button></div>
+                <div class="syllabus-grade-list" data-syllabus-grade-list></div>
+                <section class="syllabus-coverage-card" data-syllabus-coverage hidden><header><b>Curriculum Coverage</b><strong data-syllabus-coverage-percent>0% Complete</strong></header><div class="syllabus-coverage-track"><span data-syllabus-coverage-bar></span></div><p data-syllabus-coverage-copy></p></section>
               </aside>
               <section class="syllabus-editor">
-                <div class="syllabus-editor-heading">
-                  <div><span class="module-eyebrow">COURSE CONTENT</span>
-                    <h3 data-syllabus-title>Select a subject</h3>
-                    <p data-syllabus-description>Choose a subject to review its syllabus and lesson structure.</p>
-                  </div><button type="button" class="primary-button" data-syllabus-add-topic hidden>+ Add
-                    chapter</button>
-                </div>
+                <header class="syllabus-editor-banner"><span class="syllabus-banner-icon"><i class="iconsax icon-book-1-copy" aria-hidden="true"></i></span><div class="syllabus-banner-title"><h2 data-syllabus-title>Select a subject</h2><p data-syllabus-description>Choose a learning subject to view its syllabus.</p></div><div class="syllabus-banner-actions"><input type="file" data-syllabus-import-file accept=".xlsx,.xls,.csv" hidden /><button type="button" data-syllabus-import><i class="iconsax icon-export-1-copy" aria-hidden="true"></i> Import</button><button type="button" data-syllabus-export><i class="iconsax icon-import-1-copy" aria-hidden="true"></i> Export PDF</button></div></header>
+                <div class="syllabus-tree-toolbar"><span data-syllabus-tree-summary></span><button type="button" class="syllabus-add-unit" data-syllabus-add-unit><i class="iconsax icon-add-copy" aria-hidden="true"></i> Add Unit</button></div>
                 <div class="syllabus-tree" data-syllabus-tree></div>
               </section>
             </section>
@@ -109,6 +105,13 @@
       </div>
     </main>
   </div>
+  <dialog class="module-dialog syllabus-course-dialog" data-syllabus-course-dialog>
+    <form method="dialog" data-syllabus-course-form>
+      <header><div><span class="module-eyebrow">SYLLABUS LIBRARY</span><h2>Add grade</h2></div><button type="button" class="icon-button" data-syllabus-course-close aria-label="Close">×</button></header>
+      <div class="module-dialog-fields"><label class="module-form-field"><span>School class</span><select name="standard_id" data-syllabus-standard required></select></label><label class="module-form-field"><span>Grade name</span><input name="course_name" required maxlength="100" placeholder="e.g. Grade 1" /></label><div class="module-dialog-error" data-syllabus-course-error role="alert" hidden></div></div>
+      <footer><button type="button" class="btn btn-outline-secondary secondary-button" data-syllabus-course-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button" data-syllabus-course-save>Add grade</button></footer>
+    </form>
+  </dialog>
   <dialog class="module-dialog" data-module-dialog>
     <form method="dialog" data-module-form novalidate>
       <header>

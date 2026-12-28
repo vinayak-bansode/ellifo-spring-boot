@@ -1,1 +1,441 @@
-/* No page-specific component styles. */
+.fee-dashboard {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 22px 32px;
+  color: #17324d;
+}
+.fee-dashboard-page .module-panel {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.fee-dashboard-page .module-panel-header {
+  display: none;
+}
+.fee-dashboard[hidden] {
+  display: none !important;
+}
+.fee-dashboard-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px 24px;
+  border: 1px solid #dfebf0;
+  border-radius: 16px;
+  background: linear-gradient(115deg, #f0faf8 0%, #f7fbff 53%, #fbf8ff 100%);
+}
+.fee-dashboard-heading h2 {
+  margin: 5px 0 4px;
+  color: #122f49;
+  font:
+    750 23px "Plus Jakarta Sans",
+    Inter,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.fee-dashboard-heading p {
+  margin: 0;
+  color: #688095;
+  font-size: 13px;
+}
+.fee-eyebrow {
+  display: block;
+  color: #0b8177;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+.fee-dashboard-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.fee-action-card {
+  min-width: 0;
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid #e0e9ef;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    border-color 0.16s ease;
+}
+.fee-action-card:hover {
+  transform: translateY(-2px);
+  border-color: #a9d9d2;
+  box-shadow: 0 8px 22px rgba(22, 52, 77, 0.08);
+}
+.fee-action-card > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.fee-action-card b,
+.fee-action-card small {
+  display: block;
+}
+.fee-action-card b {
+  color: #203e58;
+  font-size: 12px;
+}
+.fee-action-card small {
+  margin-top: 4px;
+  color: #8393a1;
+  font-size: 10px;
+}
+.fee-action-card > .iconsax {
+  color: #8ca0ad;
+}
+.fee-action-icon,
+.fee-kpi-icon,
+.fee-insight-icon {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #eaf7f4;
+  color: #08796f;
+  font-size: 18px;
+}
+.fee-action-card.assign .fee-action-icon {
+  background: #eef2ff;
+  color: #5965bd;
+}
+.fee-action-card.collect .fee-action-icon {
+  background: #fff5e9;
+  color: #bd7917;
+}
+.fee-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.fee-kpi-card {
+  position: relative;
+  display: flex;
+  min-height: 140px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 17px;
+  overflow: hidden;
+  border: 1px solid #e0e9ef;
+  border-radius: 13px;
+  background: #fff;
+}
+.fee-kpi-card::after {
+  position: absolute;
+  right: -24px;
+  bottom: -42px;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.045;
+  content: "";
+}
+.fee-kpi-card.blue {
+  color: #5479b7;
+}
+.fee-kpi-card.teal {
+  color: #0b8177;
+}
+.fee-kpi-card.violet {
+  color: #7768bd;
+}
+.fee-kpi-card.rose {
+  color: #c55d69;
+}
+.fee-kpi-card .fee-kpi-icon {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 12px;
+  color: inherit;
+  background: color-mix(in srgb, currentColor 11%, white);
+}
+.fee-kpi-label {
+  color: #748899;
+  font-size: 10px;
+  font-weight: 650;
+}
+.fee-kpi-card strong {
+  margin-top: 4px;
+  color: #17324d;
+  font:
+    750 20px "Plus Jakarta Sans",
+    Inter,
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.fee-kpi-card small {
+  margin-top: 5px;
+  color: #8b9aa6;
+  font-size: 9px;
+}
+.fee-dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr 1fr;
+  align-items: stretch;
+  gap: 16px;
+}
+.fee-insight-card,
+.fee-pending-card {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid #e0e9ef;
+  border-radius: 13px;
+  background: #fff;
+}
+.fee-insight-card > header,
+.fee-pending-card > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.fee-insight-card h3,
+.fee-pending-card h3 {
+  margin: 4px 0 0;
+  color: #1b3b55;
+  font:
+    700 14px "Plus Jakarta Sans",
+    Inter,
+    sans-serif;
+}
+.fee-insight-icon {
+  width: 32px;
+  height: 32px;
+  background: #eaf7f4;
+  font-size: 16px;
+}
+.fee-insight-icon.violet {
+  color: #7163b7;
+  background: #f0efff;
+}
+.fee-insight-icon.amber {
+  color: #bc7b19;
+  background: #fff4e4;
+}
+.fee-rate-value {
+  margin: 20px 0 12px;
+  color: #0b8177;
+  font:
+    800 32px "Plus Jakarta Sans",
+    Inter,
+    sans-serif;
+  letter-spacing: -0.05em;
+}
+.fee-progress-track,
+.fee-breakdown-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #edf2f5;
+}
+.fee-progress-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #0b8177, #52b99b);
+  transition: width 0.35s ease;
+}
+.fee-rate-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 13px;
+  color: #8797a4;
+  font-size: 9px;
+}
+.fee-rate-labels b {
+  display: block;
+  margin-top: 4px;
+  color: #304b62;
+  font-size: 11px;
+}
+.fee-breakdown-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.fee-breakdown-row {
+  min-width: 0;
+}
+.fee-breakdown-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: #607589;
+  font-size: 10px;
+  text-transform: capitalize;
+}
+.fee-breakdown-heading b {
+  color: #28465e;
+  font-size: 10px;
+}
+.fee-breakdown-track {
+  height: 5px;
+}
+.fee-breakdown-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #8374cc, #b9a9ed);
+}
+.fee-breakdown-row small {
+  display: block;
+  margin-top: 4px;
+  color: #9aa8b2;
+  font-size: 9px;
+}
+.fee-breakdown-empty {
+  margin: 18px 0 0;
+  color: #91a0ab;
+  font-size: 11px;
+}
+.fee-pending-card {
+  padding: 0;
+  overflow: hidden;
+}
+.fee-pending-card > header {
+  align-items: center;
+  padding: 17px;
+  border-bottom: 1px solid #e8eef2;
+}
+.fee-pending-card > header p {
+  margin: 5px 0 0;
+  color: #8393a1;
+  font-size: 10px;
+}
+.fee-text-link,
+.fee-row-link {
+  color: #08796f;
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.fee-pending-table-wrap {
+  width: 100%;
+  overflow: auto;
+}
+.fee-pending-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.fee-pending-table th {
+  padding: 11px 14px;
+  background: #f7f9fa;
+  color: #738797;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.fee-pending-table td {
+  padding: 12px 14px;
+  border-top: 1px solid #edf1f4;
+  color: #456077;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.fee-pending-table td strong,
+.fee-pending-table td small {
+  display: block;
+}
+.fee-pending-table td strong {
+  color: #25445d;
+  font-size: 11px;
+}
+.fee-pending-table td small {
+  margin-top: 4px;
+  color: #98a5af;
+  font-size: 9px;
+}
+.fee-pending-table .fee-balance {
+  color: #bd5260;
+  font-weight: 750;
+}
+.fee-status-pill {
+  display: inline-flex;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: #fff4e5;
+  color: #a96b12;
+  font-size: 9px;
+  font-weight: 750;
+  text-transform: capitalize;
+}
+.fee-status-pill.partial {
+  background: #eef2ff;
+  color: #5d68b3;
+}
+.fee-status-pill.paid {
+  background: #e8f7f1;
+  color: #09806b;
+}
+.fee-status-pill.overdue {
+  background: #fff0f0;
+  color: #bf4b51;
+}
+.fee-empty-state {
+  padding: 28px;
+  color: #8797a4;
+  font-size: 12px;
+  text-align: center;
+}
+@media (max-width: 1080px) {
+  .fee-dashboard-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .fee-collection-card {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 760px) {
+  .fee-dashboard {
+    gap: 14px;
+    padding: 10px 12px 24px;
+  }
+  .fee-dashboard-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 17px;
+  }
+  .fee-dashboard-actions {
+    grid-template-columns: 1fr;
+  }
+  .fee-kpi-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .fee-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+  .fee-collection-card {
+    grid-column: auto;
+  }
+  .fee-kpi-card {
+    min-height: 130px;
+    padding: 13px;
+  }
+  .fee-kpi-card strong {
+    font-size: 17px;
+  }
+  .fee-pending-card > header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

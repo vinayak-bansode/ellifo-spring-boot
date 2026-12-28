@@ -1319,7 +1319,7 @@
   background: #fff;
   box-shadow: 0 12px 28px rgba(15, 35, 55, .14);
 }
-.class-subject-menu.open { display: grid; }
+.class-subject-menu.open { position: fixed; z-index: 1400; top: auto; right: auto; display: grid; }
 .class-subject-menu a,
 .class-subject-menu button {
   display: flex;
