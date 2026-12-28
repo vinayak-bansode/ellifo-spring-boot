@@ -1,0 +1,46 @@
+.syllabus-viewer {
+  display: grid;
+  min-height: 560px;
+  background: #fff;
+  border-top: 1px solid #e7edf1;
+}
+.syllabus-tree {
+  display: grid;
+  gap: 10px;
+  padding: 18px 0;
+}
+.syllabus-viewer[hidden] {
+  display: none !important;
+}
+.syllabus-viewer {
+  grid-template-columns: 280px minmax(0, 1fr);
+}
+.syllabus-viewer > aside {
+  padding: 18px;
+  border-right: 1px solid #e5ebef;
+}
+.syllabus-viewer > section {
+  padding: 22px;
+}
+.syllabus-viewer h3 {
+  margin: 0;
+  color: #173247;
+  font:
+    750 16px "Plus Jakarta Sans",
+    Inter,
+    sans-serif;
+}
+.syllabus-viewer-class {
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #526777;
+  text-align: left;
+  cursor: pointer;
+}
+.syllabus-viewer-class.active {
+  background: #eaf7f3;
+  color: #08796f;
+}

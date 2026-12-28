@@ -41,7 +41,7 @@ class WebsiteUiControllerTest {
     MockHttpServletRequest request = new MockHttpServletRequest();
     request.setServerName("missing-school.localhost");
 
-    assertThat(controller.home(request, null, new ConcurrentModel())).isEqualTo("forward:/index.html");
+    assertThat(controller.home(request, null, new ConcurrentModel())).isEqualTo("redirect:https://ellifo.com/");
   }
 
   @Test
@@ -70,6 +70,6 @@ class WebsiteUiControllerTest {
     MockHttpServletRequest request = new MockHttpServletRequest();
     request.setServerName("missing-school.localhost");
 
-    assertThat(controller.register(request, null, new ConcurrentModel())).isEqualTo("forward:/index.html");
+    assertThat(controller.register(request, null, new ConcurrentModel())).isEqualTo("redirect:https://ellifo.com/");
   }
 }

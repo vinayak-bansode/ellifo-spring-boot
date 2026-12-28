@@ -182,10 +182,10 @@ public class ProductModulePageController {
     model.addAttribute("moduleRecordId", request.getParameter("id"));
     model.addAttribute("moduleUnavailableReason", unavailableReason(request.getRequestURI()));
     model.addAttribute("activeNav", page.active());
-    model.addAttribute("moduleAssetKey", request.getRequestURI().substring(1).replace('/', '-'));
+    String pageAssetKey = request.getRequestURI().substring(1).replace('/', '-');
     model.addAttribute("currentPath", request.getRequestURI());
     model.addAttribute("moduleNav", navigationFor(page.active()));
-    return "product/module-workspace";
+    return "product/" + pageAssetKey + "/" + pageAssetKey;
   }
 
   private String unavailableReason(String path) {

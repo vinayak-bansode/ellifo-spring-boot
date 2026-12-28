@@ -55,6 +55,16 @@ public class ProductController {
     return websiteUiController.home(request, authentication, model);
   }
 
+  @GetMapping({
+      "/{publicPage:[a-zA-Z0-9._-]+}",
+      "/assets/{*publicAssetPath}",
+      "/blog/{*publicBlogPath}",
+      "/favicon/{*publicFaviconPath}"
+  })
+  public String publicWebsitePath(HttpServletRequest request) {
+    return websiteUiController.publicWebsiteRedirect(request);
+  }
+
   @GetMapping({"/product", "/product/"})
   public String productHome(Authentication authentication) {
     return authentication == null || authentication instanceof AnonymousAuthenticationToken

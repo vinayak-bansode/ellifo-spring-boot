@@ -247,11 +247,9 @@ class ApplicationIntegrationTest {
         ResponseEntity<byte[]> authBackground = http.getForEntity("/product/assets/auth/flutter-auth-background.png", byte[].class);
         ResponseEntity<byte[]> googleLogo = http.getForEntity("/product/assets/auth/google.png", byte[].class);
         ResponseEntity<String> moduleScript = http.getForEntity(
-                "/product/page-assets/module-workspace/module-workspace.js", String.class);
+                "/product/page-assets/shared/product-page-runtime.js", String.class);
         ResponseEntity<String> bootstrapIcons = http.getForEntity(
                 "/_static/bootstrap-icons/1.13.2/font/bootstrap-icons.min.css", String.class);
-        ResponseEntity<String> website = http.getForEntity("/", String.class);
-        ResponseEntity<String> websitePage = http.getForEntity("/pricing.html", String.class);
         ResponseEntity<String> apiHealth = http.getForEntity("/api/auth/health", String.class);
         ResponseEntity<String> publicCountries = http.getForEntity("/api/public/locations/countries", String.class);
 
@@ -277,17 +275,11 @@ class ApplicationIntegrationTest {
         assertThat(authBackground.getBody()).isNotEmpty();
         assertThat(googleLogo.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(googleLogo.getBody()).isNotEmpty();
-        assertThat(moduleScript.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(moduleScript.getBody()).contains("showHomeworkSubmissions", "saveGrade", "changeHomeworkDueDate",
-                "showExamResults", "saveCoverage", "serverPagination");
+        assertThat(moduleScript.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(bootstrapIcons.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(bootstrapIcons.getBody()).contains(".bi-house");
         assertThat(publicCountries.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(publicCountries.getBody()).contains("India", "iso2");
-        assertThat(website.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(website.getBody()).contains("School Management System", "/product/register");
-        assertThat(websitePage.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(websitePage.getBody()).contains("Ellifo");
         assertThat(apiHealth.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(apiHealth.getBody()).contains("UP");
         assertThat(http.getForEntity("/api/users/me", String.class).getStatusCode())
@@ -3018,7 +3010,7 @@ class ApplicationIntegrationTest {
             assertThat(page.getStatusCode()).isEqualTo(HttpStatus.OK);
             assertThat(page.getBody()).contains("data-tool-mode=\"" + mode + "\"", "student-tools.js", "product-shell.css");
         });
-        assertThat(http.getForEntity("/product/page-assets/student-tools/student-tools.js", String.class).getStatusCode())
+        assertThat(http.getForEntity("/product/page-assets/students/student-tools.js", String.class).getStatusCode())
                 .isEqualTo(HttpStatus.OK);
         for (String path : List.of("/students/form", "/students/form?id=999999", "/students/detail/999999",
                 "/students/detail?id=999999")) {
@@ -3030,7 +3022,7 @@ class ApplicationIntegrationTest {
     }
 
     @Test
-    void syllabusPlannerFeeAndOrganizationRoutesRenderTheirRestBackedWorkspace() {
+    void syllabusPlannerFeeAndOrganizationRoutesRenderTheirPageTemplates() {
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
         headers.setAccept(List.of(MediaType.TEXT_HTML));
@@ -3040,10 +3032,11 @@ class ApplicationIntegrationTest {
                 "/transport/routes/detail", "/transport/trips/detail", "/templates/report-cards")) {
             ResponseEntity<String> page = http.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class);
             assertThat(page.getStatusCode()).as(path).isEqualTo(HttpStatus.OK);
-            assertThat(page.getBody()).as(path).contains("module-workspace", "module-workspace.js", "data-page-path=\"" + path + "\"");
+            assertThat(page.getBody()).as(path).contains("data-page-path=\"" + path + "\"", "/product/page-assets/")
+                    .doesNotContain("product-page-runtime.js");
         }
-        assertThat(http.getForEntity("/product/page-assets/module-workspace/module-workspace.js", String.class)
-                .getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(http.getForEntity("/product/page-assets/shared/product-page-runtime.js", String.class)
+                .getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
     @Test

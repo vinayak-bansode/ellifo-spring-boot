@@ -1,0 +1,92 @@
+.syllabus-mapping-view {
+  display: grid;
+  min-height: 560px;
+  background: #fff;
+  border-top: 1px solid #e7edf1;
+}
+.syllabus-mapping-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.syllabus-mapping-select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid #d7e1e7;
+  border-radius: 8px;
+  color: #233b4b;
+  background: #fff;
+  font:
+    12px Inter,
+    sans-serif;
+}
+.syllabus-mapping-view .secondary-button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #d6e1e7;
+  border-radius: 8px;
+  color: #176f66;
+  background: #fff;
+  font:
+    650 11px Inter,
+    sans-serif;
+  white-space: nowrap;
+}
+.syllabus-mapping-toolbar h3 {
+  margin: 0;
+  color: #173247;
+  font:
+    750 16px "Plus Jakarta Sans",
+    Inter,
+    sans-serif;
+}
+.syllabus-mapping-toolbar p {
+  margin: 5px 0 0;
+  color: #7c8d98;
+  font-size: 11px;
+}
+.syllabus-mapping-view {
+  display: block;
+  padding: 22px;
+}
+.syllabus-mapping-view[hidden] {
+  display: none !important;
+}
+.syllabus-mapping-toolbar {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e9eef1;
+}
+.syllabus-assignment {
+  padding: 16px 0;
+  border-bottom: 1px solid #edf1f3;
+}
+.syllabus-assignment h4 {
+  margin: 0 0 10px;
+  color: #294354;
+  font:
+    700 13px Inter,
+    sans-serif;
+}
+.syllabus-assignment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+.syllabus-assignment-subject {
+  display: grid;
+  gap: 7px;
+  padding: 10px;
+  border: 1px solid #e6ecef;
+  border-radius: 8px;
+  color: #546978;
+  font-size: 11px;
+}
+.syllabus-assignment-subject select {
+  min-height: 35px;
+  padding: 0 9px;
+  border: 1px solid #d7e1e7;
+  border-radius: 7px;
+  background: white;
+}

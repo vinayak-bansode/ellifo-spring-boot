@@ -1,0 +1,495 @@
+﻿<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <aside th:fragment="sidebar(active)" class="sidebar" id="productSidebar">
+      <a class="brand" th:href="@{/dashboard}" aria-label="Ellifo dashboard">
+        <img
+          class="sidebar-logo"
+          th:src="@{/product/assets/shared/product-logo.png}"
+          alt=""
+        />
+        <span class="brand-copy"
+          ><b th:text="${organizationName}">Ellifo</b
+          ><small>&#169; 2024 Ellifo</small></span
+        >
+      </a>
+      <div class="side-caption">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a
+          class="nav-link"
+          th:classappend="${active == 'overview'} ? ' active'"
+          th:href="@{/dashboard}"
+          ><i
+            class="iconsax icon-category-2-copy nav-icon"
+            aria-hidden="true"
+          ></i
+          ><span class="nav-label">Dashboard</span><b class="active-rail"></b
+        ></a>
+        <a
+          class="nav-link"
+          th:classappend="${active == 'classes'} ? ' active'"
+          th:href="@{/classes}"
+          ><i
+            class="iconsax icon-buildings-copy nav-icon"
+            aria-hidden="true"
+          ></i
+          ><span class="nav-label">Classes</span><b class="active-rail"></b
+        ></a>
+        <a
+          class="nav-link"
+          th:classappend="${active == 'subjects'} ? ' active'"
+          th:href="@{/subjects/manage}"
+          ><i class="iconsax icon-book-copy nav-icon" aria-hidden="true"></i
+          ><span class="nav-label">Subjects</span><b class="active-rail"></b
+        ></a>
+        <a
+          class="nav-link"
+          th:classappend="${active == 'teachers'} ? ' active'"
+          th:href="@{/teachers}"
+          ><i class="iconsax icon-teacher-copy nav-icon" aria-hidden="true"></i
+          ><span class="nav-label">Teachers</span><b class="active-rail"></b
+        ></a>
+        <a
+          class="nav-link"
+          th:classappend="${active == 'teacher-leaves'} ? ' active'"
+          th:href="@{/teacher-leaves}"
+          ><i
+            class="iconsax icon-calendar-tick-copy nav-icon"
+            aria-hidden="true"
+          ></i
+          ><span class="nav-label">Teacher Leave</span
+          ><b class="active-rail"></b
+        ></a>
+        <div
+          class="nav-group"
+          th:classappend="${active == 'students' or #strings.startsWith(active, 'students-')} ? ' active expanded'"
+        >
+          <button
+            type="button"
+            class="nav-group-toggle"
+            th:attr="aria-expanded=${active == 'students' or #strings.startsWith(active, 'students-')}"
+            aria-expanded="false"
+          >
+            <i class="iconsax icon-people-copy nav-icon" aria-hidden="true"></i
+            ><span class="nav-label">Students</span><i class="nav-chevron"></i>
+          </button>
+          <div class="nav-children">
+            <a
+              th:href="@{/students}"
+              th:classappend="${active == 'students' or active == 'students-directory'} ? ' active'"
+              th:attr="aria-current=${active == 'students' or active == 'students-directory'} ? 'page' : null"
+              >Student directory</a
+            ><a
+              th:href="@{/students/import-export}"
+              th:classappend="${active == 'students-import'} ? ' active'"
+              th:attr="aria-current=${active == 'students-import'} ? 'page' : null"
+              >Import / export</a
+            ><a
+              th:href="@{/students/move-shift}"
+              th:classappend="${active == 'students-move'} ? ' active'"
+              th:attr="aria-current=${active == 'students-move'} ? 'page' : null"
+              >Move / shift</a
+            ><a
+              th:href="@{/students/electives}"
+              th:classappend="${active == 'students-electives'} ? ' active'"
+              th:attr="aria-current=${active == 'students-electives'} ? 'page' : null"
+              >Elective enrollment</a
+            >
+          </div>
+        </div>
+        <div
+          class="nav-group"
+          th:classappend="${#strings.startsWith(active, 'attendance-')} ? ' active expanded'"
+        >
+          <button
+            type="button"
+            class="nav-group-toggle"
+            th:attr="aria-expanded=${#strings.startsWith(active, 'attendance-')}"
+            aria-expanded="false"
+          >
+            <i
+              class="iconsax icon-calendar-tick-copy nav-icon"
+              aria-hidden="true"
+            ></i
+            ><span class="nav-label">Attendance</span
+            ><i class="nav-chevron"></i>
+          </button>
+          <div class="nav-children">
+            <a
+              th:href="@{/attendance/class}"
+              th:classappend="${active == 'attendance-class'} ? ' active'"
+              th:attr="aria-current=${active == 'attendance-class'} ? 'page' : null"
+              >Class Attendance</a
+            ><a
+              th:href="@{/attendance/subject}"
+              th:classappend="${active == 'attendance-subject'} ? ' active'"
+              th:attr="aria-current=${active == 'attendance-subject'} ? 'page' : null"
+              >Subject Attendance</a
+            ><a
+              th:href="@{/attendance/reports}"
+              th:classappend="${active == 'attendance-reports'} ? ' active'"
+              th:attr="aria-current=${active == 'attendance-reports'} ? 'page' : null"
+              >Reports</a
+            >
+          </div>
+        </div>
+        <a
+          class="nav-link"
+          th:classappend="${active == 'timetable'} ? ' active'"
+          th:href="@{/timetable/class}"
+          ><i
+            class="iconsax icon-calendar-1-copy nav-icon"
+            aria-hidden="true"
+          ></i
+          ><span class="nav-label">Timetable</span><b class="active-rail"></b
+        ></a>
+        <a
+          class="nav-link"
+          th:classappend="${active == 'homework'} ? ' active'"
+          th:href="@{/homework}"
+          ><i
+            class="iconsax icon-note-text-copy nav-icon"
+            aria-hidden="true"
+          ></i
+          ><span class="nav-label">Homework</span><b class="active-rail"></b
+        ></a>
+        <a
+          class="nav-link"
+          th:classappend="${active == 'study-materials'} ? ' active'"
+          th:href="@{/study-materials}"
+          ><i class="iconsax icon-book-1-copy nav-icon" aria-hidden="true"></i
+          ><span class="nav-label">Study Material</span
+          ><b class="active-rail"></b
+        ></a>
+        <a
+          class="nav-link"
+          th:classappend="${active == 'syllabus'} ? ' active'"
+          th:href="@{/syllabus}"
+          ><i
+            class="iconsax icon-book-saved-copy nav-icon"
+            aria-hidden="true"
+          ></i
+          ><span class="nav-label">Syllabus Library</span
+          ><b class="active-rail"></b
+        ></a>
+        <a
+          class="nav-link"
+          th:classappend="${active == 'lesson-plans'} ? ' active'"
+          th:href="@{/lesson-plans}"
+          ><i
+            class="iconsax icon-task-square-copy nav-icon"
+            aria-hidden="true"
+          ></i
+          ><span class="nav-label">Lesson Plans</span><b class="active-rail"></b
+        ></a>
+        <div
+          class="nav-group"
+          th:classappend="${active == 'exams' or active == 'online-tests' or active == 'skills'} ? ' active expanded'"
+        >
+          <button
+            type="button"
+            class="nav-group-toggle"
+            th:attr="aria-expanded=${active == 'exams' or active == 'online-tests' or active == 'skills'}"
+            aria-expanded="false"
+          >
+            <i
+              class="iconsax icon-clipboard-tick-copy nav-icon"
+              aria-hidden="true"
+            ></i
+            ><span class="nav-label">Assessments / Exams</span
+            ><i class="nav-chevron"></i>
+          </button>
+          <div class="nav-children">
+            <a
+              th:href="@{/exams}"
+              th:classappend="${active == 'exams'} ? ' active'"
+              th:attr="aria-current=${active == 'exams'} ? 'page' : null"
+              >Exams</a
+            ><a
+              th:href="@{/online-tests}"
+              th:classappend="${active == 'online-tests'} ? ' active'"
+              th:attr="aria-current=${active == 'online-tests'} ? 'page' : null"
+              >Online tests</a
+            ><a
+              th:href="@{/skills}"
+              th:classappend="${active == 'skills'} ? ' active'"
+              th:attr="aria-current=${active == 'skills'} ? 'page' : null"
+              >Skills</a
+            >
+          </div>
+        </div>
+        <a
+          class="nav-link"
+          th:classappend="${active == 'events'} ? ' active'"
+          th:href="@{/events}"
+          ><i
+            class="iconsax icon-volume-high-copy nav-icon"
+            aria-hidden="true"
+          ></i
+          ><span class="nav-label">Events &amp; Announcements</span
+          ><b class="active-rail"></b
+        ></a>
+        <a
+          class="nav-link"
+          th:classappend="${active == 'holidays'} ? ' active'"
+          th:href="@{/holidays}"
+          ><i
+            class="iconsax icon-calendar-2-copy nav-icon"
+            aria-hidden="true"
+          ></i
+          ><span class="nav-label">Holidays</span><b class="active-rail"></b
+        ></a>
+        <a
+          class="nav-link"
+          th:classappend="${active == 'admissions'} ? ' active'"
+          th:href="@{/admissions}"
+          ><i class="iconsax icon-user-add-copy nav-icon" aria-hidden="true"></i
+          ><span class="nav-label">Admissions</span><b class="active-rail"></b
+        ></a>
+        <a
+          class="nav-link"
+          th:classappend="${active == 'fees'} ? ' active'"
+          th:href="@{/fees}"
+          ><i class="iconsax icon-money-3-copy nav-icon" aria-hidden="true"></i
+          ><span class="nav-label">Fee Management</span
+          ><b class="active-rail"></b
+        ></a>
+        <div class="nav-group">
+          <button type="button" class="nav-group-toggle" aria-expanded="false">
+            <i class="iconsax icon-bus-copy nav-icon" aria-hidden="true"></i
+            ><span class="nav-label">Transport</span><i class="nav-chevron"></i>
+          </button>
+          <div class="nav-children">
+            <a th:href="@{/transport/live}">Live Tracking</a
+            ><a th:href="@{/transport/routes}">Routes</a
+            ><a th:href="@{/transport/vehicles}">Vehicles</a
+            ><a th:href="@{/transport/trips}">Trips</a
+            ><a th:href="@{/transport/students}">Student Transport</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-group-toggle" aria-expanded="false">
+            <i
+              class="iconsax icon-document-copy-copy nav-icon"
+              aria-hidden="true"
+            ></i
+            ><span class="nav-label">Documents</span><i class="nav-chevron"></i>
+          </button>
+          <div class="nav-children">
+            <a th:href="@{/templates/report-cards}"
+              >Progress Cards / Marksheets</a
+            ><a th:href="@{/templates/id-cards}">ID Cards</a
+            ><a th:href="@{/templates/leaving-certificates}"
+              >Leaving Certificates</a
+            ><a th:href="@{/templates/bonafide}">Bonafide</a
+            ><a th:href="@{/templates/certificates}">Certificates</a
+            ><a th:href="@{/templates}">Generated Documents</a
+            ><a th:href="@{/reports}">Excel Reports</a>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <header th:fragment="topbar(title, subtitle)" class="topbar">
+      <div class="topbar-leading">
+        <button
+          class="icon-button sidebar-toggle"
+          type="button"
+          aria-label="Toggle navigation"
+          data-sidebar-toggle
+        >
+          <span class="hamburger-icon"></span>
+        </button>
+        <div class="page-heading">
+          <h1 th:text="${title}">Dashboard</h1>
+          <nav
+            class="topbar-breadcrumbs"
+            aria-label="Breadcrumb"
+            th:if="${breadcrumbCurrent != null}"
+          >
+            <a th:href="@{/students}">Students</a
+            ><span aria-hidden="true">/</span
+            ><a
+              th:if="${breadcrumbMiddle != null}"
+              th:href="${breadcrumbMiddleUrl}"
+              th:text="${breadcrumbMiddle}"
+              >Student</a
+            ><span th:if="${breadcrumbMiddle != null}" aria-hidden="true"
+              >/</span
+            ><span
+              class="current"
+              aria-current="page"
+              th:text="${breadcrumbCurrent}"
+              >Current page</span
+            >
+          </nav>
+          <p th:unless="${breadcrumbCurrent != null}" th:text="${subtitle}">
+            Your school at a glance
+          </p>
+        </div>
+      </div>
+      <nav
+        class="topbar-module-tabs"
+        aria-label="Timetable pages"
+        th:if="${title == 'Timetable'}"
+      >
+        <a href="/timetable/class" data-timetable-tab="class"
+          ><i class="iconsax icon-building-copy" aria-hidden="true"></i
+          ><span>Class timetable</span></a
+        >
+        <a href="/lecture-timetable" data-timetable-tab="lecture"
+          ><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i
+          ><span>Lecture timetable</span></a
+        >
+      </nav>
+      <nav
+        class="topbar-module-tabs topbar-homework-view"
+        aria-label="Homework views"
+        th:if="${title == 'Homework'}"
+      >
+        <button
+          type="button"
+          class="active"
+          data-homework-view="calendar"
+          aria-pressed="true"
+        >
+          <i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i
+          ><span>Calendar</span>
+        </button>
+        <button type="button" data-homework-view="list" aria-pressed="false">
+          <i class="iconsax icon-category-2-copy" aria-hidden="true"></i
+          ><span>List</span>
+        </button>
+      </nav>
+      <nav
+        class="topbar-module-tabs topbar-assessment-view"
+        aria-label="Assessment views"
+        th:if="${title == 'Assessments and exams'}"
+      >
+        <button
+          type="button"
+          class="active"
+          data-homework-view="calendar"
+          aria-pressed="true"
+        >
+          <i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i
+          ><span>Calendar</span>
+        </button>
+        <button type="button" data-homework-view="list" aria-pressed="false">
+          <i class="iconsax icon-category-2-copy" aria-hidden="true"></i
+          ><span>List</span>
+        </button>
+      </nav>
+      <div class="topbar-actions">
+        <button
+          type="button"
+          class="icon-button assessment-refresh"
+          data-module-refresh
+          aria-label="Refresh assessments"
+          title="Refresh"
+          th:if="${title == 'Assessments and exams' or title == 'Online tests' or title == 'Skills'}"
+        >
+          <i class="iconsax icon-refresh-2" aria-hidden="true"></i>
+        </button>
+        <div class="academic-pill">
+          <span class="academic-dot"></span
+          ><span th:text="${academicYear}">Academic year</span
+          ><span class="academic-chevron" aria-hidden="true"></span>
+        </div>
+        <details class="settings-menu">
+          <summary
+            class="icon-button settings-button"
+            aria-label="Open settings menu"
+            title="Settings"
+          >
+            <i class="iconsax icon-setting-copy" aria-hidden="true"></i>
+          </summary>
+          <section class="settings-popover" aria-label="Settings options">
+            <div class="settings-popover-heading">
+              <i class="iconsax icon-setting-copy" aria-hidden="true"></i>
+              <div>
+                <b>Settings</b>
+                <small>System and organization preferences</small>
+              </div>
+            </div>
+            <nav class="settings-nav">
+              <a th:href="@{/configs}" class="settings-item"
+                ><i class="iconsax icon-building-copy" aria-hidden="true"></i
+                ><span>Organization</span></a
+              >
+              <a th:href="@{/academic-years}" class="settings-item"
+                ><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i
+                ><span>Academic Year</span></a
+              >
+              <a th:href="@{/migration}" class="settings-item"
+                ><i
+                  class="iconsax icon-arrow-swap-horizontal-copy"
+                  aria-hidden="true"
+                ></i
+                ><span>Migration</span></a
+              >
+              <a th:href="@{/configs}" class="settings-item"
+                ><i class="iconsax icon-slider-copy" aria-hidden="true"></i
+                ><span>Configs</span></a
+              >
+              <a th:href="@{/access-control}" class="settings-item"
+                ><i
+                  class="iconsax icon-security-safe-copy"
+                  aria-hidden="true"
+                ></i
+                ><span>Access Control</span></a
+              >
+            </nav>
+          </section>
+        </details>
+        <details class="profile-menu">
+          <summary class="profile-chip" aria-label="Open account menu">
+            <span
+              class="avatar"
+              th:text="${#strings.substring(displayName, 0, 1).toUpperCase()}"
+              >A</span
+            >
+            <span class="profile-copy"
+              ><b th:text="${displayName}">Administrator</b
+              ><small th:text="${roleLabel}">Admin</small></span
+            >
+            <span class="profile-menu-chevron" aria-hidden="true"></span>
+          </summary>
+          <section class="profile-popover" aria-label="Account details">
+            <div class="profile-popover-heading">
+              <span
+                class="avatar"
+                th:text="${#strings.substring(displayName, 0, 1).toUpperCase()}"
+                >A</span
+              >
+              <div>
+                <b th:text="${displayName}">Administrator</b
+                ><small th:text="${profileEmail}">Account email</small>
+              </div>
+            </div>
+            <dl class="profile-details">
+              <div>
+                <dt>Role</dt>
+                <dd th:text="${roleLabel}">Admin</dd>
+              </div>
+              <div>
+                <dt>School</dt>
+                <dd th:text="${organizationName}">School</dd>
+              </div>
+              <div>
+                <dt>Academic year</dt>
+                <dd th:text="${academicYear}">Academic year</dd>
+              </div>
+            </dl>
+            <form th:action="@{/logout}" method="post" class="profile-logout">
+              <button type="submit">
+                <i class="iconsax icon-logout-copy" aria-hidden="true"></i>Log
+                out
+              </button>
+            </form>
+          </section>
+        </details>
+      </div>
+    </header>
+  </body>
+</html>

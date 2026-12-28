@@ -1,0 +1,269 @@
+.online-test-summary[hidden] {
+  display: none;
+}
+.online-test-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(120px, 1fr));
+  gap: 10px;
+  padding: 16px 20px 0;
+}
+.online-test-stat {
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 14px;
+  border: 1px solid #e2e9ee;
+  border-radius: 10px;
+  background: #fbfdfd;
+}
+.online-test-stat strong {
+  color: #173247;
+  font:
+    750 19px/1.2 "Plus Jakarta Sans",
+    Inter,
+    sans-serif;
+}
+.online-test-stat span {
+  color: #758692;
+  font-size: 10px;
+}
+@media (max-width: 760px) {
+.online-test-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+
+/* online-tests page styles */
+/* Assessment screens only. Keep the shared workspace styles intact for other modules. */
+.assessments-page {
+  --assessment-ink: #173247;
+  --assessment-muted: #718493;
+  --assessment-line: #e3ebef;
+  --assessment-teal: #0b8177;
+}
+
+.assessments-page .module-panel {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.assessments-page .module-subnav {
+  margin: 0;
+  border-radius: 0;
+  border-right: 0;
+  border-left: 0;
+  background: #f8fafb;
+}
+
+.assessments-page .module-subnav a {
+  min-height: 48px;
+  padding-inline: 18px;
+}
+
+.assessments-page .module-toolbar.exam-toolbar {
+  min-height: 72px;
+  gap: 12px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--assessment-line);
+  background: #fff;
+}
+
+.assessments-page .exam-toolbar .module-search {
+  flex: 1 1 320px;
+  max-width: 440px;
+}
+
+.assessments-page .exam-toolbar .module-search input {
+  min-height: 42px;
+  border-color: #d8e3e9;
+  border-radius: 9px;
+  color: var(--assessment-ink);
+  font-size: 13px;
+}
+
+.assessments-page .exam-toolbar .module-filters {
+  gap: 10px;
+}
+
+.assessments-page .exam-toolbar .module-filter {
+  display: grid;
+  gap: 5px;
+  min-width: 155px;
+  color: var(--assessment-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+.assessments-page .exam-toolbar .module-filter > select,
+.assessments-page .exam-toolbar .module-filter > input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #d8e3e9;
+  border-radius: 9px;
+  color: #40596a;
+  background: #fff;
+  font: 500 12px Inter, Arial, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.assessments-page .exam-toolbar [data-module-add] {
+  min-height: 42px;
+  padding-inline: 16px;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+
+.assessments-page .homework-calendar {
+  padding: 0 22px 22px;
+  background: #fff;
+}
+
+.assessments-page .homework-calendar-toolbar {
+  min-height: 64px;
+  border-bottom: 1px solid var(--assessment-line);
+}
+
+.assessments-page .homework-calendar-grid {
+  min-height: 560px;
+  padding-top: 14px;
+}
+
+.assessments-page .homework-calendar-grid .fc .fc-daygrid-day-frame {
+  min-height: 116px;
+}
+
+.assessments-page .homework-calendar-grid .fc .fc-daygrid-day-number {
+  color: #40596a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.assessments-page .homework-calendar-grid .fc .fc-day-today {
+  background: #f0faf7;
+}
+
+.assessments-page .homework-calendar-grid .fc .fc-day-today .fc-daygrid-day-number {
+  display: inline-grid;
+  min-width: 27px;
+  min-height: 27px;
+  place-items: center;
+  margin: 3px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--assessment-teal);
+}
+
+.assessments-page .exam-calendar-card {
+  min-height: 58px;
+  padding: 7px 8px;
+  border-radius: 7px;
+  color: #fff;
+  background: #0b8177;
+}
+
+.assessments-page .exam-calendar-card .homework-calendar-time,
+.assessments-page .exam-calendar-card .homework-calendar-class {
+  color: rgba(255, 255, 255, .9);
+}
+
+.assessments-page .module-table-wrap {
+  margin: 0 22px 22px;
+  overflow: auto;
+  border: 1px solid var(--assessment-line);
+  border-radius: 11px;
+  background: #fff;
+}
+
+.assessments-page .module-table {
+  min-width: 850px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.assessments-page .module-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--assessment-line);
+  color: #6c8190;
+  background: #f6f9fa;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.assessments-page .module-table tbody td {
+  padding: 14px 15px;
+  border-bottom: 1px solid #edf1f3;
+  color: #344f60;
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.assessments-page .module-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.assessments-page .module-table tbody tr:hover td {
+  background: #fbfdfd;
+}
+
+.assessments-page .module-pagination {
+  margin: 0 22px 20px;
+}
+
+.assessments-page .module-empty {
+  margin: 22px;
+}
+
+.assessments-page .assessment-refresh {
+  color: var(--assessment-teal);
+}
+
+@media (max-width: 900px) {
+  .assessments-page .module-toolbar.exam-toolbar {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .assessments-page .exam-toolbar .module-search {
+    max-width: none;
+  }
+
+  .assessments-page .exam-toolbar .module-filters {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+
+  .assessments-page .exam-toolbar .module-filter {
+    flex: 1 1 150px;
+  }
+}
+
+@media (max-width: 680px) {
+  .assessments-page .homework-calendar {
+    padding: 0 12px 14px;
+  }
+
+  .assessments-page .homework-calendar-grid {
+    min-height: 440px;
+  }
+
+  .assessments-page .module-table-wrap {
+    margin-inline: 12px;
+  }
+}

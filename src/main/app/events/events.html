@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <title th:text="${pageTitle + ' · Ellifo'}">Ellifo</title>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
+  <link rel="stylesheet"
+    th:href="@{|/product/page-assets/events/events.css|}" />
+</head>
+
+<body class="app-page"
+  th:classappend="${activeNav == 'exams' or activeNav == 'online-tests' or activeNav == 'skills'} ? ' assessments-page'">
+  <div class="app-frame">
+    <div class="sidebar-scrim" data-sidebar-close></div>
+    <aside th:replace="~{product/fragments/shell :: sidebar(${activeNav})}"></aside>
+    <main class="app-main">
+      <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
+      <div class="academic-page module-page"
+        th:attr="data-api-path=${moduleApiPath},data-page-path=${currentPath},data-page-mode=${modulePageMode},data-record-id=${moduleRecordId},data-unavailable-reason=${moduleUnavailableReason}">
+        <nav class="module-subnav" aria-label="Related pages" th:if="${moduleNav.size() > 1}"><a
+            th:each="item : ${moduleNav}" th:href="${item.href}" th:text="${item.title}"
+            th:classappend="${currentPath == item.href} ? ' active'">Page</a></nav>
+        <section class="module-panel">
+          <header class="module-panel-header"
+            th:unless="${pageTitle == 'Homework' or pageTitle == 'Assessments and exams' or pageTitle == 'Online tests' or pageTitle == 'Skills' or pageTitle == 'Events and announcements' or pageTitle == 'Holidays'}">
+            <div><span class="module-eyebrow">SCHOOL WORKSPACE</span>
+              <h2 th:text="${pageTitle}">Workspace</h2>
+              <p th:text="${pageSubtitle}">Manage school information.</p>
+            </div><button type="button" class="btn btn-outline-secondary secondary-button module-refresh"
+              data-module-refresh><i class="iconsax icon-refresh-2" aria-hidden="true"></i><span>Refresh</span></button>
+          </header>
+          
+          <div class="module-feedback" data-module-feedback role="status" hidden></div>
+          <div class="module-loading" data-module-loading><span class="module-spinner"></span><span>Loading
+              records…</span></div>
+          <div class="module-empty" data-module-empty hidden><span class="module-empty-icon"><i
+                class="iconsax icon-document-text-copy" aria-hidden="true"></i></span>
+            <h3 data-module-empty-title>No records to show</h3>
+            <p data-module-empty-copy>This page is connected to the school data service. There are no records available
+              for the current account.</p>
+          </div>
+          <div class="module-data-view" data-module-data-view hidden>
+            
+            
+            
+            
+            
+            <div class="module-toolbar">
+              
+              <label class="module-search"><span class="sr-only">Search records</span><input type="search"
+                  placeholder="Search records..." data-module-search /></label>
+              <div class="module-filters" data-module-filters></div>
+              <label class="module-page-size"><span>Rows</span><select data-module-page-size>
+                  <option>10</option>
+                  <option>20</option>
+                  <option>25</option>
+                  <option>50</option>
+                  <option>100</option>
+                </select></label>
+              <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export
+                Excel</button>
+              <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
+            </div>
+            
+            <div class="module-table-wrap" data-module-table-wrap>
+              <table class="module-table">
+                <thead data-module-head></thead>
+                <tbody data-module-body></tbody>
+              </table>
+            </div>
+            <div class="module-pagination" data-module-pagination><span data-module-page-summary></span>
+              <div><button type="button" class="btn btn-outline-secondary secondary-button"
+                  data-module-previous>Previous</button><span data-module-page-label></span><button type="button"
+                  class="btn btn-outline-secondary secondary-button" data-module-next>Next</button></div>
+            </div>
+          </div>
+        </section>
+        <footer class="app-footer"><span>Ellifo | School workspace</span></footer>
+      </div>
+    </main>
+  </div>
+  <dialog class="module-dialog" data-module-dialog>
+    <form method="dialog" data-module-form novalidate>
+      <header>
+        <div><span class="module-eyebrow" data-module-dialog-eyebrow>RECORD</span>
+          <h2 data-module-dialog-title>Add record</h2>
+        </div><button type="button" class="icon-button" data-module-dialog-close aria-label="Close">×</button>
+      </header>
+      <div class="module-dialog-fields" data-module-dialog-fields>
+        <label class="module-form-field"><span>Type</span><select name="type"><option value="Event">Event</option><option value="Announcement">Announcement</option></select></label>
+        <label class="module-form-field"><span>Title</span><input name="title" required /></label>
+        <label class="module-form-field"><span>Details</span><textarea name="body" rows="4"></textarea></label>
+        <label class="module-form-field"><span>Start date</span><input name="start_date" type="date" /></label>
+        <label class="module-form-field"><span>End date</span><input name="end_date" type="date" /></label>
+        <label class="module-form-field"><span>Location</span><input name="location" /></label>
+        <label class="module-form-field"><span>Priority</span><input name="priority" /></label>
+        <label class="module-form-field"><span>Status</span><input name="status" /></label>
+        <label class="module-form-field"><span>Color code</span><input name="color_code" /></label>
+        <label class="module-form-field"><span>Recurring</span><input name="is_recurring" type="checkbox" /></label>
+        <label class="module-form-field"><span>Recurrence rule (JSON)</span><textarea name="recurrence_rule">{}</textarea></label>
+        <label class="module-form-field"><span>Target audience IDs (JSON array)</span><textarea name="target_audience">[]</textarea></label>
+      </div>
+      <div class="module-dialog-error" data-module-dialog-error role="alert" hidden></div>
+      <footer><button type="button" class="btn btn-outline-secondary secondary-button"
+          data-module-dialog-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button"
+          data-module-dialog-save>Save</button></footer>
+    </form>
+  </dialog>
+  <dialog class="module-dialog" data-module-details-dialog>
+    <div class="module-details">
+      <header>
+        <div><span class="module-eyebrow">RECORD DETAILS</span>
+          <h2 data-module-details-title>Record details</h2>
+        </div><button type="button" class="icon-button" data-module-details-close aria-label="Close">×</button>
+      </header>
+      <div class="module-details-body" data-module-details-body></div>
+      <footer><button type="button" class="btn btn-outline-secondary secondary-button"
+          data-module-details-dismiss>Close</button></footer>
+    </div>
+  </dialog>
+  <script th:src="@{/product/assets/shared/product.js}" defer></script>
+  <script
+    th:src="@{|/product/page-assets/events/events.js|}"
+    defer></script>
+</body>
+
+</html>

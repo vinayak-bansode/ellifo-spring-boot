@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <th:block th:fragment="toast">
+      <link rel="stylesheet" th:href="@{/product/assets/shared/vendor/toastr/toastr.min.css}" />
+      <script th:src="@{/product/assets/shared/vendor/toastr/jquery.min.js}"></script>
+      <script th:src="@{/product/assets/shared/vendor/toastr/toastr.min.js}"></script>
+      <script>
+        window.showToast = (message, type = "success") => {
+          if (!window.toastr) return;
+          window.toastr.options = {
+            closeButton: true,
+            debug: false,
+            progressBar: true,
+            positionClass: "toast-top-right",
+            onclick: null,
+            showDuration: "100",
+            hideDuration: "1000",
+            timeOut: 4500,
+            extendedTimeOut: "1000",
+            showEasing: "swing",
+            hideEasing: "linear",
+            showMethod: "fadeIn",
+            hideMethod: "fadeOut",
+            preventDuplicates: true,
+          };
+          window.toastr[type === "error" ? "error" : "success"](
+            message,
+            type === "error" ? "Error" : "Success",
+          );
+          document.querySelector("#toast-container")?.style.setProperty("margin-top", "40px");
+        };
+      </script>
+    </th:block>
+  </body>
+</html>

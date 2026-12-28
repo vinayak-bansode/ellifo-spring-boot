@@ -22,10 +22,12 @@ public class WebsiteUiController {
   private String tenantDomainSuffix;
   @Value("${app.product.platform-host-label:app}")
   private String platformHostLabel;
+  @Value("${app.public-base-url:https://ellifo.com}")
+  private String publicWebsiteBaseUrl = "https://ellifo.com";
 
   public String home(HttpServletRequest request, Authentication authentication, Model model) {
     var tenantSlug = tenantHostResolver.tenantSlug(request.getServerName());
-    if (tenantSlug.isEmpty()) return "forward:/index.html";
+    if (tenantSlug.isEmpty()) return publicWebsiteRedirect(request);
     if (authentication != null
         && authentication.isAuthenticated()
         && !(authentication instanceof AnonymousAuthenticationToken)) {
@@ -35,7 +37,7 @@ public class WebsiteUiController {
         .findBySlugIgnoreCaseAndActiveTrueAndDeletedAtIsNull(tenantSlug.get());
     if (tenant.isEmpty()) {
       if (platformHostLabel.equalsIgnoreCase(tenantSlug.get())) return platformLogin(model);
-      return "forward:/index.html";
+      return publicWebsiteRedirect(request);
     }
     model.addAttribute("tenantOrganizationId", tenant.get().getId());
     model.addAttribute("tenantOrganizationName", tenant.get().getName());
@@ -54,7 +56,7 @@ public class WebsiteUiController {
         .findBySlugIgnoreCaseAndActiveTrueAndDeletedAtIsNull(tenantSlug.get());
     if (tenant.isEmpty()) {
       if (platformHostLabel.equalsIgnoreCase(tenantSlug.get())) return platformLogin(model);
-      return "forward:/index.html";
+      return publicWebsiteRedirect(request);
     }
     if (authentication != null && authentication.isAuthenticated()
         && !(authentication instanceof AnonymousAuthenticationToken)) {
@@ -72,6 +74,12 @@ public class WebsiteUiController {
     return "product/auth/login";
   }
 
+  public String publicWebsiteRedirect(HttpServletRequest request) {
+    String baseUrl = publicWebsiteBaseUrl.replaceAll("/+$", "");
+    String query = request.getQueryString();
+    return "redirect:" + baseUrl + request.getRequestURI() + (query == null ? "" : "?" + query);
+  }
+
   public String register(HttpServletRequest request, Authentication authentication, Model model) {
     var tenantSlug = tenantHostResolver.tenantSlug(request.getServerName());
     if (tenantSlug.isPresent()) {
@@ -79,7 +87,7 @@ public class WebsiteUiController {
           .findBySlugIgnoreCaseAndActiveTrueAndDeletedAtIsNull(tenantSlug.get())
           .isPresent()
           ? "redirect:/login"
-          : "forward:/index.html";
+          : publicWebsiteRedirect(request);
     }
     if (authentication != null && authentication.isAuthenticated()
         && !(authentication instanceof AnonymousAuthenticationToken)) {

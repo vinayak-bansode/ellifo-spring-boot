@@ -106,7 +106,7 @@ class ProductControllerPageRouteTest {
   }
 
   @Test
-  void remainingFlutterModuleRoutesResolveToExistingRestBackedWorkspaces() {
+  void moduleRoutesResolveToPageSpecificTemplates() {
     ProductModulePageController modules = new ProductModulePageController();
     for (String path : List.of(
         "/syllabus-library/assignments", "/academic-planner", "/academic-planner/list",
@@ -115,7 +115,8 @@ class ProductControllerPageRouteTest {
       request.setRequestURI(path);
       ConcurrentModel model = new ConcurrentModel();
 
-      assertThat(modules.modulePage(request, model)).isEqualTo("product/module-workspace");
+      String pageKey = path.substring(1).replace('/', '-');
+      assertThat(modules.modulePage(request, model)).isEqualTo("product/" + pageKey + "/" + pageKey);
       assertThat(model.getAttribute("moduleApiPath")).isNotNull();
       assertThat(model.getAttribute("moduleUnavailableReason")).isEqualTo("");
     }
