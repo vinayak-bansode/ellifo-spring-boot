@@ -691,3 +691,70 @@
   .roster-panel .student-class-filter { flex: 1; }
   .student-pagination { align-items: center; flex-direction: row; }
 }
+
+/* 100% browser scale, following the full-size student roster reference. */
+.roster-panel { padding: 26px 24px 0; border-radius: 18px; }
+.roster-panel > .roster-heading { padding-bottom: 18px; }
+.roster-panel .roster-tools { gap: 10px; }
+.roster-panel .roster-tools .product-search { flex: 0 1 315px; max-width: 315px; min-width: 275px; }
+.roster-panel .roster-tools .product-search input { height: 50px; min-height: 50px; padding-inline: 40px 14px; border-radius: 10px; font-size: 14px; }
+.student-gender-filter { gap: 3px; padding: 4px; border-radius: 10px; }
+.student-gender-filter button { min-height: 40px; padding: 0 12px; border-radius: 7px; font-size: 13px; }
+.student-page-size-label select { width: 150px; height: 50px; min-height: 50px; padding-inline: 13px 30px; border-radius: 9px; font-size: 14px; }
+.roster-panel .student-class-filter { width: 200px; min-width: 180px; height: 50px; min-height: 50px; padding-inline: 13px 30px; border-radius: 9px; font-size: 14px; }
+.student-refresh-button { width: 50px; height: 50px; border-radius: 9px; font-size: 18px; }
+.roster-panel .student-add-button { min-height: 48px; padding: 0 18px; border-radius: 9px; font-size: 14px; }
+.roster-panel .responsive-table { border-color: #e2eaf0; }
+.student-table { min-width: 1200px; }
+.student-table th { height: 54px; padding: 0 18px; font-size: 14px; font-weight: 600; }
+.student-table td { height: 88px; padding: 12px 18px; font-size: 14px; }
+.student-person { gap: 12px; }
+.student-person b { font-size: 16px; font-weight: 600; }
+.student-person small { margin-top: 2px; font-size: 13px; }
+.student-avatar { width: 42px; height: 42px; font-size: 13px; }
+.gr-pill { font-size: 13px; }
+.class-pill { padding: 6px 10px; font-size: 13px; }
+.student-table .status-badge { padding: 5px 10px; font-size: 12px; }
+.student-table .row-menu { width: 34px; height: 34px; }
+.student-table .row-menu::before { font-size: 22px; }
+.student-pagination { min-height: 70px; padding: 12px 16px; font-size: 13px; }
+.pagination-controls { gap: 8px; }
+.pagination-page,.pagination-btn { min-width: 40px; height: 40px; border-radius: 9px; font-size: 13px; }
+@media (max-width: 1200px) {
+  .roster-panel { padding: 18px 14px 0; }
+  .roster-panel .roster-tools { flex-wrap: wrap; }
+  .roster-panel .roster-tools .product-search { flex: 1 1 100%; max-width: none; }
+}
+@media (max-width: 600px) {
+  .roster-panel .roster-tools .product-search,
+  .roster-panel .student-class-filter,
+  .roster-panel .student-add-button { width: 100%; min-width: 0; }
+  .student-page-size-label select { width: 130px; }
+}
+
+/* Student roster dimensions from the Flutter list page. */
+.roster-panel { padding: 18px 20px 0; border-radius: 14px; }
+.roster-panel .roster-tools { gap: 8px; }
+.roster-panel .roster-tools .product-search { flex: 0 0 250px; max-width: 250px; min-width: 220px; }
+.roster-panel .roster-tools .product-search input { height: 40px; min-height: 40px; padding-inline: 38px 12px; border-radius: 8px; font-size: 13px; }
+.student-gender-filter { min-height: 38px; gap: 2px; padding: 3px; border-radius: 8px; }
+.student-gender-filter button { min-height: 30px; padding: 0 10px; font-size: 12px; }
+.student-page-size-label select { width: 120px; height: 38px; min-height: 38px; padding-inline: 10px 24px; font-size: 12px; }
+.roster-panel .student-class-filter { width: 160px; min-width: 145px; height: 38px; min-height: 38px; padding-inline: 10px 24px; font-size: 12px; }
+.student-refresh-button { width: 38px; height: 38px; border-radius: 8px; font-size: 16px; }
+.roster-panel .student-add-button { min-height: 40px; padding: 0 14px; border-radius: 8px; font-size: 12px; }
+.student-table { min-width: 1050px; }
+.student-table th { height: 40px; padding: 0 20px; font-size: 12px; font-weight: 600; }
+.student-table td { height: 60px; padding: 10px 20px; font-size: 13px; }
+.student-person { gap: 12px; }
+.student-person b { font-size: 14px; font-weight: 700; }
+.student-person small { margin-top: 1px; font-size: 11px; }
+.student-avatar { width: 32px; height: 32px; font-size: 12px; }
+.gr-pill { font-size: 12px; }
+.class-pill { padding: 4px 10px; font-size: 12px; }
+.student-table .status-badge { padding: 4px 9px; font-size: 11px; }
+.student-table .row-menu { width: 32px; height: 32px; }
+.student-table .row-menu::before { font-size: 19px; }
+.student-pagination { min-height: 58px; padding: 10px 20px; font-size: 12px; }
+.pagination-controls { gap: 6px; }
+.pagination-page,.pagination-btn { min-width: 32px; height: 32px; border-radius: 7px; font-size: 12px; }

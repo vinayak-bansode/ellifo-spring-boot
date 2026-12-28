@@ -462,7 +462,7 @@
 
   const add = $('[data-module-add]');
   add.hidden = false;
-  add.textContent = 'Add material';
+  add.textContent = 'Add Study Material';
   add.addEventListener('click', () => editMaterial());
   document.querySelector('[data-module-refresh]')?.addEventListener('click', loadMaterials);
   dialog?.querySelector('[data-module-dialog-close]')?.addEventListener('click', () => dialog.close());

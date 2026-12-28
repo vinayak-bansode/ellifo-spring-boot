@@ -93,6 +93,17 @@
                     placeholder="Search records..."
                     data-module-search
                 /></label>
+                <label class="fee-collection-student">
+                  <span class="sr-only">Choose student</span>
+                  <select data-fee-collection-student>
+                    <option value="">All students</option>
+                  </select>
+                </label>
+                <nav class="fee-collection-views" aria-label="Fee views">
+                  <button type="button" class="is-active" data-fee-view="outstanding">Outstanding</button>
+                  <button type="button" data-fee-view="records">Fee records</button>
+                  <button type="button" data-fee-view="history">Payment history</button>
+                </nav>
                 <div class="module-filters" data-module-filters></div>
                 <label class="module-page-size"
                   ><span>Rows</span

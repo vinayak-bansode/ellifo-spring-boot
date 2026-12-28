@@ -82,3 +82,168 @@
 .skill-title-cell ~ td .assessment-menu > summary { border: 0; color: #777; background: transparent; }
 @media(max-width:900px) { .skills-page-title { flex-basis: 100%; } .skills-toolbar .module-search { flex: 1 1 220px; max-width: none; } }
 @media(max-width:680px) { .skills-toolbar { padding: 16px 12px !important; } .skills-page-title { font-size: 23px; } .skills-toolbar .skills-filter-toggle { padding-inline: 11px; } }
+
+/* Match the compact shared list controls and row scale. */
+html body .module-page[data-page-path="/skills"] .skills-toolbar {
+  min-height: 58px;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 10px 14px !important;
+  border-radius: 0;
+}
+html body .module-page[data-page-path="/skills"] .skills-page-title {
+  flex: 1 1 180px;
+  color: #112454;
+  font: 700 20px/1.2 "Plus Jakarta Sans",Inter,sans-serif;
+}
+html body .module-page[data-page-path="/skills"] .skills-toolbar .module-search { flex: 0 1 230px; max-width: 230px; min-width: 160px; }
+html body .module-page[data-page-path="/skills"] .skills-toolbar .module-search input {
+  height: 36px;
+  min-height: 36px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+html body .module-page[data-page-path="/skills"] .skills-toolbar .skills-filter-toggle,
+html body .module-page[data-page-path="/skills"] .skills-toolbar .skills-refresh,
+html body .module-page[data-page-path="/skills"] .skills-toolbar [data-module-add] {
+  min-height: 36px !important;
+  height: 36px !important;
+  border-radius: 8px !important;
+  font-size: 10px !important;
+}
+html body .module-page[data-page-path="/skills"] .skills-toolbar .skills-filter-toggle { gap: 6px; padding-inline: 11px; }
+html body .module-page[data-page-path="/skills"] .skills-toolbar .skills-refresh { width: 36px; padding: 0; }
+html body .module-page[data-page-path="/skills"] .skills-toolbar .skills-refresh i { font-size: 15px; }
+html body .module-page[data-page-path="/skills"] .skills-toolbar [data-module-add] { padding-inline: 12px; }
+html body .module-page[data-page-path="/skills"] .skills-toolbar [data-module-add]::before { margin-right: 6px; font-size: 16px; }
+html body .module-page[data-page-path="/skills"] .skills-toolbar .module-filters:not([hidden]) { gap: 8px; margin-top: 0; }
+html body .module-page[data-page-path="/skills"] .skills-toolbar .module-filters:not([hidden]) .module-filter { flex: 1 1 145px; }
+html body .module-page[data-page-path="/skills"] .skills-toolbar .module-filters .module-filter select { min-height: 36px; height: 36px; border-radius: 8px; font-size: 10px; }
+html body .module-page[data-page-path="/skills"] .skills-toolbar .module-page-size,
+html body .module-page[data-page-path="/skills"] .skills-toolbar [data-module-export] { display: none !important; }
+html body .module-page[data-page-path="/skills"] .module-table-wrap { margin: 0; border: 1px solid #e2eaf0; border-bottom: 0; border-radius: 0; }
+html body .module-page[data-page-path="/skills"] .module-table { min-width: 900px; }
+html body .module-page[data-page-path="/skills"] .module-table th { height: 38px; padding: 0 14px; font-size: 10px; font-weight: 650; letter-spacing: 0; text-transform: none; }
+html body .module-page[data-page-path="/skills"] .module-table td { height: 58px; padding: 8px 14px; font-size: 10px; }
+html body .module-page[data-page-path="/skills"] .skill-title-cell { min-width: 250px; gap: 9px; }
+html body .module-page[data-page-path="/skills"] .skill-title-cell strong { font-size: 12px; }
+html body .module-page[data-page-path="/skills"] .skill-title-cell small { margin-top: 3px; font-size: 9px; }
+html body .module-page[data-page-path="/skills"] .skill-initials { flex-basis: 28px; width: 28px; height: 28px; border-radius: 8px; font-size: 10px; }
+html body .module-page[data-page-path="/skills"] .skill-scope-badge,
+html body .module-page[data-page-path="/skills"] .skill-type-badge { min-height: 23px; padding: 0 8px; font-size: 9px; }
+html body .module-page[data-page-path="/skills"] .skill-results-button { width: 29px; height: 29px; border-radius: 7px; font-size: 15px; }
+html body .module-page[data-page-path="/skills"] .assessment-menu > summary { width: 29px; height: 29px; border-radius: 7px; font-size: 17px; }
+html body .module-page[data-page-path="/skills"] .module-pagination { min-height: 46px; margin: 0; padding: 8px 12px; border: 1px solid #e2eaf0; border-top: 1px solid #edf1f3; border-radius: 0 0 12px 12px; }
+html body .module-page[data-page-path="/skills"] .module-pagination button { width: 29px; height: 29px; min-height: 29px; border-radius: 7px; }
+@media (max-width: 900px) {
+  html body .module-page[data-page-path="/skills"] .skills-toolbar { flex-wrap: wrap; }
+  html body .module-page[data-page-path="/skills"] .skills-page-title { flex-basis: 100%; }
+  html body .module-page[data-page-path="/skills"] .skills-toolbar .module-search { flex: 1 1 220px; max-width: none; }
+  html body .module-page[data-page-path="/skills"] .skills-toolbar .module-filters:not([hidden]) { flex-basis: 100%; }
+}
+
+/* Keep the final assessment table rules after the page layout rules above. */
+html body .module-page[data-page-path="/skills"] .module-table th { height: 40px; padding: 0 20px; font-size: 12px; }
+html body .module-page[data-page-path="/skills"] .module-table td { height: 64px; padding: 10px 20px; font-size: 13px; }
+html body .module-page[data-page-path="/skills"] .skill-title-cell strong { font-size: 14px; }
+html body .module-page[data-page-path="/skills"] .skill-title-cell small { font-size: 12px; }
+html body .module-page[data-page-path="/skills"] .skill-initials { width: 32px; height: 32px; flex-basis: 32px; font-size: 12px; }
+html body .module-page[data-page-path="/skills"] .skill-scope-badge,
+html body .module-page[data-page-path="/skills"] .skill-type-badge { min-height: 24px; padding-inline: 9px; font-size: 11px; }
+html body .module-page[data-page-path="/skills"] .skill-results-button,
+html body .module-page[data-page-path="/skills"] .assessment-menu > summary { width: 32px; height: 32px; font-size: 17px; }
+html body .module-page[data-page-path="/skills"] .module-pagination { min-height: 58px; padding: 10px 20px; }
+html body .module-page[data-page-path="/skills"] .module-pagination button { width: 32px; height: 32px; min-height: 32px; }
+
+/* Skills table follows Flutter's reusable table text scale. */
+html body .module-page[data-page-path="/skills"] .module-table th { height: 40px; padding: 0 20px; font-size: 12px; }
+html body .module-page[data-page-path="/skills"] .module-table td { height: 64px; padding: 10px 20px; font-size: 13px; }
+html body .module-page[data-page-path="/skills"] .skill-title-cell { min-width: 290px; gap: 12px; }
+html body .module-page[data-page-path="/skills"] .skill-title-cell strong { font-size: 14px; }
+html body .module-page[data-page-path="/skills"] .skill-title-cell small { font-size: 12px; }
+html body .module-page[data-page-path="/skills"] .skill-initials { width: 32px; height: 32px; flex-basis: 32px; font-size: 12px; }
+html body .module-page[data-page-path="/skills"] .skill-scope-badge,
+html body .module-page[data-page-path="/skills"] .skill-type-badge { min-height: 24px; padding-inline: 9px; font-size: 11px; }
+html body .module-page[data-page-path="/skills"] .skill-results-button,
+html body .module-page[data-page-path="/skills"] .assessment-menu > summary { width: 32px; height: 32px; font-size: 17px; }
+html body .module-page[data-page-path="/skills"] .module-pagination { min-height: 58px; padding: 10px 20px; }
+html body .module-page[data-page-path="/skills"] .module-pagination button { width: 32px; height: 32px; min-height: 32px; }
+
+/* 100% browser scale: use the same readable controls and rows as the student list. */
+html body .module-page[data-page-path="/skills"] .skills-toolbar {
+  min-height: 92px;
+  flex-wrap: wrap;
+  gap: 12px !important;
+  padding: 20px 24px !important;
+  border-radius: 16px 16px 0 0 !important;
+}
+html body .module-page[data-page-path="/skills"] .skills-page-title {
+  flex: 1 1 280px;
+  font-size: 28px;
+}
+html body .module-page[data-page-path="/skills"] .skills-toolbar .module-search {
+  flex: 0 1 300px;
+  max-width: 300px;
+  min-width: 240px;
+}
+html body .module-page[data-page-path="/skills"] .skills-toolbar .module-search input {
+  height: 50px;
+  min-height: 50px;
+  padding-inline: 42px 14px;
+  border-radius: 11px;
+  font-size: 14px;
+}
+html body .module-page[data-page-path="/skills"] .skills-toolbar .skills-filter-toggle,
+html body .module-page[data-page-path="/skills"] .skills-toolbar .skills-refresh,
+html body .module-page[data-page-path="/skills"] .skills-toolbar [data-module-add] {
+  height: 48px !important;
+  min-height: 48px !important;
+  border-radius: 10px !important;
+  font-size: 14px !important;
+}
+html body .module-page[data-page-path="/skills"] .skills-toolbar .skills-filter-toggle { padding-inline: 16px; }
+html body .module-page[data-page-path="/skills"] .skills-toolbar .skills-refresh { width: 50px; }
+html body .module-page[data-page-path="/skills"] .skills-toolbar .skills-refresh i { font-size: 20px; }
+html body .module-page[data-page-path="/skills"] .skills-toolbar [data-module-add] { padding-inline: 20px; }
+html body .module-page[data-page-path="/skills"] .skills-toolbar [data-module-add]::before { margin-right: 9px; font-size: 20px; }
+html body .module-page[data-page-path="/skills"] .skills-toolbar .module-filters:not([hidden]) { gap: 10px; margin-top: 4px; }
+html body .module-page[data-page-path="/skills"] .skills-toolbar .module-filters:not([hidden]) .module-filter { flex: 1 1 180px; font-size: 11px; }
+html body .module-page[data-page-path="/skills"] .skills-toolbar .module-filters .module-filter select {
+  height: 50px;
+  min-height: 50px;
+  padding-inline: 13px 30px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+html body .module-page[data-page-path="/skills"] .module-table-wrap { border-radius: 0 0 16px 16px; }
+html body .module-page[data-page-path="/skills"] .module-table { min-width: 1050px; }
+html body .module-page[data-page-path="/skills"] .module-table th { height: 54px; padding-inline: 24px; font-size: 14px; }
+html body .module-page[data-page-path="/skills"] .module-table td { height: 81px; padding: 12px 24px; font-size: 15px; }
+html body .module-page[data-page-path="/skills"] .skill-title-cell { min-width: 330px; gap: 15px; }
+html body .module-page[data-page-path="/skills"] .skill-title-cell strong { font-size: 16px; }
+html body .module-page[data-page-path="/skills"] .skill-title-cell small { font-size: 13px; }
+html body .module-page[data-page-path="/skills"] .skill-initials { width: 40px; height: 40px; flex-basis: 40px; font-size: 14px; }
+html body .module-page[data-page-path="/skills"] .skill-scope-badge,
+html body .module-page[data-page-path="/skills"] .skill-type-badge { min-height: 28px; padding-inline: 11px; font-size: 13px; }
+html body .module-page[data-page-path="/skills"] .skill-results-button,
+html body .module-page[data-page-path="/skills"] .assessment-menu > summary { width: 38px; height: 38px; font-size: 19px; }
+html body .module-page[data-page-path="/skills"] .module-pagination { min-height: 64px; padding: 12px 20px; }
+html body .module-page[data-page-path="/skills"] .module-pagination button { width: 40px; height: 40px; min-height: 40px; }
+@media (max-width: 900px) {
+  html body .module-page[data-page-path="/skills"] .skills-toolbar { flex-wrap: wrap; }
+  html body .module-page[data-page-path="/skills"] .skills-page-title { flex-basis: 100%; }
+  html body .module-page[data-page-path="/skills"] .skills-toolbar .module-search { flex: 1 1 220px; max-width: none; }
+}
+
+/* Final Flutter table scale, after the legacy compact and presentation blocks. */
+html body .module-page[data-page-path="/skills"] .module-table th { height: 40px; padding: 0 20px; font-size: 12px; }
+html body .module-page[data-page-path="/skills"] .module-table td { height: 64px; padding: 10px 20px; font-size: 13px; }
+html body .module-page[data-page-path="/skills"] .skill-title-cell strong { font-size: 14px; }
+html body .module-page[data-page-path="/skills"] .skill-title-cell small { font-size: 12px; }
+html body .module-page[data-page-path="/skills"] .skill-initials { width: 32px; height: 32px; flex-basis: 32px; font-size: 12px; }
+html body .module-page[data-page-path="/skills"] .skill-scope-badge,
+html body .module-page[data-page-path="/skills"] .skill-type-badge { min-height: 24px; padding-inline: 9px; font-size: 11px; }
+html body .module-page[data-page-path="/skills"] .skill-results-button,
+html body .module-page[data-page-path="/skills"] .assessment-menu > summary { width: 32px; height: 32px; font-size: 17px; }
+html body .module-page[data-page-path="/skills"] .module-pagination { min-height: 58px; padding: 10px 20px; }
+html body .module-page[data-page-path="/skills"] .module-pagination button { width: 32px; height: 32px; min-height: 32px; }

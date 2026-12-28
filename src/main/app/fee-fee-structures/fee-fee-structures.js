@@ -29,6 +29,25 @@
     feedback.hidden = false;
   }
 
+  async function copyStructure(fee, name = `Copy of ${fee.fee_name}`) {
+    return responseData(
+      await fetch("/api/fee/structure", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          fee_name: name,
+          amount: Number(fee.amount) || 0,
+          rule: fee.rule || "",
+          is_active: fee.is_active !== false,
+        }),
+      }),
+    );
+  }
+
   function renderFeeStructures() {
     head.innerHTML =
       "<tr><th>Fee name</th><th>Amount</th><th>Rule</th><th>Status</th><th>Actions</th></tr>";
@@ -67,6 +86,23 @@
           "Edit fee structure";
         dialog.showModal();
       });
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "secondary-button";
+      copy.textContent = "Copy";
+      copy.setAttribute("aria-label", `Copy ${fee.fee_name}`);
+      copy.addEventListener("click", async () => {
+        copy.disabled = true;
+        try {
+          await copyStructure(fee);
+          showMessage(`Copied “${fee.fee_name}”.`);
+          await loadFeeStructures();
+        } catch (error) {
+          showMessage(error.message, true);
+        } finally {
+          copy.disabled = false;
+        }
+      });
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "secondary-button danger";
@@ -90,7 +126,7 @@
           remove.disabled = false;
         }
       });
-      actions.append(edit, remove);
+      actions.append(edit, copy, remove);
       tr.append(actions);
       body.append(tr);
     });
@@ -226,6 +262,30 @@
   });
   page.querySelector("[data-module-export]")?.addEventListener("click", () => {
     window.location.href = "/api/fee/export";
+  });
+  page.querySelector("[data-fee-copy-all]")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    const sourceStructures = feeStructures.filter((fee) => !String(fee.fee_name || "").startsWith("Copy of "));
+    if (!sourceStructures.length) {
+      showMessage("There are no fee structures to copy.");
+      return;
+    }
+    if (!window.confirm(`Copy all ${sourceStructures.length} original fee structures?`)) return;
+    button.disabled = true;
+    let copied = 0;
+    try {
+      for (const fee of sourceStructures) {
+        await copyStructure(fee);
+        copied += 1;
+      }
+      showMessage(`${copied} fee structures copied.`);
+      await loadFeeStructures();
+    } catch (error) {
+      showMessage(`${copied} copied. ${error.message}`, true);
+      await loadFeeStructures();
+    } finally {
+      button.disabled = false;
+    }
   });
   loadFeeStructures();
 })();

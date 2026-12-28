@@ -23,6 +23,40 @@
   gap: 10px;
   padding: 16px 0;
 }
+.fee-collection-student select {
+  width: min(250px, 22vw);
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #d9e4eb;
+  border-radius: 9px;
+  background: #fff;
+  color: #29475e;
+  font: 500 12px Inter, Arial, sans-serif;
+}
+.fee-collection-views {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #e0e8ed;
+  border-radius: 10px;
+  background: #f5f8fa;
+}
+.fee-collection-views button {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #607688;
+  font: 600 11px Inter, Arial, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.fee-collection-views button.is-active {
+  background: #fff;
+  color: #08796f;
+  box-shadow: 0 1px 4px rgba(27, 54, 72, .12);
+}
 .fee-collection-page .module-search {
   flex: 1;
   max-width: 480px;
@@ -174,6 +208,10 @@
     align-items: stretch;
     flex-wrap: wrap;
   }
+  .fee-collection-student { flex: 1 1 100%; }
+  .fee-collection-student select { width: 100%; }
+  .fee-collection-views { width: 100%; overflow-x: auto; }
+  .fee-collection-views button { flex: 1; }
   .fee-collection-page .module-search {
     max-width: none;
     flex-basis: 100%;

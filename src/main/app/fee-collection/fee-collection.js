@@ -12,7 +12,10 @@
   const detailsDialog = document.querySelector("[data-module-details-dialog]");
   if (!dialog || !form || !detailsDialog) return;
   let fees = [],
-    searchText = "";
+    searchText = "",
+    viewMode = "outstanding",
+    selectedStudentId = "";
+  const studentSelect = page.querySelector("[data-fee-collection-student]");
   const money = (value) =>
     new Intl.NumberFormat("en-IN", {
       style: "currency",
@@ -93,11 +96,17 @@
   }
   function render() {
     const rows = fees.filter((fee) =>
+      (viewMode !== "outstanding" || Number(fee.balance_amount ?? fee.pending_amount) > 0) &&
+      (!selectedStudentId || String(fee.student_id) === String(selectedStudentId)) &&
       [fee.student_name, fee.student_id, fee.fee_name, fee.status, fee.due_date]
         .join(" ")
         .toLowerCase()
         .includes(searchText),
     );
+    if (viewMode === "history") {
+      renderStudentHistory();
+      return;
+    }
     head.innerHTML =
       "<tr><th>Student</th><th>Fee item</th><th>Due date</th><th>Paid</th><th>Outstanding</th><th>Status</th><th>Actions</th></tr>";
     body.replaceChildren();
@@ -121,17 +130,20 @@
       status.append(badge);
       const actions = document.createElement("td");
       actions.className = "fee-collection-actions";
-      const collect = document.createElement("button");
-      collect.type = "button";
-      collect.className = "fee-row-action primary";
-      collect.textContent = "Collect";
-      collect.addEventListener("click", () => openPayment(fee));
+      if (Number(fee.balance_amount ?? fee.pending_amount) > 0) {
+        const collect = document.createElement("button");
+        collect.type = "button";
+        collect.className = "fee-row-action primary";
+        collect.textContent = "Collect";
+        collect.addEventListener("click", () => openPayment(fee));
+        actions.append(collect);
+      }
       const history = document.createElement("button");
       history.type = "button";
       history.className = "fee-row-action";
       history.textContent = "History";
       history.addEventListener("click", () => showHistory(fee));
-      actions.append(collect, history);
+      actions.append(history);
       tr.append(student, item, due, paid, balance, status, actions);
       body.append(tr);
     });
@@ -143,11 +155,70 @@
     if (title)
       title.textContent = searchText
         ? "No matching fee records"
-        : "No pending fee records";
+        : viewMode === "records" && !selectedStudentId
+          ? "Choose a student"
+          : "No pending fee records";
     if (copy)
       copy.textContent = searchText
         ? "Try another student, fee, or status."
-        : "All outstanding fees have been collected.";
+        : viewMode === "records" && !selectedStudentId
+          ? "Select a student to review their assigned fee records and balances."
+          : "All outstanding fees have been collected.";
+  }
+  async function renderStudentHistory() {
+    if (!selectedStudentId) {
+      head.innerHTML = "";
+      body.replaceChildren();
+      wrap.hidden = true;
+      empty.hidden = false;
+      empty.querySelector("[data-module-empty-title]").textContent = "Choose a student";
+      empty.querySelector("[data-module-empty-copy]").textContent = "Select a student to review their payment history.";
+      return;
+    }
+    try {
+      const payments = await request(`/api/fee/student-payment-history/${encodeURIComponent(selectedStudentId)}`);
+      const paymentRows = Array.isArray(payments) ? payments : [];
+      const feeById = new Map(fees.map((fee) => [String(fee.id), fee]));
+      head.innerHTML = "<tr><th>Payment date</th><th>Fee item</th><th>Amount</th><th>Payment mode</th><th>Receipt</th></tr>";
+      body.replaceChildren();
+      const visiblePayments = paymentRows.filter((payment) => [payment.payment_date, payment.receipt_number, payment.transaction_reference].join(" ").toLowerCase().includes(searchText));
+      visiblePayments.forEach((payment) => {
+        const fee = feeById.get(String(payment.student_fee_id));
+        const tr = document.createElement("tr");
+        const date = document.createElement("td"); date.textContent = payment.payment_date || "—";
+        const item = document.createElement("td"); item.textContent = fee?.fee_name || "Fee payment";
+        const amount = document.createElement("td"); amount.textContent = money(payment.amount);
+        const mode = document.createElement("td"); mode.textContent = String(payment.payment_mode || "—").replaceAll("_", " ");
+        const receipt = document.createElement("td");
+        receipt.innerHTML = payment.receipt_pdf_url ? `<a class="fee-row-action" href="${escapeHtml(payment.receipt_pdf_url)}" target="_blank" rel="noopener">Receipt</a>` : escapeHtml(payment.receipt_number || "—");
+        tr.append(date, item, amount, mode, receipt); body.append(tr);
+      });
+      wrap.hidden = visiblePayments.length === 0;
+      empty.hidden = visiblePayments.length > 0;
+      if (!visiblePayments.length) {
+        empty.querySelector("[data-module-empty-title]").textContent = "No payments recorded";
+        empty.querySelector("[data-module-empty-copy]").textContent = paymentRows.length ? "No payments match this search." : "Payments for this student will appear here.";
+      }
+    } catch (error) { notify(error.message, true); }
+  }
+  async function loadStudentRecords() {
+    if (!selectedStudentId) { fees = []; render(); return; }
+    try {
+      const rows = await request(`/api/fee/student/${encodeURIComponent(selectedStudentId)}`);
+      fees = Array.isArray(rows) ? rows : [];
+      render();
+    } catch (error) { notify(error.message, true); }
+  }
+  async function loadStudents() {
+    if (!studentSelect) return;
+    try {
+      const result = await request("/api/students/list?page=1&limit=500");
+      const students = Array.isArray(result) ? result : (result?.content || []);
+      students.forEach((student) => {
+        const name = [student.first_name, student.middle_name, student.last_name].filter(Boolean).join(" ") || `Student ${student.id}`;
+        studentSelect.add(new Option(`${name}${student.class_name ? ` · ${student.class_name}${student.section ? ` - ${student.section}` : ""}` : ""}`, student.id));
+      });
+    } catch (error) { notify(`Could not load students: ${error.message}`, true); }
   }
   async function showHistory(fee) {
     const title = detailsDialog.querySelector("[data-module-details-title]");
@@ -271,9 +342,20 @@
       searchText = event.target.value.trim().toLowerCase();
       render();
     });
+  studentSelect?.addEventListener("change", async () => {
+    selectedStudentId = studentSelect.value;
+    if (viewMode === "outstanding") render();
+    else await loadStudentRecords();
+  });
+  page.querySelectorAll("[data-fee-view]").forEach((button) => button.addEventListener("click", async () => {
+    viewMode = button.dataset.feeView;
+    page.querySelectorAll("[data-fee-view]").forEach((tab) => tab.classList.toggle("is-active", tab === button));
+    if (viewMode === "outstanding") await loadPendingFees();
+    else await loadStudentRecords();
+  }));
   page
     .querySelector("[data-module-refresh]")
-    ?.addEventListener("click", loadPendingFees);
+    ?.addEventListener("click", () => viewMode === "outstanding" ? loadPendingFees() : loadStudentRecords());
   dialog
     .querySelector("[data-module-dialog-close]")
     ?.addEventListener("click", () => dialog.close());
@@ -289,6 +371,7 @@
   page
     .querySelector("[data-module-export]")
     ?.addEventListener("click", exportCsv);
+  loadStudents();
   loadPendingFees().then(() => {
     const feeId = new URLSearchParams(window.location.search).get(
       "student_fee_id",

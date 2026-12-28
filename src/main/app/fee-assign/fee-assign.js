@@ -276,25 +276,39 @@
     save.disabled = true;
     try {
       if (!selected.size) throw new Error("Select at least one student.");
-      if (!feeSelect.value) throw new Error("Choose a fee structure.");
+      const selectedFeeIds = Array.from(feeSelect.selectedOptions)
+        .map((option) => Number(option.value))
+        .filter(Number.isFinite);
+      if (!selectedFeeIds.length) throw new Error("Choose at least one fee structure.");
       const values = Object.fromEntries(new FormData(form).entries());
-      const payload = {
-        fee_structure_id: Number(values.fee_structure_id),
-        student_ids: [...selected].map(Number),
-        start_date: values.start_date || null,
-        due_date: values.due_date || null,
-        installment_name: values.installment_name || null,
-        remarks: values.remarks || null,
-      };
-      if (values.amount) payload.amount = Number(values.amount);
-      if (values.custom_amount)
-        payload.custom_amount = Number(values.custom_amount);
-      await request("/api/fee/assign/bulk", {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
+      let assigned = 0;
+      const failures = [];
+      for (const feeStructureId of selectedFeeIds) {
+        const payload = {
+          fee_structure_id: feeStructureId,
+          student_ids: [...selected].map(Number),
+          start_date: values.start_date || null,
+          due_date: values.due_date || null,
+          installment_name: values.installment_name || null,
+          remarks: values.remarks || null,
+        };
+        if (values.amount) payload.amount = Number(values.amount);
+        if (values.custom_amount)
+          payload.custom_amount = Number(values.custom_amount);
+        try {
+          await request("/api/fee/assign/bulk", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+          assigned += 1;
+        } catch (error) {
+          failures.push(error.message);
+        }
+      }
+      if (failures.length)
+        throw new Error(`${assigned} fee record(s) assigned; ${failures.length} failed. ${failures[0]}`);
       dialog.close();
-      notify(`Fees assigned to ${selected.size} students.`);
+      notify(`${assigned} fee record(s) assigned to ${selected.size} students.`);
       selected.clear();
       renderStudentOptions();
       await loadPendingFees();
@@ -337,11 +351,17 @@
       updateSelectionCount();
     });
   form
-    .querySelector("[data-fee-clear-selection]")
+    .querySelector("[data-fee-clear-students]")
     .addEventListener("click", () => {
       selected.clear();
       renderStudentOptions();
     });
+  form.querySelector("[data-fee-select-all]")?.addEventListener("click", () => {
+    Array.from(feeSelect.options).forEach((option) => { option.selected = true; });
+  });
+  form.querySelector("[data-fee-clear-selection]")?.addEventListener("click", () => {
+    Array.from(feeSelect.options).forEach((option) => { option.selected = false; });
+  });
   page
     .querySelector("[data-module-refresh]")
     ?.addEventListener("click", loadPendingFees);
