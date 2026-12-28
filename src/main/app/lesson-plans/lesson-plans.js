@@ -26,6 +26,7 @@
   let teacherOptions = [];
   let timetableEntries = [];
   let coverageTarget = null;
+  let weekOffDays = ['SUNDAY'];
 
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
   const label = (value) => String(value ?? '').replaceAll('_', ' ').toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
@@ -92,9 +93,36 @@
     populate(teacherFilter, teachers, 'All teachers');
   }
   function eventFor(plan) {
-    const start = plan.start_time ? `${plan.planned_date}T${String(plan.start_time).slice(0, 8)}` : plan.planned_date;
-    const end = plan.end_time ? `${plan.planned_date}T${String(plan.end_time).slice(0, 8)}` : undefined;
-    return { id: String(plan.id), title: plan.title || 'Lesson plan', start, end, allDay: !plan.start_time, editable: String(plan.status || '').toUpperCase() === 'DRAFT' && !plan.timetable_id, durationEditable: String(plan.status || '').toUpperCase() === 'DRAFT' && !plan.timetable_id, classNames: [statusClass(plan.status)], extendedProps: { plan } };
+    const startTime = String(plan.start_time || '06:00:00').slice(0, 8);
+    const start = `${String(plan.planned_date).slice(0, 10)}T${startTime}`;
+    const startDate = new Date(start);
+    const end = plan.end_time
+      ? `${String(plan.planned_date).slice(0, 10)}T${String(plan.end_time).slice(0, 8)}`
+      : new Date(startDate.getTime() + (Number(plan.planned_duration_minutes) || 30) * 60000);
+    return { id: String(plan.id), title: plan.title || 'Lesson plan', start, end, allDay: false, editable: String(plan.status || '').toUpperCase() === 'DRAFT' && !plan.timetable_id, durationEditable: String(plan.status || '').toUpperCase() === 'DRAFT' && !plan.timetable_id, classNames: [statusClass(plan.status)], extendedProps: { plan } };
+  }
+  function lessonPlanDayHeader(info) {
+    if (info.view.type === 'dayGridMonth') return { text: new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(info.date) };
+    const weekdayNames = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+    const header = document.createElement('span'); header.className = 'lesson-plan-day-header';
+    const weekday = document.createElement('span'); weekday.className = 'lesson-plan-day-name'; weekday.textContent = new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(info.date);
+    const day = document.createElement('span'); day.className = 'lesson-plan-day-number'; day.textContent = String(info.date.getDate());
+    header.append(weekday, day);
+    if (weekOffDays.includes(weekdayNames[info.date.getDay()])) { const off = document.createElement('small'); off.className = 'lesson-plan-week-off'; off.textContent = 'Week off'; header.append(off); }
+    return { domNodes: [header] };
+  }
+  function applyWeekOffColumns() {
+    if (!calendarEl) return;
+    const weekdays = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+    calendarEl.querySelectorAll('.fc-daygrid-day, .fc-timegrid-col').forEach((cell) => {
+      const date = cell.dataset.date ? new Date(`${cell.dataset.date}T12:00:00`) : null;
+      if (date && !Number.isNaN(date.getTime())) cell.classList.toggle('week-off', weekOffDays.includes(weekdays[date.getDay()]));
+    });
+  }
+  function eventTime(start, end) {
+    if (!start || start.length === 10) return '';
+    const format = (value) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(value);
+    return `${format(start)}${end ? ` – ${format(end)}` : ''}`;
   }
   function timetableEvents() {
     if (!calendar || !classFilter.value || !timetableEntries.length) return [];
@@ -144,32 +172,68 @@
     calendar = new FullCalendar.Calendar(calendarEl, {
       initialView: 'timeGridWeek',
       height: 'auto',
-      expandRows: true,
-      dayMaxEvents: true,
+      expandRows: false,
+      dayMaxEvents: 3,
       nowIndicator: true,
       headerToolbar: false,
-      allDaySlot: true,
+      allDaySlot: false,
       eventDisplay: 'block',
       firstDay: 1,
-      slotMinTime: '07:00:00',
-      slotMaxTime: '20:00:00',
+      slotMinTime: '06:00:00',
+      slotMaxTime: '22:00:00',
       slotDuration: '00:30:00',
-      dateClick(info) { openPlan(null, info.date); },
+      snapDuration: '00:30:00',
+      slotLabelInterval: '01:00:00',
+      stickyHeaderDates: true,
+      dayHeaderFormat: { weekday: 'short', day: 'numeric' },
+      eventTimeFormat: { hour: 'numeric', minute: '2-digit', hour12: true },
+      slotLabelFormat: { hour: 'numeric', minute: '2-digit', hour12: true },
+      views: { dayGridMonth: { fixedWeekCount: true, showNonCurrentDates: true } },
+      dayHeaderContent: lessonPlanDayHeader,
+      selectable: true,
+      selectMirror: true,
+      select(info) {
+        const selectedEnd = new Date(info.end.getTime() - 1);
+        if (localDate(info.start) !== localDate(selectedEnd)) {
+          calendar.unselect(); notify('Select a lesson time within one day.', true); return;
+        }
+        calendar.unselect(); openPlan(null, info.start, null, info.end);
+      },
+      dateClick(info) {
+        if (info.view.type === 'dayGridMonth') {
+          calendar.changeView('timeGridDay', info.date);
+          return;
+        }
+        openPlan(null, info.date);
+      },
       eventClick(info) { info.jsEvent.preventDefault(); const plan = info.event.extendedProps.plan; if (plan) openDetails(plan); else if (info.event.extendedProps.timetableEntry) openPlan(null, info.event.start, info.event.extendedProps.timetableEntry); },
       eventDrop(info) { saveSchedule(info); },
       eventResize(info) { saveSchedule(info); },
       eventContent(info) {
         const content = document.createElement('div'); content.className = 'lesson-plan-event-content';
+        const time = document.createElement('span'); time.className = 'calendar-event-time';
+        const plan = info.event.extendedProps.plan; const entry = info.event.extendedProps.timetableEntry;
+        time.textContent = plan
+          ? eventTime(plan.start_time ? new Date(`1970-01-01T${String(plan.start_time).slice(0, 8)}`) : null, plan.end_time ? new Date(`1970-01-01T${String(plan.end_time).slice(0, 8)}`) : null)
+          : (entry ? `${String(entry.start_time || '').slice(0, 5)} – ${String(entry.end_time || '').slice(0, 5)}` : '');
+        if (time.textContent) content.append(time);
         const title = document.createElement('strong'); title.textContent = info.event.title;
         content.append(title);
-        const plan = info.event.extendedProps.plan; const entry = info.event.extendedProps.timetableEntry;
         const meta = document.createElement('small'); meta.textContent = plan ? [subjectName(plan), className(plan), teacherName(plan)].filter(Boolean).join(' · ') : [entry?.Standard?.class_name, entry?.Subject?.name, entry?.period_name].filter(Boolean).join(' · ');
         if (meta.textContent) content.append(meta);
         return { domNodes: [content] };
       },
+      eventDidMount(info) {
+        const plan = info.event.extendedProps.plan;
+        const entry = info.event.extendedProps.timetableEntry;
+        info.el.title = plan
+          ? `${plan.title || 'Lesson plan'} · ${label(plan.status)}${subjectName(plan) ? ` · ${subjectName(plan)}` : ''}${className(plan) ? ` · ${className(plan)}` : ''}`
+          : `${entry?.period_name || entry?.Subject?.name || 'Unplanned timetable slot'} · No lesson plan`;
+      },
       datesSet(info) {
         calendarMode = info.view.type === 'dayGridMonth' ? 'month' : info.view.type === 'timeGridDay' ? 'day' : 'week';
         calendarTitle.textContent = info.view.title;
+        applyWeekOffColumns();
         section.querySelectorAll('[data-module-calendar-view]').forEach((button) => {
           const active = button.dataset.moduleCalendarView === calendarMode;
           button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active));
@@ -206,11 +270,19 @@
       notify('Lesson plan schedule updated.'); await loadPlans();
     } catch (error) { info.revert(); notify(error.message, true); }
   }
-  function openPlan(plan, prefilledDate = null, timetableEntry = null) {
+  function openPlan(plan, prefilledDate = null, timetableEntry = null, selectionEnd = null) {
     const query = new URLSearchParams();
     if (plan?.id) query.set('id', plan.id);
     else {
-      if (prefilledDate) query.set('date', localDate(prefilledDate));
+      if (prefilledDate) {
+        query.set('date', localDate(prefilledDate));
+        if (prefilledDate.getHours() || prefilledDate.getMinutes()) {
+          const end = selectionEnd || new Date(prefilledDate.getTime() + 30 * 60000);
+          query.set('start_time', localTime(prefilledDate).slice(0, 5));
+          query.set('end_time', localTime(end).slice(0, 5));
+          query.set('planned_duration_minutes', String(Math.max(1, Math.round((end - prefilledDate) / 60000))));
+        }
+      }
       if (timetableEntry?.standard_id) query.set('standard_id', timetableEntry.standard_id);
       else if (classFilter.value) query.set('standard_id', classFilter.value);
       if (timetableEntry?.subject_id) query.set('subject_id', timetableEntry.subject_id);
@@ -333,6 +405,14 @@
     if (target.hasAttribute('data-plan-edit')) openPlan(plan); else if (target.hasAttribute('data-plan-delete')) deletePlan(plan); else openDetails(plan);
   });
   loadOptions().then(loadPlans).catch((error) => notify(error.message, true));
+  request('/configs/type/weekday_config').then((result) => {
+    const configured = result?.data?.config_data?.week_off_days || result?.config_data?.week_off_days;
+    if (Array.isArray(configured) && configured.length) {
+      weekOffDays = configured.map((day) => String(day).toUpperCase());
+      calendar?.rerenderDates();
+      applyWeekOffColumns();
+    }
+  }).catch(() => {});
   if (new URLSearchParams(window.location.search).get('saved') === '1') {
     notify('Lesson plan saved.');
     window.history.replaceState({}, '', '/lesson-plans');

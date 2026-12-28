@@ -292,6 +292,24 @@ public class ProductController {
     return "product/admissions/admission-form";
   }
 
+  @GetMapping(value = "/admissions/form-configuration", produces = MediaType.TEXT_HTML_VALUE)
+  public String admissionFormConfiguration(Model model) {
+    model.addAttribute("pageTitle", "Admission form configuration");
+    model.addAttribute("pageSubtitle", "Choose which fields appear and which fields are required.");
+    model.addAttribute("activeNav", "admissions");
+    model.addAttribute("configurationType", "admissions");
+    return "product/enrollment/form-configuration";
+  }
+
+  @GetMapping(value = "/enquiries/form-configuration", produces = MediaType.TEXT_HTML_VALUE)
+  public String enquiryFormConfiguration(Model model) {
+    model.addAttribute("pageTitle", "Enquiry form configuration");
+    model.addAttribute("pageSubtitle", "Choose which fields appear and which fields are required.");
+    model.addAttribute("activeNav", "enquiries");
+    model.addAttribute("configurationType", "enquiries");
+    return "product/enrollment/form-configuration";
+  }
+
   @GetMapping(value = "/lesson-plans/form", produces = MediaType.TEXT_HTML_VALUE)
   public String lessonPlanForm(@RequestParam(required = false) Integer id, Model model) {
     model.addAttribute("pageTitle", id == null ? "Create lesson plan" : "Edit lesson plan");

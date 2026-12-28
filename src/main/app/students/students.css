@@ -643,3 +643,51 @@
 
 
 }
+
+/* Student roster list: compact controls and the shared pale-teal table treatment. */
+.roster-panel > .roster-heading { display: block; margin: 0; padding: 0 0 12px; border-bottom: 1px solid #edf1f4; }
+.roster-panel > .roster-heading > div:first-child { display: none; }
+.roster-panel .roster-tools { width: 100%; display: flex; align-items: center; gap: 8px; }
+.roster-panel .roster-tools .product-search { flex: 1 1 220px; max-width: 255px; min-width: 180px; margin-right: auto; }
+.roster-panel .roster-tools .product-search input { min-height: 34px; border-radius: 8px; font-size: 10px; }
+.student-gender-filter { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid #e3eaf0; border-radius: 8px; background: #f7f9fb; }
+.student-gender-filter button { min-height: 27px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #697c90; font: 500 9px Inter,Arial,sans-serif; cursor: pointer; }
+.student-gender-filter button.active { color: #173b5b; background: #fff; box-shadow: 0 1px 2px rgba(24,55,78,.12); }
+.student-page-size-label select,.roster-panel .student-class-filter { height: 34px; min-width: 92px; padding: 0 25px 0 9px; border: 1px solid #dbe4eb; border-radius: 8px; color: #263e59; background-color: #fff; font: 600 10px Inter,Arial,sans-serif; }
+.roster-panel .student-class-filter { min-width: 138px; }
+.student-refresh-button { width: 34px; height: 34px; display: inline-grid; flex: none; place-items: center; border: 1px solid #dfe7ed; border-radius: 8px; color: #647992; background: #fff; cursor: pointer; }
+.student-refresh-button:hover { color: #087e73; border-color: #abd9d0; background: #f5fbf9; }
+.roster-panel .student-add-button { min-height: 34px; padding: 0 12px; border-radius: 8px; font-size: 10px; }
+.roster-panel .responsive-table { overflow-x: auto; border: 1px solid #e3ebef; border-bottom: 0; border-radius: 0; }
+.student-table { min-width: 980px; border-collapse: separate; border-spacing: 0; }
+.student-table th { height: 37px; padding: 0 14px; border-bottom: 1px solid #e5efec; background: #effaf7; color: #142b48; font-size: 10px; font-weight: 650; letter-spacing: 0; text-transform: none; }
+.student-table td { height: 58px; padding: 8px 14px; border-bottom: 1px solid #f0f3f5; color: #5e7186; font-size: 10px; }
+.student-table tbody tr:last-child td { border-bottom: 0; }
+.student-table tbody tr:hover td { background: #fbfefd; }
+.student-person { gap: 8px; }
+.student-person b { color: #172c4b; font-size: 10px; font-weight: 650; }
+.student-person small { font-size: 9px; }
+.student-avatar { width: 28px; height: 28px; border-radius: 50%; color: #fff; background: #087e73; font-size: 9px; }
+.student-table tbody tr:nth-child(4n+2) .student-avatar { background: #387df0; }
+.student-table tbody tr:nth-child(4n+3) .student-avatar { background: #8d55e8; }
+.student-table tbody tr:nth-child(4n+4) .student-avatar { background: #dda000; }
+.gr-pill { border: 0; border-radius: 6px; background: transparent; color: #536b7d; font-size: 9px; }
+.class-pill { border-radius: 99px; padding: 4px 8px; font-size: 9px; }
+.student-table .status-badge { padding: 4px 8px; font-size: 9px; }
+.student-table .row-menu { width: 28px; height: 28px; padding: 0; border-radius: 6px; color: #64778d; font-size: 0; }
+.student-table .row-menu::before { content: "⋮"; font-size: 17px; line-height: 1; }
+.student-pagination { min-height: 46px; padding: 8px 12px; border: 1px solid #e3ebef; border-top: 1px solid #edf1f3; border-radius: 0 0 11px 11px; color: #8794a2; font-size: 9px; }
+.pagination-controls { gap: 5px; }
+.pagination-page,.pagination-btn { min-width: 28px; height: 28px; border-color: #e5ebef; border-radius: 7px; color: #697b8e; font-size: 9px; }
+.pagination-page.active { border-color: #07887d; background: #07887d; }
+.pagination-btn { display: inline-grid; place-items: center; }
+@media (max-width: 1100px) {
+  .roster-panel .roster-tools { flex-wrap: wrap; }
+  .roster-panel .roster-tools .product-search { flex: 1 1 100%; max-width: none; margin-right: 0; }
+}
+@media (max-width: 600px) {
+  .roster-panel > .roster-heading { padding-bottom: 10px; }
+  .student-gender-filter { flex: 1; justify-content: center; }
+  .roster-panel .student-class-filter { flex: 1; }
+  .student-pagination { align-items: center; flex-direction: row; }
+}

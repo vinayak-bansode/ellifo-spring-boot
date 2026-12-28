@@ -285,6 +285,12 @@
 .leave-table tbody tr[hidden] {
   display: none;
 }
+.leave-table-wrap { overflow-x: auto; border: 1px solid #e2eaf0; border-bottom: 0; border-radius: 0; }
+.leave-table { border-collapse: separate; border-spacing: 0; }
+.leave-table th { height: 38px; padding: 0 14px; border-bottom: 1px solid #e5efec; color: #142b48; background: #effaf7; font-size: 10px; font-weight: 650; letter-spacing: 0; text-transform: none; }
+.leave-table td { height: 58px; padding: 9px 14px; border-top: 0; border-bottom: 1px solid #f0f3f5; color: #5e7186; font-size: 10px; }
+.leave-table tbody tr:last-child td { border-bottom: 0; }
+.leave-table tbody tr:hover td { background: #fbfefd; }
 .leave-person {
   min-width: 175px;
   display: flex;

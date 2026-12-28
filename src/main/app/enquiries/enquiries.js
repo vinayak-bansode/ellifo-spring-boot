@@ -29,12 +29,14 @@
     const rowsLabel = document.createElement('label'); rowsLabel.className = 'enrollment-page-size'; rowsLabel.innerHTML = '<span class="sr-only">Rows per page</span>'; const size = document.createElement('select'); size.setAttribute('aria-label', 'Rows per page'); [10, 25, 50, 100].forEach((n) => size.add(new Option(`${n} / page`, n))); size.value = String(pageSize); rowsLabel.append(size);
     const configure = document.createElement('button'); configure.type = 'button'; configure.className = 'enrollment-configure-icon'; configure.title = 'Configure enquiry form'; configure.setAttribute('aria-label', 'Configure enquiry form'); configure.innerHTML = '<i class="iconsax icon-setting-2-copy" aria-hidden="true"></i>';
     const add = document.createElement('button'); add.type = 'button'; add.className = 'enrollment-add-button'; add.innerHTML = '<i class="iconsax icon-add-copy" aria-hidden="true"></i><span>Add enquiry</span>';
-    toolbar.append(searchWrap, statusSelect, sourceSelect, rowsLabel, configure, add);
+    const controls = document.createElement('div'); controls.className = 'enrollment-toolbar-controls';
+    controls.append(statusSelect, sourceSelect, rowsLabel, configure, add);
+    toolbar.append(searchWrap, controls);
     let timer; input.addEventListener('input', () => { window.clearTimeout(timer); timer = window.setTimeout(() => { search = input.value.trim(); pageNumber = 1; load(); }, 250); });
     statusSelect.addEventListener('change', () => { status = statusSelect.value; pageNumber = 1; load(); });
     sourceSelect.addEventListener('change', () => { source = sourceSelect.value; pageNumber = 1; load(); });
     size.addEventListener('change', () => { pageSize = Number(size.value); pageNumber = 1; load(); });
-    configure.addEventListener('click', configureForm);
+    configure.addEventListener('click', () => window.location.assign('/enquiries/form-configuration'));
     add.addEventListener('click', () => editEnquiry());
     page.querySelector('[data-module-refresh]')?.addEventListener('click', load, { once: true });
   }
@@ -94,26 +96,10 @@
     window.location.assign(`/enquiries/form${row?.id ? `?id=${encodeURIComponent(row.id)}` : ''}`);
   }  async function convertEnquiry(row) { if (!window.confirm(`Convert ${row.first_name || 'this enquiry'} to an admission?`)) return; try { const result = await request(`/api/enquiries/${encodeURIComponent(row.id)}/convert-to-admission`, { method: 'POST' }); notify(`Enquiry converted to admission${result?.admission_id ? ` #${result.admission_id}` : ''}.`); await load(); } catch (error) { notify(error.message, true); } }
   async function deleteEnquiry(row) { if (!window.confirm(`Delete enquiry for ${row.first_name || 'this person'}?`)) return; try { await request(`/api/enquiries/${encodeURIComponent(row.id)}`, { method: 'DELETE' }); notify('Enquiry deleted.'); await load(); } catch (error) { notify(error.message, true); } }
-  async function configureForm() {
-    try {
-      const fields = await request('/api/enquiries/form-config');
-      detailsTitle.textContent = 'Configure enquiry form';
-      detailsBody.innerHTML = `<p class="enrollment-config-copy">Choose which fields appear on the enquiry form and which are required.</p><div class="enrollment-config-list">${fields.map((field, index) => `<div class="enrollment-config-row" data-config-index="${index}"><span><b>${escapeHtml(field.label || field.name)}</b><small>${escapeHtml(field.name)}</small></span><label><input type="checkbox" data-config-enabled ${field.enabled !== false ? 'checked' : ''} ${field.required ? 'disabled' : ''}> Enabled</label><label><input type="checkbox" data-config-required ${field.required ? 'checked' : ''}> Required</label></div>`).join('')}</div>`;
-      const footer = detailsDialog.querySelector('footer'); footer.innerHTML = '<button type="button" class="btn btn-outline-secondary secondary-button" data-config-cancel>Cancel</button><button type="button" class="btn btn-primary primary-button" data-config-save>Save changes</button>';
-      footer.querySelector('[data-config-cancel]').addEventListener('click', () => detailsDialog.close());
-      footer.querySelector('[data-config-save]').addEventListener('click', async (event) => {
-        const save = event.currentTarget; save.disabled = true;
-        const next = fields.map((field, index) => { const row = detailsBody.querySelector(`[data-config-index="${index}"]`); return { ...field, enabled: row.querySelector('[data-config-enabled]').checked, required: row.querySelector('[data-config-required]').checked }; });
-        try { await request('/api/enquiries/form-config', { method: 'PUT', body: JSON.stringify({ fields: next }) }); detailsDialog.close(); notify('Enquiry form settings saved.'); }
-        catch (error) { notify(error.message, true); }
-        finally { save.disabled = false; }
-      });
-      detailsDialog.showModal();
-    } catch (error) { notify(error.message, true); }
-  }
   detailsDialog.querySelector('[data-module-details-close]')?.addEventListener('click', () => detailsDialog.close()); detailsDialog.querySelector('[data-module-details-dismiss]')?.addEventListener('click', () => detailsDialog.close());
   page.querySelector('[data-module-previous]').addEventListener('click', () => { pageNumber = Math.max(1, pageNumber - 1); load(); });
   page.querySelector('[data-module-next]').addEventListener('click', () => { pageNumber += 1; load(); });
   buildToolbar(); load();
+  if (new URLSearchParams(location.search).get('configured') === '1') { notify('Enquiry form settings saved.'); history.replaceState({}, '', '/enquiries'); }
   if (new URLSearchParams(location.search).get('saved') === '1') { notify('Enquiry saved.'); history.replaceState({}, '', '/enquiries'); }
 })();

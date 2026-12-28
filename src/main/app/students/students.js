@@ -6,6 +6,7 @@
     page: 1,
     size: 10,
     classId: "",
+    gender: "",
     search: "",
     moveStudents: [],
     moveSelected: new Set(),
@@ -73,6 +74,7 @@
     rows.filter(
       (r) =>
         (!state.classId || r.dataset.classId === state.classId) &&
+        (!state.gender || String(r.dataset.gender || "").toUpperCase() === state.gender) &&
         (!state.search || r.textContent.toLowerCase().includes(state.search)),
     );
   function renderRoster() {
@@ -91,9 +93,7 @@
     $("[data-empty-state]").hidden = filtered.length > 0;
     $(".student-table").hidden = !filtered.length;
     $("[data-pagination]").hidden = !filtered.length;
-    $("[data-pagination-info]").textContent = filtered.length
-      ? `Showing ${start + 1}–${Math.min(start + state.size, filtered.length)} of ${filtered.length}`
-      : "Showing 0–0 of 0";
+    $(`[data-pagination-info]`).textContent = `Page ${state.page} of ${pages}`;
     const pn = $("[data-page-numbers]");
     pn.innerHTML = "";
     for (
@@ -123,6 +123,13 @@
     state.page = 1;
     renderRoster();
   });
+  $$("[data-student-gender]").forEach((button) => button.addEventListener("click", () => {
+    state.gender = button.dataset.studentGender || "";
+    state.page = 1;
+    $$("[data-student-gender]").forEach((item) => item.classList.toggle("active", item === button));
+    renderRoster();
+  }));
+  $("[data-student-refresh]")?.addEventListener("click", () => window.location.reload());
   $("[data-page-size]").addEventListener("change", (e) => {
     state.size = +e.target.value;
     state.page = 1;

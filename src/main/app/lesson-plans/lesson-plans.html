@@ -55,35 +55,27 @@
             
             <section class="syllabus-plan-view" data-lesson-plan-view hidden aria-label="Lesson plans">
               <div class="module-toolbar lesson-plan-main-toolbar">
-                <label class="module-search"><span class="sr-only">Search lesson plans</span><input type="search" placeholder="Search lesson plans…" data-module-search /></label>
+                <label class="module-search"><span class="sr-only">Search lesson plans</span><input type="search" placeholder="Search lesson plans..." data-module-search /></label>
+                <select data-lesson-plan-class aria-label="Filter by class"><option value="">All classes</option></select>
+                <select data-lesson-plan-subject aria-label="Filter by subject"><option value="">All subjects</option></select>
+                <select data-lesson-plan-teacher aria-label="Filter by teacher"><option value="">All teachers</option></select>
+                <select data-lesson-plan-status aria-label="Filter by status"><option value="">All statuses</option><option>DRAFT</option><option>PUBLISHED</option><option>COMPLETED</option></select>
                 <button type="button" class="btn btn-outline-secondary secondary-button" data-module-refresh aria-label="Refresh lesson plans"><i class="iconsax icon-refresh-2" aria-hidden="true"></i></button>
                 <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add lesson plan</button>
               </div>
-              <div class="syllabus-plan-toolbar"><select data-lesson-plan-class aria-label="Filter by class">
-                  <option value="">All classes</option>
-                </select><select data-lesson-plan-subject aria-label="Filter by subject">
-                  <option value="">All subjects</option>
-                </select><select data-lesson-plan-teacher aria-label="Filter by teacher">
-                  <option value="">All teachers</option>
-                </select><select data-lesson-plan-status aria-label="Filter by status">
-                  <option value="">All statuses</option>
-                  <option>DRAFT</option>
-                  <option>PUBLISHED</option>
-                  <option>COMPLETED</option>
-                </select>
-              </div>
               <div class="syllabus-plan-calendar-navigation" data-lesson-plan-calendar-navigation
                 aria-label="Calendar navigation">
-                <div class="syllabus-plan-calendar-heading">
+                <div class="calendar-range-heading syllabus-plan-calendar-heading">
+                  <span class="calendar-heading-icon"><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i></span>
                   <h3 data-lesson-plan-calendar-title>Loading calendar…</h3>
                   <button type="button" class="today-button" data-lesson-plan-today>Today</button>
                 </div>
-                <div class="syllabus-plan-calendar-actions"><div class="lesson-plan-view-switch view-switch" role="group" aria-label="Calendar view">
+                <div class="calendar-range-actions syllabus-plan-calendar-actions"><div class="lesson-plan-view-switch view-switch" role="group" aria-label="Calendar view">
                   <button type="button" data-module-calendar-view="day">Day</button>
                   <button type="button" class="active" data-module-calendar-view="week" aria-pressed="true">Week</button>
                   <button type="button" data-module-calendar-view="month">Month</button>
                   <button type="button" data-module-calendar-view="list"><i class="iconsax icon-category-copy" aria-hidden="true"></i><span>List</span></button>
-                </div><div class="date-arrows"><button type="button" data-lesson-plan-previous aria-label="Previous range"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i></button><button type="button" data-lesson-plan-next aria-label="Next range"><i class="iconsax icon-arrow-right-copy" aria-hidden="true"></i></button></div></div>
+                </div><div class="date-arrows"><button type="button" data-lesson-plan-previous aria-label="Previous range"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i></button><button type="button" data-lesson-plan-next aria-label="Next range"><i class="iconsax icon-arrow-right-copy" aria-hidden="true"></i></button></div><div class="lesson-plan-calendar-legend" aria-label="Calendar status legend"><span><i class="unplanned"></i> Unplanned</span><span><i class="draft"></i> Planned · unpublished</span><span><i class="published"></i> Published</span></div></div>
               </div>
               <div data-lesson-plan-calendar class="syllabus-plan-calendar"></div>
               <div data-lesson-plan-list hidden></div>

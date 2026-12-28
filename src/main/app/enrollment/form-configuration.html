@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <title th:text="${pageTitle + ' · Ellifo'}">Form configuration · Ellifo</title>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
+  <link rel="stylesheet" th:href="@{/product/page-assets/enrollment/form-configuration.css}" />
+</head>
+<body class="app-page">
+  <div class="app-frame">
+    <div class="sidebar-scrim" data-sidebar-close></div>
+    <aside th:replace="~{product/fragments/shell :: sidebar(${activeNav})}"></aside>
+    <main class="app-main">
+      <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
+      <div class="academic-page enrollment-config-page" data-enrollment-config-page th:attr="data-config-type=${configurationType}">
+        <a class="enrollment-config-back" th:href="${configurationType == 'admissions' ? '/admissions' : '/enquiries'}"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i><span th:text="${configurationType == 'admissions' ? 'Back to admissions' : 'Back to enquiries'}">Back</span></a>
+        <section class="enrollment-config-card">
+          <header class="enrollment-config-heading"><div><span class="module-eyebrow">FORM SETTINGS</span><h1 th:text="${pageTitle}">Form configuration</h1><p>Search fields, enable the fields families can see, and mark required fields.</p></div><span class="enrollment-config-count" data-config-count>Loading fields…</span></header>
+          <div class="enrollment-config-toolbar"><label class="enrollment-config-search"><i class="iconsax icon-search-normal-copy" aria-hidden="true"></i><input type="search" placeholder="Search fields…" data-config-search aria-label="Search fields" /></label><label class="enrollment-config-select-all"><input type="checkbox" data-config-select-all /><span>Enable all visible fields</span></label></div>
+          <div class="enrollment-config-columns"><span>Field</span><span>Enabled</span><span>Required</span></div>
+          <div class="enrollment-config-list" data-config-list><div class="enrollment-config-loading">Loading form fields…</div></div>
+          <div class="enrollment-config-error" data-config-error role="alert" hidden></div>
+          <footer class="enrollment-config-actions"><a class="enrollment-config-cancel" th:href="${configurationType == 'admissions' ? '/admissions' : '/enquiries'}">Cancel</a><button type="button" class="enrollment-config-save" data-config-save>Save changes</button></footer>
+        </section>
+        <footer class="app-footer"><span>Ellifo | Form configuration</span></footer>
+      </div>
+    </main>
+  </div>
+  <script th:src="@{/product/assets/shared/product.js}" defer></script>
+  <script th:src="@{/product/page-assets/enrollment/form-configuration.js}" defer></script>
+</body>
+</html>
