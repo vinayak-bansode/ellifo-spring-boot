@@ -744,16 +744,7 @@ public class SyllabusManagementService {
         .filter(i -> i.getParentId() != null)
         .collect(java.util.stream.Collectors.groupingBy(SyllabusItem::getParentId,
             LinkedHashMap::new, java.util.stream.Collectors.toList()));
-    // The library editor starts at chapters. Older data may still have unit
-    // roots, so expose their chapters as roots without mutating stored rows.
-    List<SyllabusItem> roots = new ArrayList<>();
-    for (SyllabusItem item : active) {
-      if (item.getParentId() == null && "CHAPTER".equals(item.getItemType())) roots.add(item);
-      if (item.getParentId() == null && "UNIT".equals(item.getItemType())) {
-        roots.addAll(children.getOrDefault(item.getId(), List.of()).stream()
-            .filter(child -> "CHAPTER".equals(child.getItemType())).toList());
-      }
-    }
+    List<SyllabusItem> roots = active.stream().filter(item -> item.getParentId() == null).toList();
     List<Map<String, Object>> its = roots.stream()
         .map(root -> nestedItemView(root, children)).toList();
     Map<String, Object> data = new LinkedHashMap<>();
@@ -788,25 +779,21 @@ public class SyllabusManagementService {
     Map<String, Object> view = itemView(item);
     view.put("parent_id", null);
     view.put("children", children.getOrDefault(item.getId(), List.of()).stream()
-        .filter(child -> "TOPIC".equals(child.getItemType()))
-        .map(child -> {
-          Map<String, Object> childView = itemView(child);
-          childView.put("children", List.of());
-          return childView;
-        }).toList());
+        .map(child -> nestedItemView(child, children)).toList());
     return view;
   }
 
   private void validateLibraryHierarchy(Integer syllabusId, String itemType, Integer parentId) {
     String type = Objects.requireNonNullElse(itemType, "").toUpperCase(Locale.ROOT);
     if (parentId == null) {
-      if (!"CHAPTER".equals(type))
-        throw new IllegalArgumentException("Only chapters can be at the top level of the syllabus library");
+      if (!"UNIT".equals(type) && !"CHAPTER".equals(type))
+        throw new IllegalArgumentException("Only units or chapters can be at the top level");
       return;
     }
     SyllabusItem parent = requireSyllabusItem(syllabusId, parentId);
-    if (!"CHAPTER".equals(parent.getItemType()) || !"TOPIC".equals(type))
-      throw new IllegalArgumentException("Topics can be added inside chapters; chapters are the top level");
+    boolean valid = ("UNIT".equals(parent.getItemType()) && "CHAPTER".equals(type))
+        || ("CHAPTER".equals(parent.getItemType()) && "TOPIC".equals(type));
+    if (!valid) throw new IllegalArgumentException("Units contain chapters, and chapters contain topics");
   }
 
   @Transactional(readOnly = true)
