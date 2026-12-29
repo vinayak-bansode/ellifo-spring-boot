@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/theme-colors.css}" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title th:text="${pageTitle + ' · Ellifo'}">Student tools · Ellifo</title>
@@ -9,6 +10,9 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet" th:href="@{/product/page-assets/students/student-tools.css}" />
     <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/app-ui.css}" />
+  <script th:src="@{/product/assets/shared/theme.js}" defer></script>
+  <script th:src="@{/product/assets/shared/ui-layout.js}" defer></script>
 </head>
 <body class="app-page">
   <div class="app-frame">
@@ -103,9 +107,9 @@
             <span class="panel-icon"><i class="iconsax icon-arrow-swap-horizontal-copy" aria-hidden="true"></i></span>
           </div>
           <div class="tool-grid tool-grid-move">
+            <label class="tool-field"><span>Search students</span><input class="form-control" type="search" placeholder="Name or roll number" data-move-search /></label>
             <label class="tool-field"><span>From class</span><select class="form-select" data-move-from><option value="">Select source class</option></select></label>
             <label class="tool-field"><span>Move to class</span><select class="form-select" data-move-to><option value="">Select destination class</option></select></label>
-            <label class="tool-field"><span>Search students</span><input class="form-control" type="search" placeholder="Name or roll number" data-move-search /></label>
           </div>
           <div class="tool-section-title"><label class="tool-select-all"><input type="checkbox" data-move-all /> Select visible students</label><span data-move-count>Choose a source class.</span></div>
           <div class="move-student-grid" data-move-rows><div class="tool-message">Choose a source class to load students.</div></div>

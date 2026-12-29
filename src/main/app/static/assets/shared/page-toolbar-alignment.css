@@ -558,8 +558,8 @@ html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pa
   min-height: 64px !important;
   margin: 0 !important;
   padding: 12px 20px !important;
-  color: #8492a0;
-  background: #fff;
+  color: var(--color-slate-500);
+  background: var(--color-white);
   font-size: 12px !important;
   line-height: 1.5;
 }
@@ -591,26 +591,26 @@ html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pa
   min-height: 36px !important;
   margin: 0 !important;
   padding: 0 !important;
-  border: 1px solid #e2e8ef !important;
+  border: 1px solid var(--color-slate-200) !important;
   border-radius: 7px !important;
-  background: #fff;
-  color: #64778d;
+  background: var(--color-white);
+  color: var(--color-slate-500);
   font: 500 12px/1 Inter, Arial, sans-serif;
   box-shadow: none;
   cursor: pointer;
 }
 html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:is(.active, [aria-current="page"]) {
-  border-color: #07887d !important;
-  background: #07887d;
-  color: #fff;
+  border-color: var(--color-primary-600) !important;
+  background: var(--color-primary-600);
+  color: var(--color-white);
 }
 html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:hover:not(:disabled):not(.active):not([aria-current="page"]) {
-  border-color: #07887d !important;
-  background: #edf8f6;
-  color: #07887d;
+  border-color: var(--color-primary-600) !important;
+  background: var(--color-primary-50);
+  color: var(--color-primary-600);
 }
 html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:focus-visible {
-  outline: 2px solid #07887d;
+  outline: 2px solid var(--color-primary-600);
   outline-offset: 2px;
 }
 html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:disabled {

@@ -4,6 +4,7 @@
   const id = root.dataset.eventId || '';
   const form = root.querySelector('[data-event-form]');
   const audience = form.elements.namedItem('target_audience');
+  form.elements.namedItem('color_code').value = window.EllifoTheme.color('primary-600');
   const filesInput = root.querySelector('[data-event-files]');
   const attachmentList = root.querySelector('[data-event-attachments]');
   const error = root.querySelector('[data-event-form-error]');
@@ -134,7 +135,7 @@
     browser_spellcheck: true,
     branding: false,
     promotion: false,
-    content_style: 'body { font-family: Inter, Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #30495a; } img { max-width: 100%; height: auto; }',
+    content_style: '@import url("/product/assets/shared/theme-colors.css"); body { font-family: Inter, Arial, sans-serif; font-size: 14px; line-height: 1.6; color: var(--color-text); } img { max-width: 100%; height: auto; }',
   }).then((editors) => editors[0]).catch((editorError) => {
     error.textContent = `The rich text editor could not load: ${editorError.message || 'check its local assets.'}`;
     error.hidden = false;

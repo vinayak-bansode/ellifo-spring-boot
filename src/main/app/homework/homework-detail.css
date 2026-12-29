@@ -9,9 +9,9 @@
   gap: 6px;
   margin: 0 0 14px;
   padding: 5px;
-  border: 1px solid #e4ecef;
+  border: 1px solid var(--color-slate-200);
   border-radius: 11px;
-  background: #f7f9fa;
+  background: var(--color-slate-50);
 }
 .module-subnav a {
   display: inline-flex;
@@ -19,26 +19,26 @@
   min-height: 34px;
   padding: 0 12px;
   border-radius: 8px;
-  color: #71818e;
-  font-size: 11px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   font-weight: 650;
   text-decoration: none;
 }
 .module-subnav a:hover {
-  color: #176f66;
-  background: #fff;
+  color: var(--color-primary-700);
+  background: var(--color-white);
 }
 .module-subnav a.active {
-  color: #126d64;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(30, 57, 68, 0.1);
+  color: var(--color-primary-700);
+  background: var(--color-white);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--color-slate-700) 10.00%, transparent);
 }
 .module-panel {
   overflow: hidden;
-  border: 1px solid #e2e9ee;
+  border: 1px solid var(--color-slate-200);
   border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 7px 24px rgba(23, 48, 69, 0.035);
+  background: var(--color-white);
+  box-shadow: 0 7px 24px color-mix(in srgb, var(--color-slate-800) 3.50%, transparent);
 }
 .module-panel-header {
   display: flex;
@@ -46,17 +46,17 @@
   justify-content: space-between;
   gap: 16px;
   padding: 23px 24px 19px;
-  border-bottom: 1px solid #edf1f3;
+  border-bottom: 1px solid var(--color-slate-100);
 }
 .module-eyebrow {
-  color: #08796f;
-  font-size: 9px;
+  color: var(--color-primary-600);
+  font-size: var(--font-caption);
   font-weight: 800;
   letter-spacing: 0.13em;
 }
 .module-panel-header h2 {
   margin: 5px 0 0;
-  color: #173247;
+  color: var(--color-slate-800);
   font:
     750 20px/1.25 "Plus Jakarta Sans",
     Inter,
@@ -65,8 +65,8 @@
 }
 .module-panel-header p {
   margin: 5px 0 0;
-  color: #788a97;
-  font-size: 11px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   line-height: 1.5;
 }
 .module-refresh {
@@ -86,8 +86,8 @@
   justify-content: center;
   gap: 10px;
   min-height: 180px;
-  color: #758692;
-  font-size: 11px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
 }
 .module-loading[hidden],
 .module-empty[hidden],
@@ -98,8 +98,8 @@
 .module-spinner {
   width: 17px;
   height: 17px;
-  border: 2px solid #dcefeb;
-  border-top-color: #0d9286;
+  border: 2px solid var(--color-primary-100);
+  border-top-color: var(--color-primary-500);
   border-radius: 50%;
   animation: module-spin 0.7s linear infinite;
 }
@@ -111,11 +111,11 @@
 .module-feedback {
   margin: 16px 20px 0;
   padding: 10px 12px;
-  border: 1px solid #f1c9c4;
+  border: 1px solid var(--color-red-200);
   border-radius: 9px;
-  color: #a4403a;
-  background: #fff1ef;
-  font-size: 11px;
+  color: var(--color-red-900);
+  background: var(--color-red-50);
+  font-size: var(--font-caption);
 }
 .module-empty {
   display: grid;
@@ -128,15 +128,15 @@
   height: 44px;
   display: grid;
   place-items: center;
-  border: 1px solid #dcece8;
+  border: 1px solid var(--color-primary-100);
   border-radius: 13px;
-  color: #43877e;
-  background: #f0f8f5;
+  color: var(--color-primary-600);
+  background: var(--color-primary-50);
   font-size: 19px;
 }
 .module-empty h3 {
   margin: 13px 0 0;
-  color: #334b59;
+  color: var(--color-slate-700);
   font:
     700 14px/1.4 "Plus Jakarta Sans",
     Inter,
@@ -145,8 +145,8 @@
 .module-empty p {
   max-width: 440px;
   margin: 6px 0 0;
-  color: #8797a1;
-  font-size: 11px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
   line-height: 1.6;
 }
 .module-table-wrap {
@@ -160,9 +160,9 @@
 .module-table th {
   height: 39px;
   padding: 0 15px;
-  color: #82919b;
-  background: #fafcfc;
-  font-size: 9px;
+  color: var(--color-slate-400);
+  background: var(--color-slate-50);
+  font-size: var(--font-caption);
   font-weight: 750;
   letter-spacing: 0.075em;
   text-transform: uppercase;
@@ -180,15 +180,15 @@
   max-width: 300px;
   height: 55px;
   padding: 10px 15px;
-  border-top: 1px solid #f0f3f5;
-  color: #445969;
-  font-size: 11px;
+  border-top: 1px solid var(--color-slate-100);
+  color: var(--color-slate-600);
+  font-size: var(--font-caption);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .module-table tbody tr:hover {
-  background: #fbfdfd;
+  background: var(--color-white);
 }
 .module-toolbar {
   display: flex;
@@ -196,7 +196,7 @@
   gap: 10px;
   flex-wrap: wrap;
   padding: 16px 0;
-  border-bottom: 1px solid #edf1f3;
+  border-bottom: 1px solid var(--color-slate-100);
 }
 .module-toolbar .module-search {
   flex: 1 1 240px;
@@ -206,18 +206,18 @@
   width: 100%;
   min-height: 38px;
   padding: 0 11px;
-  border: 1px solid #dce5e9;
+  border: 1px solid var(--color-slate-200);
   border-radius: 9px;
-  color: #233b4b;
-  background: #fff;
+  color: var(--color-slate-700);
+  background: var(--color-white);
   font: inherit;
 }
 .module-page-size {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #748693;
-  font-size: 11px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
 }
 .module-page-size select {
   width: 76px;
@@ -239,25 +239,25 @@
   gap: 6px;
 }
 .module-row-actions .danger {
-  color: #ad3939;
+  color: var(--color-red-800);
 }
 .module-feedback:not(.error) {
-  border-color: #cfe8df;
-  color: #176f59;
-  background: #f0faf5;
+  border-color: var(--color-primary-100);
+  color: var(--color-primary-700);
+  background: var(--color-primary-50);
 }
 .module-dialog {
   width: min(620px, calc(100vw - 28px));
   max-height: min(86vh, 900px);
   padding: 0;
-  border: 1px solid #dfe8ec;
+  border: 1px solid var(--color-slate-200);
   border-radius: 15px;
-  color: #233b4b;
-  background: #fff;
-  box-shadow: 0 20px 70px rgba(15, 35, 49, 0.2);
+  color: var(--color-slate-700);
+  background: var(--color-white);
+  box-shadow: 0 20px 70px color-mix(in srgb, var(--color-slate-800) 20.00%, transparent);
 }
 .module-dialog::backdrop {
-  background: rgba(25, 43, 57, 0.38);
+  background: color-mix(in srgb, var(--color-slate-800) 38.00%, transparent);
   backdrop-filter: blur(2px);
 }
 .module-dialog form,
@@ -272,7 +272,7 @@
   justify-content: space-between;
   gap: 14px;
   padding: 18px 20px;
-  border-bottom: 1px solid #edf1f3;
+  border-bottom: 1px solid var(--color-slate-100);
 }
 .module-dialog h2 {
   margin: 4px 0 0;
@@ -292,8 +292,8 @@
   display: grid;
   align-content: start;
   gap: 6px;
-  color: #465b69;
-  font-size: 11px;
+  color: var(--color-slate-600);
+  font-size: var(--font-caption);
   font-weight: 650;
 }
 .module-form-field:has(textarea),
@@ -306,10 +306,10 @@
   width: 100%;
   min-height: 38px;
   padding: 9px 10px;
-  border: 1px solid #d8e2e7;
+  border: 1px solid var(--color-slate-200);
   border-radius: 8px;
-  color: #263e4d;
-  background: #fff;
+  color: var(--color-slate-700);
+  background: var(--color-white);
   font:
     12px Inter,
     sans-serif;
@@ -317,14 +317,14 @@
 .module-form-field input[type="checkbox"] {
   width: 18px;
   min-height: 18px;
-  accent-color: #0a8175;
+  accent-color: var(--color-primary-600);
 }
 .module-form-field textarea {
   min-height: 82px;
   resize: vertical;
 }
 .module-form-field small {
-  color: #788b97;
+  color: var(--color-slate-500);
   font-weight: 450;
 }
 .module-dialog footer {
@@ -332,16 +332,16 @@
   justify-content: flex-end;
   gap: 9px;
   padding: 14px 20px;
-  border-top: 1px solid #edf1f3;
+  border-top: 1px solid var(--color-slate-100);
 }
 .module-dialog-error {
   margin: 0 20px 10px;
   padding: 10px 12px;
-  border: 1px solid #f1c9c4;
+  border: 1px solid var(--color-red-200);
   border-radius: 8px;
-  color: #a4403a;
-  background: #fff1ef;
-  font-size: 11px;
+  color: var(--color-red-900);
+  background: var(--color-red-50);
+  font-size: var(--font-caption);
 }
 .module-dialog-error[hidden] {
   display: none;
@@ -351,10 +351,10 @@
   max-height: 60vh;
   margin: 0;
   padding: 18px 20px;
-  color: #31495a;
-  background: #f7f9fa;
+  color: var(--color-slate-700);
+  background: var(--color-slate-50);
   font:
-    11px/1.55 ui-monospace,
+    var(--font-caption)/1.55 ui-monospace,
     Consolas,
     monospace;
   white-space: pre-wrap;
@@ -363,10 +363,10 @@
 .icon-button {
   width: 34px;
   height: 34px;
-  border: 1px solid #e1e8eb;
+  border: 1px solid var(--color-slate-200);
   border-radius: 9px;
-  color: #576d7a;
-  background: #fff;
+  color: var(--color-slate-500);
+  background: var(--color-white);
   font-size: 21px;
   cursor: pointer;
 }
@@ -446,20 +446,20 @@
   display: grid;
   gap: 6px;
   padding: 12px 14px;
-  border: 1px solid #e5ebef;
+  border: 1px solid var(--color-slate-200);
   border-radius: 10px;
-  background: #fafcfd;
+  background: var(--color-slate-50);
 }
 .homework-detail-meta span {
-  color: #82919b;
-  font-size: 9px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
   font-weight: 750;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 .homework-detail-meta strong {
   overflow: hidden;
-  color: #334b5b;
+  color: var(--color-slate-700);
   font-size: 12px;
   font-weight: 650;
   text-overflow: ellipsis;
@@ -470,41 +470,41 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   padding: 16px 22px;
-  border-bottom: 1px solid #edf1f3;
+  border-bottom: 1px solid var(--color-slate-100);
 }
 .homework-detail-stat {
   display: grid;
   gap: 5px;
   padding: 12px 14px;
-  border: 1px solid #e2e9ee;
+  border: 1px solid var(--color-slate-200);
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-white);
 }
 .homework-detail-stat strong {
-  color: #173247;
+  color: var(--color-slate-800);
   font:
     750 21px/1.1 "Plus Jakarta Sans",
     Inter,
     sans-serif;
 }
 .homework-detail-stat span {
-  color: #71818e;
-  font-size: 10px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   font-weight: 600;
 }
 .homework-detail-stat.submitted strong,
 .homework-detail-stat.graded strong {
-  color: #07886f;
+  color: var(--color-primary-600);
 }
 .homework-detail-stat.pending strong {
-  color: #d97913;
+  color: var(--color-amber-600);
 }
 .homework-detail-toolbar {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 14px 22px;
-  border-bottom: 1px solid #edf1f3;
+  border-bottom: 1px solid var(--color-slate-100);
 }
 .homework-detail-search {
   min-width: 220px;
@@ -515,10 +515,10 @@
   width: 100%;
   min-height: 40px;
   padding: 0 12px;
-  border: 1px solid #dce5e9;
+  border: 1px solid var(--color-slate-200);
   border-radius: 9px;
-  color: #334b5b;
-  background: #fff;
+  color: var(--color-slate-700);
+  background: var(--color-white);
   font:
     12px Inter,
     sans-serif;
@@ -532,8 +532,8 @@
   justify-content: center;
   gap: 10px;
   min-height: 180px;
-  color: #758692;
-  font-size: 11px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
 }
 .homework-detail-loading[hidden],
 .homework-detail-empty[hidden] {
@@ -541,17 +541,17 @@
 }
 .homework-detail-empty {
   padding: 50px 20px;
-  color: #7b8b96;
+  color: var(--color-slate-400);
   text-align: center;
   font-size: 12px;
 }
 .homework-detail-feedback {
   margin: 16px 22px 0;
   padding: 11px 13px;
-  border: 1px solid #f1c9c4;
+  border: 1px solid var(--color-red-200);
   border-radius: 9px;
-  color: #a4403a;
-  background: #fff1ef;
+  color: var(--color-red-900);
+  background: var(--color-red-50);
   font-size: 12px;
 }
 .homework-detail-feedback[hidden] {
@@ -583,13 +583,13 @@
   display: block;
 }
 .homework-detail-student strong {
-  color: #233b4b;
+  color: var(--color-slate-700);
   font-size: 12px;
 }
 .homework-detail-student small {
   margin-top: 4px;
-  color: #8797a1;
-  font-size: 10px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
 }
 .homework-detail-badge {
   display: inline-flex;
@@ -597,18 +597,18 @@
   min-height: 25px;
   padding: 0 9px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: var(--font-caption);
   font-weight: 700;
   white-space: nowrap;
 }
 .homework-detail-badge.not-submitted {
-  color: #9b5b11;
-  background: #fff4df;
+  color: var(--color-amber-800);
+  background: var(--color-amber-50);
 }
 .homework-detail-badge.submitted,
 .homework-detail-badge.graded {
-  color: #087b62;
-  background: #e9f7f1;
+  color: var(--color-primary-600);
+  background: var(--color-green-50);
 }
 .homework-detail-files {
   display: flex;
@@ -620,21 +620,21 @@
 .homework-detail-file {
   max-width: 220px;
   overflow: hidden;
-  color: #08796f;
-  font-size: 10px;
+  color: var(--color-primary-600);
+  font-size: var(--font-caption);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .homework-detail-file:hover {
-  color: #075e57;
+  color: var(--color-primary-800);
 }
 .homework-detail-feedback-cell {
   min-width: 130px;
-  color: #637785 !important;
+  color: var(--color-slate-500) !important;
 }
 .homework-detail-no-action {
-  color: #8797a1;
-  font-size: 10px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
 }
 
 @media (max-width: 760px) {

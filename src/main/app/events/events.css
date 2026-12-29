@@ -1,10 +1,10 @@
 /* Events and announcements page surface. */
 .module-page[data-page-path="/events"] > .module-panel {
   overflow: visible;
-  border: 1px solid #e3eaee;
+  border: 1px solid var(--color-slate-200);
   border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 8px 24px rgba(26, 52, 70, .045);
+  background: var(--color-white);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-slate-800) 4.50%, transparent);
 }
 
 .module-page[data-page-path="/events"] .module-toolbar {
@@ -12,8 +12,8 @@
   align-items: end;
   gap: 12px;
   padding: 18px 20px;
-  border-bottom: 1px solid #e8eef1;
-  background: #fff;
+  border-bottom: 1px solid var(--color-slate-100);
+  background: var(--color-white);
 }
 
 .module-page[data-page-path="/events"] .module-toolbar .module-search {
@@ -23,16 +23,16 @@
 
 .module-page[data-page-path="/events"] .module-search input {
   min-height: 42px;
-  border-color: #d8e2e8;
+  border-color: var(--color-slate-200);
   border-radius: 9px;
-  background: #fbfcfd;
+  background: var(--color-slate-50);
   font-size: 12px;
 }
 
 .module-page[data-page-path="/events"] .module-search input:focus {
-  border-color: #76bbae;
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(11, 129, 119, .1);
+  border-color: var(--color-primary-300);
+  background: var(--color-white);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-600) 10.00%, transparent);
   outline: 0;
 }
 
@@ -46,8 +46,8 @@
   display: grid;
   width: 100%;
   gap: 5px;
-  color: #758796;
-  font-size: 10px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   font-weight: 700;
 }
 
@@ -55,10 +55,10 @@
   width: 100%;
   min-height: 42px;
   padding: 0 12px;
-  border: 1px solid #d8e2e8;
+  border: 1px solid var(--color-slate-200);
   border-radius: 9px;
-  color: #385163;
-  background: #fff;
+  color: var(--color-slate-600);
+  background: var(--color-white);
   font: 500 12px Inter, Arial, sans-serif;
 }
 
@@ -87,10 +87,10 @@
 .module-page[data-page-path="/events"] .module-table th {
   height: 44px;
   padding: 0 15px;
-  border-bottom: 1px solid #e7edf0;
-  color: #718391;
-  background: #f7fafb;
-  font-size: 9px;
+  border-bottom: 1px solid var(--color-slate-200);
+  color: var(--color-slate-500);
+  background: var(--color-slate-50);
+  font-size: var(--font-caption);
 }
 
 .module-page[data-page-path="/events"] .module-table th:nth-child(1) { width: 29%; }
@@ -105,13 +105,13 @@
   height: 62px;
   padding: 12px 15px;
   border-top: 0;
-  border-bottom: 1px solid #edf1f3;
-  color: #425a6b;
-  font-size: 11px;
+  border-bottom: 1px solid var(--color-slate-100);
+  color: var(--color-slate-600);
+  font-size: var(--font-caption);
 }
 
 .module-page[data-page-path="/events"] .module-table tbody tr:last-child td { border-bottom: 0; }
-.module-page[data-page-path="/events"] .module-table tbody tr:hover td { background: #f9fcfb; }
+.module-page[data-page-path="/events"] .module-table tbody tr:hover td { background: var(--color-slate-50); }
 
 .events-title-cell strong,
 .events-title-cell small {
@@ -124,7 +124,7 @@
   max-width: 100%;
   padding: 0;
   border: 0;
-  color: #233f52;
+  color: var(--color-slate-700);
   background: transparent;
   font: 700 12px/1.35 Inter, Arial, sans-serif;
   text-align: left;
@@ -132,18 +132,18 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.events-title-link:hover { color: #08796f; text-decoration: underline; }
-.events-title-cell small { margin-top: 4px; color: #83929d; font-size: 10px; }
+.events-title-link:hover { color: var(--color-primary-600); text-decoration: underline; }
+.events-title-cell small { margin-top: 4px; color: var(--color-slate-400); font-size: var(--font-caption); }
 .module-page[data-page-path="/events"] .module-table td.events-type,
 .module-page[data-page-path="/events"] .module-table td.events-status { white-space: nowrap; }
 
 .module-page[data-page-path="/events"] .module-table td.events-type {
-  color: #08796f;
+  color: var(--color-primary-600);
   font-weight: 700;
 }
 
 .module-page[data-page-path="/events"] .module-table td.events-status {
-  color: #667987;
+  color: var(--color-slate-500);
   font-weight: 650;
 }
 
@@ -162,21 +162,21 @@
 .events-action {
   min-height: 30px;
   padding: 0 9px;
-  border: 1px solid #dce7eb;
+  border: 1px solid var(--color-slate-200);
   border-radius: 7px;
-  color: #08796f;
-  background: #fff;
-  font: 600 10px Inter, Arial, sans-serif;
+  color: var(--color-primary-600);
+  background: var(--color-white);
+  font: 600 var(--font-caption) Inter, Arial, sans-serif;
   cursor: pointer;
 }
 
-.events-action:hover { border-color: #a9d9ce; background: #f1faf7; }
-.events-action.danger { color: #bd4545; }
-.events-action.danger:hover { border-color: #efcccc; background: #fff5f5; }
+.events-action:hover { border-color: var(--color-primary-200); background: var(--color-primary-50); }
+.events-action.danger { color: var(--color-red-800); }
+.events-action.danger:hover { border-color: var(--color-red-200); background: var(--color-red-50); }
 
 .module-page[data-page-path="/events"] .module-pagination {
   padding: 14px 20px 18px;
-  border-top: 1px solid #e8eef1;
+  border-top: 1px solid var(--color-slate-100);
 }
 
 @media (max-width: 1100px) {

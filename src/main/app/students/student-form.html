@@ -1,12 +1,16 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/theme-colors.css}" />
   <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
   <title th:text="${editing ? 'Edit Student · Ellifo' : 'Add Student · Ellifo'}">Student · Ellifo</title>
   <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}"/><link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}"/><link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}"/><link rel="stylesheet" th:href="@{/product/page-assets/students/student-form.css}"/>
     <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/app-ui.css}" />
+  <script th:src="@{/product/assets/shared/theme.js}" defer></script>
+  <script th:src="@{/product/assets/shared/ui-layout.js}" defer></script>
 </head>
 <body class="app-page"><div class="app-frame"><div class="sidebar-scrim" data-sidebar-close></div><aside th:replace="~{product/fragments/shell :: sidebar('students-directory')}"></aside><main class="app-main">
 <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header><div class="academic-page student-workspace student-record-page">

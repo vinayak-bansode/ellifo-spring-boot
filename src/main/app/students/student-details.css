@@ -1,16 +1,16 @@
 /* Student details page styles. */
 .student-workspace {
-  --ink: #102145;
-  --muted: #71809b;
-  --line: #e7edf5;
-  --teal: #13a99a;
-  --teal-dark: #087c73;
-  --soft: #f4f8fc;
+  --ink: var(--color-slate-900);
+  --muted: var(--color-slate-500);
+  --line: var(--color-slate-200);
+  --teal: var(--color-primary-400);
+  --teal-dark: var(--color-primary-600);
+  --soft: var(--color-slate-100);
   color: var(--ink);
   padding-bottom: 28px;
 }
 .eyebrow {
-  font-size: 10px;
+  font-size: var(--font-caption);
   font-weight: 800;
   letter-spacing: 0.13em;
   color: var(--teal-dark);
@@ -18,18 +18,18 @@
 .primary-button {
   border: 0;
   border-radius: 11px;
-  background: #0f9d91;
-  color: #fff;
+  background: var(--color-primary-500);
+  color: var(--color-white);
   padding: 11px 16px;
   font:
     700 12px Inter,
     sans-serif;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 6px 14px rgba(15, 157, 145, 0.14);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--color-primary-500) 14.00%, transparent);
 }
 .primary-button:hover {
-  background: #087c73;
+  background: var(--color-primary-600);
 }
 .primary-button:disabled {
   opacity: 0.52;
@@ -42,7 +42,7 @@
   border: 0;
   background: transparent;
   font-size: 25px;
-  color: #8290a5;
+  color: var(--color-slate-400);
   cursor: pointer;
 }
 .profile-grid {
@@ -53,22 +53,22 @@
 .profile-grid div {
   padding: 11px;
   border-radius: 9px;
-  background: #f7f9fc;
+  background: var(--color-slate-50);
   display: grid;
   gap: 5px;
 }
 .profile-grid small {
-  font-size: 9px;
+  font-size: var(--font-caption);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #8390a4;
+  color: var(--color-slate-400);
 }
 .profile-grid b {
-  font-size: 11px;
-  color: #30445f;
+  font-size: var(--font-caption);
+  color: var(--color-slate-700);
 }
 .primary-button:focus-visible {
-  outline: 3px solid #74cbc1;
+  outline: 3px solid var(--color-primary-300);
   outline-offset: 2px;
 }
 @media (max-width: 600px) {
@@ -87,8 +87,8 @@
   padding: 20px 22px;
   border: 1px solid var(--line);
   border-radius: 15px;
-  background: #fff;
-  box-shadow: 0 5px 18px rgba(24, 67, 100, 0.03);
+  background: var(--color-white);
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--color-slate-700) 3.00%, transparent);
 }
 .profile-info-card > header {
   display: flex;
@@ -102,14 +102,14 @@
   display: grid;
   place-items: center;
   border-radius: 10px;
-  background: #eaf7f4;
-  color: #0d9286;
+  background: var(--color-primary-50);
+  color: var(--color-primary-500);
   font-size: 15px;
   flex: none;
 }
 .profile-info-card h2 {
   margin: 0;
-  color: #203748;
+  color: var(--color-slate-700);
   font:
     750 14px "Plus Jakarta Sans",
     Inter,
@@ -117,17 +117,17 @@
 }
 .profile-info-card header p {
   margin: 3px 0 0;
-  color: #8492a0;
-  font-size: 10px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
 }
 .record-form-alert {
   margin-bottom: 12px;
   padding: 12px 14px;
-  border: 1px solid #f1c9c4;
+  border: 1px solid var(--color-red-200);
   border-radius: 10px;
-  color: #a4403a;
-  background: #fff1ef;
-  font-size: 11px;
+  color: var(--color-red-900);
+  background: var(--color-red-50);
+  font-size: var(--font-caption);
 }
 .record-form-alert[hidden] {
   display: none;
@@ -138,16 +138,16 @@
   gap: 17px;
   margin-bottom: 14px;
   padding: 22px 24px;
-  border: 1px solid #dcefeb;
+  border: 1px solid var(--color-primary-100);
   border-radius: 18px;
   background:
     radial-gradient(
       circle at 80% 10%,
-      rgba(20, 184, 166, 0.12),
+      color-mix(in srgb, var(--color-primary-400) 12.00%, transparent),
       transparent 24%
     ),
-    linear-gradient(110deg, #fff, #f5fbfa);
-  box-shadow: 0 9px 26px rgba(24, 67, 100, 0.035);
+    linear-gradient(110deg, var(--color-white), var(--color-slate-50));
+  box-shadow: 0 9px 26px color-mix(in srgb, var(--color-slate-700) 3.50%, transparent);
 }
 .profile-main-avatar {
   width: 70px;
@@ -155,11 +155,11 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  border: 3px solid #fff;
+  border: 3px solid var(--color-white);
   border-radius: 20px;
-  background: #dff3ef;
-  color: #0d887d;
-  box-shadow: 0 0 0 1px #cfe8e2;
+  background: var(--color-primary-100);
+  color: var(--color-primary-600);
+  box-shadow: 0 0 0 1px var(--color-primary-100);
   font:
     800 24px "Plus Jakarta Sans",
     Inter,
@@ -177,7 +177,7 @@
 }
 .student-profile-identity h1 {
   margin: 4px 0 8px;
-  color: #142b43;
+  color: var(--color-slate-800);
   font:
     800 22px "Plus Jakarta Sans",
     Inter,
@@ -191,11 +191,11 @@
 }
 .profile-identity-meta span {
   padding: 5px 8px;
-  border: 1px solid #e4eaef;
+  border: 1px solid var(--color-slate-200);
   border-radius: 7px;
-  color: #63768a;
-  background: #fff;
-  font-size: 9px;
+  color: var(--color-slate-500);
+  background: var(--color-white);
+  font-size: var(--font-caption);
   font-weight: 650;
 }
 .profile-status {
@@ -203,12 +203,12 @@
   align-items: center;
   gap: 6px;
   margin-top: 9px;
-  color: #167b50;
-  font-size: 10px;
+  color: var(--color-green-800);
+  font-size: var(--font-caption);
   font-weight: 700;
 }
 .profile-status.inactive {
-  color: #a74b45;
+  color: var(--color-red-900);
 }
 .profile-status .status-dot {
   width: 7px;
@@ -244,7 +244,7 @@
   padding: 13px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--color-white);
 }
 .profile-stat-icon {
   width: 33px;
@@ -253,8 +253,8 @@
   place-items: center;
   flex: none;
   border-radius: 10px;
-  color: #138b80;
-  background: #eaf7f4;
+  color: var(--color-primary-600);
+  background: var(--color-primary-50);
 }
 .profile-stat-row article > div {
   display: grid;
@@ -262,13 +262,13 @@
   min-width: 0;
 }
 .profile-stat-row small {
-  color: #8896a4;
-  font-size: 9px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
 }
 .profile-stat-row b {
   overflow: hidden;
-  color: #304960;
-  font-size: 10px;
+  color: var(--color-slate-700);
+  font-size: var(--font-caption);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -289,18 +289,18 @@
 .profile-detail-grid > div {
   min-width: 0;
   padding: 9px 0;
-  border-top: 1px solid #f0f3f6;
+  border-top: 1px solid var(--color-slate-100);
 }
 .profile-detail-grid dt {
   margin-bottom: 4px;
-  color: #8a98a8;
-  font-size: 9px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
 }
 .profile-detail-grid dd {
   overflow-wrap: anywhere;
   margin: 0;
-  color: #344c63;
-  font-size: 10px;
+  color: var(--color-slate-700);
+  font-size: var(--font-caption);
   font-weight: 650;
   line-height: 1.45;
 }
@@ -308,9 +308,9 @@
   margin: 1px 0 12px;
   padding: 12px;
   border-radius: 10px;
-  color: #40596d;
-  background: #f7f9fc;
-  font-size: 11px;
+  color: var(--color-slate-600);
+  background: var(--color-slate-50);
+  font-size: var(--font-caption);
   line-height: 1.6;
 }
 .profile-address-grid {
@@ -323,9 +323,9 @@
   margin: 0;
   padding: 12px;
   border-radius: 10px;
-  color: #40596d;
-  background: #f7f9fc;
-  font-size: 11px;
+  color: var(--color-slate-600);
+  background: var(--color-slate-50);
+  font-size: var(--font-caption);
   line-height: 1.65;
   white-space: pre-wrap;
 }
@@ -338,13 +338,13 @@
   padding: 13px 15px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
-  color: #8492a0;
-  font-size: 10px;
+  background: var(--color-white);
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
 }
 .profile-bottom-actions > span b {
   margin-left: 4px;
-  color: #334b61;
+  color: var(--color-slate-700);
 }
 @media (max-width: 900px) {
 .student-profile-hero {
@@ -420,7 +420,7 @@
   letter-spacing: -0.025em;
 }
 .eyebrow {
-  font-size: 11px;
+  font-size: var(--font-caption);
   letter-spacing: 0.1em;
 }
 .profile-main-avatar {
@@ -463,7 +463,7 @@
   gap: 5px;
 }
 .profile-stat-row small {
-  font-size: 11px;
+  font-size: var(--font-caption);
 }
 .profile-stat-row b {
   font-size: 14px;
@@ -502,11 +502,11 @@
 }
 .profile-detail-grid dt {
   margin-bottom: 5px;
-  font-size: 11px;
+  font-size: var(--font-caption);
   line-height: 1.35;
 }
 .profile-detail-grid dd {
-  color: #263f56;
+  color: var(--color-slate-700);
   font-size: 13px;
   font-weight: 550;
   line-height: 1.5;
@@ -548,7 +548,7 @@
     font-size: 20px;
   }
   .profile-identity-meta span {
-    font-size: 11px;
+    font-size: var(--font-caption);
   }
   .student-profile-actions {
     width: 100%;

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/theme-colors.css}" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,6 +13,9 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet" th:href="@{/product/page-assets/events/event-form.css}" />
     <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/app-ui.css}" />
+  <script th:src="@{/product/assets/shared/theme.js}" defer></script>
+  <script th:src="@{/product/assets/shared/ui-layout.js}" defer></script>
 </head>
 <body class="app-page">
   <div class="app-frame">
@@ -41,7 +45,7 @@
                 <label class="event-field"><span>Location</span><input name="location" placeholder="Optional" /></label>
                 <label class="event-field"><span>Priority</span><select name="priority"><option value="">Normal</option><option>Low</option><option>Medium</option><option>High</option><option>Urgent</option></select></label>
                 <label class="event-field"><span>Status</span><select name="status"><option value="Published">Published</option><option value="Draft">Draft</option><option value="Archived">Archived</option><option value="Cancelled">Cancelled</option></select></label>
-                <label class="event-field"><span>Color</span><input name="color_code" type="color" value="#0b8177" /></label>
+                <label class="event-field"><span>Color</span><input name="color_code" type="color" /></label>
                 <label class="event-field event-field-full"><span>Audience</span><select name="target_audience" data-event-audience multiple size="5"></select><small>Leave all classes unselected to share with the whole school. Use Ctrl or Command to select multiple classes.</small></label>
               </div>
             </section>

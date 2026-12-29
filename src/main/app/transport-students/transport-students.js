@@ -160,5 +160,9 @@
   prev.addEventListener('click', () => { pageNumber = Math.max(1, pageNumber - 1); loadAssignments(); });
   next.addEventListener('click', () => { pageNumber += 1; loadAssignments(); });
   pageSize?.addEventListener('change', () => { pageNumber = 1; loadAssignments(); });
-  loadChoices().catch((error) => notify(error.message, true));
+  loadChoices().catch((error) => {
+    loading.hidden = true;
+    notify(error.message, true);
+    empty.hidden = false;
+  });
 })();

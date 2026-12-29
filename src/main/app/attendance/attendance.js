@@ -257,28 +257,28 @@
           frame.dataset.attendanceCount = count;
           const dayStatus = selectedDateStatus(statusByDate, arg.date);
           if (dayStatus === 'present') {
-            cell.style.backgroundColor = '#e7f8ef';
-            frame.style.backgroundColor = '#e7f8ef';
-            frame.style.boxShadow = 'inset 0 0 0 1px #bcebd0';
+            cell.style.backgroundColor = 'var(--color-success-soft)';
+            frame.style.backgroundColor = 'var(--color-success-soft)';
+            frame.style.boxShadow = 'inset 0 0 0 1px var(--color-success-border)';
             frame.style.borderRadius = '8px';
           } else if (dayStatus === 'absent') {
-            cell.style.backgroundColor = '#fff1f2';
-            frame.style.backgroundColor = '#fff1f2';
-            frame.style.boxShadow = 'inset 0 0 0 1px #fecdd3';
+            cell.style.backgroundColor = 'var(--color-danger-soft)';
+            frame.style.backgroundColor = 'var(--color-danger-soft)';
+            frame.style.boxShadow = 'inset 0 0 0 1px var(--color-danger-border)';
             frame.style.borderRadius = '8px';
           } else if (dayStatus === 'pending') {
-            cell.style.backgroundColor = '#fffbeb';
-            frame.style.backgroundColor = '#fffbeb';
-            frame.style.boxShadow = 'inset 0 0 0 1px #fde68a';
+            cell.style.backgroundColor = 'var(--color-warning-soft)';
+            frame.style.backgroundColor = 'var(--color-warning-soft)';
+            frame.style.boxShadow = 'inset 0 0 0 1px var(--color-warning-border)';
             frame.style.borderRadius = '8px';
           }
           if (key === state.date) {
-            cell.style.backgroundColor = '#2563eb';
-            frame.style.backgroundColor = '#2563eb';
-            frame.style.boxShadow = 'inset 0 0 0 1px #1d4ed8';
+            cell.style.backgroundColor = 'var(--color-blue-600)';
+            frame.style.backgroundColor = 'var(--color-blue-600)';
+            frame.style.boxShadow = 'inset 0 0 0 1px var(--color-blue-700)';
             frame.style.borderRadius = '9px';
             const number = frame.querySelector('.fc-daygrid-day-number');
-            if (number) number.style.color = '#fff';
+            if (number) number.style.color = 'var(--color-white)';
           }
         }
       },
@@ -826,11 +826,11 @@
         if (frame && item) {
           frame.dataset.attendanceCount = item.holiday && !item.present && !item.absent ? 'Holiday' : `${item.present}P · ${item.absent}A`;
           const taken = item.present + item.absent > 0;
-          const color = taken ? (item.absent && !item.present ? '#fff1f2' : '#e7f8ef') : null;
+          const color = taken ? (item.absent && !item.present ? 'var(--color-danger-soft)' : 'var(--color-success-soft)') : null;
           if (color) {
             arg.el.style.backgroundColor = color;
             frame.style.backgroundColor = color;
-            frame.style.boxShadow = `inset 0 0 0 1px ${taken && item.absent && !item.present ? '#fecdd3' : '#bcebd0'}`;
+            frame.style.boxShadow = `inset 0 0 0 1px ${taken && item.absent && !item.present ? 'var(--color-danger-border)' : 'var(--color-success-border)'}`;
             frame.style.borderRadius = '8px';
           }
         }
@@ -992,10 +992,10 @@
           const frame = arg.el.querySelector('.fc-daygrid-day-frame');
           if (frame && record) {
             frame.dataset.attendanceCount = record.is_present ? 'Present' : 'Absent';
-            const color = record.is_present ? '#e7f8ef' : '#fff1f2';
+            const color = record.is_present ? 'var(--color-success-soft)' : 'var(--color-danger-soft)';
             arg.el.style.backgroundColor = color;
             frame.style.backgroundColor = color;
-            frame.style.boxShadow = `inset 0 0 0 1px ${record.is_present ? '#bcebd0' : '#fecdd3'}`;
+            frame.style.boxShadow = `inset 0 0 0 1px ${record.is_present ? 'var(--color-success-border)' : 'var(--color-danger-border)'}`;
             frame.style.borderRadius = '8px';
           }
           if (record) arg.el.title = [record.is_present ? 'Present' : 'Absent', record.reason].filter(Boolean).join(' · ');

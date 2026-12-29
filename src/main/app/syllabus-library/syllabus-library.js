@@ -128,7 +128,7 @@
         branding: false,
         promotion: false,
         base_url: '/product/assets/vendor/tinymce',
-        content_style: 'body { font-family: Inter, Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #30495a; } img { max-width: 100%; height: auto; }',
+        content_style: '@import url("/product/assets/shared/theme-colors.css"); body { font-family: Inter, Arial, sans-serif; font-size: 14px; line-height: 1.6; color: var(--color-text); } img { max-width: 100%; height: auto; }',
       });
       editor = editors[0];
     }
@@ -330,7 +330,7 @@
     $('[data-syllabus-add-unit]').onclick=()=>addLibraryItem('UNIT');
     $('[data-syllabus-import]').onclick=()=>{if(!syllabusSelected)return showFeedback('Select a subject first.',true);$('[data-syllabus-import-file]').click();};
     $('[data-syllabus-import-file]').onchange=async(event)=>{const file=event.target.files?.[0];if(!file||!syllabusSelected)return;const body=new FormData();body.append('file',file);try{await request(`/syllabi/${syllabusSelected.id}/import`,{method:'POST',body});syllabusBlocksByItem.clear();await loadSyllabusTree(syllabusSelected.id);showFeedback('Syllabus outline imported.');}catch(error){showFeedback(error.message,true);}event.target.value='';};
-    $('[data-syllabus-export]').onclick=()=>{if(!syllabusSelected)return showFeedback('Select a subject first.',true);const render=(items)=>items.map((item)=>`<li><b>${esc(item.title)}</b>${childrenOf(item).length?`<ul>${render(childrenOf(item))}</ul>`:''}</li>`).join('');const win=window.open('','_blank');if(!win)return;win.document.write(`<!doctype html><title>${esc(syllabusName(syllabusSelected))}</title><style>body{font:16px Arial;padding:35px;color:#16354d}h1{color:#087e73}li{margin:10px 0}</style><h1>${esc(syllabusName(syllabusSelected))}</h1><p>${esc(syllabusCourse(syllabusSelected))}</p><ul>${render(syllabusTreeData)}</ul>`);win.document.close();win.focus();win.print();};
+    $('[data-syllabus-export]').onclick=()=>{if(!syllabusSelected)return showFeedback('Select a subject first.',true);const render=(items)=>items.map((item)=>`<li><b>${esc(item.title)}</b>${childrenOf(item).length?`<ul>${render(childrenOf(item))}</ul>`:''}</li>`).join('');const win=window.open('','_blank');if(!win)return;win.document.write(`<!doctype html><title>${esc(syllabusName(syllabusSelected))}</title><link rel="stylesheet" href="/product/assets/shared/theme-colors.css"><style>body{font:16px Arial;padding:35px;color:var(--color-text)}h1{color:var(--color-brand)}li{margin:10px 0}</style><h1>${esc(syllabusName(syllabusSelected))}</h1><p>${esc(syllabusCourse(syllabusSelected))}</p><ul>${render(syllabusTreeData)}</ul>`);win.document.close();win.focus();win.print();};
     } catch (error) {
       if (libraryLoadState) libraryLoadState.hidden = true;
       if (libraryErrorState) libraryErrorState.hidden = false;

@@ -1,8 +1,8 @@
 .assessments-page {
-  --skill-ink: #173247;
-  --skill-muted: #718493;
-  --skill-line: #e3ebef;
-  --skill-teal: #0b8177;
+  --skill-ink: var(--color-slate-800);
+  --skill-muted: var(--color-slate-500);
+  --skill-line: var(--color-slate-200);
+  --skill-teal: var(--color-primary-600);
 }
 
 .assessments-page .module-panel {
@@ -20,7 +20,7 @@
   padding: 16px 20px;
   border: 1px solid var(--skill-line);
   border-radius: 12px 12px 0 0;
-  background: #fff;
+  background: var(--color-white);
 }
 .skills-toolbar .module-search {
   flex: 1 1 230px;
@@ -29,9 +29,9 @@
 .skills-toolbar .module-search input {
   min-height: 40px;
   height: 40px;
-  border-color: #d8e3e9;
+  border-color: var(--color-slate-200);
   border-radius: 9px;
-  background-color: #fff;
+  background-color: var(--color-white);
   font-size: 12px;
 }
 .skills-toolbar .module-filters {
@@ -44,7 +44,7 @@
   flex: 1 1 130px;
   gap: 5px;
   color: var(--skill-muted);
-  font-size: 9px;
+  font-size: var(--font-caption);
   font-weight: 750;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -52,12 +52,12 @@
 .skills-toolbar .module-filter select {
   min-height: 40px;
   padding: 0 26px 0 10px;
-  border: 1px solid #d8e3e9;
+  border: 1px solid var(--color-slate-200);
   border-radius: 9px;
-  color: #40596a;
-  background-color: #fff;
+  color: var(--color-slate-600);
+  background-color: var(--color-white);
   font:
-    500 11px Inter,
+    500 var(--font-caption) Inter,
     sans-serif;
   letter-spacing: normal;
   text-transform: none;
@@ -72,14 +72,14 @@
   min-height: 40px;
   height: 40px;
   border-radius: 9px;
-  font-size: 11px;
+  font-size: var(--font-caption);
 }
 .assessments-page .module-table-wrap {
   margin: 0 20px;
   overflow-x: auto;
   border: 1px solid var(--skill-line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-white);
 }
 .assessments-page .module-table {
   width: 100%;
@@ -91,9 +91,9 @@
   height: 42px;
   padding: 0 13px;
   border-bottom: 1px solid var(--skill-line);
-  color: #718391;
-  background: #f6f9fa;
-  font-size: 9px;
+  color: var(--color-slate-500);
+  background: var(--color-slate-50);
+  font-size: var(--font-caption);
   font-weight: 800;
   letter-spacing: 0.06em;
   text-align: left;
@@ -103,16 +103,16 @@
 .assessments-page .module-table td {
   height: 55px;
   padding: 10px 13px;
-  border-bottom: 1px solid #edf1f3;
-  color: #40596a;
-  font-size: 11px;
+  border-bottom: 1px solid var(--color-slate-100);
+  color: var(--color-slate-600);
+  font-size: var(--font-caption);
   vertical-align: middle;
 }
 .assessments-page .module-table tbody tr:last-child td {
   border-bottom: 0;
 }
 .assessments-page .module-table tbody tr:hover td {
-  background: #fbfdfd;
+  background: var(--color-white);
 }
 .skill-title-cell {
   min-width: 200px;
@@ -127,13 +127,13 @@
   white-space: nowrap;
 }
 .skill-title-cell strong {
-  color: #203d50;
+  color: var(--color-slate-700);
   font-size: 12px;
 }
 .skill-title-cell small {
   margin-top: 4px;
-  color: #84929c;
-  font-size: 10px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
 }
 .skill-status-cell {
   display: flex;
@@ -142,12 +142,12 @@
   min-width: 130px;
 }
 .skill-status.active {
-  color: #0d7568;
-  background: #e5f6f1;
+  color: var(--color-primary-700);
+  background: var(--color-primary-100);
 }
 .skill-status.inactive {
-  color: #a04242;
-  background: #fff0ef;
+  color: var(--color-red-900);
+  background: var(--color-red-50);
 }
 .assessment-actions {
   display: flex;
@@ -163,10 +163,10 @@
   width: 34px;
   height: 30px;
   place-items: center;
-  border: 1px solid #d8e3e8;
+  border: 1px solid var(--color-slate-200);
   border-radius: 8px;
-  color: #365467;
-  background: #fff;
+  color: var(--color-slate-600);
+  background: var(--color-white);
   font:
     800 20px/1 Inter,
     sans-serif;
@@ -179,9 +179,9 @@
 }
 .assessment-menu[open] > summary,
 .assessment-menu > summary:hover {
-  border-color: #9dcfc5;
-  color: #08796f;
-  background: #f1faf7;
+  border-color: var(--color-primary-200);
+  color: var(--color-primary-600);
+  background: var(--color-primary-50);
 }
 .assessment-menu-panel {
   position: absolute;
@@ -192,10 +192,10 @@
   min-width: 168px;
   gap: 3px;
   padding: 5px;
-  border: 1px solid #dce6e9;
+  border: 1px solid var(--color-slate-200);
   border-radius: 9px;
-  background: #fff;
-  box-shadow: 0 10px 24px rgba(25, 45, 58, 0.16);
+  background: var(--color-white);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--color-slate-800) 16.00%, transparent);
 }
 .assessment-menu:not([open]) .assessment-menu-panel {
   display: none;
@@ -213,34 +213,34 @@
   text-align: left;
 }
 .assessment-menu-panel .assessment-action:hover {
-  background: #f1faf7;
+  background: var(--color-primary-50);
 }
 .assessment-menu-panel .assessment-action.danger:hover {
-  background: #fff4f3;
+  background: var(--color-red-50);
 }
 .assessment-action {
   min-height: 29px;
   padding: 0 9px;
-  border: 1px solid #d8e3e8;
+  border: 1px solid var(--color-slate-200);
   border-radius: 7px;
-  color: #16766c;
-  background: #fff;
+  color: var(--color-primary-700);
+  background: var(--color-white);
   font:
-    650 10px Inter,
+    650 var(--font-caption) Inter,
     sans-serif;
   white-space: nowrap;
   cursor: pointer;
 }
 .assessment-action:hover {
-  border-color: #9dcfc5;
-  background: #f1faf7;
+  border-color: var(--color-primary-200);
+  background: var(--color-primary-50);
 }
 .assessment-action.danger {
-  color: #b34242;
-  border-color: #efd0ce;
+  color: var(--color-red-800);
+  border-color: var(--color-red-100);
 }
 .assessment-action.danger:hover {
-  background: #fff5f4;
+  background: var(--color-red-50);
 }
 .assessments-page .module-pagination {
   margin: 0 20px 18px;
@@ -265,7 +265,7 @@
   justify-content: space-between;
   min-height: 40px;
   padding: 8px 11px;
-  border: 1px solid #e3ebef;
+  border: 1px solid var(--color-slate-200);
   border-radius: 9px;
 }
 .skill-check-field input {
@@ -286,19 +286,19 @@
 .skill-option-row input {
   min-height: 36px;
   padding: 0 9px;
-  border: 1px solid #d8e3e8;
+  border: 1px solid var(--color-slate-200);
   border-radius: 7px;
-  color: #294557;
+  color: var(--color-slate-700);
   font:
-    11px Inter,
+    var(--font-caption) Inter,
     sans-serif;
 }
 .skill-option-remove {
   border: 0;
-  color: #b34242;
+  color: var(--color-red-800);
   background: transparent;
   font:
-    600 10px Inter,
+    600 var(--font-caption) Inter,
     sans-serif;
   cursor: pointer;
 }
@@ -306,12 +306,12 @@
   justify-self: start;
   min-height: 32px;
   padding: 0 10px;
-  border: 1px solid #cde2dd;
+  border: 1px solid var(--color-primary-100);
   border-radius: 8px;
-  color: #0b786f;
-  background: #f5fbf9;
+  color: var(--color-primary-600);
+  background: var(--color-primary-50);
   font:
-    650 10px Inter,
+    650 var(--font-caption) Inter,
     sans-serif;
   cursor: pointer;
 }
@@ -358,7 +358,7 @@
 .skills-page-title {
   flex: 1 1 auto;
   margin: 0;
-  color: #112454;
+  color: var(--color-slate-900);
   font:
     700 28px/1.2 "Plus Jakarta Sans",
     Inter,
@@ -397,9 +397,9 @@
 }
 .skills-toolbar [data-module-add] {
   padding-inline: 22px;
-  color: #fff;
-  background: #ffb900;
-  border-color: #ffb900;
+  color: var(--color-white);
+  background: var(--color-amber-400);
+  border-color: var(--color-amber-400);
   font-weight: 700;
 }
 .skills-toolbar [data-module-add]::before {
@@ -434,8 +434,8 @@
 .assessments-page .module-table th {
   height: 54px;
   padding-inline: 24px;
-  color: #0c214c;
-  background: #effaf7;
+  color: var(--color-slate-900);
+  background: var(--color-primary-50);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0;
@@ -453,13 +453,13 @@
   min-width: 330px;
 }
 .skill-title-cell strong {
-  color: #27364a;
+  color: var(--color-slate-700);
   font-size: 16px;
   font-weight: 600;
 }
 .skill-title-cell small {
   margin-top: 5px;
-  color: #00a477;
+  color: var(--color-primary-400);
   font-size: 13px;
   font-weight: 600;
 }
@@ -470,8 +470,8 @@
   height: 40px;
   place-items: center;
   border-radius: 10px;
-  color: #c026d3;
-  background: #f7e8f8;
+  color: var(--color-violet-600);
+  background: var(--color-pink-100);
   font-size: 14px;
   font-weight: 600;
 }
@@ -486,34 +486,34 @@
   align-items: center;
   padding: 0 11px;
   border-radius: 5px;
-  color: #159c98;
-  background: #eaf5f3;
+  color: var(--color-primary-500);
+  background: var(--color-primary-50);
   font-size: 13px;
   font-weight: 600;
 }
 .skill-type-badge {
-  color: #7e9aab;
-  background: #f1f4f5;
+  color: var(--color-slate-400);
+  background: var(--color-slate-100);
 }
 .skill-results-button {
   display: grid;
   width: 38px;
   height: 38px;
   place-items: center;
-  border: 1px solid #d8e9e6;
+  border: 1px solid var(--color-primary-100);
   border-radius: 9px;
-  color: #008b83;
-  background: #fff;
+  color: var(--color-primary-600);
+  background: var(--color-white);
   font-size: 18px;
   cursor: pointer;
 }
 .skill-results-button:hover {
-  border-color: #8acbc1;
-  background: #f0faf7;
+  border-color: var(--color-primary-300);
+  background: var(--color-primary-50);
 }
 .skill-title-cell ~ td .assessment-menu > summary {
   border: 0;
-  color: #777;
+  color: var(--color-slate-500);
   background: transparent;
 }
 @media (max-width: 900px) {
@@ -547,7 +547,7 @@ html body .module-page[data-page-path="/skills"] .skills-toolbar {
 }
 html body .module-page[data-page-path="/skills"] .skills-page-title {
   flex: 1 1 180px;
-  color: #112454;
+  color: var(--color-slate-900);
   font:
     700 20px/1.2 "Plus Jakarta Sans",
     Inter,
@@ -571,7 +571,7 @@ html
   height: 36px;
   min-height: 36px;
   border-radius: 8px;
-  font-size: 11px;
+  font-size: var(--font-caption);
 }
 html
   body
@@ -591,7 +591,7 @@ html
   min-height: 36px !important;
   height: 36px !important;
   border-radius: 8px !important;
-  font-size: 10px !important;
+  font-size: var(--font-caption) !important;
 }
 html
   body
@@ -658,7 +658,7 @@ html
   min-height: 36px;
   height: 36px;
   border-radius: 8px;
-  font-size: 10px;
+  font-size: var(--font-caption);
 }
 html
   body
@@ -674,7 +674,7 @@ html
 }
 html body .module-page[data-page-path="/skills"] .module-table-wrap {
   margin: 0;
-  border: 1px solid #e2eaf0;
+  border: 1px solid var(--color-slate-200);
   border-bottom: 0;
   border-radius: 0;
 }
@@ -684,7 +684,7 @@ html body .module-page[data-page-path="/skills"] .module-table {
 html body .module-page[data-page-path="/skills"] .module-table th {
   height: 38px;
   padding: 0 14px;
-  font-size: 10px;
+  font-size: var(--font-caption);
   font-weight: 650;
   letter-spacing: 0;
   text-transform: none;
@@ -692,7 +692,7 @@ html body .module-page[data-page-path="/skills"] .module-table th {
 html body .module-page[data-page-path="/skills"] .module-table td {
   height: 58px;
   padding: 8px 14px;
-  font-size: 10px;
+  font-size: var(--font-caption);
 }
 html body .module-page[data-page-path="/skills"] .skill-title-cell {
   min-width: 250px;
@@ -703,20 +703,20 @@ html body .module-page[data-page-path="/skills"] .skill-title-cell strong {
 }
 html body .module-page[data-page-path="/skills"] .skill-title-cell small {
   margin-top: 3px;
-  font-size: 9px;
+  font-size: var(--font-caption);
 }
 html body .module-page[data-page-path="/skills"] .skill-initials {
   flex-basis: 28px;
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  font-size: 10px;
+  font-size: var(--font-caption);
 }
 html body .module-page[data-page-path="/skills"] .skill-scope-badge,
 html body .module-page[data-page-path="/skills"] .skill-type-badge {
   min-height: 23px;
   padding: 0 8px;
-  font-size: 9px;
+  font-size: var(--font-caption);
 }
 html body .module-page[data-page-path="/skills"] .skill-results-button {
   width: 29px;
@@ -734,8 +734,8 @@ html body .module-page[data-page-path="/skills"] .module-pagination {
   min-height: 46px;
   margin: 0;
   padding: 8px 12px;
-  border: 1px solid #e2eaf0;
-  border-top: 1px solid #edf1f3;
+  border: 1px solid var(--color-slate-200);
+  border-top: 1px solid var(--color-slate-100);
   border-radius: 0 0 12px 12px;
 }
 html body .module-page[data-page-path="/skills"] .module-pagination button {
@@ -795,7 +795,7 @@ html body .module-page[data-page-path="/skills"] .skill-scope-badge,
 html body .module-page[data-page-path="/skills"] .skill-type-badge {
   min-height: 24px;
   padding-inline: 9px;
-  font-size: 11px;
+  font-size: var(--font-caption);
 }
 html body .module-page[data-page-path="/skills"] .skill-results-button,
 html body .module-page[data-page-path="/skills"] .assessment-menu > summary {
@@ -844,7 +844,7 @@ html body .module-page[data-page-path="/skills"] .skill-scope-badge,
 html body .module-page[data-page-path="/skills"] .skill-type-badge {
   min-height: 24px;
   padding-inline: 9px;
-  font-size: 11px;
+  font-size: var(--font-caption);
 }
 html body .module-page[data-page-path="/skills"] .skill-results-button,
 html body .module-page[data-page-path="/skills"] .assessment-menu > summary {
@@ -967,7 +967,7 @@ html
   .module-filters:not([hidden])
   .module-filter {
   flex: 1 1 180px;
-  font-size: 11px;
+  font-size: var(--font-caption);
 }
 html
   body
@@ -1079,7 +1079,7 @@ html body .module-page[data-page-path="/skills"] .skill-scope-badge,
 html body .module-page[data-page-path="/skills"] .skill-type-badge {
   min-height: 24px;
   padding-inline: 9px;
-  font-size: 11px;
+  font-size: var(--font-caption);
 }
 html body .module-page[data-page-path="/skills"] .skill-results-button,
 html body .module-page[data-page-path="/skills"] .assessment-menu > summary {
@@ -1141,7 +1141,7 @@ html
   height: 40px;
   min-height: 40px;
   border-radius: 8px;
-  font-size: 11px;
+  font-size: var(--font-caption);
 }
 html
   body
@@ -1166,7 +1166,7 @@ html
   height: 40px !important;
   min-height: 40px !important;
   border-radius: 8px !important;
-  font-size: 11px !important;
+  font-size: var(--font-caption) !important;
 }
 html
   body
@@ -1204,12 +1204,12 @@ html body .module-page[data-page-path="/skills"] .module-table-wrap {
 html body .module-page[data-page-path="/skills"] .module-table th {
   height: 44px;
   padding: 0 16px;
-  font-size: 10px;
+  font-size: var(--font-caption);
 }
 html body .module-page[data-page-path="/skills"] .module-table td {
   height: 62px;
   padding: 10px 16px;
-  font-size: 11px;
+  font-size: var(--font-caption);
 }
 html body .module-page[data-page-path="/skills"] .module-pagination {
   min-height: 48px;
@@ -1292,7 +1292,7 @@ html body .module-page[data-page-path="/skills"] .skills-toolbar .module-filter 
   min-height: 38px;
   padding: 0 24px 0 9px;
   border-radius: 8px;
-  font-size: 10px;
+  font-size: var(--font-caption);
 }
 html body .module-page[data-page-path="/skills"] .skills-toolbar .module-page-size {
   flex: 0 0 92px;

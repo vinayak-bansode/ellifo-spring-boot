@@ -42,7 +42,7 @@
 .exam-toolbar .module-search input {
   min-height: 44px;
   padding: 0 14px 0 40px;
-  border-color: #dbe4eb;
+  border-color: var(--color-slate-200);
   border-radius: 10px;
   font-size: 13px;
 }
@@ -54,7 +54,7 @@
   top: 14px;
   width: 12px;
   height: 12px;
-  border: 2px solid #75889a;
+  border: 2px solid var(--color-slate-500);
   border-radius: 50%;
 }
 .exam-toolbar .module-search::after {
@@ -66,7 +66,7 @@
   width: 7px;
   height: 2px;
   border-radius: 2px;
-  background: #75889a;
+  background: var(--color-slate-500);
   transform: rotate(45deg);
   transform-origin: left center;
 }
@@ -81,18 +81,18 @@
   gap: 9px;
   flex: none;
   padding: 0 18px;
-  border: 1px solid #f2b51f;
+  border: 1px solid var(--color-amber-400);
   border-radius: 10px;
-  color: #17243a;
-  background: #ffbd24;
-  box-shadow: 0 4px 10px rgba(209, 151, 18, 0.14);
+  color: var(--color-slate-800);
+  background: var(--color-amber-400);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--color-amber-500) 14.00%, transparent);
   font-size: 12px;
   font-weight: 750;
   white-space: nowrap;
 }
 .exam-toolbar [data-module-add]:hover {
-  border-color: #e5a900;
-  background: #f4b10c;
+  border-color: var(--color-amber-400);
+  background: var(--color-amber-400);
 }
 .exam-toolbar [data-module-add] .iconsax {
   font-size: 15px;
@@ -103,9 +103,9 @@
   align-items: center;
   gap: 3px;
   padding: 3px;
-  border: 1px solid #e1e8ed;
+  border: 1px solid var(--color-slate-200);
   border-radius: 9px;
-  background: #f5f8fa;
+  background: var(--color-slate-50);
 }
 .exam-view-switch button,
 .exam-calendar-mode button {
@@ -117,19 +117,19 @@
   padding: 0 11px;
   border: 0;
   border-radius: 7px;
-  color: #64748b;
+  color: var(--color-slate-500);
   background: transparent;
   font:
-    600 11px Inter,
+    600 var(--font-caption) Inter,
     Arial,
     sans-serif;
   white-space: nowrap;
 }
 .exam-view-switch button.active,
 .exam-calendar-mode button.active {
-  color: #fff;
-  background: #0b8177;
-  box-shadow: 0 1px 3px rgba(11, 129, 119, 0.15);
+  color: var(--color-white);
+  background: var(--color-primary-600);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--color-primary-600) 15.00%, transparent);
 }
 .exam-view-switch .iconsax {
   font-size: 14px;
@@ -139,18 +139,18 @@
   min-width: 130px;
   min-height: 38px;
   padding: 0 11px;
-  border: 1px solid #cfdae4;
+  border: 1px solid var(--color-slate-300);
   border-radius: 9px;
-  color: #52687a;
-  background: #f8fafc;
+  color: var(--color-slate-500);
+  background: var(--color-slate-50);
   font:
     12px Inter,
     Arial,
     sans-serif;
 }
 .exam-view-controls select:disabled {
-  color: #9aa7b2;
-  background: #f3f5f7;
+  color: var(--color-slate-400);
+  background: var(--color-slate-100);
 }
 .exam-calendar[hidden] {
   display: none;
@@ -164,7 +164,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 15px;
-  border-bottom: 1px solid #edf1f3;
+  border-bottom: 1px solid var(--color-slate-100);
 }
 .exam-month-actions,
 .exam-calendar-tools,
@@ -176,7 +176,7 @@
 .exam-month-actions h3 {
   min-width: 150px;
   margin: 0 0 0 3px;
-  color: #173247;
+  color: var(--color-slate-800);
   font:
     700 14px Inter,
     Arial,
@@ -187,22 +187,22 @@
   height: 34px;
   display: grid;
   place-items: center;
-  border: 1px solid #dce5eb;
+  border: 1px solid var(--color-slate-200);
   border-radius: 8px;
-  color: #617589;
-  background: #fff;
+  color: var(--color-slate-500);
+  background: var(--color-white);
   font-size: 21px;
   line-height: 1;
 }
 .exam-calendar-arrow:hover {
-  color: #08796f;
-  border-color: #9fd5cb;
-  background: #f4faf8;
+  color: var(--color-primary-600);
+  border-color: var(--color-primary-200);
+  background: var(--color-slate-50);
 }
 .exam-calendar-legend {
   gap: 11px;
-  color: #788a97;
-  font-size: 10px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
 }
 .exam-calendar-legend span {
   display: inline-flex;
@@ -214,13 +214,13 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #0b8177;
+  background: var(--color-primary-600);
 }
 .exam-calendar-legend i.is-overdue {
-  background: #e04e4e;
+  background: var(--color-red-500);
 }
 .exam-calendar-legend i.is-submitted {
-  background: #12a078;
+  background: var(--color-primary-500);
 }
 .exam-calendar-grid {
   display: grid;
@@ -230,10 +230,10 @@
   min-height: 35px;
   display: grid;
   place-items: center;
-  border-bottom: 1px solid #e8edf1;
-  color: #748696;
-  background: #f9fbfc;
-  font-size: 10px;
+  border-bottom: 1px solid var(--color-slate-200);
+  color: var(--color-slate-500);
+  background: var(--color-slate-50);
+  font-size: var(--font-caption);
   font-weight: 700;
 }
 .exam-day {
@@ -244,15 +244,15 @@
   align-items: stretch;
   gap: 4px;
   padding: 7px;
-  border-right: 1px solid #e7edf1;
-  border-bottom: 1px solid #e7edf1;
-  background: #fff;
+  border-right: 1px solid var(--color-slate-200);
+  border-bottom: 1px solid var(--color-slate-200);
+  background: var(--color-white);
 }
 .exam-day:nth-child(7n) {
   border-right: 0;
 }
 .exam-day.outside-month {
-  background: #fafcfd;
+  background: var(--color-slate-50);
 }
 .exam-day-number {
   width: 27px;
@@ -262,23 +262,23 @@
   align-self: flex-end;
   border: 0;
   border-radius: 50%;
-  color: #42586a;
+  color: var(--color-slate-600);
   background: transparent;
   font:
-    600 11px Inter,
+    600 var(--font-caption) Inter,
     Arial,
     sans-serif;
 }
 .exam-day-number:hover {
-  color: #086d65;
-  background: #e8f6f2;
+  color: var(--color-primary-700);
+  background: var(--color-primary-50);
 }
 .exam-day-number.today {
-  color: #fff;
-  background: #0b8177;
+  color: var(--color-white);
+  background: var(--color-primary-600);
 }
 .outside-month .exam-day-number {
-  color: #a4afb8;
+  color: var(--color-slate-400);
 }
 .exam-calendar-grid[data-view-mode="week"] .exam-day {
   min-height: 390px;
@@ -292,16 +292,16 @@
   display: grid;
   gap: 3px;
   padding: 7px 8px;
-  border: 1px solid #cce9df;
-  border-left: 3px solid #0b8177;
+  border: 1px solid var(--color-primary-100);
+  border-left: 3px solid var(--color-primary-600);
   border-radius: 7px;
-  color: #1e5b50;
-  background: #eff9f5;
+  color: var(--color-primary-800);
+  background: var(--color-primary-50);
   text-align: left;
 }
 .exam-calendar-item:hover {
   filter: saturate(1.08);
-  box-shadow: 0 2px 7px rgba(23, 54, 74, 0.12);
+  box-shadow: 0 2px 7px color-mix(in srgb, var(--color-slate-700) 12.00%, transparent);
 }
 .exam-calendar-item strong,
 .exam-calendar-item small {
@@ -310,31 +310,31 @@
   white-space: nowrap;
 }
 .exam-calendar-item strong {
-  font-size: 10px;
+  font-size: var(--font-caption);
   font-weight: 700;
 }
 .exam-calendar-item small {
-  color: #687d88;
-  font-size: 9px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
 }
 .exam-calendar-item.overdue {
-  color: #a73737;
-  border-color: #f3cccc;
-  border-left-color: #dc4545;
-  background: #fff2f2;
+  color: var(--color-red-800);
+  border-color: var(--color-red-200);
+  border-left-color: var(--color-red-500);
+  background: var(--color-red-50);
 }
 .exam-calendar-item.submitted {
-  color: #08735d;
-  border-color: #c5e9df;
-  border-left-color: #12a078;
-  background: #edfaf5;
+  color: var(--color-primary-700);
+  border-color: var(--color-primary-200);
+  border-left-color: var(--color-primary-500);
+  background: var(--color-primary-50);
 }
 .exam-calendar-item.draft,
 .exam-calendar-item.closed {
-  color: #687582;
-  border-color: #dce3e8;
-  border-left-color: #8997a3;
-  background: #f6f8fa;
+  color: var(--color-slate-500);
+  border-color: var(--color-slate-200);
+  border-left-color: var(--color-slate-400);
+  background: var(--color-slate-50);
 }
 .exam-calendar-card {
   min-width: 0;
@@ -342,21 +342,21 @@
   gap: 3px;
   padding: 6px 7px;
   border-radius: 6px;
-  color: #fff;
-  background: #0b9875;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  color: var(--color-white);
+  background: var(--color-primary-500);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--color-black) 12.00%, transparent);
 }
 .exam-calendar-card.overdue {
-  background: #e52e2e;
+  background: var(--color-red-600);
 }
 .exam-calendar-card.draft {
-  background: #111827;
+  background: var(--color-slate-900);
 }
 .exam-calendar-card.closed {
-  background: #64748b;
+  background: var(--color-slate-500);
 }
 .exam-calendar-card.completed {
-  background: #64748b;
+  background: var(--color-slate-500);
 }
 .exam-calendar-card-top {
   min-width: 0;
@@ -368,8 +368,8 @@
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
-  color: rgba(255, 255, 255, 0.96);
-  font-size: 9px;
+  color: color-mix(in srgb, var(--color-white) 96.00%, transparent);
+  font-size: var(--font-caption);
   font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -378,9 +378,9 @@
   flex: none;
   padding: 1px 4px;
   border-radius: 4px;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.23);
-  font-size: 8px;
+  color: var(--color-white);
+  background: color-mix(in srgb, var(--color-white) 23.00%, transparent);
+  font-size: var(--font-caption);
   font-weight: 750;
   line-height: 1.35;
 }
@@ -393,18 +393,18 @@
   padding: 0;
   border: 0;
   border-radius: 3px;
-  color: #fff;
+  color: var(--color-white);
   background: transparent;
-  font-size: 10px;
+  font-size: var(--font-caption);
 }
 .exam-pill-action:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: color-mix(in srgb, var(--color-white) 20.00%, transparent);
 }
 .exam-calendar-class {
   min-width: 0;
   overflow: hidden;
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 9px;
+  color: color-mix(in srgb, var(--color-white) 92.00%, transparent);
+  font-size: var(--font-caption);
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -414,10 +414,10 @@
   overflow: hidden;
   padding: 0;
   border: 0;
-  color: #fff;
+  color: var(--color-white);
   background: transparent;
   font:
-    700 10px/1.3 Inter,
+    700 var(--font-caption)/1.3 Inter,
     Arial,
     sans-serif;
   text-align: left;
@@ -433,9 +433,9 @@
   padding: 2px 5px;
   border: 0;
   border-radius: 4px;
-  color: #08796f;
-  background: #eaf6f2;
-  font-size: 9px;
+  color: var(--color-primary-600);
+  background: var(--color-primary-50);
+  font-size: var(--font-caption);
   font-weight: 700;
 }
 .exam-title-cell {
@@ -448,7 +448,7 @@
   text-overflow: ellipsis;
 }
 .exam-title-cell strong {
-  color: #173247;
+  color: var(--color-slate-800);
   font-size: 12px;
   font-weight: 700;
 }
@@ -457,21 +457,21 @@
   max-width: 100%;
   padding: 0;
   border: 0;
-  color: #173247;
+  color: var(--color-slate-800);
   background: transparent;
   font: 700 12px/1.4 Inter, Arial, sans-serif;
   text-align: left;
   cursor: pointer;
 }
 .exam-title-link:hover {
-  color: #08796f;
+  color: var(--color-primary-600);
   text-decoration: underline;
 }
 .exam-title-cell small {
   max-width: 420px;
   margin-top: 4px;
-  color: #788a97;
-  font-size: 10px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   white-space: nowrap;
 }
 .exam-status {
@@ -480,23 +480,23 @@
   min-height: 25px;
   padding: 0 9px;
   border-radius: 7px;
-  color: #168367;
-  background: #e8f7f1;
-  font-size: 10px;
+  color: var(--color-primary-600);
+  background: var(--color-primary-100);
+  font-size: var(--font-caption);
   font-weight: 700;
 }
 .exam-status.overdue {
-  color: #c73c3c;
-  background: #fff0f0;
+  color: var(--color-red-700);
+  background: var(--color-red-50);
 }
 .exam-status.draft,
 .exam-status.completed {
-  color: #657584;
-  background: #f0f3f5;
+  color: var(--color-slate-500);
+  background: var(--color-slate-100);
 }
 .exam-status.published {
-  color: #2465a8;
-  background: #edf5ff;
+  color: var(--color-blue-900);
+  background: var(--color-blue-50);
 }
 .exam-row-actions {
   justify-content: flex-end;
@@ -510,21 +510,21 @@
   place-items: center;
   border: 1px solid transparent;
   border-radius: 8px;
-  color: #08796f;
+  color: var(--color-primary-600);
   background: transparent;
   font-size: 16px;
   text-decoration: none;
 }
 .exam-icon-action:hover {
-  border-color: #cae9e1;
-  background: #f0faf6;
+  border-color: var(--color-primary-200);
+  background: var(--color-primary-50);
 }
 .exam-icon-action.danger {
-  color: #cf4848;
+  color: var(--color-red-500);
 }
 .exam-icon-action.danger:hover {
-  border-color: #f2d4d4;
-  background: #fff5f5;
+  border-color: var(--color-red-100);
+  background: var(--color-red-50);
 }
 .exam-list-table {
   min-width: 980px !important;
@@ -543,8 +543,8 @@
   display: block;
   overflow: hidden;
   margin-top: 3px;
-  color: rgba(255, 255, 255, .9);
-  font-size: 9px;
+  color: color-mix(in srgb, var(--color-white) 90.00%, transparent);
+  font-size: var(--font-caption);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -631,11 +631,11 @@
   padding-top: 10px;
 }
 .exam-calendar-grid .fc {
-  --fc-border-color: #e4ebef;
-  --fc-page-bg-color: #fff;
-  --fc-neutral-bg-color: #f7fafb;
-  --fc-today-bg-color: #eff8f6;
-  color: #173247;
+  --fc-border-color: var(--color-slate-200);
+  --fc-page-bg-color: var(--color-white);
+  --fc-neutral-bg-color: var(--color-slate-50);
+  --fc-today-bg-color: var(--color-primary-50);
+  color: var(--color-slate-800);
   font-family: Inter, Arial, sans-serif;
 }
 .exam-calendar-grid .fc .fc-toolbar {
@@ -643,25 +643,25 @@
 }
 .exam-calendar-grid .fc .fc-col-header-cell {
   padding: 9px 4px;
-  background: #f7fafb;
+  background: var(--color-slate-50);
 }
 .exam-calendar-grid .fc .fc-col-header-cell-cushion {
-  color: #71818e;
-  font-size: 10px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   font-weight: 700;
   text-decoration: none;
 }
 .exam-calendar-grid .fc .fc-daygrid-day-number {
   padding: 7px;
-  color: #42586a;
-  font-size: 11px;
+  color: var(--color-slate-600);
+  font-size: var(--font-caption);
   text-decoration: none;
 }
 .exam-calendar-grid .fc .fc-day-other .fc-daygrid-day-number {
-  color: #a4afb8;
+  color: var(--color-slate-400);
 }
 .exam-calendar-grid .fc .fc-day-today .fc-daygrid-day-number {
-  color: #08796f;
+  color: var(--color-primary-600);
   font-weight: 800;
 }
 .exam-calendar-grid .fc .fc-daygrid-day-frame {
@@ -673,8 +673,8 @@
 }
 .exam-calendar-grid .fc .fc-timegrid-axis-cushion,
 .exam-calendar-grid .fc .fc-timegrid-slot-label-cushion {
-  color: #71818e;
-  font-size: 10px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
 }
 .exam-calendar-grid .fc .fc-timegrid-axis {
   width: 68px;
@@ -688,11 +688,11 @@
   padding: 2px 3px;
 }
 .exam-calendar-grid .fc .fc-timegrid-now-indicator-line {
-  border-color: #0b8177;
+  border-color: var(--color-primary-600);
   border-width: 2px;
 }
 .exam-calendar-grid .fc .fc-timegrid-now-indicator-arrow {
-  border-color: #0b8177;
+  border-color: var(--color-primary-600);
 }
 .exam-calendar-grid .fc .fc-event {
   margin: 2px 1px;
@@ -706,15 +706,15 @@
 }
 .exam-calendar-grid .fc .fc-daygrid-more-link {
   margin: 2px 4px;
-  color: #08796f;
-  font-size: 10px;
+  color: var(--color-primary-600);
+  font-size: var(--font-caption);
   font-weight: 700;
 }
 .exam-calendar-grid .fc .fc-popover {
   z-index: 5;
-  border-color: #dce5eb;
+  border-color: var(--color-slate-200);
   border-radius: 9px;
-  box-shadow: 0 10px 30px rgba(23, 48, 69, 0.16);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--color-slate-800) 16.00%, transparent);
 }
 .exam-calendar-card {
   min-height: 49px;
@@ -736,23 +736,23 @@
 .exam-submissions-table th,
 .exam-submissions-table td {
   padding: 10px 12px;
-  border-bottom: 1px solid #e8edf1;
+  border-bottom: 1px solid var(--color-slate-200);
   text-align: left;
   vertical-align: middle;
 }
 .exam-submissions-table th {
   position: sticky;
   top: 0;
-  color: #71818e;
-  background: #f7fafb;
-  font-size: 10px;
+  color: var(--color-slate-500);
+  background: var(--color-slate-50);
+  font-size: var(--font-caption);
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 .exam-submissions-table td {
-  color: #334b5b;
-  font-size: 11px;
+  color: var(--color-slate-700);
+  font-size: var(--font-caption);
 }
 .exam-submissions-table td:first-child strong,
 .exam-submissions-table td:first-child small {
@@ -760,8 +760,8 @@
 }
 .exam-submissions-table td:first-child small {
   margin-top: 3px;
-  color: #83929e;
-  font-size: 9px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
 }
 .exam-submission-files {
   white-space: nowrap;
@@ -809,7 +809,7 @@
 .exam-calendar-grid .fc .fc-scrollgrid,
 .exam-calendar-grid .fc .fc-scrollgrid-section table {
   width: 100% !important;
-  border: 1px solid #e4ebef;
+  border: 1px solid var(--color-slate-200);
 }
 .exam-calendar-grid .fc .fc-scrollgrid-section table {
   table-layout: fixed !important;
@@ -880,10 +880,10 @@
 /* exams page styles */
 /* Assessment screens only. Keep the shared workspace styles intact for other modules. */
 .assessments-page {
-  --assessment-ink: #173247;
-  --assessment-muted: #718493;
-  --assessment-line: #e3ebef;
-  --assessment-teal: #0b8177;
+  --assessment-ink: var(--color-slate-800);
+  --assessment-muted: var(--color-slate-500);
+  --assessment-line: var(--color-slate-200);
+  --assessment-teal: var(--color-primary-600);
 }
 
 .assessments-page .module-panel {
@@ -899,7 +899,7 @@
   gap: 12px;
   padding: 14px 22px;
   border-bottom: 1px solid var(--assessment-line);
-  background: #fff;
+  background: var(--color-white);
 }
 
 .assessments-page .exam-toolbar .module-search {
@@ -909,7 +909,7 @@
 
 .assessments-page .exam-toolbar .module-search input {
   min-height: 42px;
-  border-color: #d8e3e9;
+  border-color: var(--color-slate-200);
   border-radius: 9px;
   color: var(--assessment-ink);
   font-size: 13px;
@@ -924,7 +924,7 @@
   gap: 5px;
   min-width: 155px;
   color: var(--assessment-muted);
-  font-size: 10px;
+  font-size: var(--font-caption);
   font-weight: 700;
   letter-spacing: .035em;
   text-transform: uppercase;
@@ -935,10 +935,10 @@
   width: 100%;
   min-height: 42px;
   padding: 0 12px;
-  border: 1px solid #d8e3e9;
+  border: 1px solid var(--color-slate-200);
   border-radius: 9px;
-  color: #40596a;
-  background: #fff;
+  color: var(--color-slate-600);
+  background: var(--color-white);
   font: 500 12px Inter, Arial, sans-serif;
   letter-spacing: normal;
   text-transform: none;
@@ -953,7 +953,7 @@
 
 .assessments-page .exam-calendar {
   padding: 0 22px 22px;
-  background: #fff;
+  background: var(--color-white);
 }
 
 .assessments-page .exam-calendar-toolbar {
@@ -980,13 +980,13 @@
 }
 
 .assessments-page .exam-calendar-grid .fc .fc-daygrid-day-number {
-  color: #40596a;
+  color: var(--color-slate-600);
   font-size: 12px;
   font-weight: 600;
 }
 
 .assessments-page .exam-calendar-grid .fc .fc-day-today {
-  background: #f0faf7;
+  background: var(--color-primary-50);
 }
 
 .assessments-page .exam-calendar-grid .fc .fc-day-today .fc-daygrid-day-number {
@@ -996,7 +996,7 @@
   place-items: center;
   margin: 3px;
   border-radius: 50%;
-  color: #fff;
+  color: var(--color-white);
   background: var(--assessment-teal);
 }
 
@@ -1004,13 +1004,13 @@
   min-height: 58px;
   padding: 7px 8px;
   border-radius: 7px;
-  color: #fff;
-  background: #0b8177;
+  color: var(--color-white);
+  background: var(--color-primary-600);
 }
 
 .assessments-page .exam-calendar-card .exam-calendar-time,
 .assessments-page .exam-calendar-card .exam-calendar-class {
-  color: rgba(255, 255, 255, .9);
+  color: color-mix(in srgb, var(--color-white) 90.00%, transparent);
 }
 
 .assessments-page .exam-calendar-card-top {
@@ -1032,19 +1032,19 @@
   padding: 0;
   border: 0;
   border-radius: 4px;
-  color: #fff;
-  background: rgba(255, 255, 255, .17);
-  font-size: 11px;
+  color: var(--color-white);
+  background: color-mix(in srgb, var(--color-white) 17.00%, transparent);
+  font-size: var(--font-caption);
   cursor: pointer;
 }
 
 .assessments-page .exam-calendar-action:hover {
-  background: rgba(255, 255, 255, .32);
+  background: color-mix(in srgb, var(--color-white) 32.00%, transparent);
 }
 
 .assessments-page .exam-calendar-action.danger:hover {
-  color: #fff;
-  background: #c73e49;
+  color: var(--color-white);
+  background: var(--color-red-800);
 }
 
 .assessments-page .exam-calendar-card {
@@ -1058,7 +1058,7 @@
   border: 0;
   border-top: 1px solid var(--assessment-line);
   border-radius: 0;
-  background: #fff;
+  background: var(--color-white);
 }
 
 .assessments-page .module-table {
@@ -1073,9 +1073,9 @@
   z-index: 1;
   padding: 13px 15px;
   border-bottom: 1px solid var(--assessment-line);
-  color: #6c8190;
-  background: #f6f9fa;
-  font-size: 10px;
+  color: var(--color-slate-500);
+  background: var(--color-slate-50);
+  font-size: var(--font-caption);
   font-weight: 750;
   letter-spacing: .045em;
   text-transform: uppercase;
@@ -1084,8 +1084,8 @@
 
 .assessments-page .module-table tbody td {
   padding: 14px 15px;
-  border-bottom: 1px solid #edf1f3;
-  color: #344f60;
+  border-bottom: 1px solid var(--color-slate-100);
+  color: var(--color-slate-600);
   font-size: 12px;
   vertical-align: middle;
 }
@@ -1095,7 +1095,7 @@
 }
 
 .assessments-page .module-table tbody tr:hover td {
-  background: #fbfdfd;
+  background: var(--color-white);
 }
 
 .assessments-page .module-pagination {

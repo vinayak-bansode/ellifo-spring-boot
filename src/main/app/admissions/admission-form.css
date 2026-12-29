@@ -1,29 +1,29 @@
 .enrollment-form-page { max-width: 1440px; margin: 0 auto; padding: 22px 30px 14px; }
-.enrollment-form-back { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 20px; color: #087e73; font-size: 13px; font-weight: 650; text-decoration: none; }
-.enrollment-form-card { overflow: hidden; border: 1px solid #dfe7ed; border-radius: 14px; background: #fff; box-shadow: 0 3px 14px rgba(27,52,72,.035); }
-.enrollment-form-heading { padding: 24px 28px 20px; border-bottom: 1px solid #e5ebef; }
-.enrollment-form-heading h1 { margin: 7px 0 4px; color: #173650; font: 700 24px "Plus Jakarta Sans",Inter,sans-serif; letter-spacing: -.45px; }
-.enrollment-form-heading p { margin: 0; color: #718394; font-size: 13px; }
-.enrollment-form-section { display: grid; gap: 17px; padding: 23px 28px; border-bottom: 1px solid #e7edf0; }
+.enrollment-form-back { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 20px; color: var(--color-primary-600); font-size: 13px; font-weight: 650; text-decoration: none; }
+.enrollment-form-card { overflow: hidden; border: 1px solid var(--color-slate-200); border-radius: 14px; background: var(--color-white); box-shadow: 0 3px 14px color-mix(in srgb, var(--color-slate-800) 3.50%, transparent); }
+.enrollment-form-heading { padding: 24px 28px 20px; border-bottom: 1px solid var(--color-slate-200); }
+.enrollment-form-heading h1 { margin: 7px 0 4px; color: var(--color-slate-700); font: 700 24px "Plus Jakarta Sans",Inter,sans-serif; letter-spacing: -.45px; }
+.enrollment-form-heading p { margin: 0; color: var(--color-slate-500); font-size: 13px; }
+.enrollment-form-section { display: grid; gap: 17px; padding: 23px 28px; border-bottom: 1px solid var(--color-slate-200); }
 .enrollment-section-heading { display: flex; align-items: center; gap: 12px; }
-.enrollment-section-heading > span { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; background: #e9f7f3; color: #087e73; font-size: 11px; font-weight: 750; }
-.enrollment-section-heading h2 { margin: 0; color: #274258; font-size: 15px; }
-.enrollment-section-heading p { margin: 4px 0 0; color: #8695a0; font-size: 11px; }
+.enrollment-section-heading > span { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; background: var(--color-primary-50); color: var(--color-primary-600); font-size: var(--font-caption); font-weight: 750; }
+.enrollment-section-heading h2 { margin: 0; color: var(--color-slate-700); font-size: 15px; }
+.enrollment-section-heading p { margin: 4px 0 0; color: var(--color-slate-400); font-size: var(--font-caption); }
 .enrollment-form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
-.enrollment-field { min-width: 0; display: grid; align-content: start; gap: 7px; color: #4c6477; font-size: 11px; font-weight: 650; }
-.enrollment-field > span b { color: #d34e4e; }
-.enrollment-field > span small { margin-left: 6px; color: #92a0aa; font-size: 10px; font-weight: 450; }
-.enrollment-field input,.enrollment-field select,.enrollment-field textarea { box-sizing: border-box; width: 100%; min-width: 0; min-height: 43px; padding: 10px 12px; border: 1px solid #d8e2e9; border-radius: 8px; outline: 0; background: #fff; color: #263f56; font: 400 12px Inter,Arial,sans-serif; }
+.enrollment-field { min-width: 0; display: grid; align-content: start; gap: 7px; color: var(--color-slate-600); font-size: var(--font-caption); font-weight: 650; }
+.enrollment-field > span b { color: var(--color-red-500); }
+.enrollment-field > span small { margin-left: 6px; color: var(--color-slate-400); font-size: var(--font-caption); font-weight: 450; }
+.enrollment-field input,.enrollment-field select,.enrollment-field textarea { box-sizing: border-box; width: 100%; min-width: 0; min-height: 43px; padding: 10px 12px; border: 1px solid var(--color-slate-200); border-radius: 8px; outline: 0; background: var(--color-white); color: var(--color-slate-700); font: 400 12px Inter,Arial,sans-serif; }
 .enrollment-field textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
-.enrollment-field input:focus,.enrollment-field select:focus,.enrollment-field textarea:focus { border-color: #0b9284; box-shadow: 0 0 0 3px rgba(11,146,132,.09); }
-.enrollment-field input::placeholder,.enrollment-field textarea::placeholder { color: #9aa8b4; }
+.enrollment-field input:focus,.enrollment-field select:focus,.enrollment-field textarea:focus { border-color: var(--color-primary-500); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-500) 9.00%, transparent); }
+.enrollment-field input::placeholder,.enrollment-field textarea::placeholder { color: var(--color-slate-400); }
 .enrollment-field-wide { grid-column: 1 / -1; }
-.enrollment-form-error { margin: 16px 28px 0; padding: 11px 13px; border: 1px solid #f1cdca; border-radius: 8px; background: #fff7f6; color: #a43c3d; font-size: 12px; }
+.enrollment-form-error { margin: 16px 28px 0; padding: 11px 13px; border: 1px solid var(--color-red-200); border-radius: 8px; background: var(--color-red-50); color: var(--color-red-900); font-size: 12px; }
 .enrollment-form-error[hidden] { display: none; }
 .enrollment-form-actions { min-height: 74px; display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 12px 28px; }
-.enrollment-cancel,.enrollment-save { min-height: 41px; display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border: 1px solid #d6e1e8; border-radius: 8px; background: #fff; color: #50697b; font: 650 12px Inter,Arial,sans-serif; text-decoration: none; }
-.enrollment-save { border-color: #ffba0a; background: #ffba0a; color: #142b48; cursor: pointer; }
-.enrollment-save:hover { border-color: #edaa00; background: #edaa00; }
+.enrollment-cancel,.enrollment-save { min-height: 41px; display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border: 1px solid var(--color-slate-200); border-radius: 8px; background: var(--color-white); color: var(--color-slate-500); font: 650 12px Inter,Arial,sans-serif; text-decoration: none; }
+.enrollment-save { border-color: var(--color-amber-400); background: var(--color-amber-400); color: var(--color-slate-800); cursor: pointer; }
+.enrollment-save:hover { border-color: var(--color-amber-400); background: var(--color-amber-400); }
 .enrollment-save:disabled { opacity: .6; cursor: wait; }
 .enrollment-form-page .app-footer { padding: 18px 2px 4px; }
 .module-dialog[data-module-details-dialog] { width: min(700px,calc(100vw - 30px)); max-height: min(88vh,860px); }

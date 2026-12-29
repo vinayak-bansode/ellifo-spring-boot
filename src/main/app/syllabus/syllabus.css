@@ -1,15 +1,15 @@
 .syllabus-library-view {
   display: grid;
   min-height: 560px;
-  background: #fff;
-  border-top: 1px solid #e7edf1;
+  background: var(--color-white);
+  border-top: 1px solid var(--color-slate-200);
 }
 .syllabus-library-view {
   grid-template-columns: minmax(245px, 300px) minmax(0, 1fr);
 }
 .syllabus-library-sidebar {
   padding: 18px;
-  border-right: 1px solid #e5ebef;
+  border-right: 1px solid var(--color-slate-200);
 }
 .syllabus-library-actions,
 .syllabus-subject-heading,
@@ -23,8 +23,8 @@
   display: grid;
   gap: 6px;
   flex: 1;
-  color: #71818e;
-  font-size: 10px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -33,10 +33,10 @@
   width: 100%;
   min-height: 40px;
   padding: 0 11px;
-  border: 1px solid #d7e1e7;
+  border: 1px solid var(--color-slate-200);
   border-radius: 8px;
-  color: #233b4b;
-  background: #fff;
+  color: var(--color-slate-700);
+  background: var(--color-white);
   font:
     12px Inter,
     sans-serif;
@@ -45,12 +45,12 @@
 .syllabus-library-view .primary-button {
   min-height: 36px;
   padding: 0 12px;
-  border: 1px solid #d6e1e7;
+  border: 1px solid var(--color-slate-200);
   border-radius: 8px;
-  color: #176f66;
-  background: #fff;
+  color: var(--color-primary-700);
+  background: var(--color-white);
   font:
-    650 11px Inter,
+    650 var(--font-caption) Inter,
     sans-serif;
   white-space: nowrap;
 }
@@ -60,7 +60,7 @@
 .syllabus-subject-heading h3,
 .syllabus-editor-heading h3 {
   margin: 0;
-  color: #173247;
+  color: var(--color-slate-800);
   font:
     750 16px "Plus Jakarta Sans",
     Inter,
@@ -78,7 +78,7 @@
   padding: 10px 11px;
   border: 0;
   border-radius: 7px;
-  color: #526777;
+  color: var(--color-slate-500);
   background: transparent;
   text-align: left;
   font:
@@ -87,8 +87,8 @@
   cursor: pointer;
 }
 .syllabus-subject-option.active {
-  color: #08796f;
-  background: #eaf7f3;
+  color: var(--color-primary-600);
+  background: var(--color-primary-50);
 }
 .syllabus-editor {
   min-width: 0;
@@ -96,12 +96,12 @@
 }
 .syllabus-editor-heading {
   padding-bottom: 17px;
-  border-bottom: 1px solid #e9eef1;
+  border-bottom: 1px solid var(--color-slate-100);
 }
 .syllabus-editor-heading p {
   margin: 5px 0 0;
-  color: #7c8d98;
-  font-size: 11px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
 }
 .syllabus-tree {
   display: grid;
@@ -110,16 +110,16 @@
 }
 .syllabus-chapter {
   padding: 13px 15px;
-  border: 1px solid #e2e9ed;
+  border: 1px solid var(--color-slate-200);
   border-radius: 9px;
-  background: #fff;
+  background: var(--color-white);
 }
 .syllabus-chapter > header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: #294354;
+  color: var(--color-slate-700);
   font-size: 12px;
   font-weight: 750;
 }
@@ -130,23 +130,23 @@
 }
 .syllabus-topic {
   padding: 8px 10px;
-  border-left: 2px solid #cfe7e1;
-  color: #526777;
-  font-size: 11px;
+  border-left: 2px solid var(--color-primary-100);
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
 }
 .syllabus-topic button {
   margin-left: 8px;
   border: 0;
-  color: #08796f;
+  color: var(--color-primary-600);
   background: none;
   cursor: pointer;
 }
 .syllabus-block {
   padding: 12px 14px;
-  border: 1px solid #e4eaee;
+  border: 1px solid var(--color-slate-200);
   border-radius: 8px;
-  color: #445969;
-  background: #f9fbfc;
+  color: var(--color-slate-600);
+  background: var(--color-slate-50);
   font-size: 12px;
   line-height: 1.6;
 }

@@ -40,13 +40,13 @@
       trips.forEach((trip) => {
         const tr = document.createElement('tr');
         [trip.id, trip.route_name ?? trip.route_id, trip.trip_type, trip.status, trip.started_at ? new Date(trip.started_at).toLocaleString() : '—'].forEach((value) => { const td = document.createElement('td'); td.textContent = value == null ? '—' : String(value); tr.append(td); });
-        const actions = document.createElement('td');
-        const view = document.createElement('a'); view.className = 'secondary-button'; view.href = `/transport/trips/detail?id=${encodeURIComponent(trip.id)}`; view.textContent = 'View'; actions.append(view);
+        const actions = document.createElement('td'); const actionGroup = document.createElement('div'); actionGroup.className = 'module-row-actions'; actions.append(actionGroup);
+        const view = document.createElement('a'); view.className = 'secondary-button'; view.href = `/transport/trips/detail?id=${encodeURIComponent(trip.id)}`; view.textContent = 'View'; actionGroup.append(view);
         if (String(trip.status).toUpperCase() === 'IN_PROGRESS') {
           const end = document.createElement('button'); end.type = 'button'; end.className = 'secondary-button'; end.textContent = 'End';
-          end.addEventListener('click', async () => { if (!window.confirm('End this trip?')) return; end.disabled = true; try { await request(`/api/transport/trips/${encodeURIComponent(trip.id)}/end`, { method: 'POST' }); notify('Trip ended.'); await loadTrips(); } catch (error) { notify(error.message, true); } finally { end.disabled = false; } }); actions.append(end);
+          end.addEventListener('click', async () => { if (!window.confirm('End this trip?')) return; end.disabled = true; try { await request(`/api/transport/trips/${encodeURIComponent(trip.id)}/end`, { method: 'POST' }); notify('Trip ended.'); await loadTrips(); } catch (error) { notify(error.message, true); } finally { end.disabled = false; } }); actionGroup.append(end);
           const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'secondary-button danger'; cancel.textContent = 'Cancel';
-          cancel.addEventListener('click', async () => { if (!window.confirm('Cancel this trip?')) return; cancel.disabled = true; try { await request(`/api/transport/trips/${encodeURIComponent(trip.id)}/cancel`, { method: 'POST' }); notify('Trip cancelled.'); await loadTrips(); } catch (error) { notify(error.message, true); } finally { cancel.disabled = false; } }); actions.append(cancel);
+          cancel.addEventListener('click', async () => { if (!window.confirm('Cancel this trip?')) return; cancel.disabled = true; try { await request(`/api/transport/trips/${encodeURIComponent(trip.id)}/cancel`, { method: 'POST' }); notify('Trip cancelled.'); await loadTrips(); } catch (error) { notify(error.message, true); } finally { cancel.disabled = false; } }); actionGroup.append(cancel);
         }
         tr.append(actions); body.append(tr);
       });

@@ -146,7 +146,7 @@
     };
     if (type === 'YOUTUBE') {
       add('rect', { x: '2', y: '4.5', width: '20', height: '15', rx: '4', fill: 'currentColor' });
-      add('path', { d: 'M10 8.5 16 12l-6 3.5z', fill: '#fff' });
+      add('path', { d: 'M10 8.5 16 12l-6 3.5z', fill: 'var(--color-white)' });
     } else if (type === 'PDF') {
       add('path', { d: 'M6 2.5h8l5 5v13.8H6z', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linejoin': 'round' });
       add('path', { d: 'M14 2.8v5h4.8M8.2 15.2h7.6M8.2 18h5.2', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round' });

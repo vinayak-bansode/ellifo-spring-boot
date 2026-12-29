@@ -2,17 +2,17 @@
 
 :root {
   color-scheme: light;
-  --ink: #18252d;
-  --muted: #718087;
-  --line: #e6ebed;
-  --canvas: #f5f7f8;
-  --paper: #fff;
-  --teal: #087e78;
-  --teal-dark: #08655f;
-  --teal-soft: #e8f5f3;
-  --navy: #18353b;
-  --amber: #e4a744;
-  --shadow: 0 18px 55px rgba(24, 53, 59, 0.08);
+  --ink: var(--color-slate-800);
+  --muted: var(--color-slate-500);
+  --line: var(--color-slate-200);
+  --canvas: var(--color-slate-50);
+  --paper: var(--color-white);
+  --teal: var(--color-primary-600);
+  --teal-dark: var(--color-primary-700);
+  --teal-soft: var(--color-primary-50);
+  --navy: var(--color-primary-900);
+  --amber: var(--color-amber-500);
+  --shadow: 0 18px 55px color-mix(in srgb, var(--color-primary-900) 8.00%, transparent);
   font-family: "DM Sans", sans-serif;
   color: var(--ink);
   background: var(--canvas);
@@ -52,8 +52,8 @@ a {
   width: 31px;
   height: 31px;
   border-radius: 10px;
-  background: #80d4c3;
-  color: #123b3c;
+  background: var(--color-primary-300);
+  color: var(--color-primary-900);
   font:
     800 23px Manrope,
     sans-serif;
@@ -74,30 +74,30 @@ a {
   background:
     radial-gradient(
       ellipse at 75% 15%,
-      rgba(119, 209, 193, 0.25),
+      color-mix(in srgb, var(--color-primary-300) 25.00%, transparent),
       transparent 34%
     ),
-    linear-gradient(145deg, #153a40, #1d4b4c 58%, #22615d);
-  color: #f5ffff;
+    linear-gradient(145deg, var(--color-primary-900), var(--color-primary-900) 58%, var(--color-primary-800));
+  color: var(--color-primary-50);
 }
 .auth-story:after {
   content: "";
   position: absolute;
   width: 430px;
   height: 430px;
-  border: 1px solid rgba(205, 246, 235, 0.12);
+  border: 1px solid color-mix(in srgb, var(--color-green-100) 12.00%, transparent);
   border-radius: 50%;
   right: -220px;
   bottom: 65px;
   box-shadow:
-    0 0 0 60px rgba(205, 246, 235, 0.025),
-    0 0 0 120px rgba(205, 246, 235, 0.02);
+    0 0 0 60px color-mix(in srgb, var(--color-green-100) 2.50%, transparent),
+    0 0 0 120px color-mix(in srgb, var(--color-green-100) 2.00%, transparent);
 }
 .brand-light {
-  color: #f7ffff;
+  color: var(--color-primary-50);
 }
 .brand-light .brand-mark {
-  background: #a6e6d8;
+  background: var(--color-primary-200);
 }
 .story-content {
   position: relative;
@@ -106,13 +106,13 @@ a {
   margin-top: -30px;
 }
 .eyebrow {
-  font-size: 10px;
+  font-size: var(--font-caption);
   letter-spacing: 1.55px;
   font-weight: 700;
-  color: #7ba39f;
+  color: var(--color-slate-400);
 }
 .auth-story .eyebrow {
-  color: #92d7c8;
+  color: var(--color-primary-300);
 }
 .story-content h1 {
   font:
@@ -123,11 +123,11 @@ a {
 }
 .story-content h1 em {
   font-style: normal;
-  color: #9ee0d1;
+  color: var(--color-primary-200);
 }
 .story-content p {
   max-width: 390px;
-  color: #c1d7d2;
+  color: var(--color-primary-200);
   font-size: 16px;
   line-height: 1.8;
 }
@@ -137,8 +137,8 @@ a {
   display: flex;
   justify-content: space-between;
   gap: 15px;
-  color: #a7c5bd;
-  font-size: 11px;
+  color: var(--color-primary-200);
+  font-size: var(--font-caption);
 }
 .auth-main {
   display: grid;
@@ -167,35 +167,35 @@ a {
 .auth-card label {
   display: grid;
   gap: 8px;
-  color: #35464d;
+  color: var(--color-slate-700);
   font-size: 12px;
   font-weight: 600;
 }
 .auth-card label span {
-  color: #8b989d;
+  color: var(--color-slate-400);
   font-weight: 400;
 }
 .auth-card input,
 .auth-card select {
   height: 45px;
   width: 100%;
-  border: 1px solid #dce4e6;
+  border: 1px solid var(--color-slate-200);
   border-radius: 8px;
   padding: 0 13px;
   color: var(--ink);
   outline: 0;
-  background: #fff;
+  background: var(--color-white);
   transition:
     border 0.15s,
     box-shadow 0.15s;
 }
 .auth-card input:focus,
 .auth-card select:focus {
-  border-color: #58aaa0;
-  box-shadow: 0 0 0 3px rgba(8, 126, 120, 0.1);
+  border-color: var(--color-primary-500);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-600) 10.00%, transparent);
 }
 .auth-card input::placeholder {
-  color: #a5afb2;
+  color: var(--color-slate-400);
 }
 .optional-org {
   margin-top: -5px;
@@ -207,11 +207,11 @@ a {
   border: 0;
   border-radius: 8px;
   background: var(--teal);
-  color: white;
+  color: var(--color-white);
   padding: 0 16px;
   height: 47px;
   font-weight: 600;
-  box-shadow: 0 5px 13px rgba(8, 126, 120, 0.18);
+  box-shadow: 0 5px 13px color-mix(in srgb, var(--color-primary-600) 18.00%, transparent);
   transition:
     background 0.15s,
     transform 0.15s;
@@ -236,16 +236,16 @@ a {
 }
 .auth-note,
 .terms-note {
-  color: #9aa5a8;
-  font-size: 10px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
   line-height: 1.6;
   text-align: center;
   margin: 18px 0 0;
 }
 .form-alert {
-  border: 1px solid #f0c7bd;
-  background: #fff5f1;
-  color: #874433;
+  border: 1px solid var(--color-red-200);
+  background: var(--color-red-50);
+  color: var(--color-amber-900);
   border-radius: 8px;
   padding: 10px 12px;
   font-size: 12px;
@@ -272,10 +272,10 @@ a {
   gap: 12px;
 }
 .form-section-label {
-  font-size: 10px;
+  font-size: var(--font-caption);
   letter-spacing: 1.2px;
   font-weight: 700;
-  color: #788b8e;
+  color: var(--color-slate-400);
   padding-bottom: 1px;
 }
 .section-spaced {
@@ -304,7 +304,7 @@ a {
   z-index: 10;
   inset: 0 auto 0 0;
   width: 248px;
-  background: #fff;
+  background: var(--color-white);
   border-right: 1px solid var(--line);
   padding: 25px 17px 18px;
   display: flex;
@@ -317,10 +317,10 @@ a {
   padding: 0 10px 34px;
 }
 .side-caption {
-  font-size: 9px;
+  font-size: var(--font-caption);
   font-weight: 700;
   letter-spacing: 1.35px;
-  color: #a1abad;
+  color: var(--color-slate-400);
   padding: 0 12px 11px;
 }
 .side-nav {
@@ -334,7 +334,7 @@ a {
   gap: 12px;
   padding: 0 12px;
   border-radius: 8px;
-  color: #68777c;
+  color: var(--color-slate-500);
   font-size: 12px;
   font-weight: 500;
 }
@@ -343,18 +343,18 @@ a {
   cursor: default;
 }
 .side-nav a.active {
-  color: #116f69;
-  background: #eaf6f3;
+  color: var(--color-primary-700);
+  background: var(--color-primary-50);
   font-weight: 700;
 }
 .nav-icon {
   width: 17px;
   text-align: center;
   font-size: 16px;
-  color: #839496;
+  color: var(--color-slate-400);
 }
 .active .nav-icon {
-  color: #17857d;
+  color: var(--color-primary-600);
 }
 .side-footer {
   display: flex;
@@ -362,9 +362,9 @@ a {
   gap: 8px;
   margin-top: auto;
   padding: 12px;
-  color: #889596;
-  font-size: 10px;
-  border-top: 1px solid #f0f2f2;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
+  border-top: 1px solid var(--color-slate-100);
 }
 .status-dot,
 .live-badge i {
@@ -372,7 +372,7 @@ a {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #44b390;
+  background: var(--color-primary-400);
 }
 .app-main {
   margin-left: 248px;
@@ -381,7 +381,7 @@ a {
 .topbar {
   height: 76px;
   border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.86);
+  background: color-mix(in srgb, var(--color-white) 86.00%, transparent);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -411,8 +411,8 @@ a {
 }
 .page-heading p {
   margin: 0;
-  color: #819094;
-  font-size: 10px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
 }
 .topbar-actions {
   gap: 19px;
@@ -423,34 +423,34 @@ a {
   align-items: center;
   gap: 8px;
   padding: 0 11px;
-  border: 1px solid #e7eded;
-  background: #fff;
+  border: 1px solid var(--color-slate-100);
+  background: var(--color-white);
   border-radius: 8px;
-  color: #566a6d;
-  font-size: 10px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   font-weight: 600;
 }
 .academic-dot {
   width: 7px;
   height: 7px;
-  background: #d5a34c;
+  background: var(--color-amber-300);
   border-radius: 50%;
 }
 .chevron {
-  color: #9ba9a9;
+  color: var(--color-slate-400);
   font-size: 15px;
 }
 .icon-button {
   border: 0;
   background: transparent;
-  color: #627478;
+  color: var(--color-slate-500);
   font-size: 18px;
   width: 34px;
   height: 34px;
   border-radius: 8px;
 }
 .icon-button:hover {
-  background: #eff5f4;
+  background: var(--color-slate-100);
 }
 .notification-button {
   position: relative;
@@ -462,8 +462,8 @@ a {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #e77f65;
-  border: 1px solid white;
+  background: var(--color-red-400);
+  border: 1px solid var(--color-white);
 }
 .profile-chip {
   display: flex;
@@ -478,8 +478,8 @@ a {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #e6f2ee;
-  color: #16726d;
+  background: var(--color-primary-100);
+  color: var(--color-primary-700);
   font:
     700 13px Manrope,
     sans-serif;
@@ -489,11 +489,11 @@ a {
   gap: 3px;
 }
 .profile-copy b {
-  font-size: 10px;
+  font-size: var(--font-caption);
 }
 .profile-copy small {
-  font-size: 9px;
-  color: #8c999b;
+  font-size: var(--font-caption);
+  color: var(--color-slate-400);
   text-transform: capitalize;
 }
 .dashboard-content {
@@ -512,7 +512,7 @@ a {
 .section-heading .eyebrow,
 .panel-heading .eyebrow,
 .setup-panel .eyebrow {
-  color: #809194;
+  color: var(--color-slate-400);
 }
 .welcome-row h2 {
   font:
@@ -522,41 +522,41 @@ a {
   margin: 8px 0 5px;
 }
 .welcome-row h2 span {
-  color: #17817a;
+  color: var(--color-primary-600);
 }
 .welcome-row p {
-  font-size: 11px;
-  color: #829093;
+  font-size: var(--font-caption);
+  color: var(--color-slate-400);
   margin: 0;
 }
 .secondary-button {
   display: flex;
   align-items: center;
   gap: 11px;
-  background: white;
-  border: 1px solid #e3e9e9;
+  background: var(--color-white);
+  border: 1px solid var(--color-slate-200);
   border-radius: 8px;
   height: 36px;
   padding: 0 10px;
-  color: #758588;
-  font-size: 10px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
 }
 .secondary-button kbd {
   padding: 3px 5px;
-  border: 1px solid #e7ebeb;
+  border: 1px solid var(--color-slate-100);
   border-radius: 4px;
-  background: #fafbfb;
+  background: var(--color-slate-50);
   font:
-    9px "DM Sans",
+    var(--font-caption) "DM Sans",
     sans-serif;
-  color: #91a0a1;
+  color: var(--color-slate-400);
 }
 .setup-banner {
   display: flex;
   align-items: center;
   gap: 13px;
-  background: #eaf5f1;
-  border: 1px solid #dceee8;
+  background: var(--color-primary-50);
+  border: 1px solid var(--color-primary-100);
   border-radius: 10px;
   padding: 14px 15px;
   margin-bottom: 30px;
@@ -567,25 +567,25 @@ a {
   display: grid;
   place-items: center;
   border-radius: 8px;
-  background: #d4ede5;
-  color: #178378;
+  background: var(--color-primary-100);
+  color: var(--color-primary-600);
 }
 .setup-copy {
   flex: 1;
 }
 .setup-copy strong {
-  font-size: 11px;
-  color: #285e58;
+  font-size: var(--font-caption);
+  color: var(--color-primary-800);
 }
 .setup-copy p {
-  font-size: 10px;
-  color: #688985;
+  font-size: var(--font-caption);
+  color: var(--color-slate-500);
   margin: 4px 0 0;
 }
 .banner-close {
   border: 0;
   background: none;
-  color: #81a09b;
+  color: var(--color-slate-400);
   font-size: 19px;
 }
 .section-heading,
@@ -608,8 +608,8 @@ a {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #718783;
-  font-size: 9px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
 }
 .metric-grid {
   display: grid;
@@ -618,10 +618,10 @@ a {
 }
 .metric-card,
 .panel-card {
-  border: 1px solid #e8eded;
-  background: #fff;
+  border: 1px solid var(--color-slate-100);
+  background: var(--color-white);
   border-radius: 10px;
-  box-shadow: 0 4px 18px rgba(28, 62, 67, 0.025);
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--color-primary-900) 2.50%, transparent);
 }
 .metric-card {
   min-height: 147px;
@@ -641,25 +641,25 @@ a {
   font-size: 15px;
 }
 .metric-icon.teal {
-  background: #e6f4f1;
-  color: #20867b;
+  background: var(--color-primary-100);
+  color: var(--color-primary-600);
 }
 .metric-icon.violet {
-  background: #f0eefb;
-  color: #7971bd;
+  background: var(--color-violet-50);
+  color: var(--color-violet-400);
 }
 .metric-icon.amber {
-  background: #fcf3e5;
-  color: #c38c32;
+  background: var(--color-amber-50);
+  color: var(--color-amber-600);
 }
 .metric-icon.blue {
-  background: #eaf1f7;
-  color: #5582a2;
+  background: var(--color-slate-100);
+  color: var(--color-slate-500);
 }
 .metric-label {
-  font-size: 8px;
+  font-size: var(--font-caption);
   letter-spacing: 1px;
-  color: #a3aeaf;
+  color: var(--color-slate-400);
   font-weight: 700;
 }
 .metric-card > strong {
@@ -668,17 +668,17 @@ a {
     600 27px Manrope,
     sans-serif;
   margin: 14px 0 2px;
-  color: #34474b;
+  color: var(--color-primary-900);
 }
 .metric-card > p {
-  font-size: 10px;
-  color: #627478;
+  font-size: var(--font-caption);
+  color: var(--color-slate-500);
   margin: 0;
 }
 .metric-foot {
   display: block;
-  color: #a2adaf;
-  font-size: 8px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
   margin-top: 12px;
 }
 .dashboard-lower {
@@ -694,8 +694,8 @@ a {
   align-items: center;
 }
 .muted-label {
-  font-size: 9px;
-  color: #9ba7a8;
+  font-size: var(--font-caption);
+  color: var(--color-slate-400);
 }
 .empty-state {
   min-height: 153px;
@@ -704,22 +704,22 @@ a {
   justify-content: center;
   flex-direction: column;
   text-align: center;
-  border-top: 1px solid #f0f2f2;
+  border-top: 1px solid var(--color-slate-100);
   padding: 15px;
 }
 .empty-state-icon {
   font-size: 25px;
-  color: #9ccbc0;
+  color: var(--color-primary-200);
   margin-bottom: 7px;
 }
 .empty-state strong {
-  font-size: 11px;
-  color: #53676a;
+  font-size: var(--font-caption);
+  color: var(--color-slate-600);
 }
 .empty-state p {
-  font-size: 9px;
+  font-size: var(--font-caption);
   line-height: 1.5;
-  color: #98a4a5;
+  color: var(--color-slate-400);
   max-width: 280px;
   margin: 6px 0 0;
 }
@@ -727,28 +727,28 @@ a {
   margin-top: 8px;
 }
 .setup-panel > p {
-  font-size: 10px;
-  color: #879598;
+  font-size: var(--font-caption);
+  color: var(--color-slate-400);
   line-height: 1.6;
   margin: 8px 0 12px;
 }
 .setup-panel > a {
   display: flex;
   justify-content: space-between;
-  border-top: 1px solid #f0f3f3;
+  border-top: 1px solid var(--color-slate-100);
   padding: 10px 0;
-  color: #5a7073;
-  font-size: 9px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
 }
 .setup-panel > a span {
-  color: #14847c;
+  color: var(--color-primary-600);
 }
 .app-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #a1acad;
-  font-size: 9px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
   padding: 19px 2px;
 }
 .app-footer form {
@@ -757,8 +757,8 @@ a {
 .app-footer button {
   border: 0;
   background: none;
-  color: #738386;
-  font-size: 9px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
 }
 .sidebar-scrim {
   display: none;
@@ -826,7 +826,7 @@ a {
   .sidebar {
     transform: translateX(-100%);
     width: 260px;
-    box-shadow: 16px 0 40px rgba(20, 44, 47, 0.1);
+    box-shadow: 16px 0 40px color-mix(in srgb, var(--color-primary-900) 10.00%, transparent);
   }
   .sidebar.open {
     transform: translateX(0);
@@ -836,7 +836,7 @@ a {
     position: fixed;
     z-index: 9;
     inset: 0;
-    background: rgba(18, 36, 39, 0.28);
+    background: color-mix(in srgb, var(--color-slate-800) 28.00%, transparent);
   }
   .topbar {
     height: 65px;
@@ -961,10 +961,10 @@ a {
 .google-button {
   height: 45px;
   width: 100%;
-  border: 1px solid #dce4e6;
+  border: 1px solid var(--color-slate-200);
   border-radius: 8px;
-  background: #fff;
-  color: #35464d;
+  background: var(--color-white);
+  color: var(--color-slate-700);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -974,8 +974,8 @@ a {
 }
 .google-button:hover,
 .secondary-button:hover {
-  background: #f8fbfb;
-  border-color: #9ccbc0;
+  background: var(--color-slate-50);
+  border-color: var(--color-primary-200);
 }
 .google-button:disabled {
   opacity: 0.65;
@@ -984,14 +984,14 @@ a {
   font:
     700 18px Arial,
     sans-serif;
-  color: #4285f4;
+  color: var(--color-blue-500);
 }
 .form-divider {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #899699;
-  font-size: 9px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
   font-weight: 700;
   letter-spacing: 0.8px;
   margin: 4px 0;
@@ -1000,7 +1000,7 @@ a {
 .form-divider:after {
   content: "";
   height: 1px;
-  background: #e8eded;
+  background: var(--color-slate-100);
   flex: 1;
 }
 .password-field {
@@ -1018,7 +1018,7 @@ a {
   border: 0;
   background: transparent;
   color: var(--teal);
-  font-size: 10px;
+  font-size: var(--font-caption);
   font-weight: 700;
   padding: 7px;
 }
@@ -1034,7 +1034,7 @@ a {
   align-items: center;
   gap: 7px;
   font-weight: 500;
-  color: #68777c;
+  color: var(--color-slate-500);
 }
 .check-label input {
   width: 15px;
@@ -1046,12 +1046,12 @@ a {
   background: none;
   padding: 4px 0;
   color: var(--teal);
-  font-size: 11px;
+  font-size: var(--font-caption);
   font-weight: 700;
 }
 .forgot-panel {
-  border: 1px solid #e3ebea;
-  background: #fbfdfd;
+  border: 1px solid var(--color-slate-200);
+  background: var(--color-white);
   border-radius: 10px;
   padding: 16px;
   display: grid;
@@ -1084,19 +1084,19 @@ a {
 .forgot-actions .primary-button {
   height: 38px;
   padding: 0 12px;
-  font-size: 11px;
+  font-size: var(--font-caption);
 }
 .slug-input {
   display: flex;
   align-items: center;
-  border: 1px solid #dce4e6;
+  border: 1px solid var(--color-slate-200);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-white);
   overflow: hidden;
 }
 .slug-input:focus-within {
-  border-color: #58aaa0;
-  box-shadow: 0 0 0 3px rgba(8, 126, 120, 0.1);
+  border-color: var(--color-primary-500);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-600) 10.00%, transparent);
 }
 .slug-input input {
   border: 0 !important;
@@ -1106,18 +1106,18 @@ a {
 }
 .slug-input > span {
   padding: 0 11px;
-  color: #78908f;
-  font-size: 11px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
   white-space: nowrap;
 }
 .field-help {
-  font-size: 10px;
-  color: #829093;
+  font-size: var(--font-caption);
+  color: var(--color-slate-400);
   font-weight: 400;
   line-height: 1.5;
 }
 .field-help b {
-  color: #327d75;
+  color: var(--color-primary-600);
   font-weight: 600;
 }
 .otp-row {
@@ -1130,12 +1130,12 @@ a {
   height: 36px;
   justify-content: center;
   white-space: nowrap;
-  font-size: 10px;
+  font-size: var(--font-caption);
   padding: 0 11px;
 }
 .otp-row > span {
-  color: #879597;
-  font-size: 10px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
   line-height: 1.4;
 }
 .register-otp-row {
@@ -1145,8 +1145,8 @@ a {
   margin-bottom: 1px;
 }
 .password-strength {
-  font-size: 10px;
-  color: #829093;
+  font-size: var(--font-caption);
+  color: var(--color-slate-400);
   margin-top: -10px;
 }
 .forgot-panel label,
@@ -1168,13 +1168,13 @@ a {
     align-items: end;
   }
   .login-options {
-    font-size: 11px;
+    font-size: var(--font-caption);
   }
 }
 /* Flutter-auth visual system: shared illustrated backdrop, ambient teal light, responsive cards. */
 .auth-page {
   min-height: 100vh;
-  background: #f8fbff url("/product/assets/auth/flutter-auth-background.png")
+  background: var(--color-slate-50) url("/product/assets/auth/flutter-auth-background.png")
     center/cover fixed no-repeat;
   position: relative;
 }
@@ -1184,15 +1184,15 @@ a {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 8% 7%, rgba(31, 195, 180, 0.1), transparent 36%),
+    radial-gradient(ellipse at 8% 7%, color-mix(in srgb, var(--color-primary-400) 10.00%, transparent), transparent 36%),
     radial-gradient(
       ellipse at 86% 82%,
-      rgba(12, 27, 51, 0.06),
+      color-mix(in srgb, var(--color-slate-900) 6.00%, transparent),
       transparent 40%
     ),
     radial-gradient(
       ellipse at 52% 48%,
-      rgba(204, 251, 241, 0.35),
+      color-mix(in srgb, var(--color-green-100) 35.00%, transparent),
       transparent 70%
     );
 }
@@ -1212,7 +1212,7 @@ a {
   padding: 10px 20px 10px 8px;
   justify-content: center;
   background: transparent;
-  color: #172b3d;
+  color: var(--color-slate-800);
   overflow: visible;
 }
 .flutter-auth-layout .auth-story:after {
@@ -1222,7 +1222,7 @@ a {
   position: absolute;
   top: 5px;
   left: 8px;
-  color: #12263c;
+  color: var(--color-slate-800);
 }
 .flutter-auth-layout .brand-light .brand-logo {
   width: 38px;
@@ -1244,11 +1244,11 @@ a {
   width: max-content;
   max-width: 100%;
   padding: 8px 12px;
-  border: 1px solid #b9eee3;
-  background: rgba(224, 250, 245, 0.9);
+  border: 1px solid var(--color-primary-200);
+  background: color-mix(in srgb, var(--color-primary-100) 90.00%, transparent);
   border-radius: 999px;
-  color: #14776d;
-  font-size: 10px;
+  color: var(--color-primary-700);
+  font-size: var(--font-caption);
   line-height: 1.3;
   letter-spacing: 0.65px;
   font-weight: 800;
@@ -1274,15 +1274,15 @@ a {
   line-height: 1.06;
   letter-spacing: -3px;
   margin: 22px 0 14px;
-  color: #12263c;
+  color: var(--color-slate-800);
 }
 .flutter-auth-layout .story-content h1 em {
-  color: #0c9b8d;
+  color: var(--color-primary-500);
 }
 .flutter-auth-layout .story-content p {
   max-width: 490px;
   margin: 0;
-  color: #617184;
+  color: var(--color-slate-500);
   font-size: 16px;
   line-height: 1.75;
 }
@@ -1290,10 +1290,10 @@ a {
   max-width: 490px;
   margin-top: 28px;
   padding: 18px 20px;
-  background: rgba(255, 255, 255, 0.91);
-  border: 1px solid rgba(222, 233, 237, 0.9);
+  background: color-mix(in srgb, var(--color-white) 91.00%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-slate-200) 90.00%, transparent);
   border-radius: 17px;
-  box-shadow: 0 18px 45px rgba(32, 68, 78, 0.08);
+  box-shadow: 0 18px 45px color-mix(in srgb, var(--color-primary-900) 8.00%, transparent);
   backdrop-filter: blur(12px);
 }
 .pulse-title {
@@ -1308,8 +1308,8 @@ a {
   width: 42px;
   height: 42px;
   border-radius: 13px;
-  background: #e3faf4;
-  color: #099786;
+  background: var(--color-primary-100);
+  color: var(--color-primary-500);
   flex: none;
 }
 .pulse-icon svg,
@@ -1330,21 +1330,21 @@ a {
 .pulse-title b,
 .register-story-card b {
   font-size: 13px;
-  color: #1e3445;
+  color: var(--color-slate-800);
 }
 .pulse-title small,
 .register-story-card small {
-  font-size: 10px;
-  color: #8090a0;
+  font-size: var(--font-caption);
+  color: var(--color-slate-400);
 }
 .pulse-live {
   margin-left: auto;
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #159879;
+  color: var(--color-primary-500);
   font-style: normal;
-  font-size: 9px;
+  font-size: var(--font-caption);
   font-weight: 800;
   letter-spacing: 0.5px;
 }
@@ -1352,14 +1352,14 @@ a {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #25bc8d;
-  box-shadow: 0 0 0 3px #e0f8ec;
+  background: var(--color-primary-400);
+  box-shadow: 0 0 0 3px var(--color-primary-100);
 }
 .pulse-metrics {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  border-top: 1px solid #edf2f4;
+  border-top: 1px solid var(--color-slate-100);
   margin-top: 15px;
   padding-top: 13px;
 }
@@ -1368,20 +1368,20 @@ a {
   gap: 3px;
 }
 .pulse-metrics b {
-  font-size: 11px;
-  color: #168779;
+  font-size: var(--font-caption);
+  color: var(--color-primary-600);
 }
 .pulse-metrics small {
-  font-size: 9px;
-  color: #8a98a5;
+  font-size: var(--font-caption);
+  color: var(--color-slate-400);
 }
 .story-trust {
   display: flex;
   flex-wrap: wrap;
   gap: 17px;
   margin-top: 21px;
-  color: #687b8b;
-  font-size: 10px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   font-weight: 600;
 }
 .story-trust span {
@@ -1393,7 +1393,7 @@ a {
   width: 15px;
   height: 15px;
   fill: none;
-  stroke: #0b9989;
+  stroke: var(--color-primary-500);
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1410,10 +1410,10 @@ a {
 .flutter-auth-card {
   width: min(100%, 475px);
   padding: 38px 39px 27px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(223, 232, 237, 0.95);
+  background: color-mix(in srgb, var(--color-white) 96.00%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-slate-200) 95.00%, transparent);
   border-radius: 22px;
-  box-shadow: 0 25px 75px rgba(26, 53, 69, 0.13);
+  box-shadow: 0 25px 75px color-mix(in srgb, var(--color-slate-800) 13.00%, transparent);
   backdrop-filter: blur(16px);
 }
 .flutter-auth-card .auth-form-kicker {
@@ -1423,7 +1423,7 @@ a {
   margin: 4px 0 7px;
   font-size: 29px;
   letter-spacing: -1.2px;
-  color: #162b3e;
+  color: var(--color-slate-800);
 }
 .flutter-auth-card .auth-intro {
   margin-bottom: 22px;
@@ -1439,13 +1439,13 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #617184;
-  font-size: 9px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   letter-spacing: 0.8px;
   font-weight: 800;
 }
 .flutter-auth-card .input-label .text-button {
-  font-size: 10px;
+  font-size: var(--font-caption);
   letter-spacing: 0;
   text-transform: none;
 }
@@ -1460,7 +1460,7 @@ a {
   width: 17px;
   height: 17px;
   fill: none;
-  stroke: #91a0ad;
+  stroke: var(--color-slate-400);
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1470,7 +1470,7 @@ a {
   padding-left: 41px;
   height: 48px;
   border-radius: 10px;
-  background: #fbfdff;
+  background: var(--color-slate-50);
 }
 .flutter-auth-card .password-input .password-field {
   width: 100%;
@@ -1487,7 +1487,7 @@ a {
   width: 19px;
   height: 19px;
   fill: none;
-  stroke: #7d8e9b;
+  stroke: var(--color-slate-400);
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1495,9 +1495,9 @@ a {
 .flutter-auth-card .google-button {
   height: 47px;
   border-radius: 10px;
-  border-color: #dce6eb;
-  font-size: 11px;
-  background: #fff;
+  border-color: var(--color-slate-200);
+  font-size: var(--font-caption);
+  background: var(--color-white);
 }
 .google-logo {
   width: 18px;
@@ -1505,7 +1505,7 @@ a {
   object-fit: contain;
 }
 .flutter-auth-card .form-divider {
-  font-size: 8px;
+  font-size: var(--font-caption);
   letter-spacing: 0.65px;
   margin: 4px 0 1px;
 }
@@ -1519,38 +1519,38 @@ a {
   margin-top: 0;
 }
 .flutter-auth-card .check-label {
-  font-size: 10px;
+  font-size: var(--font-caption);
 }
 .flutter-auth-card .primary-button {
   height: 49px;
   border-radius: 10px;
   justify-content: center;
   gap: 10px;
-  background: linear-gradient(100deg, #087e78, #0b9a87);
-  box-shadow: 0 8px 19px rgba(8, 126, 120, 0.22);
+  background: linear-gradient(100deg, var(--color-primary-600), var(--color-primary-500));
+  box-shadow: 0 8px 19px color-mix(in srgb, var(--color-primary-600) 22.00%, transparent);
   font-size: 12px;
 }
 .flutter-auth-card .primary-button:hover {
-  background: linear-gradient(100deg, #08655f, #087e78);
+  background: linear-gradient(100deg, var(--color-primary-700), var(--color-primary-600));
 }
 .flutter-auth-card .auth-switch {
   margin: 18px 0 0;
-  font-size: 11px;
+  font-size: var(--font-caption);
 }
 .auth-security {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  color: #8b9aa5;
-  font-size: 9px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
   margin: 17px 0 0;
 }
 .auth-security svg {
   width: 14px;
   height: 14px;
   fill: none;
-  stroke: #31a48f;
+  stroke: var(--color-primary-500);
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1592,8 +1592,8 @@ a {
   align-items: center;
   gap: 8px;
   padding: 11px 0 3px;
-  border-bottom: 1px solid #eaf0f2;
-  color: #16786f;
+  border-bottom: 1px solid var(--color-slate-100);
+  color: var(--color-primary-600);
 }
 .register-layout .form-section-label svg {
   width: 16px;
@@ -1617,7 +1617,7 @@ a {
 .register-layout .register-card select {
   height: 44px;
   border-radius: 9px;
-  background: #fbfdff;
+  background: var(--color-slate-50);
 }
 .register-layout .register-card .slug-input {
   border-radius: 9px;
@@ -1648,10 +1648,10 @@ a {
   max-width: 420px;
   margin-top: 27px;
   padding: 15px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid #e0eaed;
+  background: color-mix(in srgb, var(--color-white) 90.00%, transparent);
+  border: 1px solid var(--color-slate-200);
   border-radius: 15px;
-  box-shadow: 0 12px 34px rgba(32, 68, 78, 0.07);
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--color-primary-900) 7.00%, transparent);
 }
 @media (max-width: 980px) {
   .flutter-auth-layout {
@@ -1768,8 +1768,8 @@ a {
 
 .auth-page {
   font-family: Inter, Arial, sans-serif;
-  color: #0f172a;
-  background-color: #f8fafc;
+  color: var(--color-slate-900);
+  background-color: var(--color-slate-50);
 }
 .auth-page button,
 .auth-page input,
@@ -1792,26 +1792,26 @@ a {
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.5px;
-  color: #0f172a;
+  color: var(--color-slate-900);
   margin: 20px 0 16px;
 }
 .flutter-auth-layout .story-content h1 em {
-  color: #0f172a;
+  color: var(--color-slate-900);
   font-style: normal;
 }
 .flutter-auth-layout .story-content p {
   font-family: Inter, Arial, sans-serif;
   font-size: 15px;
   line-height: 1.5;
-  color: #475569;
+  color: var(--color-slate-600);
   max-width: 580px;
 }
 .auth-kicker {
   padding: 6px 12px;
-  background: #f0fdfa;
-  border: 1px solid #ccfbf1;
+  background: var(--color-primary-50);
+  border: 1px solid var(--color-green-100);
   border-radius: 20px;
-  color: #006a61;
+  color: var(--color-primary-700);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0;
@@ -1822,9 +1822,9 @@ a {
   margin-top: 32px;
   padding: 0;
   border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  background: #fff;
-  box-shadow: 0 15px 30px rgba(12, 27, 51, 0.05);
+  border: 1px solid var(--color-slate-200);
+  background: var(--color-white);
+  box-shadow: 0 15px 30px color-mix(in srgb, var(--color-slate-900) 5.00%, transparent);
   overflow: hidden;
 }
 .pulse-title {
@@ -1835,8 +1835,8 @@ a {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: #f0fdfa;
-  color: #006a61;
+  background: var(--color-primary-50);
+  color: var(--color-primary-700);
 }
 .pulse-icon svg {
   width: 18px;
@@ -1847,20 +1847,20 @@ a {
 }
 .pulse-title b {
   font-size: 13px;
-  color: #0f172a;
+  color: var(--color-slate-900);
   font-weight: 700;
 }
 .pulse-title small {
-  font-size: 10px;
-  color: #94a3b8;
+  font-size: var(--font-caption);
+  color: var(--color-slate-400);
 }
 .pulse-live {
   padding: 4px 8px;
-  border: 1px solid #d1fae5;
+  border: 1px solid var(--color-green-100);
   border-radius: 12px;
-  background: #ecfdf5;
-  color: #047857;
-  font-size: 10px;
+  background: var(--color-green-50);
+  color: var(--color-green-800);
+  font-size: var(--font-caption);
   letter-spacing: 0;
 }
 .pulse-metrics {
@@ -1868,29 +1868,29 @@ a {
   gap: 12px;
   margin: 0;
   padding: 16px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--color-slate-100);
 }
 .pulse-metrics span {
   min-width: 0;
   padding: 12px;
-  background: #f8fafc;
-  border: 1px solid #f1f5f9;
+  background: var(--color-slate-50);
+  border: 1px solid var(--color-slate-100);
   border-radius: 12px;
   gap: 5px;
 }
 .pulse-metrics span small {
-  font-size: 10px;
-  color: #64748b;
+  font-size: var(--font-caption);
+  color: var(--color-slate-500);
 }
 .pulse-metrics b {
   font-size: 18px;
-  color: #0f172a;
+  color: var(--color-slate-900);
   font-weight: 700;
   white-space: nowrap;
 }
 .pulse-metrics b em {
-  font-size: 9px;
-  color: #059669;
+  font-size: var(--font-caption);
+  color: var(--color-green-700);
   font-style: normal;
 }
 .pulse-engine {
@@ -1898,8 +1898,8 @@ a {
   align-items: center;
   gap: 12px;
   padding: 16px;
-  background: linear-gradient(110deg, #0f172a, #0c1b33);
-  color: #fff;
+  background: linear-gradient(110deg, var(--color-slate-900), var(--color-slate-900));
+  color: var(--color-white);
 }
 .engine-icon {
   width: 36px;
@@ -1908,8 +1908,8 @@ a {
   place-items: center;
   flex: none;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #5eead4;
+  background: color-mix(in srgb, var(--color-white) 10.00%, transparent);
+  color: var(--color-primary-300);
 }
 .engine-icon svg {
   width: 18px;
@@ -1922,22 +1922,22 @@ a {
 }
 .pulse-engine b {
   font-size: 12px;
-  color: #fff;
+  color: var(--color-white);
 }
 .pulse-engine small {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 10px;
-  color: #cbd5e1;
+  font-size: var(--font-caption);
+  color: var(--color-slate-300);
 }
 .pulse-engine > i {
   margin-left: auto;
   padding: 4px 8px;
   border-radius: 6px;
-  background: rgba(45, 212, 191, 0.18);
-  color: #5eead4;
-  font-size: 9px;
+  background: color-mix(in srgb, var(--color-primary-400) 18.00%, transparent);
+  color: var(--color-primary-300);
+  font-size: var(--font-caption);
   font-style: normal;
   font-weight: 700;
   letter-spacing: 0.5px;
@@ -1946,8 +1946,8 @@ a {
   display: grid;
   gap: 12px;
   margin-top: 32px;
-  color: #94a3b8;
-  font-size: 11px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
   font-weight: 700;
   letter-spacing: 0.8px;
 }
@@ -1956,7 +1956,7 @@ a {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  color: #334155;
+  color: var(--color-slate-700);
   font-size: 12px;
   letter-spacing: 0;
 }
@@ -1966,11 +1966,11 @@ a {
   gap: 6px;
 }
 .story-trust .iconsax {
-  color: #006a61;
+  color: var(--color-primary-700);
   font-size: 16px;
 }
 .story-trust .trust-dot {
-  color: #cbd5e1;
+  color: var(--color-slate-300);
 }
 .flutter-auth-layout .auth-main {
   align-items: center;
@@ -1978,21 +1978,21 @@ a {
 .flutter-auth-card {
   width: min(100%, 440px);
   padding: 28px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-slate-200);
   border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 20px 40px rgba(12, 27, 51, 0.06);
+  background: var(--color-white);
+  box-shadow: 0 20px 40px color-mix(in srgb, var(--color-slate-900) 6.00%, transparent);
   backdrop-filter: none;
 }
 .auth-form-kicker {
   display: flex;
   width: max-content;
   padding: 4px 10px;
-  border: 1px solid #ccfbf1;
+  border: 1px solid var(--color-green-100);
   border-radius: 6px;
-  background: #f0fdfa;
-  color: #006a61;
-  font-size: 10px;
+  background: var(--color-primary-50);
+  color: var(--color-primary-700);
+  font-size: var(--font-caption);
   font-weight: 700;
   letter-spacing: 0.5px;
 }
@@ -2006,13 +2006,13 @@ a {
   font-weight: 800;
   line-height: 1.25;
   letter-spacing: -0.3px;
-  color: #0f172a;
+  color: var(--color-slate-900);
   margin: 0 0 6px;
 }
 .flutter-auth-card .auth-intro {
   font-size: 13px;
   line-height: 1.4;
-  color: #64748b;
+  color: var(--color-slate-500);
   margin: 0 0 24px;
 }
 .tenant-brand {
@@ -2028,10 +2028,10 @@ a {
   margin: 0 auto 16px;
   display: grid;
   place-items: center;
-  border: 1.5px solid #e2e8f0;
+  border: 1.5px solid var(--color-slate-200);
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 6px 20px rgba(0, 106, 97, 0.08);
+  background: var(--color-white);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-primary-700) 8.00%, transparent);
   overflow: hidden;
 }
 .tenant-avatar img {
@@ -2046,8 +2046,8 @@ a {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #f0fdfa;
-  color: #006a61;
+  background: var(--color-primary-50);
+  color: var(--color-primary-700);
   font-size: 24px;
   font-weight: 700;
 }
@@ -2055,10 +2055,10 @@ a {
   height: 48px;
   padding: 0 14px;
   border-radius: 12px;
-  border-color: #cbd5e1;
+  border-color: var(--color-slate-300);
   font-size: 14px;
   font-weight: 600;
-  color: #334155;
+  color: var(--color-slate-700);
 }
 .flutter-auth-card .google-logo {
   width: 18px;
@@ -2066,8 +2066,8 @@ a {
 }
 .flutter-auth-card .form-divider {
   margin: 20px 0;
-  color: #94a3b8;
-  font-size: 10px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
   font-weight: 700;
   letter-spacing: 0.3px;
 }
@@ -2076,20 +2076,20 @@ a {
 }
 .flutter-auth-card label {
   gap: 6px;
-  color: #475569;
-  font-size: 11px;
+  color: var(--color-slate-600);
+  font-size: var(--font-caption);
   font-weight: 700;
 }
 .flutter-auth-card .input-label {
-  color: #475569;
-  font-size: 11px;
+  color: var(--color-slate-600);
+  font-size: var(--font-caption);
   letter-spacing: 0.3px;
   font-weight: 700;
 }
 .flutter-auth-card .input-label .text-button {
   font-size: 12px;
   font-weight: 700;
-  color: #006a61;
+  color: var(--color-primary-700);
 }
 .icon-input {
   width: 100%;
@@ -2098,20 +2098,20 @@ a {
   position: absolute;
   z-index: 1;
   left: 14px;
-  color: #94a3b8;
+  color: var(--color-slate-400);
   font-size: 18px;
 }
 .flutter-auth-card .icon-input input {
   height: 48px;
   padding: 0 44px;
-  background: #f8fafc;
-  border-color: #cbd5e1;
+  background: var(--color-slate-50);
+  border-color: var(--color-slate-300);
   border-radius: 10px;
   font-size: 14px;
-  color: #0f172a;
+  color: var(--color-slate-900);
 }
 .flutter-auth-card input::placeholder {
-  color: #94a3b8;
+  color: var(--color-slate-400);
 }
 .flutter-auth-card .password-input .password-field input {
   padding-right: 48px;
@@ -2119,7 +2119,7 @@ a {
 .flutter-auth-card .password-toggle {
   right: 12px;
   padding: 0;
-  color: #94a3b8;
+  color: var(--color-slate-400);
 }
 .flutter-auth-card .password-toggle .eye-hidden {
   display: none;
@@ -2142,41 +2142,41 @@ a {
 .flutter-auth-card .check-label {
   font-size: 13px;
   font-weight: 400;
-  color: #475569;
+  color: var(--color-slate-600);
 }
 .flutter-auth-card .check-label input {
   width: 16px;
   height: 16px;
-  accent-color: #0b8177;
+  accent-color: var(--color-primary-600);
 }
 .flutter-auth-card .primary-button {
   height: 46px;
   border-radius: 12px;
-  background: linear-gradient(110deg, #006a61, #0b8177, #14b8a6);
+  background: linear-gradient(110deg, var(--color-primary-700), var(--color-primary-600), var(--color-primary-400));
   font-size: 14px;
   font-weight: 700;
   box-shadow: none;
 }
 .flutter-auth-card .primary-button:hover {
-  background: linear-gradient(110deg, #005049, #086d65, #0f9f91);
+  background: linear-gradient(110deg, var(--color-primary-800), var(--color-primary-700), var(--color-primary-500));
 }
 .flutter-auth-card .auth-switch {
   margin: 16px 0 0;
   font-size: 13px;
-  color: #475569;
+  color: var(--color-slate-600);
 }
 .flutter-auth-card .auth-switch a {
   font-size: 13px;
-  color: #006a61;
+  color: var(--color-primary-700);
 }
 .auth-security {
-  font-size: 10px;
+  font-size: var(--font-caption);
   font-weight: 500;
-  color: #94a3b8;
+  color: var(--color-slate-400);
 }
 .auth-security .iconsax {
   font-size: 14px;
-  color: #006a61;
+  color: var(--color-primary-700);
 }
 .register-layout {
   width: 100%;
@@ -2194,7 +2194,7 @@ a {
 .register-layout .register-card .auth-form-kicker {
   padding: 5px 12px;
   border-radius: 20px;
-  font-size: 10.5px;
+  font-size: var(--font-caption);
 }
 .register-layout .register-hero {
   font-family: "Plus Jakarta Sans", Inter, sans-serif;
@@ -2202,22 +2202,22 @@ a {
   line-height: 1.25;
   font-weight: 700;
   letter-spacing: -0.5px;
-  color: #0f172a;
+  color: var(--color-slate-900);
   margin: 12px 0 6px;
 }
 .register-layout .register-hero em {
   font-style: normal;
-  color: #0f766e;
+  color: var(--color-primary-700);
 }
 .register-layout .register-intro {
   font-size: 13px;
   line-height: 1.4;
-  color: #475569;
+  color: var(--color-slate-600);
   margin: 0 0 20px;
 }
 .register-divider {
   height: 1px;
-  background: #e2e8f0;
+  background: var(--color-slate-200);
   margin: 0 0 24px;
 }
 .register-layout .register-card form {
@@ -2225,9 +2225,9 @@ a {
   gap: 13px;
 }
 .register-layout .form-section-label {
-  font-size: 10.5px;
+  font-size: var(--font-caption);
   letter-spacing: 0.5px;
-  color: #006a61;
+  color: var(--color-primary-700);
   border: 0;
   padding: 0 0 3px;
 }
@@ -2235,28 +2235,28 @@ a {
   font-size: 14px;
 }
 .register-layout .register-card label {
-  font-size: 11.5px;
+  font-size: var(--font-caption);
   font-weight: 700;
-  color: #334155;
+  color: var(--color-slate-700);
   gap: 6px;
 }
 .register-layout .register-card input,
 .register-layout .register-card select {
   height: 44px;
   padding: 0 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-slate-300);
   border-radius: 10px;
-  background: #f8fafc;
+  background: var(--color-slate-50);
   font-size: 12.5px;
-  color: #0f172a;
+  color: var(--color-slate-900);
 }
 .register-layout .register-card .field-grid {
   gap: 12px;
 }
 .register-layout .register-card .slug-input {
-  border-color: #cbd5e1;
+  border-color: var(--color-slate-300);
   border-radius: 10px;
-  background: #f8fafc;
+  background: var(--color-slate-50);
 }
 .register-layout .register-card .slug-input input {
   height: 42px;
@@ -2271,7 +2271,7 @@ a {
   font-size: 13px;
 }
 .register-layout .register-card .auth-security {
-  font-size: 10px;
+  font-size: var(--font-caption);
 }
 @media (max-width: 950px) {
   .flutter-auth-layout {
@@ -2380,7 +2380,7 @@ a {
 .registration-divider {
   width: 1px;
   min-height: 640px;
-  background: #e2e8f0;
+  background: var(--color-slate-200);
 }
 .register-layout .registration-campus .form-section-label,
 .register-layout .registration-admin .form-section-label {
@@ -2397,7 +2397,7 @@ a {
 }
 .register-layout .registration-admin .otp-row .secondary-button {
   font-family: Inter, Arial, sans-serif;
-  font-size: 11px;
+  font-size: var(--font-caption);
 }
 .register-layout .registration-admin .full-button {
   margin-top: 3px;
@@ -2449,7 +2449,7 @@ a {
 /* Keep product scrollbars light and subtle across pages and nested tables. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(100, 116, 139, 0.26) transparent;
+  scrollbar-color: color-mix(in srgb, var(--color-slate-500) 26.00%, transparent) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -2464,10 +2464,10 @@ a {
 *::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 999px;
-  background-color: rgba(100, 116, 139, 0.22);
+  background-color: color-mix(in srgb, var(--color-slate-500) 22.00%, transparent);
   background-clip: padding-box;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(100, 116, 139, 0.38);
+  background-color: color-mix(in srgb, var(--color-slate-500) 38.00%, transparent);
 }

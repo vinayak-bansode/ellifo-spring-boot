@@ -17,7 +17,7 @@
 .holidays-workspace {
   min-height: calc(100vh - 92px);
   padding: 24px clamp(16px, 2.5vw, 36px) 42px;
-  color: #18324a;
+  color: var(--color-slate-800);
 }
 
 .holidays-toolbar {
@@ -26,17 +26,17 @@
   justify-content: space-between;
   gap: 24px;
   padding: 3px 0 22px;
-  border-bottom: 1px solid #e3eaee;
+  border-bottom: 1px solid var(--color-slate-200);
 }
 
-.holidays-heading .module-eyebrow { color: #0b8177; }
+.holidays-heading .module-eyebrow { color: var(--color-primary-600); }
 .holidays-heading h1 {
   margin: 7px 0 5px;
-  color: #173247;
+  color: var(--color-slate-800);
   font: 800 clamp(25px, 2vw, 32px)/1.18 'Plus Jakarta Sans', Inter, sans-serif;
   letter-spacing: -.035em;
 }
-.holidays-heading p { margin: 0; color: #758796; font-size: 13px; line-height: 1.5; }
+.holidays-heading p { margin: 0; color: var(--color-slate-500); font-size: 13px; line-height: 1.5; }
 
 .holidays-actions {
   display: flex;
@@ -52,20 +52,20 @@
   align-items: center;
   justify-content: center;
   padding: 0 13px;
-  border: 1px solid #d8e2e8;
+  border: 1px solid var(--color-slate-200);
   border-radius: 9px;
-  color: #40596a;
-  background: #fff;
-  font: 600 11px Inter, Arial, sans-serif;
+  color: var(--color-slate-600);
+  background: var(--color-white);
+  font: 600 var(--font-caption) Inter, Arial, sans-serif;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   transition: border-color .15s ease, background .15s ease, color .15s ease;
 }
 
-.holidays-button:hover { border-color: #9bcfc4; color: #08796f; background: #f4faf8; }
-.holidays-button-primary { border-color: #0b8177; color: #fff; background: #0b8177; box-shadow: 0 4px 10px rgba(11, 129, 119, .13); }
-.holidays-button-primary:hover { border-color: #08756c; color: #fff; background: #08756c; }
+.holidays-button:hover { border-color: var(--color-primary-200); color: var(--color-primary-600); background: var(--color-slate-50); }
+.holidays-button-primary { border-color: var(--color-primary-600); color: var(--color-white); background: var(--color-primary-600); box-shadow: 0 4px 10px color-mix(in srgb, var(--color-primary-600) 13.00%, transparent); }
+.holidays-button-primary:hover { border-color: var(--color-primary-700); color: var(--color-white); background: var(--color-primary-700); }
 
 .holidays-stats {
   display: grid;
@@ -77,17 +77,17 @@
 .holiday-stat {
   min-height: 102px;
   padding: 15px 17px;
-  border: 1px solid #e1e9ed;
+  border: 1px solid var(--color-slate-200);
   border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 3px 12px rgba(27, 52, 71, .025);
+  background: var(--color-white);
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--color-slate-800) 2.50%, transparent);
 }
 
 .holiday-stat-label {
   display: block;
   margin-bottom: 8px;
-  color: #788b99;
-  font-size: 9px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   font-weight: 750;
   letter-spacing: .09em;
   text-transform: uppercase;
@@ -96,13 +96,13 @@
 .holiday-stat strong {
   display: block;
   overflow: hidden;
-  color: #18374b;
+  color: var(--color-slate-700);
   font: 750 21px/1.25 'Plus Jakarta Sans', Inter, sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.holiday-stat small { display: block; margin-top: 5px; color: #82919d; font-size: 10px; line-height: 1.4; }
+.holiday-stat small { display: block; margin-top: 5px; color: var(--color-slate-400); font-size: var(--font-caption); line-height: 1.4; }
 .holiday-stat:nth-child(2) strong { font-size: 17px; }
 
 .holidays-content {
@@ -115,10 +115,10 @@
 .holidays-list-panel,
 .holidays-insights section {
   min-width: 0;
-  border: 1px solid #e1e9ed;
+  border: 1px solid var(--color-slate-200);
   border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 4px 14px rgba(27, 52, 71, .025);
+  background: var(--color-white);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-slate-800) 2.50%, transparent);
 }
 
 .holidays-list-heading {
@@ -127,11 +127,11 @@
   justify-content: space-between;
   gap: 18px;
   padding: 16px 18px;
-  border-bottom: 1px solid #eaf0f2;
+  border-bottom: 1px solid var(--color-slate-100);
 }
 
-.holidays-list-heading h2 { margin: 0; color: #1e3a4d; font: 700 15px 'Plus Jakarta Sans', Inter, sans-serif; }
-.holidays-list-heading p { margin: 4px 0 0; color: #84929d; font-size: 10px; }
+.holidays-list-heading h2 { margin: 0; color: var(--color-slate-700); font: 700 15px 'Plus Jakarta Sans', Inter, sans-serif; }
+.holidays-list-heading p { margin: 4px 0 0; color: var(--color-slate-400); font-size: var(--font-caption); }
 
 .holidays-search { position: relative; display: block; flex: 0 1 265px; }
 .holidays-search::before {
@@ -141,7 +141,7 @@
   left: 13px;
   width: 10px;
   height: 10px;
-  border: 1.6px solid #81919d;
+  border: 1.6px solid var(--color-slate-400);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -153,7 +153,7 @@
   width: 6px;
   height: 1.6px;
   border-radius: 2px;
-  background: #81919d;
+  background: var(--color-slate-400);
   transform: rotate(45deg);
   pointer-events: none;
 }
@@ -162,11 +162,11 @@
   width: 100%;
   min-height: 36px;
   padding: 0 12px 0 34px;
-  border: 1px solid #dce5e9;
+  border: 1px solid var(--color-slate-200);
   border-radius: 8px;
-  color: #344f67;
-  background: #fff;
-  font: 11px Inter, Arial, sans-serif;
+  color: var(--color-slate-600);
+  background: var(--color-white);
+  font: var(--font-caption) Inter, Arial, sans-serif;
   outline: none;
 }
 
@@ -174,16 +174,16 @@
 .holidays-dialog input:focus,
 .holidays-dialog textarea:focus,
 .holidays-dialog select:focus {
-  border-color: #76bbae;
-  box-shadow: 0 0 0 3px rgba(11, 129, 119, .1);
+  border-color: var(--color-primary-300);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-600) 10.00%, transparent);
 }
 
 .holidays-month-group { padding: 0 18px 4px; }
 .holidays-month-title {
   margin: 0;
   padding: 15px 0 8px;
-  color: #718492;
-  font-size: 9px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   font-weight: 800;
   letter-spacing: .09em;
   text-transform: uppercase;
@@ -196,7 +196,7 @@
   gap: 12px;
   min-height: 72px;
   padding: 10px 0;
-  border-top: 1px solid #eef2f4;
+  border-top: 1px solid var(--color-slate-100);
   transition: background .15s ease;
 }
 
@@ -206,17 +206,17 @@
   display: grid;
   align-content: center;
   justify-items: center;
-  border: 1px solid #dcebe7;
+  border: 1px solid var(--color-primary-100);
   border-radius: 9px;
-  background: #f0f9f6;
+  background: var(--color-primary-50);
 }
 
-.holiday-date-badge strong { color: #0a8278; font: 750 16px/1.1 'Plus Jakarta Sans', Inter, sans-serif; }
-.holiday-date-badge span { margin-top: 3px; color: #78928f; font-size: 8px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+.holiday-date-badge strong { color: var(--color-primary-600); font: 750 16px/1.1 'Plus Jakarta Sans', Inter, sans-serif; }
+.holiday-date-badge span { margin-top: 3px; color: var(--color-slate-400); font-size: var(--font-caption); font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
 .holiday-row-main { min-width: 0; }
-.holiday-row-main h3 { overflow: hidden; margin: 0 0 4px; color: #253f52; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.holiday-row-main p { overflow: hidden; margin: 0; color: #82909b; font-size: 10px; line-height: 1.45; text-overflow: ellipsis; }
-.holiday-row-meta { color: #758794; font-size: 9px; white-space: nowrap; }
+.holiday-row-main h3 { overflow: hidden; margin: 0 0 4px; color: var(--color-slate-700); font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.holiday-row-main p { overflow: hidden; margin: 0; color: var(--color-slate-400); font-size: var(--font-caption); line-height: 1.45; text-overflow: ellipsis; }
+.holiday-row-meta { color: var(--color-slate-500); font-size: var(--font-caption); white-space: nowrap; }
 
 .holiday-status {
   min-height: 23px;
@@ -225,14 +225,14 @@
   justify-content: center;
   padding: 0 8px;
   border-radius: 999px;
-  font-size: 9px;
+  font-size: var(--font-caption);
   font-weight: 700;
   white-space: nowrap;
 }
 
-.holiday-status.upcoming { color: #087b72; background: #e7f6f2; }
-.holiday-status.today { color: #9d650c; background: #fff3dc; }
-.holiday-status.past { color: #758395; background: #f0f3f6; }
+.holiday-status.upcoming { color: var(--color-primary-600); background: var(--color-primary-100); }
+.holiday-status.today { color: var(--color-amber-700); background: var(--color-amber-50); }
+.holiday-status.past { color: var(--color-slate-500); background: var(--color-slate-100); }
 .holiday-row-actions { display: flex; align-items: center; gap: 3px; }
 
 .holiday-row-actions button {
@@ -243,24 +243,24 @@
   padding: 0;
   border: 1px solid transparent;
   border-radius: 7px;
-  color: #748694;
+  color: var(--color-slate-500);
   background: transparent;
   font-size: 16px;
   cursor: pointer;
 }
 
-.holiday-row-actions button:hover { border-color: #dce7ec; color: #087b72; background: #f5faf8; }
-.holiday-row-actions button[data-delete]:hover { border-color: #f1d1d1; color: #c94040; background: #fff6f6; }
+.holiday-row-actions button:hover { border-color: var(--color-slate-200); color: var(--color-primary-600); background: var(--color-slate-50); }
+.holiday-row-actions button[data-delete]:hover { border-color: var(--color-red-100); color: var(--color-red-700); background: var(--color-red-50); }
 
-.holidays-empty { padding: 40px 18px; color: #7c8da0; text-align: center; font-size: 11px; }
-.holidays-empty strong { display: block; margin-bottom: 6px; color: #344f67; font-size: 13px; }
+.holidays-empty { padding: 40px 18px; color: var(--color-slate-400); text-align: center; font-size: var(--font-caption); }
+.holidays-empty strong { display: block; margin-bottom: 6px; color: var(--color-slate-600); font-size: 13px; }
 .holidays-insights { display: grid; gap: 12px; }
 .holidays-insights section { padding: 16px; }
-.holidays-insights h3 { margin: 10px 0 5px; color: #213b52; font: 700 14px 'Plus Jakarta Sans', Inter, sans-serif; }
-.holidays-insights p { margin: 0; color: #7c8da0; font-size: 10px; line-height: 1.55; }
-.holiday-next-card { margin-top: 10px; padding: 12px; border: 1px solid #dcefe9; border-radius: 9px; background: #f0f9f6; }
-.holiday-next-card strong { display: block; color: #087b72; font-size: 12px; }
-.holiday-next-card span { display: block; margin-top: 5px; color: #6e8790; font-size: 10px; line-height: 1.45; }
+.holidays-insights h3 { margin: 10px 0 5px; color: var(--color-slate-700); font: 700 14px 'Plus Jakarta Sans', Inter, sans-serif; }
+.holidays-insights p { margin: 0; color: var(--color-slate-400); font-size: var(--font-caption); line-height: 1.55; }
+.holiday-next-card { margin-top: 10px; padding: 12px; border: 1px solid var(--color-primary-100); border-radius: 9px; background: var(--color-primary-50); }
+.holiday-next-card strong { display: block; color: var(--color-primary-600); font-size: 12px; }
+.holiday-next-card span { display: block; margin-top: 5px; color: var(--color-slate-500); font-size: var(--font-caption); line-height: 1.45; }
 
 .holidays-feedback {
   position: fixed;
@@ -269,40 +269,40 @@
   bottom: 22px;
   max-width: 420px;
   padding: 12px 16px;
-  border: 1px solid #bee3d6;
+  border: 1px solid var(--color-primary-200);
   border-radius: 10px;
-  color: #176a4b;
-  background: #effaf5;
-  box-shadow: 0 10px 30px rgba(24, 50, 74, .13);
+  color: var(--color-green-900);
+  background: var(--color-primary-50);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--color-slate-800) 13.00%, transparent);
   font-size: 12px;
 }
-.holidays-feedback.error { border-color: #f0c7c7; color: #a63d3d; background: #fff2f1; }
-.holidays-loading { padding: 25px; color: #8091a3; text-align: center; font-size: 11px; }
+.holidays-feedback.error { border-color: var(--color-red-200); color: var(--color-red-900); background: var(--color-red-50); }
+.holidays-loading { padding: 25px; color: var(--color-slate-400); text-align: center; font-size: var(--font-caption); }
 
 .holidays-dialog {
   width: min(560px, calc(100vw - 28px));
   max-height: min(88vh, 800px);
   padding: 0;
   overflow: auto;
-  border: 1px solid #dce5ec;
+  border: 1px solid var(--color-slate-200);
   border-radius: 15px;
-  color: #18324a;
-  box-shadow: 0 24px 80px rgba(24, 50, 74, .22);
+  color: var(--color-slate-800);
+  box-shadow: 0 24px 80px color-mix(in srgb, var(--color-slate-800) 22.00%, transparent);
 }
-.holidays-dialog::backdrop { background: rgba(16, 32, 51, .42); backdrop-filter: blur(3px); }
+.holidays-dialog::backdrop { background: color-mix(in srgb, var(--color-slate-800) 42.00%, transparent); backdrop-filter: blur(3px); }
 .holidays-dialog form { padding: 22px; }
 .holidays-dialog header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 19px; }
 .holidays-dialog h2 { margin: 6px 0 0; font: 750 20px 'Plus Jakarta Sans', Inter, sans-serif; }
-.holidays-close { width: 33px; height: 33px; border: 1px solid #e0e8ef; border-radius: 8px; color: #708399; background: #fff; font-size: 22px; cursor: pointer; }
-.holidays-dialog label { display: grid; gap: 6px; margin: 0 0 13px; color: #435b71; font-size: 11px; font-weight: 650; }
+.holidays-close { width: 33px; height: 33px; border: 1px solid var(--color-slate-200); border-radius: 8px; color: var(--color-slate-500); background: var(--color-white); font-size: 22px; cursor: pointer; }
+.holidays-dialog label { display: grid; gap: 6px; margin: 0 0 13px; color: var(--color-slate-600); font-size: var(--font-caption); font-weight: 650; }
 .holidays-dialog input,
 .holidays-dialog textarea,
-.holidays-dialog select { width: 100%; box-sizing: border-box; min-height: 40px; padding: 9px 11px; border: 1px solid #d7e1e9; border-radius: 8px; color: #334d64; background: #fff; font: 12px Inter, Arial, sans-serif; outline: none; }
+.holidays-dialog select { width: 100%; box-sizing: border-box; min-height: 40px; padding: 9px 11px; border: 1px solid var(--color-slate-200); border-radius: 8px; color: var(--color-slate-600); background: var(--color-white); font: 12px Inter, Arial, sans-serif; outline: none; }
 .holidays-dialog textarea { resize: vertical; }
 .holidays-dialog select[multiple] { min-height: 108px; }
-.holidays-dialog small { color: #8796a6; font-size: 10px; font-weight: 400; line-height: 1.4; }
+.holidays-dialog small { color: var(--color-slate-400); font-size: var(--font-caption); font-weight: 400; line-height: 1.4; }
 .holidays-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.holidays-form-error { margin: 4px 0 12px; color: #af4141; font-size: 11px; }
+.holidays-form-error { margin: 4px 0 12px; color: var(--color-red-800); font-size: var(--font-caption); }
 .holidays-dialog footer { display: flex; justify-content: flex-end; gap: 8px; padding-top: 5px; }
 
 @media (max-width: 1180px) {

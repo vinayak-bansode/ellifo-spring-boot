@@ -10,10 +10,6 @@
   function showToast(message, type = "success") {
     if (window.showToast) window.showToast(message, type);
   }
-      toast.style.opacity = "0";
-      setTimeout(() => toast.remove(), 300);
-    }, 4000);
-  }
 
   function filterLeaves() {
     const query = (searchInput?.value || "").trim().toLowerCase();

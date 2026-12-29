@@ -55,7 +55,7 @@
 .homework-toolbar .module-search input {
   min-height: 44px;
   padding: 0 14px 0 40px;
-  border-color: #dbe4eb;
+  border-color: var(--color-slate-200);
   border-radius: 10px;
   font-size: 13px;
 }
@@ -67,7 +67,7 @@
   top: 14px;
   width: 12px;
   height: 12px;
-  border: 2px solid #75889a;
+  border: 2px solid var(--color-slate-500);
   border-radius: 50%;
 }
 .homework-toolbar .module-search::after {
@@ -79,7 +79,7 @@
   width: 7px;
   height: 2px;
   border-radius: 2px;
-  background: #75889a;
+  background: var(--color-slate-500);
   transform: rotate(45deg);
   transform-origin: left center;
 }
@@ -94,18 +94,18 @@
   gap: 9px;
   flex: none;
   padding: 0 15px;
-  border: 1px solid #f2b51f;
+  border: 1px solid var(--color-amber-400);
   border-radius: 10px;
-  color: #17243a;
-  background: #ffbd24;
-  box-shadow: 0 4px 10px rgba(209, 151, 18, 0.14);
-  font-size: 11px;
+  color: var(--color-slate-800);
+  background: var(--color-amber-400);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--color-amber-500) 14.00%, transparent);
+  font-size: var(--font-caption);
   font-weight: 750;
   white-space: nowrap;
 }
 .homework-toolbar [data-module-add]:hover {
-  border-color: #e5a900;
-  background: #f4b10c;
+  border-color: var(--color-amber-400);
+  background: var(--color-amber-400);
 }
 .homework-toolbar [data-module-add] .iconsax {
   font-size: 14px;
@@ -115,9 +115,9 @@
   align-items: center;
   gap: 3px;
   padding: 3px;
-  border: 1px solid #e1e8ed;
+  border: 1px solid var(--color-slate-200);
   border-radius: 9px;
-  background: #f5f8fa;
+  background: var(--color-slate-50);
 }
 .homework-calendar-mode button {
   min-height: 32px;
@@ -128,36 +128,36 @@
   padding: 0 11px;
   border: 0;
   border-radius: 7px;
-  color: #64748b;
+  color: var(--color-slate-500);
   background: transparent;
   font:
-    600 11px Inter,
+    600 var(--font-caption) Inter,
     Arial,
     sans-serif;
   white-space: nowrap;
 }
 .homework-calendar-mode button.active {
-  color: #fff;
-  background: #0b8177;
-  box-shadow: 0 1px 3px rgba(11, 129, 119, 0.15);
+  color: var(--color-white);
+  background: var(--color-primary-600);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--color-primary-600) 15.00%, transparent);
 }
 .homework-view-controls select {
   width: 170px;
   min-width: 130px;
   min-height: 38px;
   padding: 0 11px;
-  border: 1px solid #cfdae4;
+  border: 1px solid var(--color-slate-300);
   border-radius: 9px;
-  color: #52687a;
-  background: #f8fafc;
+  color: var(--color-slate-500);
+  background: var(--color-slate-50);
   font:
     12px Inter,
     Arial,
     sans-serif;
 }
 .homework-view-controls select:disabled {
-  color: #9aa7b2;
-  background: #f3f5f7;
+  color: var(--color-slate-400);
+  background: var(--color-slate-100);
 }
 .homework-calendar[hidden] {
   display: none;
@@ -171,7 +171,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 15px;
-  border-bottom: 1px solid #edf1f3;
+  border-bottom: 1px solid var(--color-slate-100);
 }
 .homework-month-actions,
 .homework-calendar-tools,
@@ -183,7 +183,7 @@
 .homework-month-actions h3 {
   min-width: 150px;
   margin: 0 0 0 3px;
-  color: #173247;
+  color: var(--color-slate-800);
   font:
     700 14px Inter,
     Arial,
@@ -194,22 +194,22 @@
   height: 34px;
   display: grid;
   place-items: center;
-  border: 1px solid #dce5eb;
+  border: 1px solid var(--color-slate-200);
   border-radius: 8px;
-  color: #617589;
-  background: #fff;
+  color: var(--color-slate-500);
+  background: var(--color-white);
   font-size: 21px;
   line-height: 1;
 }
 .homework-calendar-arrow:hover {
-  color: #08796f;
-  border-color: #9fd5cb;
-  background: #f4faf8;
+  color: var(--color-primary-600);
+  border-color: var(--color-primary-200);
+  background: var(--color-slate-50);
 }
 .homework-calendar-legend {
   gap: 11px;
-  color: #788a97;
-  font-size: 10px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
 }
 .homework-calendar-legend span {
   display: inline-flex;
@@ -221,13 +221,13 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #0b8177;
+  background: var(--color-primary-600);
 }
 .homework-calendar-legend i.is-overdue {
-  background: #e04e4e;
+  background: var(--color-red-500);
 }
 .homework-calendar-legend i.is-submitted {
-  background: #12a078;
+  background: var(--color-primary-500);
 }
 .homework-calendar-grid {
   display: grid;
@@ -237,10 +237,10 @@
   min-height: 35px;
   display: grid;
   place-items: center;
-  border-bottom: 1px solid #e8edf1;
-  color: #748696;
-  background: #f9fbfc;
-  font-size: 10px;
+  border-bottom: 1px solid var(--color-slate-200);
+  color: var(--color-slate-500);
+  background: var(--color-slate-50);
+  font-size: var(--font-caption);
   font-weight: 700;
 }
 .homework-day {
@@ -251,15 +251,15 @@
   align-items: stretch;
   gap: 4px;
   padding: 7px;
-  border-right: 1px solid #e7edf1;
-  border-bottom: 1px solid #e7edf1;
-  background: #fff;
+  border-right: 1px solid var(--color-slate-200);
+  border-bottom: 1px solid var(--color-slate-200);
+  background: var(--color-white);
 }
 .homework-day:nth-child(7n) {
   border-right: 0;
 }
 .homework-day.outside-month {
-  background: #fafcfd;
+  background: var(--color-slate-50);
 }
 .homework-day-number {
   width: 27px;
@@ -269,23 +269,23 @@
   align-self: flex-end;
   border: 0;
   border-radius: 50%;
-  color: #42586a;
+  color: var(--color-slate-600);
   background: transparent;
   font:
-    600 11px Inter,
+    600 var(--font-caption) Inter,
     Arial,
     sans-serif;
 }
 .homework-day-number:hover {
-  color: #086d65;
-  background: #e8f6f2;
+  color: var(--color-primary-700);
+  background: var(--color-primary-50);
 }
 .homework-day-number.today {
-  color: #fff;
-  background: #0b8177;
+  color: var(--color-white);
+  background: var(--color-primary-600);
 }
 .outside-month .homework-day-number {
-  color: #a4afb8;
+  color: var(--color-slate-400);
 }
 .homework-calendar-grid[data-view-mode="week"] .homework-day {
   min-height: 390px;
@@ -299,16 +299,16 @@
   display: grid;
   gap: 3px;
   padding: 7px 8px;
-  border: 1px solid #cce9df;
-  border-left: 3px solid #0b8177;
+  border: 1px solid var(--color-primary-100);
+  border-left: 3px solid var(--color-primary-600);
   border-radius: 7px;
-  color: #1e5b50;
-  background: #eff9f5;
+  color: var(--color-primary-800);
+  background: var(--color-primary-50);
   text-align: left;
 }
 .homework-calendar-item:hover {
   filter: saturate(1.08);
-  box-shadow: 0 2px 7px rgba(23, 54, 74, 0.12);
+  box-shadow: 0 2px 7px color-mix(in srgb, var(--color-slate-700) 12.00%, transparent);
 }
 .homework-calendar-item strong,
 .homework-calendar-item small {
@@ -317,31 +317,31 @@
   white-space: nowrap;
 }
 .homework-calendar-item strong {
-  font-size: 10px;
+  font-size: var(--font-caption);
   font-weight: 700;
 }
 .homework-calendar-item small {
-  color: #687d88;
-  font-size: 9px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
 }
 .homework-calendar-item.overdue {
-  color: #a73737;
-  border-color: #f3cccc;
-  border-left-color: #dc4545;
-  background: #fff2f2;
+  color: var(--color-red-800);
+  border-color: var(--color-red-200);
+  border-left-color: var(--color-red-500);
+  background: var(--color-red-50);
 }
 .homework-calendar-item.submitted {
-  color: #08735d;
-  border-color: #c5e9df;
-  border-left-color: #12a078;
-  background: #edfaf5;
+  color: var(--color-primary-700);
+  border-color: var(--color-primary-200);
+  border-left-color: var(--color-primary-500);
+  background: var(--color-primary-50);
 }
 .homework-calendar-item.draft,
 .homework-calendar-item.closed {
-  color: #687582;
-  border-color: #dce3e8;
-  border-left-color: #8997a3;
-  background: #f6f8fa;
+  color: var(--color-slate-500);
+  border-color: var(--color-slate-200);
+  border-left-color: var(--color-slate-400);
+  background: var(--color-slate-50);
 }
 .homework-calendar-card {
   min-width: 0;
@@ -349,18 +349,18 @@
   gap: 3px;
   padding: 6px 7px;
   border-radius: 6px;
-  color: #fff;
-  background: #0b9875;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  color: var(--color-white);
+  background: var(--color-primary-500);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--color-black) 12.00%, transparent);
 }
 .homework-calendar-card.overdue {
-  background: #e52e2e;
+  background: var(--color-red-600);
 }
 .homework-calendar-card.draft {
-  background: #111827;
+  background: var(--color-slate-900);
 }
 .homework-calendar-card.closed {
-  background: #64748b;
+  background: var(--color-slate-500);
 }
 .homework-calendar-card-top {
   min-width: 0;
@@ -372,8 +372,8 @@
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
-  color: rgba(255, 255, 255, 0.96);
-  font-size: 9px;
+  color: color-mix(in srgb, var(--color-white) 96.00%, transparent);
+  font-size: var(--font-caption);
   font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -382,9 +382,9 @@
   flex: none;
   padding: 1px 4px;
   border-radius: 4px;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.23);
-  font-size: 8px;
+  color: var(--color-white);
+  background: color-mix(in srgb, var(--color-white) 23.00%, transparent);
+  font-size: var(--font-caption);
   font-weight: 750;
   line-height: 1.35;
 }
@@ -397,18 +397,18 @@
   padding: 0;
   border: 0;
   border-radius: 3px;
-  color: #fff;
+  color: var(--color-white);
   background: transparent;
-  font-size: 10px;
+  font-size: var(--font-caption);
 }
 .homework-pill-action:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: color-mix(in srgb, var(--color-white) 20.00%, transparent);
 }
 .homework-calendar-class {
   min-width: 0;
   overflow: hidden;
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 9px;
+  color: color-mix(in srgb, var(--color-white) 92.00%, transparent);
+  font-size: var(--font-caption);
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -418,10 +418,10 @@
   overflow: hidden;
   padding: 0;
   border: 0;
-  color: #fff;
+  color: var(--color-white);
   background: transparent;
   font:
-    700 10px/1.3 Inter,
+    700 var(--font-caption)/1.3 Inter,
     Arial,
     sans-serif;
   text-align: left;
@@ -438,9 +438,9 @@
   padding: 2px 5px;
   border: 0;
   border-radius: 4px;
-  color: #08796f;
-  background: #eaf6f2;
-  font-size: 9px;
+  color: var(--color-primary-600);
+  background: var(--color-primary-50);
+  font-size: var(--font-caption);
   font-weight: 700;
 }
 .homework-title-cell {
@@ -453,20 +453,20 @@
   text-overflow: ellipsis;
 }
 .homework-title-link {
-  color: #173247;
+  color: var(--color-slate-800);
   font-size: 12px;
   font-weight: 700;
   text-decoration: none;
 }
 .homework-title-link:hover {
-  color: #08796f;
+  color: var(--color-primary-600);
   text-decoration: underline;
 }
 .homework-title-cell small {
   max-width: 420px;
   margin-top: 4px;
-  color: #788a97;
-  font-size: 10px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   white-space: nowrap;
 }
 .homework-status {
@@ -475,19 +475,19 @@
   min-height: 25px;
   padding: 0 9px;
   border-radius: 7px;
-  color: #168367;
-  background: #e8f7f1;
-  font-size: 10px;
+  color: var(--color-primary-600);
+  background: var(--color-primary-100);
+  font-size: var(--font-caption);
   font-weight: 700;
 }
 .homework-status.overdue {
-  color: #c73c3c;
-  background: #fff0f0;
+  color: var(--color-red-700);
+  background: var(--color-red-50);
 }
 .homework-status.draft,
 .homework-status.closed {
-  color: #657584;
-  background: #f0f3f5;
+  color: var(--color-slate-500);
+  background: var(--color-slate-100);
 }
 .homework-row-actions {
   justify-content: flex-end;
@@ -529,17 +529,17 @@
 }
 .homework-list-row:hover,
 .homework-list-row:focus-visible {
-  background: #f8fbfc;
+  background: var(--color-slate-50);
 }
 .homework-list-row:focus-visible {
-  outline: 2px solid #8acdc0;
+  outline: 2px solid var(--color-primary-300);
   outline-offset: -2px;
 }
 .homework-list-table td:nth-child(2),
 .homework-list-table td:nth-child(3) {
   overflow: hidden;
-  color: #526778;
-  font-size: 11px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -556,20 +556,20 @@
   place-items: center;
   border: 1px solid transparent;
   border-radius: 8px;
-  color: #08796f;
+  color: var(--color-primary-600);
   background: transparent;
   font-size: 16px;
 }
 .homework-icon-action:hover {
-  border-color: #cae9e1;
-  background: #f0faf6;
+  border-color: var(--color-primary-200);
+  background: var(--color-primary-50);
 }
 .homework-icon-action.danger {
-  color: #cf4848;
+  color: var(--color-red-500);
 }
 .homework-icon-action.danger:hover {
-  border-color: #f2d4d4;
-  background: #fff5f5;
+  border-color: var(--color-red-100);
+  background: var(--color-red-50);
 }
 @media (max-width: 980px) {
   .module-toolbar.homework-toolbar {
@@ -629,11 +629,11 @@
   padding-top: 10px;
 }
 .homework-calendar-grid .fc {
-  --fc-border-color: #e4ebef;
-  --fc-page-bg-color: #fff;
-  --fc-neutral-bg-color: #f7fafb;
-  --fc-today-bg-color: #eff8f6;
-  color: #173247;
+  --fc-border-color: var(--color-slate-200);
+  --fc-page-bg-color: var(--color-white);
+  --fc-neutral-bg-color: var(--color-slate-50);
+  --fc-today-bg-color: var(--color-primary-50);
+  color: var(--color-slate-800);
   font-family: Inter, Arial, sans-serif;
 }
 .homework-calendar-grid .fc .fc-toolbar {
@@ -641,25 +641,25 @@
 }
 .homework-calendar-grid .fc .fc-col-header-cell {
   padding: 9px 4px;
-  background: #f7fafb;
+  background: var(--color-slate-50);
 }
 .homework-calendar-grid .fc .fc-col-header-cell-cushion {
-  color: #71818e;
-  font-size: 10px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   font-weight: 700;
   text-decoration: none;
 }
 .homework-calendar-grid .fc .fc-daygrid-day-number {
   padding: 7px;
-  color: #42586a;
-  font-size: 11px;
+  color: var(--color-slate-600);
+  font-size: var(--font-caption);
   text-decoration: none;
 }
 .homework-calendar-grid .fc .fc-day-other .fc-daygrid-day-number {
-  color: #a4afb8;
+  color: var(--color-slate-400);
 }
 .homework-calendar-grid .fc .fc-day-today .fc-daygrid-day-number {
-  color: #08796f;
+  color: var(--color-primary-600);
   font-weight: 800;
 }
 .homework-calendar-grid .fc .fc-daygrid-day-frame {
@@ -671,8 +671,8 @@
 }
 .homework-calendar-grid .fc .fc-timegrid-axis-cushion,
 .homework-calendar-grid .fc .fc-timegrid-slot-label-cushion {
-  color: #71818e;
-  font-size: 10px;
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
 }
 .homework-calendar-grid .fc .fc-timegrid-axis {
   width: 68px;
@@ -686,11 +686,11 @@
   padding: 2px 3px;
 }
 .homework-calendar-grid .fc .fc-timegrid-now-indicator-line {
-  border-color: #0b8177;
+  border-color: var(--color-primary-600);
   border-width: 2px;
 }
 .homework-calendar-grid .fc .fc-timegrid-now-indicator-arrow {
-  border-color: #0b8177;
+  border-color: var(--color-primary-600);
 }
 .homework-calendar-grid .fc .fc-event {
   margin: 2px 1px;
@@ -711,15 +711,15 @@
 }
 .homework-calendar-grid .fc .fc-daygrid-more-link {
   margin: 2px 4px;
-  color: #08796f;
-  font-size: 10px;
+  color: var(--color-primary-600);
+  font-size: var(--font-caption);
   font-weight: 700;
 }
 .homework-calendar-grid .fc .fc-popover {
   z-index: 5;
-  border-color: #dce5eb;
+  border-color: var(--color-slate-200);
   border-radius: 9px;
-  box-shadow: 0 10px 30px rgba(23, 48, 69, 0.16);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--color-slate-800) 16.00%, transparent);
 }
 .homework-calendar-card {
   min-height: 49px;
@@ -741,23 +741,23 @@
 .homework-submissions-table th,
 .homework-submissions-table td {
   padding: 10px 12px;
-  border-bottom: 1px solid #e8edf1;
+  border-bottom: 1px solid var(--color-slate-200);
   text-align: left;
   vertical-align: middle;
 }
 .homework-submissions-table th {
   position: sticky;
   top: 0;
-  color: #71818e;
-  background: #f7fafb;
-  font-size: 10px;
+  color: var(--color-slate-500);
+  background: var(--color-slate-50);
+  font-size: var(--font-caption);
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 .homework-submissions-table td {
-  color: #334b5b;
-  font-size: 11px;
+  color: var(--color-slate-700);
+  font-size: var(--font-caption);
 }
 .homework-submissions-table td:first-child strong,
 .homework-submissions-table td:first-child small {
@@ -765,8 +765,8 @@
 }
 .homework-submissions-table td:first-child small {
   margin-top: 3px;
-  color: #83929e;
-  font-size: 9px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
 }
 .homework-submission-files {
   white-space: nowrap;
@@ -822,7 +822,7 @@
 .homework-calendar-grid .fc .fc-scrollgrid-section table {
   width: 100% !important;
   table-layout: fixed;
-  border: 1px solid #e4ebef;
+  border: 1px solid var(--color-slate-200);
 }
 .homework-calendar-grid .fc .fc-scrollgrid {
   border-radius: 10px;

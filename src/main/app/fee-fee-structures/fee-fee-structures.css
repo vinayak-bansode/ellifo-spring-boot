@@ -1,16 +1,16 @@
 .fee-structure-page .module-panel {
   padding: 4px 20px 22px;
-  border: 1px solid #e1e9ef;
+  border: 1px solid var(--color-slate-200);
   border-radius: 15px;
-  background: #fff;
-  box-shadow: 0 8px 26px rgba(18, 47, 73, 0.035);
+  background: var(--color-white);
+  box-shadow: 0 8px 26px color-mix(in srgb, var(--color-slate-800) 3.50%, transparent);
 }
 .fee-structure-page .module-panel-header {
   padding: 18px 2px 16px;
-  border-bottom: 1px solid #edf1f4;
+  border-bottom: 1px solid var(--color-slate-100);
 }
 .fee-structure-page .module-panel-header h2 {
-  color: #16334d;
+  color: var(--color-slate-800);
   font:
     750 20px "Plus Jakarta Sans",
     Inter,
@@ -36,7 +36,7 @@
 }
 .fee-structure-page .module-table-wrap {
   overflow-x: auto;
-  border: 1px solid #e1e9ef;
+  border: 1px solid var(--color-slate-200);
   border-radius: 11px;
 }
 .fee-structure-page .module-table {
@@ -45,9 +45,9 @@
 }
 .fee-structure-page .module-table th {
   padding: 13px 15px;
-  background: #f5f8fa;
-  color: #6d8292;
-  font-size: 9px;
+  background: var(--color-slate-50);
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   font-weight: 750;
   letter-spacing: 0.08em;
   text-align: left;
@@ -56,15 +56,15 @@
 }
 .fee-structure-page .module-table td {
   padding: 13px 15px;
-  border-top: 1px solid #edf1f4;
-  color: #476176;
+  border-top: 1px solid var(--color-slate-100);
+  color: var(--color-slate-600);
   font-size: 12px;
 }
 .fee-structure-page .module-table tbody tr:hover {
-  background: #fbfdfd;
+  background: var(--color-white);
 }
 .fee-structure-page .module-table td:nth-child(2) {
-  color: #183d58;
+  color: var(--color-slate-700);
   font-weight: 750;
 }
 .fee-structure-page .module-table td:last-child {
@@ -74,30 +74,30 @@
   min-height: 32px;
   margin-right: 5px;
   padding: 0 10px;
-  border: 1px solid #dce6eb;
+  border: 1px solid var(--color-slate-200);
   border-radius: 7px;
-  background: #fff;
-  color: #08796f;
+  background: var(--color-white);
+  color: var(--color-primary-600);
   font:
-    650 10px Inter,
+    650 var(--font-caption) Inter,
     Arial,
     sans-serif;
   cursor: pointer;
 }
 .fee-structure-page .module-table td button.danger {
-  color: #b84951;
-  border-color: #f0d4d5;
+  color: var(--color-red-900);
+  border-color: var(--color-red-100);
 }
 .fee-structure-page [name="is_active"] {
   width: 18px;
   height: 18px;
-  accent-color: #0b8177;
+  accent-color: var(--color-primary-600);
 }
 .fee-structure-page .module-empty {
   margin-top: 14px;
-  border: 1px dashed #dbe5eb;
+  border: 1px dashed var(--color-slate-200);
   border-radius: 11px;
-  background: #fafcfd;
+  background: var(--color-slate-50);
 }
 @media (max-width: 680px) {
   .fee-structure-page .module-panel {
@@ -139,17 +139,17 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #687d8b;
+  color: var(--color-slate-500);
   font-size: 12px;
   white-space: nowrap;
 }
 .fee-structure-page .module-page-size select {
   min-width: 68px;
   padding: 0 10px;
-  border: 1px solid #dce6eb;
+  border: 1px solid var(--color-slate-200);
   border-radius: 9px;
-  color: #294356;
-  background: #fff;
+  color: var(--color-slate-700);
+  background: var(--color-white);
 }
 .fee-structure-page .fee-structure-more {
   position: relative;
@@ -161,10 +161,10 @@
   height: 42px;
   display: grid;
   place-items: center;
-  border: 1px solid #d7e3e8;
+  border: 1px solid var(--color-slate-200);
   border-radius: 10px;
-  background: #fff;
-  color: #577083;
+  background: var(--color-white);
+  color: var(--color-slate-500);
   cursor: pointer;
   list-style: none;
 }
@@ -176,9 +176,9 @@
 }
 .fee-structure-page .fee-structure-more[open] > summary,
 .fee-structure-page .fee-structure-more > summary:hover {
-  color: #087e73;
-  border-color: #a7d7d0;
-  background: #f1fbf8;
+  color: var(--color-primary-600);
+  border-color: var(--color-primary-200);
+  background: var(--color-primary-50);
 }
 .fee-structure-page .fee-structure-menu {
   position: absolute;
@@ -188,10 +188,10 @@
   display: grid;
   gap: 3px;
   padding: 6px;
-  border: 1px solid #dce6eb;
+  border: 1px solid var(--color-slate-200);
   border-radius: 11px;
-  background: #fff;
-  box-shadow: 0 14px 34px rgba(24, 48, 65, .15);
+  background: var(--color-white);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--color-slate-800) 15.00%, transparent);
 }
 .fee-structure-page .fee-structure-menu button {
   min-height: 39px;
@@ -202,18 +202,18 @@
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #40596a;
+  color: var(--color-slate-600);
   font: 500 12px Inter, Arial, sans-serif;
   text-align: left;
   cursor: pointer;
 }
 .fee-structure-page .fee-structure-menu button:hover {
-  background: #f0f8f6;
-  color: #087e73;
+  background: var(--color-primary-50);
+  color: var(--color-primary-600);
 }
 .fee-structure-page .fee-structure-menu .iconsax {
   width: 17px;
-  color: #087e73;
+  color: var(--color-primary-600);
   font-size: 16px;
 }
 .fee-structure-page .module-table td.fee-row-action-cell {
@@ -234,7 +234,7 @@
 }
 .fee-structure-page .module-pagination {
   min-height: 48px;
-  color: #687d8b;
+  color: var(--color-slate-500);
   font-size: 12px;
 }
 .fee-structure-page .module-pagination > div {
@@ -242,7 +242,7 @@
 }
 .fee-structure-page .module-pagination [data-module-page-label] {
   min-width: 88px;
-  color: #294356;
+  color: var(--color-slate-700);
   font-weight: 600;
   text-align: center;
 }
@@ -276,7 +276,7 @@
 /* Make the fee structure toolbar wrap while keeping every action readable. */
 .fee-structure-page .module-panel {
   padding: 8px 24px 24px;
-  border-color: #e0e8eb;
+  border-color: var(--color-slate-200);
   border-radius: 16px;
 }
 .fee-structure-page .module-panel-header {
@@ -289,7 +289,7 @@
 }
 .fee-structure-page .module-panel-header p {
   margin: 0;
-  color: #718491;
+  color: var(--color-slate-500);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -318,7 +318,7 @@
   margin-left: auto;
 }
 .fee-structure-page .module-table-wrap {
-  border-color: #e0e8eb;
+  border-color: var(--color-slate-200);
   border-radius: 12px;
 }
 .fee-structure-page .module-table {
@@ -326,8 +326,8 @@
 }
 .fee-structure-page .module-table th {
   padding: 14px 16px;
-  color: #465f70;
-  font-size: 11px;
+  color: var(--color-slate-600);
+  font-size: var(--font-caption);
   letter-spacing: .035em;
 }
 .fee-structure-page .module-table td {
@@ -391,7 +391,7 @@
   }
 }
 /* Fee structure table keeps its columns and row actions aligned. */
-.fee-structure-page .module-panel { margin: 0; padding: 20px 24px 24px; border: 1px solid #e0e8eb; border-radius: 14px; background: #fff; box-shadow: 0 5px 20px rgba(18, 47, 73, .035); }
+.fee-structure-page .module-panel { margin: 0; padding: 20px 24px 24px; border: 1px solid var(--color-slate-200); border-radius: 14px; background: var(--color-white); box-shadow: 0 5px 20px color-mix(in srgb, var(--color-slate-800) 3.50%, transparent); }
 .fee-structure-page .module-toolbar { padding: 0 0 16px; }
 .fee-structure-page .module-toolbar .module-search { flex: 1 1 320px; max-width: none; }
 .fee-structure-page .module-toolbar .module-page-size { margin-left: auto; }

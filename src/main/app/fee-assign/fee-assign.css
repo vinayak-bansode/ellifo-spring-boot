@@ -4,15 +4,15 @@
 .fee-student-picker > .fee-field-label {
   display: block;
   margin-bottom: 7px;
-  color: #405768;
-  font-size: 11px;
+  color: var(--color-slate-600);
+  font-size: var(--font-caption);
   font-weight: 650;
 }
 .fee-student-picker-panel {
   overflow: hidden;
-  border: 1px solid #dbe5eb;
+  border: 1px solid var(--color-slate-200);
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-white);
 }
 .fee-student-picker-toolbar {
   display: flex;
@@ -20,8 +20,8 @@
   justify-content: space-between;
   gap: 10px;
   padding: 10px;
-  border-bottom: 1px solid #edf1f4;
-  background: #f8fafb;
+  border-bottom: 1px solid var(--color-slate-100);
+  background: var(--color-slate-50);
 }
 .fee-student-picker-toolbar label {
   flex: 1;
@@ -31,12 +31,12 @@
   width: 100%;
   min-height: 36px;
   padding: 0 11px;
-  border: 1px solid #dce5eb;
+  border: 1px solid var(--color-slate-200);
   border-radius: 7px;
-  background: white;
-  color: #29475e;
+  background: var(--color-white);
+  color: var(--color-slate-700);
   font:
-    11px Inter,
+    var(--font-caption) Inter,
     Arial,
     sans-serif;
 }
@@ -47,12 +47,12 @@
   width: 100%;
   min-height: 36px;
   padding: 0 9px;
-  border: 1px solid #dce5eb;
+  border: 1px solid var(--color-slate-200);
   border-radius: 7px;
-  background: #fff;
-  color: #456176;
+  background: var(--color-white);
+  color: var(--color-slate-600);
   font:
-    11px Inter,
+    var(--font-caption) Inter,
     Arial,
     sans-serif;
 }
@@ -63,12 +63,12 @@
 .fee-student-picker-toolbar button {
   min-height: 34px;
   padding: 0 9px;
-  border: 1px solid #dbe5eb;
+  border: 1px solid var(--color-slate-200);
   border-radius: 7px;
-  background: #fff;
-  color: #08796f;
+  background: var(--color-white);
+  color: var(--color-primary-600);
   font:
-    600 10px Inter,
+    600 var(--font-caption) Inter,
     Arial,
     sans-serif;
   cursor: pointer;
@@ -83,16 +83,16 @@
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
-  border-bottom: 1px solid #f0f3f5;
+  border-bottom: 1px solid var(--color-slate-100);
   cursor: pointer;
 }
 .fee-student-option:hover {
-  background: #f5fbf9;
+  background: var(--color-primary-50);
 }
 .fee-student-option input {
   width: 15px;
   height: 15px;
-  accent-color: #0b8177;
+  accent-color: var(--color-primary-600);
 }
 .fee-student-avatar {
   width: 32px;
@@ -101,9 +101,9 @@
   display: grid;
   place-items: center;
   border-radius: 10px;
-  background: #eaf5ff;
-  color: #4379a8;
-  font-size: 10px;
+  background: var(--color-blue-50);
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   font-weight: 750;
 }
 .fee-student-copy {
@@ -118,31 +118,31 @@
   white-space: nowrap;
 }
 .fee-student-copy b {
-  color: #27455d;
-  font-size: 11px;
+  color: var(--color-slate-700);
+  font-size: var(--font-caption);
 }
 .fee-student-copy small {
   margin-top: 3px;
-  color: #8494a1;
-  font-size: 9px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
 }
 .fee-student-check {
   width: 18px;
   height: 18px;
   display: grid;
   place-items: center;
-  border: 1px solid #d7e1e7;
+  border: 1px solid var(--color-slate-200);
   border-radius: 50%;
   color: transparent;
-  font-size: 11px;
+  font-size: var(--font-caption);
 }
 .fee-student-option:has(input:checked) {
-  background: #f0faf7;
+  background: var(--color-primary-50);
 }
 .fee-student-option:has(input:checked) .fee-student-check {
-  border-color: #0b8177;
-  background: #0b8177;
-  color: #fff;
+  border-color: var(--color-primary-600);
+  background: var(--color-primary-600);
+  color: var(--color-white);
 }
 .fee-student-option input {
   position: absolute;
@@ -150,33 +150,33 @@
 }
 .fee-student-selection-count {
   padding: 8px 12px;
-  border-top: 1px solid #edf1f4;
-  background: #fbfcfd;
-  color: #6c8293;
-  font-size: 10px;
+  border-top: 1px solid var(--color-slate-100);
+  background: var(--color-slate-50);
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   font-weight: 650;
   text-align: right;
 }
 .fee-student-loading {
   margin: 0;
   padding: 22px;
-  color: #8093a1;
-  font-size: 11px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
   text-align: center;
 }
 .fee-assignment-page .module-panel {
   padding: 4px 20px 22px;
-  border: 1px solid #e1e9ef;
+  border: 1px solid var(--color-slate-200);
   border-radius: 15px;
-  background: #fff;
-  box-shadow: 0 8px 26px rgba(18, 47, 73, 0.035);
+  background: var(--color-white);
+  box-shadow: 0 8px 26px color-mix(in srgb, var(--color-slate-800) 3.50%, transparent);
 }
 .fee-assignment-page .module-panel-header {
   padding: 18px 2px 16px;
-  border-bottom: 1px solid #edf1f4;
+  border-bottom: 1px solid var(--color-slate-100);
 }
 .fee-assignment-page .module-panel-header h2 {
-  color: #16334d;
+  color: var(--color-slate-800);
   font:
     750 20px "Plus Jakarta Sans",
     Inter,
@@ -199,7 +199,7 @@
 }
 .fee-assignment-page .module-table-wrap {
   overflow-x: auto;
-  border: 1px solid #e1e9ef;
+  border: 1px solid var(--color-slate-200);
   border-radius: 11px;
 }
 .fee-assignment-page .module-table {
@@ -208,9 +208,9 @@
 }
 .fee-assignment-page .module-table th {
   padding: 12px 14px;
-  background: #f5f8fa;
-  color: #6d8292;
-  font-size: 9px;
+  background: var(--color-slate-50);
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   font-weight: 750;
   letter-spacing: 0.08em;
   text-align: left;
@@ -219,12 +219,12 @@
 }
 .fee-assignment-page .module-table td {
   padding: 12px 14px;
-  border-top: 1px solid #edf1f4;
-  color: #476176;
-  font-size: 11px;
+  border-top: 1px solid var(--color-slate-100);
+  color: var(--color-slate-600);
+  font-size: var(--font-caption);
 }
 .fee-assignment-page .module-table tbody tr:hover {
-  background: #fbfdfd;
+  background: var(--color-white);
 }
 .fee-assignment-page .module-toolbar [data-module-export] {
   margin-left: auto;
@@ -233,7 +233,7 @@
   display: none;
 }
 .module-page:has(.fee-student-picker) .module-table-wrap {
-  border: 1px solid #e1e9ee;
+  border: 1px solid var(--color-slate-200);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -243,38 +243,38 @@
 }
 .module-page:has(.fee-student-picker) .module-table th {
   padding: 12px 14px;
-  background: #f5f8fa;
-  color: #6f8493;
-  font-size: 9px;
+  background: var(--color-slate-50);
+  color: var(--color-slate-500);
+  font-size: var(--font-caption);
   letter-spacing: 0.08em;
   text-align: left;
   text-transform: uppercase;
 }
 .module-page:has(.fee-student-picker) .module-table td {
   padding: 12px 14px;
-  border-top: 1px solid #edf1f4;
-  color: #4a6579;
-  font-size: 11px;
+  border-top: 1px solid var(--color-slate-100);
+  color: var(--color-slate-600);
+  font-size: var(--font-caption);
 }
 .fee-table-primary {
-  color: #25455e;
-  font-size: 11px;
+  color: var(--color-slate-700);
+  font-size: var(--font-caption);
 }
 .fee-table-secondary {
   display: block;
   margin-top: 3px;
-  color: #9aa8b2;
-  font-size: 9px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
 }
 .fee-table-balance {
-  color: #b94d5c !important;
+  color: var(--color-pink-800) !important;
   font-weight: 750;
 }
 .fee-pending-row {
   cursor: pointer;
 }
 .fee-pending-row:hover {
-  background: #f7fbfa;
+  background: var(--color-slate-50);
 }
 .module-page:has(.fee-student-picker) .module-toolbar [data-module-export] {
   margin-left: auto;
@@ -292,7 +292,7 @@
 /* Full-page assignment flow, matching the Flutter three-step screen. */
 .fee-assignment-page .module-panel {
   padding: 8px 24px 24px;
-  border-color: #e0e8eb;
+  border-color: var(--color-slate-200);
   border-radius: 16px;
 }
 .fee-assignment-page .module-panel-header {
@@ -308,7 +308,7 @@
 }
 .fee-assignment-page .module-panel-header p {
   margin: 0;
-  color: #718491;
+  color: var(--color-slate-500);
   font-size: 13px;
 }
 .fee-assignment-page .module-panel-header .module-refresh {
@@ -332,10 +332,10 @@
 .fee-assignment-form .fee-assignment-step {
   min-width: 0;
   padding: 20px 22px 22px;
-  border: 1px solid #e7edf0;
+  border: 1px solid var(--color-slate-200);
   border-radius: 15px;
-  background: #fff;
-  box-shadow: 0 5px 18px rgba(25, 53, 69, .045);
+  background: var(--color-white);
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--color-slate-800) 4.50%, transparent);
 }
 .fee-assignment-form .fee-assignment-step > h3 {
   display: flex;
@@ -343,8 +343,8 @@
   gap: 11px;
   margin: 0 0 17px;
   padding-bottom: 13px;
-  border-bottom: 1px solid #e2eaee;
-  color: #536b7b;
+  border-bottom: 1px solid var(--color-slate-200);
+  color: var(--color-slate-500);
   font: 700 16px/1.35 Inter, Arial, sans-serif;
 }
 .fee-assignment-form .fee-assignment-step > h3 > span {
@@ -353,8 +353,8 @@
   display: grid;
   place-items: center;
   border-radius: 8px;
-  background: #e8f5f2;
-  color: #07867c;
+  background: var(--color-primary-50);
+  color: var(--color-primary-600);
   font-size: 13px;
 }
 .fee-assignment-form .fee-assignment-step-grid {
@@ -368,7 +368,7 @@
   align-content: start;
   gap: 7px;
   min-width: 0;
-  color: #687e8b;
+  color: var(--color-slate-500);
   font-size: 12px;
   font-weight: 600;
 }
@@ -377,10 +377,10 @@
   width: 100%;
   min-height: 46px;
   padding: 0 13px;
-  border: 1px solid #d6e1e8;
+  border: 1px solid var(--color-slate-200);
   border-radius: 10px;
-  background: #fff;
-  color: #243f53;
+  background: var(--color-white);
+  color: var(--color-slate-700);
   font: 500 13px Inter, Arial, sans-serif;
 }
 .fee-assignment-form .fee-assignment-fields {
@@ -389,7 +389,7 @@
   gap: 16px 20px;
 }
 .fee-assignment-form .fee-student-picker-panel {
-  border-color: #dce7eb;
+  border-color: var(--color-slate-200);
   border-radius: 11px;
 }
 .fee-assignment-form .fee-student-picker-toolbar {
@@ -402,7 +402,7 @@
 .fee-assignment-form .fee-student-picker-toolbar button {
   min-height: 40px;
   padding-inline: 12px;
-  font-size: 11px;
+  font-size: var(--font-caption);
 }
 .fee-assignment-form .fee-student-options {
   max-height: 440px;
@@ -415,7 +415,7 @@
   font-size: 13px;
 }
 .fee-assignment-form .fee-student-copy small {
-  font-size: 11px;
+  font-size: var(--font-caption);
 }
 .fee-assignment-form .fee-student-selection-count {
   padding: 11px 14px;
@@ -439,10 +439,10 @@
 }
 .fee-assignment-form .fee-assignment-error {
   padding: 11px 14px;
-  border: 1px solid #f0caca;
+  border: 1px solid var(--color-red-200);
   border-radius: 9px;
-  background: #fff5f4;
-  color: #a84343;
+  background: var(--color-red-50);
+  color: var(--color-red-900);
   font-size: 12px;
 }
 .fee-assignment-form .fee-assignment-error[hidden] {
@@ -507,8 +507,8 @@
 }
 .fee-assignment-page .module-table th {
   padding: 14px 16px;
-  color: #465f70;
-  font-size: 11px;
+  color: var(--color-slate-600);
+  font-size: var(--font-caption);
   letter-spacing: .035em;
 }
 .fee-assignment-page .module-table td {
@@ -564,17 +564,17 @@
   grid-column: 1 / -1;
   margin: 0;
   padding: 16px 18px;
-  border: 1px solid #e3eaee;
+  border: 1px solid var(--color-slate-200);
   border-radius: 12px;
-  background: #fff;
-  color: #405768;
+  background: var(--color-white);
+  color: var(--color-slate-600);
   font-size: 15px;
   font-weight: 700;
 }
 .fee-assignment-page .fee-assignment-step-label small {
   display: block;
   margin-top: 5px;
-  color: #788b98;
+  color: var(--color-slate-500);
   font-size: 12px;
   font-weight: 400;
   line-height: 1.5;
@@ -583,13 +583,13 @@
 .fee-assignment-page .fee-student-picker {
   grid-column: 1 / -1;
   padding: 16px 18px;
-  border: 1px solid #e3eaee;
+  border: 1px solid var(--color-slate-200);
   border-radius: 12px;
-  background: #fff;
+  background: var(--color-white);
 }
 .fee-assignment-page .module-form-field > span:first-child,
 .fee-assignment-page .fee-field-label {
-  color: #344b59;
+  color: var(--color-slate-700);
   font-size: 14px;
   font-weight: 700;
 }
@@ -604,7 +604,7 @@
 .fee-assignment-page .fee-structure-picker small {
   display: block;
   margin-top: 7px;
-  color: #788b98;
+  color: var(--color-slate-500);
   font-size: 12px;
 }
 .fee-assignment-page .fee-selection-actions {
@@ -617,10 +617,10 @@
 .fee-assignment-page .fee-student-picker-toolbar button {
   min-height: 38px;
   padding: 0 12px;
-  border: 1px solid #d7e2e5;
+  border: 1px solid var(--color-slate-200);
   border-radius: 8px;
-  background: #fff;
-  color: #08796f;
+  background: var(--color-white);
+  color: var(--color-primary-600);
   font: 600 12px Inter, Arial, sans-serif;
   white-space: nowrap;
 }
@@ -659,7 +659,7 @@
   font-size: 13px;
 }
 .fee-assignment-page .fee-student-copy small {
-  font-size: 11px;
+  font-size: var(--font-caption);
 }
 .fee-assignment-page .fee-student-selection-count {
   padding: 11px 14px;
@@ -674,7 +674,7 @@
   min-height: 44px;
   margin-top: 7px;
   padding: 10px 12px;
-  border: 1px solid #d6e0e3;
+  border: 1px solid var(--color-slate-200);
   border-radius: 9px;
   font-size: 14px;
 }
@@ -685,7 +685,7 @@
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  border-top: 1px solid #e8eef0;
+  border-top: 1px solid var(--color-slate-100);
 }
 .fee-assignment-page dialog.module-dialog[data-module-dialog] > form > footer button {
   min-height: 44px;
@@ -735,9 +735,9 @@
   grid-column: 1 / -1;
   min-width: 0;
   padding: 18px 20px 20px;
-  border: 1px solid #e0e8eb;
+  border: 1px solid var(--color-slate-200);
   border-radius: 13px;
-  background: #fff;
+  background: var(--color-white);
 }
 .fee-assignment-page .fee-assignment-step > h3 {
   display: flex;
@@ -745,8 +745,8 @@
   gap: 11px;
   margin: 0 0 16px;
   padding-bottom: 13px;
-  border-bottom: 1px solid #e6edef;
-  color: #526b7b;
+  border-bottom: 1px solid var(--color-slate-100);
+  color: var(--color-slate-500);
   font: 700 16px/1.35 Inter, Arial, sans-serif;
 }
 .fee-assignment-page .fee-assignment-step > h3 > span {
@@ -756,8 +756,8 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #e8f6f3;
-  color: #087c73;
+  background: var(--color-primary-50);
+  color: var(--color-primary-600);
   font-size: 13px;
 }
 .fee-assignment-page .fee-assignment-step-grid,
@@ -776,7 +776,7 @@
 .fee-assignment-page .fee-class-picker small {
   display: block;
   margin-top: 8px;
-  color: #788b98;
+  color: var(--color-slate-500);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -797,7 +797,7 @@
   background: transparent;
 }
 .fee-assignment-page .fee-student-picker-panel {
-  border-color: #dce6e8;
+  border-color: var(--color-slate-200);
 }
 @media (max-width: 760px) {
   .fee-assignment-page .fee-assignment-step {

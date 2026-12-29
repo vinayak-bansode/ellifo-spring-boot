@@ -13,10 +13,10 @@
     window.location.assign(url);
   }  function renderRoutes() {
     head.innerHTML = '<tr><th>Route</th><th>Code</th><th>Vehicle</th><th>Driver</th><th>Stops</th><th>Status</th><th>Actions</th></tr>'; body.replaceChildren();
-    routes.forEach((route) => { const tr = document.createElement('tr'); [route.name, route.code, route.vehicle_name ?? route.vehicle_id, route.driver_name ?? route.driver_id, Array.isArray(route.stops) ? route.stops.length : '—', route.is_active ? 'Active' : 'Inactive'].forEach((value) => { const td = document.createElement('td'); td.textContent = value == null || value === '' ? '—' : String(value); tr.append(td); }); const actions = document.createElement('td');
+    routes.forEach((route) => { const tr = document.createElement('tr'); [route.name, route.code, route.vehicle_name ?? route.vehicle_id, route.driver_name ?? route.driver_id, Array.isArray(route.stops) ? route.stops.length : '—', route.is_active ? 'Active' : 'Inactive'].forEach((value) => { const td = document.createElement('td'); td.textContent = value == null || value === '' ? '—' : String(value); tr.append(td); }); const actions = document.createElement('td'); const actionGroup = document.createElement('div'); actionGroup.className = 'module-row-actions'; actions.append(actionGroup);
       const detail = document.createElement('a'); detail.className = 'secondary-button'; detail.href = `/transport/routes/detail?id=${encodeURIComponent(route.id)}`; detail.textContent = 'View'; const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'secondary-button'; edit.textContent = 'Edit'; edit.addEventListener('click', () => editRoute(route));
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'secondary-button danger'; remove.textContent = 'Delete'; remove.addEventListener('click', async () => { if (!window.confirm(`Delete route “${route.name}”?`)) return; remove.disabled = true; try { await request(`/api/transport/routes/${encodeURIComponent(route.id)}`, { method: 'DELETE' }); notify('Route deleted.'); await loadRoutes(); } catch (error) { notify(error.message, true); } finally { remove.disabled = false; } });
-      actions.append(detail, edit, remove); tr.append(actions); body.append(tr);
+      actionGroup.append(detail, edit, remove); tr.append(actions); body.append(tr);
     });
     const hasRows = routes.length > 0; wrap.hidden = !hasRows; empty.hidden = hasRows; page.querySelector('[data-module-data-view]').hidden = false;
   }

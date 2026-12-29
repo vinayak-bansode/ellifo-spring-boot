@@ -1,11 +1,11 @@
 .transport-trip-overview,
 .transport-trip-section {
-  background: #fff;
-  border: 1px solid #dfe7f0;
+  background: var(--color-white);
+  border: 1px solid var(--color-slate-200);
   border-radius: 16px;
   padding: 22px;
   margin: 0 0 18px;
-  box-shadow: 0 4px 18px rgba(25, 45, 75, .045);
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--color-slate-800) 4.50%, transparent);
 }
 .transport-trip-title,
 .transport-trip-facts,
@@ -20,15 +20,15 @@
 .transport-trip-title { justify-content: space-between; margin-bottom: 18px; }
 .transport-trip-title h2 { margin: 0; font-size: 1.25rem; }
 .transport-trip-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-.transport-trip-fact { display: grid; gap: 5px; min-width: 0; padding: 12px; border-radius: 10px; background: #f6f9fc; }
+.transport-trip-fact { display: grid; gap: 5px; min-width: 0; padding: 12px; border-radius: 10px; background: var(--color-slate-50); }
 .transport-trip-fact span,
 .transport-stop-sequence,
 .transport-stop-state small,
-.transport-student-meta { color: #687b8d; font-size: .8rem; }
+.transport-student-meta { color: var(--color-slate-500); font-size: .8rem; }
 .transport-trip-fact strong { overflow-wrap: anywhere; font-size: .92rem; }
 .transport-trip-actions { justify-content: flex-end; margin-top: 18px; }
 .transport-trip-section h3 { margin: 0 0 16px; font-size: 1.05rem; }
-.transport-stop-item { justify-content: space-between; align-items: flex-start; padding: 14px 0; border-top: 1px solid #edf1f5; }
+.transport-stop-item { justify-content: space-between; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--color-slate-100); }
 .transport-stop-info,
 .transport-stop-state { display: flex; flex-direction: column; align-items: flex-start; }
 .transport-stop-info { gap: 4px; }
@@ -36,21 +36,21 @@
 .transport-stop-state { min-width: 0; }
 .transport-inline-actions { flex-wrap: wrap; margin-top: 7px; }
 .transport-inline-actions .btn { min-height: 30px; padding: 4px 9px; font-size: .76rem; }
-.transport-status { display: inline-flex; width: fit-content; padding: 4px 9px; border-radius: 999px; background: #edf2f7; color: #475569; font-size: .78rem; font-weight: 650; }
+.transport-status { display: inline-flex; width: fit-content; padding: 4px 9px; border-radius: 999px; background: var(--color-slate-100); color: var(--color-slate-600); font-size: .78rem; font-weight: 650; }
 .transport-status.status-in_progress,
 .transport-status.status-arrived,
-.transport-status.status-boarded { background: #e2f5f2; color: #087e73; }
+.transport-status.status-boarded { background: var(--color-primary-100); color: var(--color-primary-600); }
 .transport-status.status-completed,
 .transport-status.status-departed,
-.transport-status.status-dropped { background: #eaf6ed; color: #287641; }
+.transport-status.status-dropped { background: var(--color-green-50); color: var(--color-green-800); }
 .transport-status.status-cancelled,
 .transport-status.status-absent,
-.transport-status.status-skipped { background: #fff0ed; color: #a84331; }
+.transport-status.status-skipped { background: var(--color-red-50); color: var(--color-red-800); }
 .transport-trip-students td strong,
 .transport-trip-students td small { display: block; }
 .transport-trip-students td { vertical-align: top; }
 .transport-trip-students .transport-inline-actions { min-width: 210px; }
-.transport-muted { color: #718096; }
+.transport-muted { color: var(--color-slate-500); }
 @media (max-width: 720px) {
   .transport-trip-overview, .transport-trip-section { padding: 16px; }
   .transport-stop-item { flex-direction: column; }

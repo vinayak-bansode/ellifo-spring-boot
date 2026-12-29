@@ -49,7 +49,7 @@
       const tr = document.createElement('tr');
       [vehicle.vehicle_number, vehicle.name, vehicle.vehicle_type, vehicle.capacity, vehicle.driver_name ?? vehicle.driver_id, vehicle.is_active ? 'Yes' : 'No']
         .forEach((value) => { const td = document.createElement('td'); td.textContent = value == null ? '—' : String(value); tr.append(td); });
-      const actions = document.createElement('td');
+      const actions = document.createElement('td'); const actionGroup = document.createElement('div'); actionGroup.className = 'module-row-actions'; actions.append(actionGroup);
       const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'secondary-button'; edit.textContent = 'Edit';
       edit.addEventListener('click', () => openVehicleForm(vehicle));
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'secondary-button danger'; remove.textContent = 'Delete';
@@ -60,7 +60,7 @@
         catch (error) { message(error.message, true); }
         finally { remove.disabled = false; }
       });
-      actions.append(edit, remove); tr.append(actions); tableBody.append(tr);
+      actionGroup.append(edit, remove); tr.append(actions); tableBody.append(tr);
     });
     tableWrap.hidden = visible.length === 0;
     empty.hidden = visible.length > 0;
