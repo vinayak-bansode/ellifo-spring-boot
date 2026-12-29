@@ -20,8 +20,6 @@
       <main class="app-main">
         <header th:replace="~{product/fragments/shell :: topbar('Classes', 'Class and subject setup')}"></header>
         <div class="academic-page">
-          <div class="page-alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
-          <div class="page-alert error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
           <section class="academic-toolbar">
             <nav class="stream-filters" aria-label="Filter classes by stream">
               <button type="button" class="stream-filter active" data-stream-filter="">All Classes <span th:text="${#lists.size(classes)}">0</span></button>

@@ -5,7 +5,6 @@
   const mode = root.dataset.toolMode;
   const $ = (selector, scope = root) => scope.querySelector(selector);
   const $$ = (selector, scope = root) => [...scope.querySelectorAll(selector)];
-  const feedback = $("[data-tool-feedback]");
   const state = {
     classes: [],
     preview: null,
@@ -51,9 +50,9 @@
   }
 
   function message(text, error = false) {
-    feedback.textContent = text;
-    feedback.classList.toggle("error", error);
-    feedback.hidden = false;
+    if (window.showToast) {
+      window.showToast(text, error ? "error" : "success");
+    }
   }
 
   function classLabel(item) {
@@ -202,6 +201,8 @@
 
   async function readImport(file) {
     if (!file) return;
+    const label = $("[data-file-label]");
+    if (label) label.textContent = `Reading ${file.name}…`;
     try {
       const form = new FormData();
       form.append("file", file);
@@ -219,10 +220,14 @@
           : []),
       ];
       state.mapping = initialMapping(state.preview.headers || [], fields);
+      if (label) {
+        label.textContent = `${file.name} · ${state.preview.total_rows} rows`;
+      }
       renderImport();
     } catch (error) {
       state.preview = null;
       $("[data-import-workspace]").hidden = true;
+      if (label) label.textContent = "Choose an Excel or CSV file";
       message(error.message || "Could not read the spreadsheet.", true);
     }
   }
@@ -375,6 +380,8 @@
       state.preview = null;
       $("[data-import-workspace]").hidden = true;
       $("[data-import-file]").value = "";
+      const label = $("[data-file-label]");
+      if (label) label.textContent = "Choose an Excel or CSV file";
     } catch (error) {
       message(error.message || "Could not import students.", true);
     } finally {

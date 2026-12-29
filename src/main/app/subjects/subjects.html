@@ -20,8 +20,6 @@
   <main class="app-main">
     <header th:replace="~{product/fragments/shell :: topbar('Subjects', 'Manage subjects by class and assign subject teachers')}"></header>
     <div class="academic-page">
-      <div class="page-alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
-      <div class="page-alert error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
       <section class="subject-directory-card">
         <header class="subject-directory-header">
           <div class="subject-toolbar-row">

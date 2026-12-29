@@ -6,63 +6,79 @@
       <script th:src="@{/product/assets/shared/vendor/toastr/jquery.min.js}"></script>
       <script th:src="@{/product/assets/shared/vendor/toastr/toastr.min.js}"></script>
       <script>
-        window.showToast = (message, type = "success") => {
-          if (!window.toastr) return;
-          window.toastr.options = {
-            closeButton: true,
-            debug: false,
-            progressBar: true,
-            positionClass: "toast-top-right",
-            onclick: null,
-            showDuration: "100",
-            hideDuration: "1000",
-            timeOut: 4500,
-            extendedTimeOut: "1000",
-            showEasing: "swing",
-            hideEasing: "linear",
-            showMethod: "fadeIn",
-            hideMethod: "fadeOut",
-            preventDuplicates: true,
-          };
-          window.toastr[type === "error" ? "error" : "success"](
-            message,
-            type === "error" ? "Error" : "Success",
-          );
-          document.querySelector("#toast-container")?.style.setProperty("margin-top", "40px");
-        };
-
-        // Keep API feedback consistent across every product page. Inspect a
-        // clone so existing request handlers can still read the original body.
-        if (!window.__ellifoToastFetchInstalled) {
-          window.__ellifoToastFetchInstalled = true;
-          const fetchWithToast = window.fetch.bind(window);
-          window.fetch = async (...args) => {
-            const request = args[0] instanceof Request ? args[0] : null;
-            const url = request?.url || String(args[0]);
-            if (!/\/api(?:\/|\?|$)/i.test(url)) return fetchWithToast(...args);
-
-            let response;
-            try {
-              response = await fetchWithToast(...args);
-            } catch (error) {
-              window.showToast(error?.message || "Unable to reach the server.", "error");
-              throw error;
+        (function() {
+          window.showToast = (message, type = "success") => {
+            if (!message) return;
+            if (!window.toastr) {
+              console.log((type === "error" ? "[ERROR] " : "[INFO] ") + message);
+              return;
             }
-
-            const method = String(args[1]?.method || request?.method || "GET").toUpperCase();
-            const contentType = response.headers.get("content-type") || "";
-            if (!contentType.includes("json")) return response;
-
-            response.clone().json().then((result) => {
-              if (!response.ok || result?.success === false) {
-                window.showToast(result?.message || `Request failed (${response.status}).`, "error");
-              } else if (!["GET", "HEAD", "OPTIONS"].includes(method) && result?.message) {
-                window.showToast(result.message, "success");
-              }
-            }).catch(() => {});
-            return response;
+            window.toastr.options = {
+              closeButton: true,
+              debug: false,
+              progressBar: true,
+              positionClass: "toast-top-right",
+              onclick: null,
+              showDuration: "100",
+              hideDuration: "1000",
+              timeOut: 4500,
+              extendedTimeOut: "1000",
+              showEasing: "swing",
+              hideEasing: "linear",
+              showMethod: "fadeIn",
+              hideMethod: "fadeOut",
+              preventDuplicates: true,
+            };
+            window.toastr[type === "error" ? "error" : "success"](
+              message,
+              type === "error" ? "Error" : "Success",
+            );
+            document.querySelector("#toast-container")?.style.setProperty("margin-top", "40px");
           };
-        }
+
+          // Keep API feedback consistent across every product page. Inspect a
+          // clone so existing request handlers can still read the original body.
+          if (!window.__ellifoToastFetchInstalled) {
+            window.__ellifoToastFetchInstalled = true;
+            const fetchWithToast = window.fetch.bind(window);
+            window.fetch = async (...args) => {
+              const request = args[0] instanceof Request ? args[0] : null;
+              const url = request?.url || String(args[0]);
+              if (!/\/api(?:\/|\?|$)/i.test(url)) return fetchWithToast(...args);
+
+              let response;
+              try {
+                response = await fetchWithToast(...args);
+              } catch (error) {
+                window.showToast(error?.message || "Unable to reach the server.", "error");
+                throw error;
+              }
+
+              const method = String(args[1]?.method || request?.method || "GET").toUpperCase();
+              const contentType = response.headers.get("content-type") || "";
+              if (!contentType.includes("json")) return response;
+
+              response.clone().json().then((result) => {
+                if (!response.ok || result?.success === false) {
+                  window.showToast(result?.message || `Request failed (${response.status}).`, "error");
+                } else if (!["GET", "HEAD", "OPTIONS"].includes(method) && result?.message) {
+                  window.showToast(result.message, "success");
+                }
+              }).catch(() => {});
+              return response;
+            };
+          }
+        })();
+      </script>
+      <script th:if="${successMessage}" th:inline="javascript">
+        document.addEventListener("DOMContentLoaded", function() {
+          if (window.showToast) window.showToast(/*[[${successMessage}]]*/ "", "success");
+        });
+      </script>
+      <script th:if="${errorMessage}" th:inline="javascript">
+        document.addEventListener("DOMContentLoaded", function() {
+          if (window.showToast) window.showToast(/*[[${errorMessage}]]*/ "", "error");
+        });
       </script>
     </th:block>
   </body>

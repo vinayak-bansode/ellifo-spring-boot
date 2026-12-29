@@ -17,36 +17,91 @@
     <main class="app-main">
       <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
       <div class="academic-page student-tools" th:attr="data-tool-mode=${toolMode}">
-        <div class="tool-feedback" data-tool-feedback role="status" hidden></div>
         <nav class="student-tabs" aria-label="Student features">
           <a href="/students"><i class="iconsax icon-category-2-copy" aria-hidden="true"></i><span>Dashboard</span></a>
           <a href="/students/import-export" th:classappend="${toolMode == 'import-export'} ? ' active'" th:attr="aria-current=${toolMode == 'import-export'} ? 'page' : null"><i class="iconsax icon-document-upload-copy" aria-hidden="true"></i><span>Import / export</span></a>
           <a href="/students/move-shift" th:classappend="${toolMode == 'move-shift'} ? ' active'" th:attr="aria-current=${toolMode == 'move-shift'} ? 'page' : null"><i class="iconsax icon-arrow-swap-horizontal-copy" aria-hidden="true"></i><span>Move / shift</span></a>
           <a href="/students/electives" th:classappend="${toolMode == 'electives'} ? ' active'" th:attr="aria-current=${toolMode == 'electives'} ? 'page' : null"><i class="iconsax icon-book-copy" aria-hidden="true"></i><span>Elective subjects</span></a>
         </nav>
-        <section class="tool-panel" th:if="${toolMode == 'import-export'}">
-          <div class="tool-panel-heading"><div><span class="module-eyebrow">STUDENT RECORDS</span><h2>Import from a spreadsheet</h2><p>Choose a spreadsheet, map its columns, review the preview, then import the mapped records.</p></div></div>
-          <div class="tool-grid">
-            <label class="tool-field"><span>Excel or CSV file</span><input type="file" accept=".xlsx,.xls,.csv" data-import-file /></label>
-            <label class="tool-field"><span>Assign all rows to this class</span><select class="form-select" data-import-class><option value="">Use class columns from the file</option></select></label>
-          </div>
-          <div class="tool-message" data-import-empty>Select a spreadsheet to preview its columns and first 100 student rows.</div>
-          <div data-import-workspace hidden>
-            <div class="tool-section-title"><h3>Map spreadsheet columns</h3><span data-import-count></span></div>
-            <div class="tool-table-wrap"><table class="tool-table"><thead><tr><th>Spreadsheet column</th><th>Map to student field</th><th>Sample values</th></tr></thead><tbody data-import-mapping></tbody></table></div>
-            <div class="tool-message" data-import-checks></div>
-            <div class="tool-section-title"><h3>Preview import</h3><button type="button" class="btn btn-primary primary-button" data-import-submit>Import mapped students</button></div>
-            <div class="tool-table-wrap"><table class="tool-table"><thead data-import-preview-head></thead><tbody data-import-preview-body></tbody></table></div>
-          </div>
-          <div class="tool-divider"></div>
-          <div class="tool-export-grid">
-            <div><h3>Template</h3><p>Download a blank student spreadsheet for a selected class.</p><label class="tool-field"><span>Class</span><select class="form-select" data-template-class><option value="">Select class</option></select></label><button type="button" class="btn btn-outline-secondary secondary-button" data-download-template>Download template</button></div>
-            <div><h3>Export students</h3><p>Download the current student records for one class as Excel.</p><label class="tool-field"><span>Class</span><select class="form-select" data-export-class><option value="">Select class</option></select></label><button type="button" class="btn btn-outline-secondary secondary-button" data-export-students>Export Excel</button></div>
+        <section class="tool-section" th:if="${toolMode == 'import-export'}">
+          <div class="tool-layout">
+            <div class="tool-download-row">
+              <article class="student-panel">
+                <span class="panel-icon"><i class="iconsax icon-document-download-copy" aria-hidden="true"></i></span>
+                <h2>Download template</h2>
+                <p>Use Ellifo’s student sheet with the correct fields and formatting.</p>
+                <select class="form-select ui-select" data-template-class>
+                  <option value="">Select class</option>
+                </select>
+                <button type="button" class="btn btn-outline-secondary secondary-button" data-download-template>Download template</button>
+              </article>
+              <article class="student-panel">
+                <span class="panel-icon"><i class="iconsax icon-document-download-copy" aria-hidden="true"></i></span>
+                <h2>Export class roster</h2>
+                <p>Download student records for a class as an Excel workbook.</p>
+                <select class="form-select ui-select" data-export-class>
+                  <option value="">Select class</option>
+                </select>
+                <button type="button" class="btn btn-outline-secondary secondary-button" data-export-students>Export Excel</button>
+              </article>
+            </div>
+            <article class="student-panel import-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Import students</h2>
+                  <p>Upload Excel or CSV, match its columns, review the preview, then import.</p>
+                </div>
+                <span class="panel-icon"><i class="iconsax icon-document-upload-copy" aria-hidden="true"></i></span>
+              </div>
+              <label class="upload-drop">
+                <input type="file" accept=".xlsx,.xls,.csv" data-import-file />
+                <span class="upload-icon"><i class="iconsax icon-folder-open-copy" aria-hidden="true"></i></span>
+                <b data-file-label>Choose an Excel or CSV file</b>
+                <small>First row should contain column names · up to 100 preview rows</small>
+              </label>
+              <div class="mapping-area" data-import-workspace hidden>
+                <label class="class-dialog-field">
+                  <span>Assign all rows to this class (optional)</span>
+                  <select class="form-select ui-select" data-import-class>
+                    <option value="">Use class columns from the file</option>
+                  </select>
+                </label>
+                <div class="tool-section-title">
+                  <h3>Map spreadsheet columns</h3>
+                  <span data-import-count></span>
+                </div>
+                <div class="tool-table-wrap">
+                  <table class="tool-table">
+                    <thead>
+                      <tr><th>Spreadsheet column</th><th>Map to student field</th><th>Sample values</th></tr>
+                    </thead>
+                    <tbody data-import-mapping></tbody>
+                  </table>
+                </div>
+                <div class="tool-message" data-import-checks></div>
+                <div class="tool-section-title">
+                  <h3>Preview import</h3>
+                  <button type="button" class="btn btn-primary primary-button" data-import-submit>Import mapped students</button>
+                </div>
+                <div class="tool-table-wrap">
+                  <table class="tool-table">
+                    <thead data-import-preview-head></thead>
+                    <tbody data-import-preview-body></tbody>
+                  </table>
+                </div>
+              </div>
+            </article>
           </div>
         </section>
 
         <section class="tool-panel" th:if="${toolMode == 'move-shift'}">
-          <div class="tool-panel-heading"><div><span class="module-eyebrow">CLASS ROSTER</span><h2>Move selected students</h2><p>Select a source class, choose students, then move them to another class.</p></div></div>
+          <div class="panel-heading">
+            <div>
+              <h2>Move / shift students</h2>
+              <p>Select students in a source class and move them to a new class for this academic year.</p>
+            </div>
+            <span class="panel-icon"><i class="iconsax icon-arrow-swap-horizontal-copy" aria-hidden="true"></i></span>
+          </div>
           <div class="tool-grid tool-grid-move">
             <label class="tool-field"><span>From class</span><select class="form-select" data-move-from><option value="">Select source class</option></select></label>
             <label class="tool-field"><span>Move to class</span><select class="form-select" data-move-to><option value="">Select destination class</option></select></label>
@@ -59,7 +114,16 @@
         </section>
 
         <section class="tool-panel" th:if="${toolMode == 'electives'}">
-          <div class="tool-panel-heading"><div><span class="module-eyebrow">ELECTIVE SUBJECTS</span><h2>Manage student enrollment</h2><p>Review elective subjects for a class and save the selected students for each subject.</p></div><div class="elective-actions"><button type="button" class="btn btn-outline-secondary secondary-button" data-elective-discard disabled>Discard changes</button><button type="button" class="btn btn-primary primary-button" data-elective-save disabled>Save electives</button></div></div>
+          <div class="panel-heading">
+            <div>
+              <h2>Elective subject enrollment</h2>
+              <p>Review elective subjects for a class and save the selected students for each subject.</p>
+            </div>
+            <div class="elective-actions">
+              <button type="button" class="btn btn-outline-secondary secondary-button" data-elective-discard disabled>Discard changes</button>
+              <button type="button" class="btn btn-primary primary-button" data-elective-save disabled>Save electives</button>
+            </div>
+          </div>
           <label class="tool-field elective-class"><span>Class</span><select class="form-select" data-elective-class><option value="">Select class</option></select></label>
           <div class="tool-message" data-elective-message>Select a class to load its elective subjects.</div>
           <div class="elective-list" data-elective-list></div>

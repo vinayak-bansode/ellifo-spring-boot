@@ -20,8 +20,6 @@
       <main class="app-main">
         <header th:replace="~{product/fragments/shell :: topbar('Teacher Leave Management', 'Apply and manage faculty leave requests')}"></header>
         <div class="academic-page">
-          <div class="page-alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
-          <div class="page-alert error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
 
           <section class="leave-workspace-card" aria-label="Teacher leave requests">
           <section class="leave-overview" aria-labelledby="leave-overview-title">

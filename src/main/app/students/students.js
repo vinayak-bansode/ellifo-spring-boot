@@ -18,18 +18,7 @@
     importMapping: {},
   };
   const toast = (message, type = "success") => {
-    let n = $("[data-toast-container]");
-    if (!n) {
-      n = document.createElement("div");
-      n.dataset.toastContainer = "true";
-      n.className = "student-toast-stack";
-      document.body.append(n);
-    }
-    const t = document.createElement("div");
-    t.className = `page-alert ${type}`;
-    t.textContent = message;
-    n.append(t);
-    setTimeout(() => t.remove(), 4500);
+    if (window.showToast) window.showToast(message, type);
   };
   const esc = (v) =>
     String(v ?? "").replace(
@@ -103,7 +92,10 @@
     ) {
       const b = document.createElement("button");
       b.className = `pagination-page${p === state.page ? " active" : ""}`;
+      b.type = "button";
       b.textContent = p;
+      b.setAttribute("aria-label", `Page ${p}`);
+      if (p === state.page) b.setAttribute("aria-current", "page");
       b.onclick = () => {
         state.page = p;
         renderRoster();

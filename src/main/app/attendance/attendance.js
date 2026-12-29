@@ -65,18 +65,7 @@
   }
 
   function showToast(message, type = 'success') {
-    let container = document.querySelector('[data-toast-container]');
-    if (!container) {
-      container = document.createElement('div');
-      container.dataset.toastContainer = 'true';
-      container.className = 'attendance-toasts';
-      document.body.append(container);
-    }
-    const toast = document.createElement('div');
-    toast.className = `page-alert ${type}`;
-    toast.textContent = message;
-    container.append(toast);
-    window.setTimeout(() => toast.remove(), 4500);
+    if (window.showToast) window.showToast(message, type);
   }
 
   async function request(path, options = {}) {

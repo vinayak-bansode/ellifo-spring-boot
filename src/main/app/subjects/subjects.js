@@ -9,22 +9,7 @@
   let sortAscending = true;
 
   function showToast(message, type = 'success') {
-    let toastContainer = document.querySelector('[data-toast-container]');
-    if (!toastContainer) {
-      toastContainer = document.createElement('div');
-      toastContainer.dataset.toastContainer = 'true';
-      toastContainer.style.cssText = 'position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:380px;pointer-events:none;';
-      document.body.appendChild(toastContainer);
-    }
-    const toast = document.createElement('div');
-    toast.className = `page-alert ${type}`;
-    toast.style.cssText = 'pointer-events:auto;box-shadow:0 10px 25px rgba(0,0,0,0.12);margin:0;font-weight:600;font-size:12px;padding:12px 16px;border-radius:10px;transition:all 0.3s ease;';
-    toast.textContent = message;
-    toastContainer.appendChild(toast);
-    setTimeout(() => {
-      toast.style.opacity = '0';
-      setTimeout(() => toast.remove(), 300);
-    }, 4000);
+    if (window.showToast) window.showToast(message, type);
   }
 
   function filteredRows() {

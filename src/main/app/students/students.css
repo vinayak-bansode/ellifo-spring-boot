@@ -46,33 +46,34 @@
 }
 .student-tabs {
   display: flex;
-  gap: 5px;
+  align-items: center;
+  gap: 6px;
   padding: 6px;
   background: #fff;
-  border: 0px solid var(--line);
-  border-radius: 0px;
-  overflow: auto;
-  box-shadow: 0 5px 18px rgba(24, 67, 100, 0.035);
+  border: 1px solid #e1e9ed;
+  overflow-x: auto;
+  box-shadow: 0 4px 16px rgba(24, 67, 100, 0.035);
 }
 .student-tabs a {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  border: 0;
-  background: transparent;
-  color: #65758e;
-  padding: 11px 15px;
+  gap: 8px;
+  padding: 10px 18px;
   border-radius: 10px;
-  font:
-    700 12px Inter,
-    sans-serif;
-  white-space: nowrap;
-  cursor: pointer;
+  color: #65758e;
+  font: 600 13px/1.2 Inter, sans-serif;
   text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.student-tabs a:hover {
+  color: #087c73;
+  background: #f4fbf9;
 }
 .student-tabs a.active {
   background: #e6f7f4;
   color: #087c73;
+  font-weight: 700;
 }
 .student-pane {
   display: none;
@@ -708,7 +709,7 @@
 }
 
 /* Student roster dimensions from the Flutter list page. */
-.roster-panel { padding: 18px 20px 0; border-radius: 14px; }
+.roster-panel { padding: 18px 20px 0; border-radius: 0px; }
 .roster-panel .roster-tools { gap: 8px; }
 .roster-panel .roster-tools .product-search { flex: 0 0 250px; max-width: 250px; min-width: 220px; }
 .roster-panel .roster-tools .product-search input { height: 40px; min-height: 40px; padding-inline: 38px 12px; border-radius: 8px; font-size: 13px; }

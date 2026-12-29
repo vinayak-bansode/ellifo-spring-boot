@@ -523,16 +523,13 @@ html body.app-page .subject-toolbar-row .subject-toolbar-actions { margin-left: 
   html body.app-page .subject-toolbar-row .subject-filter-group { flex: 1 1 130px; }
   html body.app-page .subject-toolbar-row .subject-filter-group .ui-select { width: 100%; }
 }
-/* Square, full-width table surfaces across all school modules. */
-html body.app-page :is(.module-panel, .module-toolbar, .module-table-wrap, .module-pagination, .directory-card-box, .subject-directory-card, .subject-directory-header, .responsive-table, .tool-panel, .tool-table-wrap, .report-student-table-wrap, .generated-table-wrap, .exam-results-panel, .exam-results-table-wrap, .homework-detail-panel) {
-  border-radius: 0 !important;
-}
+/* Full-width tables keep square internal cells inside rounded outer panels. */
 html body.app-page table,
 html body.app-page table :is(thead, tbody, tr, th, td) { border-radius: 0 !important; }
 html body.app-page :is(.module-table-wrap, .tool-table-wrap, .responsive-table, .exam-results-table-wrap) { width: 100%; margin-inline: 0; }
 html body.app-page :is(.module-table, .tool-table, .exam-results-table, .report-student-table, .generated-table) { width: 100%; }
 html body.app-page .module-page[data-page-path="/study-materials"] > .module-panel { width: 100%; margin: 0; padding: 0; }
-html body.app-page .module-page[data-page-path="/study-materials"] .study-material-toolbar { margin: 0; border-radius: 0 !important; }
+html body.app-page .module-page[data-page-path="/study-materials"] .study-material-toolbar { margin: 0; }
 html body.app-page .module-page[data-page-path="/study-materials"] .module-table-wrap { margin: 0; padding: 0; }
 /* Study material has page-specific widths and auto margins; keep its controls grouped. */
 html body.app-page .module-page[data-page-path="/study-materials"] .study-material-toolbar { justify-content: flex-start; gap: 6px; }
@@ -546,4 +543,170 @@ html body.app-page .module-page[data-page-path="/study-materials"] .study-materi
 @media(max-width:760px) {
   html body.app-page .module-page[data-page-path="/study-materials"] .study-material-toolbar > .module-search { flex: 1 1 100%; max-width: none; }
   html body.app-page .module-page[data-page-path="/study-materials"] .study-material-toolbar > .module-filter { flex: 1 1 140px; }
+}
+
+/* One pagination layout for module, student, and subject tables. Keep this in
+   the final shared stylesheet so page-specific density rules cannot diverge. */
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) {
+  box-sizing: border-box;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  align-items: center !important;
+  justify-content: space-between;
+  gap: 12px 16px !important;
+  min-height: 64px !important;
+  margin: 0 !important;
+  padding: 12px 20px !important;
+  color: #8492a0;
+  background: #fff;
+  font-size: 12px !important;
+  line-height: 1.5;
+}
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination])[hidden] {
+  display: none !important;
+}
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) > span {
+  font-size: 12px !important;
+}
+html body.app-page :is(.module-pagination > div, .pagination-controls, .pagination-pages, .page-buttons, .page-buttons nav) {
+  display: flex !important;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px !important;
+}
+html body.app-page :is(.module-pagination > div, .pagination-controls, .page-buttons) {
+  margin-left: auto;
+}
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button {
+  box-sizing: border-box;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 36px;
+  width: 36px !important;
+  min-width: 36px !important;
+  max-width: 36px;
+  height: 36px !important;
+  min-height: 36px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid #e2e8ef !important;
+  border-radius: 7px !important;
+  background: #fff;
+  color: #64778d;
+  font: 500 12px/1 Inter, Arial, sans-serif;
+  box-shadow: none;
+  cursor: pointer;
+}
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:is(.active, [aria-current="page"]) {
+  border-color: #07887d !important;
+  background: #07887d;
+  color: #fff;
+}
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:hover:not(:disabled):not(.active):not([aria-current="page"]) {
+  border-color: #07887d !important;
+  background: #edf8f6;
+  color: #07887d;
+}
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:focus-visible {
+  outline: 2px solid #07887d;
+  outline-offset: 2px;
+}
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+/* Draw matching arrows independently of the page's icon font. The existing
+   button text / aria-label remains the accessible name. */
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:is([data-module-previous], [data-module-next], [data-page-prev], [data-page-previous], [data-page-next]) {
+  font-size: 0 !important;
+}
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button > i {
+  display: none;
+}
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:is([data-module-previous], [data-module-next], [data-page-prev], [data-page-previous], [data-page-next])::before {
+  content: "" !important;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateX(-2px) rotate(-45deg);
+}
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:is([data-module-previous], [data-page-prev], [data-page-previous])::before {
+  transform: translateX(2px) rotate(135deg);
+}
+@media (max-width: 600px) {
+  html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) {
+    padding: 12px !important;
+  }
+  html body.app-page :is(.module-pagination > div, .pagination-controls, .page-buttons) {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 4px;
+  }
+}
+
+/* All product screens share the same space between the shell and content.
+   Scope to direct children so nested panels and modal layouts keep their spacing. */
+html body.app-page {
+  --page-gutter: 24px;
+}
+html body.app-page .app-main > :is(.academic-page, .dashboard-content, .documents-page, .timetable-page) {
+  box-sizing: border-box;
+  display: flow-root;
+  width: 100% !important;
+  min-width: 0;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: var(--page-gutter) !important;
+}
+@media (max-width: 760px) {
+  html body.app-page {
+    --page-gutter: 16px;
+  }
+}
+
+
+/* Match the Classes cards across product cards and table surfaces. Avoid
+   clipping containers: row menus and dropdowns must extend beyond the card. */
+html body.app-page {
+  --card-radius: 18px;
+  --card-inner-radius: 17px;
+}
+html body.app-page :is(
+  .class-card, .student-panel, .module-panel, .subject-directory-card,
+  .team-details-sidebar, .team-directory-main, .teacher-row-card,
+  .profile-info-card, .ct-incharge-card, .metric-card, .panel-card,
+  .tool-panel, .exam-results-panel, .homework-detail-panel,
+  .event-detail-panel, .lesson-plan-form-panel, .report-panel,
+  .responsive-table, .module-table-wrap, .tool-table-wrap,
+  .report-student-table-wrap, .generated-table-wrap, .exam-results-table-wrap,
+  .attendance-card, .attendance-roster-card, .attendance-calendar-card,
+  .attendance-report-calendar-card, .leave-workspace-card, .leave-directory-card,
+  .fee-action-card, .fee-collection-card, .fee-insight-card, .fee-pending-card,
+  .fee-summary-card, .fee-kpi-card, .fee-balance-card, .fee-student-picker-panel,
+  .enrollment-config-card, .enrollment-form-card, .lesson-form-card,
+  .holidays-list-panel, .holiday-next-card, .assignment-panel, .finance-panel,
+  .import-panel, .subject-elective-card, .syllabus-coverage-card,
+  .skill-inline-entry-card, .skill-result-entry-panel, .event-detail-card,
+  .event-form-card, .document-dialog-card, .report-config-panel,
+  .report-configuration-panel, .report-dispatch-panel, .report-setup-card,
+  .report-step-panel, .report-summary-panel, .report-config-card,
+  .report-run-card, .template-card, .test-question-card, .online-question-card,
+  .transport-family-card, .child-card, .move-card, .move-student-card
+) {
+  border-radius: var(--card-radius) !important;
+}
+/* Connected sections follow the outside silhouette rather than rounding
+   every internal table row or toolbar independently. */
+html body.app-page :is(.class-card-top, .subject-directory-header) {
+  border-radius: var(--card-inner-radius) var(--card-inner-radius) 0 0 !important;
+}
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination], .class-card-footer) {
+  border-radius: 0 0 var(--card-inner-radius) var(--card-inner-radius) !important;
+}
+html body.app-page :is(.module-panel, .tool-panel, .exam-results-panel) > :is(.module-table-wrap, .tool-table-wrap, .exam-results-table-wrap),
+html body.app-page .subject-directory-card > .responsive-table {
+  border-radius: 0 !important;
 }

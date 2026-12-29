@@ -26,8 +26,6 @@
         th:replace="~{product/fragments/shell :: topbar('Team & Faculty Directory', 'All registered faculty members and administrators')}">
       </header>
       <div class="academic-page team-page-container">
-        <div class="page-alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
-        <div class="page-alert error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
 
         <!-- Main Content Split Grid -->
         <div class="team-layout-grid">

@@ -314,6 +314,9 @@
   min-height: 44px;
   justify-self: end;
   white-space: nowrap;
+  background: #0b1b50;
+  color: white;
+  font-weight: 700;
 }
 .attendance-period-bar [data-period-meta] {
   grid-column: 1 / -1;

@@ -461,37 +461,7 @@
   }, true);
 
   function showToast(message, type = 'success') {
-    let toastContainer = document.querySelector('[data-toast-container]');
-    if (!toastContainer) {
-      toastContainer = document.createElement('div');
-      toastContainer.dataset.toastContainer = 'true';
-      toastContainer.className = 'app-toast-stack';
-      toastContainer.setAttribute('aria-live', 'polite');
-      toastContainer.setAttribute('aria-relevant', 'additions');
-      document.body.appendChild(toastContainer);
-    }
-    const toast = document.createElement('div');
-    const isError = type === 'error';
-    toast.className = `app-toast ${isError ? 'app-toast-error' : 'app-toast-success'}`;
-    toast.setAttribute('role', isError ? 'alert' : 'status');
-    const icon = document.createElement('i');
-    icon.className = `iconsax ${isError ? 'icon-warning-2-copy' : 'icon-tick-circle-copy'}`;
-    icon.setAttribute('aria-hidden', 'true');
-    const text = document.createElement('span');
-    text.className = 'app-toast-message';
-    text.textContent = message;
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'app-toast-close';
-    close.setAttribute('aria-label', 'Dismiss notification');
-    close.textContent = '×';
-    close.addEventListener('click', () => toast.remove());
-    toast.append(icon, text, close);
-    toastContainer.appendChild(toast);
-    setTimeout(() => {
-      toast.classList.add('leaving');
-      setTimeout(() => toast.remove(), 220);
-    }, 4500);
+    if (window.showToast) window.showToast(message, type);
   }
 
   document.querySelectorAll('[data-delete-class]').forEach((button) => {
