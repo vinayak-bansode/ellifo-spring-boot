@@ -7,12 +7,12 @@
   <title th:text="${pageTitle + ' · Ellifo'}">Enquiry · Ellifo</title>
   <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" /><link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" /><link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet" th:href="@{/product/page-assets/enquiries/enquiry-form.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 <body class="app-page"><div class="app-frame">
   <div class="sidebar-scrim" data-sidebar-close></div><aside th:replace="~{product/fragments/shell :: sidebar(${activeNav})}"></aside>
   <main class="app-main"><header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
     <div class="academic-page enrollment-form-page" data-enquiry-form-page th:attr="data-enquiry-id=${enquiryId}">
-      <a class="enrollment-form-back" th:href="@{/enquiries}"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i> Back to enquiries</a>
       <form class="enrollment-form-card" data-enquiry-form novalidate>
         <header class="enrollment-form-heading"><span class="module-eyebrow">ENROLLMENT</span><h1 data-form-title th:text="${pageTitle}">Add enquiry</h1><p>Enter the contact details and what the family is looking for.</p></header>
         <section class="enrollment-form-section"><div class="enrollment-section-heading"><span>01</span><div><h2>Contact and student</h2><p>Provide a reliable contact and enquiry details.</p></div></div><div class="enrollment-form-grid" data-enquiry-fields></div></section>

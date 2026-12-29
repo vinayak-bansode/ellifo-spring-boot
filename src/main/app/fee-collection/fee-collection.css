@@ -229,3 +229,584 @@
     flex-wrap: wrap;
   }
 }
+
+/* Align fee collection controls without shrinking actions into the search field. */
+.fee-collection-page .module-panel {
+  padding: 8px 24px 24px;
+  border-color: #e0e8eb;
+  border-radius: 16px;
+}
+.fee-collection-page .module-panel-header {
+  padding: 20px 0 17px;
+}
+.fee-collection-page .module-panel-header h2 {
+  margin: 5px 0;
+  font-size: 21px;
+  line-height: 1.3;
+}
+.fee-collection-page .module-panel-header p {
+  margin: 0;
+  color: #718491;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.fee-collection-page .module-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0;
+}
+.fee-collection-page .module-toolbar .module-search {
+  flex: 1 1 250px;
+  min-width: min(100%, 220px);
+  max-width: 440px;
+}
+.fee-collection-page .module-toolbar .module-search input,
+.fee-collection-page .module-toolbar > button {
+  min-height: 44px;
+}
+.fee-collection-page .fee-collection-student {
+  flex: 0 1 230px;
+  min-width: 180px;
+}
+.fee-collection-student select {
+  width: 100%;
+  min-height: 44px;
+  font-size: 13px;
+}
+.fee-collection-views {
+  flex: 0 1 auto;
+  max-width: 100%;
+  min-width: 0;
+}
+.fee-collection-views button {
+  min-height: 40px;
+  padding: 0 13px;
+  font-size: 12px;
+}
+.fee-collection-page .module-toolbar > button {
+  flex: 0 0 auto;
+  padding-inline: 15px;
+  white-space: nowrap;
+}
+.fee-collection-page .module-toolbar [data-module-export] {
+  margin-left: auto;
+}
+.fee-collection-page .module-table-wrap {
+  border-color: #e0e8eb;
+  border-radius: 12px;
+}
+.fee-collection-page .module-table {
+  min-width: 850px;
+}
+.fee-collection-page .module-table th {
+  padding: 14px 16px;
+  color: #465f70;
+  font-size: 11px;
+  letter-spacing: .035em;
+}
+.fee-collection-page .module-table td {
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.fee-collection-actions {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.fee-row-action {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.fee-collection-page .module-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 2px 0;
+}
+.fee-collection-page .module-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fee-collection-page .module-pagination button {
+  min-height: 40px;
+  padding-inline: 14px;
+  white-space: nowrap;
+}
+.fee-collection-page .module-empty {
+  border: 1px dashed #dce7e8;
+  border-radius: 12px;
+  background: #fbfdfd;
+}
+@media (max-width: 900px) {
+  .fee-collection-page .module-toolbar [data-module-export] {
+    margin-left: 0;
+  }
+}
+@media (max-width: 680px) {
+  .fee-collection-page .module-panel {
+    padding: 4px 14px 17px;
+  }
+  .fee-collection-page .module-toolbar {
+    gap: 10px;
+  }
+  .fee-collection-page .module-toolbar .module-search,
+  .fee-collection-page .fee-collection-student,
+  .fee-collection-page .fee-collection-views {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none;
+  }
+  .fee-collection-page .module-toolbar .module-search {
+    min-width: 0;
+  }
+  .fee-collection-views {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+  }
+  .fee-collection-views button {
+    min-width: 0;
+    padding-inline: 6px;
+    white-space: normal;
+    line-height: 1.3;
+  }
+  .fee-collection-page .module-toolbar > button {
+    flex: 1 1 140px;
+  }
+  .fee-collection-page .module-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* Reference layout: filters and student context stay beside the collection workspace. */
+.fee-collection-page .module-data-view {
+  display: block;
+}
+.fee-collection-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.fee-collection-sidebar {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid #e0e8eb;
+  border-radius: 14px;
+  background: #fff;
+}
+.fee-filter-group {
+  display: grid;
+  gap: 13px;
+}
+.fee-filter-group + .fee-filter-group {
+  padding-top: 18px;
+  border-top: 1px solid #e5ecee;
+}
+.fee-filter-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 2px;
+  color: #07867c;
+  font: 700 15px/1.35 Inter, Arial, sans-serif;
+}
+.fee-filter-group h3 i {
+  font-size: 18px;
+}
+.fee-filter-group > label:not(.fee-collection-student) {
+  display: grid;
+  gap: 7px;
+  color: #637a88;
+  font-size: 12px;
+  font-weight: 600;
+}
+.fee-filter-group select {
+  min-height: 44px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.fee-collection-student select {
+  width: 100%;
+}
+.fee-selected-student {
+  padding: 14px;
+  border: 1px solid #cce5e1;
+  border-radius: 12px;
+  background: #f3faf8;
+}
+.fee-selected-student[hidden] {
+  display: none;
+}
+.fee-selected-student-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 12px;
+}
+.fee-selected-student-heading > span {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #d6eeea;
+  color: #087c73;
+  font-size: 15px;
+  font-weight: 700;
+}
+.fee-selected-student-heading div {
+  min-width: 0;
+}
+.fee-selected-student-heading strong,
+.fee-selected-student-heading small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.fee-selected-student-heading strong {
+  color: #435c6c;
+  font-size: 13px;
+}
+.fee-selected-student-heading small {
+  margin-top: 4px;
+  color: #83939c;
+  font-size: 11px;
+}
+.fee-selected-student > p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  color: #667c88;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.fee-selected-student > p i {
+  color: #82949c;
+}
+.fee-collection-main {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+}
+.fee-summary-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.fee-summary-card {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 15px 17px;
+  border-radius: 12px;
+}
+.fee-summary-card span {
+  font-size: 12px;
+}
+.fee-summary-card strong {
+  overflow-wrap: anywhere;
+  font-size: 19px;
+  line-height: 1.3;
+}
+.fee-summary-card.billed {
+  color: #287dbd;
+  background: #eef7fd;
+}
+.fee-summary-card.paid {
+  color: #3a9b57;
+  background: #f0f8f1;
+}
+.fee-summary-card.pending {
+  color: #d78916;
+  background: #fff7eb;
+}
+.fee-collection-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #dbe5e8;
+}
+.fee-collection-views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.fee-collection-views button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 8px 8px 0 0;
+  color: #71838d;
+  font-size: 13px;
+}
+.fee-collection-views button.is-active {
+  color: #087c73;
+  background: #eff9f7;
+  box-shadow: inset 0 -3px #0a8b80;
+}
+.fee-collection-views button > span {
+  min-width: 22px;
+  height: 22px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf1f2;
+  color: #73838b;
+  font-size: 11px;
+}
+.fee-collection-views button.is-active > span {
+  background: #d7f0eb;
+  color: #087c73;
+}
+.fee-collection-search {
+  flex: 1 1 180px;
+  min-width: 160px;
+  max-width: 330px;
+  margin-left: auto;
+}
+.fee-collection-search input {
+  min-height: 42px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.fee-collection-toolbar > [data-module-export] {
+  min-height: 42px;
+  padding-inline: 14px;
+  white-space: nowrap;
+}
+.fee-collection-cards {
+  display: grid;
+  gap: 14px;
+}
+.fee-collection-cards[hidden] {
+  display: none;
+}
+.fee-balance-card {
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid #cfe1e7;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(22, 64, 83, .035);
+}
+.fee-balance-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.fee-balance-heading h3 {
+  margin: 0;
+  color: #536b7b;
+  font: 700 16px/1.35 Inter, Arial, sans-serif;
+}
+.fee-balance-heading p {
+  margin: 5px 0 0;
+  color: #80909a;
+  font-size: 12px;
+}
+.fee-status-pill {
+  flex: none;
+  padding: 7px 11px;
+  border-radius: 999px;
+  color: #397ca8;
+  background: #eaf5fd;
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: capitalize;
+}
+.fee-status-pill.paid,
+.fee-status-pill.completed {
+  color: #388950;
+  background: #edf8ef;
+}
+.fee-status-pill.overdue {
+  color: #b74a4a;
+  background: #fff0ee;
+}
+.fee-balance-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.fee-balance-metrics > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 9px;
+}
+.fee-balance-metrics > div span {
+  font-size: 12px;
+}
+.fee-balance-metrics > div strong {
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.fee-balance-metrics .total {
+  color: #3784bd;
+  background: #eef7fd;
+}
+.fee-balance-metrics .paid {
+  color: #46975b;
+  background: #f0f8f1;
+}
+.fee-balance-metrics .balance {
+  color: #d78916;
+  background: #fff7eb;
+}
+.fee-balance-due {
+  margin: 14px 0 12px;
+  color: #677d89;
+  font-size: 12px;
+}
+.fee-balance-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.fee-balance-actions .fee-row-action {
+  min-height: 42px;
+  padding-inline: 14px;
+  font-size: 13px;
+}
+@media (max-width: 1050px) {
+  .fee-collection-layout {
+    grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .fee-collection-sidebar {
+    padding: 16px;
+  }
+  .fee-collection-toolbar {
+    align-items: stretch;
+  }
+  .fee-collection-views {
+    flex: 1 1 100%;
+  }
+  .fee-collection-search {
+    margin-left: 0;
+  }
+}
+@media (max-width: 760px) {
+  .fee-collection-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fee-collection-sidebar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .fee-filter-group + .fee-filter-group {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+@media (max-width: 540px) {
+  .fee-collection-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fee-summary-cards {
+    gap: 8px;
+  }
+  .fee-summary-card {
+    padding: 12px 10px;
+  }
+  .fee-summary-card span {
+    font-size: 10px;
+  }
+  .fee-summary-card strong {
+    font-size: 15px;
+  }
+  .fee-collection-views {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fee-collection-views button {
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    padding-inline: 5px;
+    font-size: 11px;
+  }
+  .fee-balance-card {
+    padding: 15px 13px;
+  }
+  .fee-balance-heading {
+    align-items: flex-start;
+  }
+  .fee-balance-metrics {
+    gap: 6px;
+  }
+  .fee-balance-metrics > div {
+    padding: 10px 8px;
+  }
+  .fee-balance-metrics > div span {
+    font-size: 10px;
+  }
+  .fee-balance-metrics > div strong {
+    font-size: 12px;
+  }
+}
+/* Fee collection's student prompt belongs beneath the view tabs. Keep it flat. */
+.fee-collection-page .fee-collection-empty {
+  min-height: 210px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 28px 18px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
+}
+.fee-collection-page .fee-collection-empty .module-empty-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0;
+}
+.fee-collection-page .fee-collection-empty h3 { margin: 0; }
+.fee-collection-page .fee-collection-empty p { max-width: 520px; margin: 0; }
+/* Flat page framing: keep the fee workspace square and aligned to the content grid. */
+.fee-collection-page .module-panel,
+.fee-collection-page .fee-collection-sidebar,
+.fee-collection-page .fee-summary-card,
+.fee-collection-page .fee-collection-views,
+.fee-collection-page .fee-collection-views button,
+.fee-collection-page .fee-collection-student select,
+.fee-collection-page .module-table-wrap,
+.fee-collection-page .fee-balance-card,
+.fee-collection-page .fee-balance-metrics > div,
+.fee-collection-page .fee-row-action {
+  border-radius: 0;
+}
+/* Fee collection is intentionally square-edged throughout the workspace. */
+.fee-collection-page .module-panel,
+.fee-collection-page .module-panel *,
+.fee-collection-page .module-panel *::before,
+.fee-collection-page .module-panel *::after {
+  border-radius: 0 !important;
+}

@@ -23,7 +23,8 @@
       rel="stylesheet"
       th:href="@{|/product/page-assets/online-tests/online-tests.css|}"
     />
-  </head>
+      <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
+</head>
 
   <body
     class="app-page"
@@ -52,14 +53,7 @@
                 <h2 th:text="${pageTitle}">Workspace</h2>
                 <p th:text="${pageSubtitle}">Manage school information.</p>
               </div>
-              <button
-                type="button"
-                class="btn btn-outline-secondary secondary-button module-refresh"
-                data-module-refresh
-              >
-                <i class="iconsax icon-refresh-2" aria-hidden="true"></i
-                ><span>Refresh</span>
-              </button>
+
             </header>
 
             <div
@@ -140,9 +134,7 @@
                 >
                   Export CSV
                 </button>
-                <button type="button" class="btn btn-outline-secondary secondary-button" data-module-refresh aria-label="Refresh online tests">
-                  <i class="iconsax icon-refresh-2" aria-hidden="true"></i>
-                </button>
+
                 <button
                   type="button"
                   class="btn btn-primary primary-button"
@@ -339,6 +331,7 @@
         </footer>
       </div>
     </dialog>
+    <div th:replace="~{product/fragments/toast :: toast}"></div>
     <script th:src="@{/product/assets/shared/product.js}" defer></script>
     <script
       th:src="@{|/product/page-assets/online-tests/online-tests.js|}"

@@ -14,6 +14,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet" th:href="@{/product/page-assets/students/students.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 
 <body class="app-page">
@@ -46,7 +47,7 @@
                 <div class="student-gender-filter" role="group" aria-label="Filter by gender"><button type="button" class="active" data-student-gender="">All</button><button type="button" data-student-gender="MALE">Male</button><button type="button" data-student-gender="FEMALE">Female</button></div>
                 <label class="student-page-size-label"><select class="form-select ui-select pagination-size" data-page-size aria-label="Students per page"><option value="10">10 / page</option><option value="20">20 / page</option><option value="50">50 / page</option><option value="100">100 / page</option></select></label>
                 <select class="form-select ui-select student-class-filter" data-class-filter aria-label="Filter students by class"><option value="">All classes</option><option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' · ' + schoolClass.section : '')}">Class</option></select>
-                <button type="button" class="student-refresh-button" data-student-refresh aria-label="Refresh list"><i class="iconsax icon-refresh-2" aria-hidden="true"></i></button>
+
                 <button th:if="${canAddStudent}" class="btn btn-primary primary-button student-add-button" type="button" data-open-add-student><i class="iconsax icon-user-add-copy" aria-hidden="true"></i><span>Add student</span></button>
               </div>
             </div>
@@ -212,6 +213,7 @@
       </div>
     </main>
   </div>
+  <div th:replace="~{product/fragments/toast :: toast}"></div>
   <script th:src="@{/product/assets/shared/product.js}" defer></script>
   <script th:src="@{/product/page-assets/students/students.js}" defer></script>
 </body>

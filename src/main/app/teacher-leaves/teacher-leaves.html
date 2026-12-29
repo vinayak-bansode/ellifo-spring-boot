@@ -11,7 +11,8 @@
     <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
     <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
     <link rel="stylesheet" th:href="@{/product/page-assets/teacher-leaves/teacher-leaves.css}" />
-  </head>
+      <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
+</head>
   <body class="app-page">
     <div class="app-frame">
       <div class="sidebar-scrim" data-sidebar-close></div>
@@ -56,7 +57,7 @@
                   <button type="button" class="role-pill" data-status-filter="APPROVED" aria-pressed="false">Approved</button>
                   <button type="button" class="role-pill" data-status-filter="REJECTED" aria-pressed="false">Declined</button>
                 </nav>
-                <button type="button" class="btn btn-outline-secondary secondary-button leave-refresh-button" aria-label="Refresh leave applications" title="Refresh" data-refresh-leaves><i class="iconsax icon-refresh-2" aria-hidden="true"></i></button>
+
               </div>
             </header>
 
@@ -121,6 +122,7 @@
       </form>
     </dialog>
 
+    <div th:replace="~{product/fragments/toast :: toast}"></div>
     <script th:src="@{/product/assets/shared/product.js}" defer></script>
     <script th:src="@{/product/page-assets/teacher-leaves/teacher-leaves.js}" defer></script>
   </body>

@@ -6,6 +6,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
   <title th:text="${editing ? 'Edit Student · Ellifo' : 'Add Student · Ellifo'}">Student · Ellifo</title>
   <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}"/><link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}"/><link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}"/><link rel="stylesheet" th:href="@{/product/page-assets/students/student-form.css}"/>
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 <body class="app-page"><div class="app-frame"><div class="sidebar-scrim" data-sidebar-close></div><aside th:replace="~{product/fragments/shell :: sidebar('students-directory')}"></aside><main class="app-main">
 <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header><div class="academic-page student-workspace student-record-page">
@@ -53,4 +54,4 @@
     <section class="record-form-section" data-student-section><div class="record-section-heading"><span><i class="iconsax icon-user-copy" aria-hidden="true"></i></span><div><h2>Profile photo</h2><p>Optional student photo, JPG or PNG</p></div></div><div class="record-photo-row"><span data-photo-placeholder><i class="iconsax icon-user-copy" aria-hidden="true"></i></span><label class="record-photo-picker">Choose photo<input type="file" name="photo" accept="image/png,image/jpeg" data-photo-file/></label><small data-photo-name>JPG or PNG, up to 5 MB</small></div></section>
     <footer class="record-form-actions"><a class="btn btn-outline-secondary secondary-button" data-student-cancel href="/students">Cancel</a><button class="btn btn-primary primary-button" type="submit"><i class="iconsax icon-tick-circle-copy" aria-hidden="true"></i><span data-submit-label th:text="${editing ? 'Save changes' : 'Create student'}">Create student</span></button></footer>
   </form>
-</div></main></div><script th:src="@{/product/assets/shared/product.js}" defer></script><script th:src="@{/product/page-assets/students/student-record.js}" defer></script></body></html>
+</div></main></div><div th:replace="~{product/fragments/toast :: toast}"></div><script th:src="@{/product/assets/shared/product.js}" defer></script><script th:src="@{/product/page-assets/students/student-record.js}" defer></script></body></html>

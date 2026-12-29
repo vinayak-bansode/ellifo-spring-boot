@@ -31,7 +31,7 @@ public class DocTemplateController {
     return ResponseEntity.status(201).body(docTemplateService.create(request));
   }
 
-  @GetMapping("/list")
+  @GetMapping(value = {"", "/", "/list"}, produces = MediaType.APPLICATION_JSON_VALUE)
   public ApiResponseDto<?> list() {
     return docTemplateService.listForCurrentOrganization();
   }

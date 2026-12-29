@@ -11,6 +11,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet" th:href="@{/product/page-assets/enrollment/form-configuration.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 <body class="app-page">
   <div class="app-frame">
@@ -19,7 +20,6 @@
     <main class="app-main">
       <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
       <div class="academic-page enrollment-config-page" data-enrollment-config-page th:attr="data-config-type=${configurationType}">
-        <a class="enrollment-config-back" th:href="${configurationType == 'admissions' ? '/admissions' : '/enquiries'}"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i><span th:text="${configurationType == 'admissions' ? 'Back to admissions' : 'Back to enquiries'}">Back</span></a>
         <section class="enrollment-config-card">
           <header class="enrollment-config-heading"><div><span class="module-eyebrow">FORM SETTINGS</span><h1 th:text="${pageTitle}">Form configuration</h1><p>Search fields, enable the fields families can see, and mark required fields.</p></div><span class="enrollment-config-count" data-config-count>Loading fields…</span></header>
           <div class="enrollment-config-toolbar"><label class="enrollment-config-search"><i class="iconsax icon-search-normal-copy" aria-hidden="true"></i><input type="search" placeholder="Search fields…" data-config-search aria-label="Search fields" /></label><label class="enrollment-config-select-all"><input type="checkbox" data-config-select-all /><span>Enable all visible fields</span></label></div>
@@ -32,6 +32,7 @@
       </div>
     </main>
   </div>
+  <div th:replace="~{product/fragments/toast :: toast}"></div>
   <script th:src="@{/product/assets/shared/product.js}" defer></script>
   <script th:src="@{/product/page-assets/enrollment/form-configuration.js}" defer></script>
 </body>

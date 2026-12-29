@@ -15,6 +15,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet"
     th:href="@{|/product/page-assets/exams/exams.css|}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 
 <body class="app-page"
@@ -32,10 +33,9 @@
             <div><span class="module-eyebrow">SCHOOL WORKSPACE</span>
               <h2 th:text="${pageTitle}">Workspace</h2>
               <p th:text="${pageSubtitle}">Manage school information.</p>
-            </div><button type="button" class="btn btn-outline-secondary secondary-button module-refresh"
-              data-module-refresh><i class="iconsax icon-refresh-2" aria-hidden="true"></i><span>Refresh</span></button>
+            </div>
           </header>
-          
+
           <div class="module-feedback" data-module-feedback role="status" hidden></div>
           <div class="module-loading" data-module-loading><span class="module-spinner"></span><span>Loading
               records…</span></div>
@@ -46,11 +46,11 @@
               for the current account.</p>
           </div>
           <div class="module-data-view" data-module-data-view hidden>
-            
-            
-            
-            
-            
+
+
+
+
+
             <div class="module-toolbar exam-toolbar">
               <div class="exam-view-controls" data-module-calendar-controls hidden>
                 <select aria-label="Filter by class" data-module-class-filter>
@@ -139,9 +139,9 @@
           data-module-details-dismiss>Close</button></footer>
     </div>
   </dialog>
-  
-  
-  
+
+
+
   <div th:replace="~{product/fragments/toast :: toast}"></div>
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js" defer></script>
   <script th:src="@{/product/assets/shared/product.js}" defer></script>

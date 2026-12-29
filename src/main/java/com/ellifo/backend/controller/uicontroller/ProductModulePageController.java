@@ -118,6 +118,27 @@ public class ProductModulePageController {
       Map.entry("/templates/bonafide",
           new ModulePage("Bonafide certificates", "Generate student bonafide certificates.",
               "/pdf-generation/organization/documents", "documents")),
+      Map.entry("/templates/generated",
+          new ModulePage("Generated documents", "Find, download, and manage documents created for your school.",
+              "/pdf-generation/organization/documents", "documents")),
+      Map.entry("/templates/report-cards/reportcards",
+          new ModulePage("Bulk report cards", "Generate and download report cards for a class.",
+              "/pdf-generation/report-card/configs", "documents")),
+      Map.entry("/templates/report-cards/lms-generation",
+          new ModulePage("Report card generation", "Configure and generate student report cards.",
+              "/pdf-generation/report-card/configs", "documents")),
+      Map.entry("/templates/id-cards/generate",
+          new ModulePage("Generate ID cards", "Create student ID cards for a class or student.",
+              "/pdf-generation/organization/documents", "documents")),
+      Map.entry("/templates/leaving-certificates/generate",
+          new ModulePage("Generate leaving certificate", "Prepare a leaving certificate for a student.",
+              "/pdf-generation/organization/documents", "documents")),
+      Map.entry("/templates/bonafide/generate",
+          new ModulePage("Generate bonafide certificate", "Prepare a bonafide certificate for a student.",
+              "/pdf-generation/organization/documents", "documents")),
+      Map.entry("/templates/certificates/generate",
+          new ModulePage("Generate certificate", "Prepare a certificate for a student.",
+              "/pdf-generation/organization/documents", "documents")),
       Map.entry("/transport/live",
           new ModulePage("Live transport", "Monitor active school trips and their current progress.",
               "/transport/trips/active", "transport")),
@@ -196,6 +217,7 @@ public class ProductModulePageController {
     if (student) moduleNav.removeIf(item -> !"/my-syllabus".equals(item.get("href")));
     else moduleNav.removeIf(item -> "/my-syllabus".equals(item.get("href")));
     model.addAttribute("moduleNav", moduleNav);
+    if ("documents".equals(page.active())) return "product/documents/document-generation";
     return "product/" + pageAssetKey + "/" + pageAssetKey;
   }
 
@@ -227,7 +249,8 @@ public class ProductModulePageController {
           link("Subject attendance", "/attendance/subject"), link("Reports", "/attendance/reports"));
       case "documents" -> List.of(link("Report cards", "/templates/report-cards"),
           link("Certificates", "/templates/certificates"), link("ID cards", "/templates/id-cards"),
-          link("Leaving certificates", "/templates/leaving-certificates"), link("Bonafide", "/templates/bonafide"));
+          link("Leaving certificates", "/templates/leaving-certificates"), link("Bonafide", "/templates/bonafide"),
+          link("Generated documents", "/templates/generated"));
       case "exams", "online-tests", "skills" -> List.of(link("Exams", "/exams"),
           link("Online tests", "/online-tests"), link("Skills", "/skills"));
       default -> List.of();

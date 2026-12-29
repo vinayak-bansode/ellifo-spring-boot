@@ -15,6 +15,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet"
     th:href="@{|/product/page-assets/syllabus-library/syllabus-library.css|}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 
 <body class="app-page"
@@ -32,10 +33,9 @@
             <div><span class="module-eyebrow">SCHOOL WORKSPACE</span>
               <h2 th:text="${pageTitle}">Workspace</h2>
               <p th:text="${pageSubtitle}">Manage school information.</p>
-            </div><button type="button" class="btn btn-outline-secondary secondary-button module-refresh"
-              data-module-refresh><i class="iconsax icon-refresh-2" aria-hidden="true"></i><span>Refresh</span></button>
+            </div>
           </header>
-          
+
           <div class="module-feedback" data-module-feedback role="status" hidden></div>
           <div class="module-loading" data-module-loading><span class="module-spinner"></span><span>Loading
               records…</span></div>
@@ -46,7 +46,7 @@
               for the current account.</p>
           </div>
           <div class="module-data-view" data-module-data-view hidden>
-            
+
             <section class="syllabus-library-view" data-syllabus-library hidden aria-label="Syllabus library">
               <div class="syllabus-library-load-state" data-syllabus-load-state role="status" aria-live="polite" hidden><span class="module-spinner"></span><span>Loading syllabus library…</span></div>
               <div class="syllabus-library-error-state" data-syllabus-error-state role="alert" hidden><span data-syllabus-error-copy>Unable to load the syllabus library.</span><button type="button" data-syllabus-retry>Retry</button></div>
@@ -65,11 +65,11 @@
                 <div class="syllabus-tree" data-syllabus-tree></div>
               </section>
             </section>
-            
-            
-            
+
+
+
             <div class="module-toolbar">
-              
+
               <label class="module-search"><span class="sr-only">Search records</span><input type="search"
                   placeholder="Search records..." data-module-search /></label>
               <div class="module-filters" data-module-filters></div>
@@ -83,7 +83,7 @@
               <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export
                 Excel</button>
             </div>
-            
+
             <div class="module-table-wrap" data-module-table-wrap>
               <table class="module-table">
                 <thead data-module-head></thead>
@@ -156,10 +156,11 @@
           data-module-details-dismiss>Close</button></footer>
     </div>
   </dialog>
-  
-  
-  
+
+
+
   <script th:src="@{/product/assets/vendor/tinymce/tinymce.min.js}" defer></script>
+  <div th:replace="~{product/fragments/toast :: toast}"></div>
   <script th:src="@{/product/assets/shared/product.js}" defer></script>
   <script
     th:src="@{|/product/page-assets/syllabus-library/syllabus-library.js|}"

@@ -11,7 +11,8 @@
     <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
     <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
     <link rel="stylesheet" th:href="@{/product/page-assets/classes/classes.css}" />
-  </head>
+      <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
+</head>
   <body class="app-page">
     <div class="app-frame">
       <div class="sidebar-scrim" data-sidebar-close></div>
@@ -28,7 +29,7 @@
             </nav>
             <div class="class-tools">
               <label class="product-search class-search-field"><i class="iconsax icon-search-normal-copy" aria-hidden="true"></i><input type="search" placeholder="Search class, section or stream..." aria-label="Search classes" data-product-search data-class-search /><button class="product-search-clear" type="button" aria-label="Clear class search" data-search-clear hidden><i class="iconsax icon-close-circle-copy" aria-hidden="true"></i></button></label>
-              <button class="icon-button class-refresh" type="button" aria-label="Refresh classes" data-refresh-classes><i class="iconsax icon-refresh-2" aria-hidden="true"></i></button>
+
               <button class="btn btn-primary primary-button class-create" type="button" data-open-class-form th:if="${canAddClass}"><span aria-hidden="true">+</span> New Class</button>
               <span class="result-count" data-class-result-count></span>
             </div>
@@ -132,6 +133,7 @@
         <div class="dialog-actions"><button type="button" class="btn btn-outline-secondary secondary-button" data-close-class-subject-assign>Cancel</button><button type="submit" class="btn btn-primary primary-button">Assign teacher</button></div>
       </form>
     </dialog>
+    <div th:replace="~{product/fragments/toast :: toast}"></div>
     <script th:src="@{/product/assets/shared/product.js}" defer></script>
     <script th:src="@{/product/page-assets/classes/classes.js}" defer></script>
   </body>

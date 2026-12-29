@@ -15,6 +15,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet"
     th:href="@{|/product/page-assets/study-materials/study-materials.css|}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 
 <body class="app-page"
@@ -40,13 +41,13 @@
               for the current account.</p>
           </div>
           <div class="module-data-view" data-module-data-view hidden>
-            
-            
-            
-            
-            
+
+
+
+
+
             <div class="module-toolbar study-material-toolbar">
-              
+
               <label class="module-search"><span class="sr-only">Search records</span><input type="search"
                   placeholder="Search records..." data-module-search /></label>
               <label class="module-filter"><span class="sr-only">Filter by class</span><select data-material-class-filter><option value="">Filter Class</option></select></label>
@@ -60,10 +61,10 @@
                 </select></label>
               <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export
                 Excel</button>
-              <button type="button" class="btn btn-outline-secondary secondary-button study-material-refresh" data-module-refresh aria-label="Refresh study materials"><i class="iconsax icon-refresh-2" aria-hidden="true"></i></button>
+
               <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
             </div>
-            
+
             <div class="module-table-wrap" data-module-table-wrap>
               <table class="module-table">
                 <thead data-module-head></thead>
@@ -128,9 +129,10 @@
           data-module-details-dismiss>Close</button></footer>
     </div>
   </dialog>
-  
-  
-  
+
+
+
+  <div th:replace="~{product/fragments/toast :: toast}"></div>
   <script th:src="@{/product/assets/shared/product.js}" defer></script>
   <script
     th:src="@{|/product/page-assets/study-materials/study-materials.js|}"

@@ -13,6 +13,7 @@
     moveStudents: [],
     selected: new Set(),
     electives: [],
+    electiveSubjects: [],
     original: new Map(),
     enrolled: new Map(),
   };
@@ -89,6 +90,34 @@
       "[data-elective-class]",
     ]) {
       fillClasses($(selector));
+    }
+  }
+
+  async function loadElectiveClassChoices() {
+    const payload = await request("/subjects/list");
+    state.electiveSubjects = rowsOf(payload.data ?? payload).filter(
+      (subject) =>
+        (subject.is_elective ?? subject.elective) === true ||
+        (subject.is_elective ?? subject.elective) === 1,
+    );
+    const available = new Set(
+      state.electiveSubjects.map((subject) => Number(subject.standard_id ?? subject.standardId)),
+    );
+    const select = $("[data-elective-class]");
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = available.size ? "Select class" : "No classes have elective subjects";
+    select.replaceChildren(placeholder);
+    state.classes
+      .filter((item) => available.has(Number(item.id)))
+      .forEach((item) => {
+        const option = document.createElement("option");
+        option.value = String(item.id);
+        option.textContent = classLabel(item);
+        select.append(option);
+      });
+    if (!available.size) {
+      $("[data-elective-message]").textContent = "No class has an elective subject. Mark a subject as elective on the Subjects page first.";
     }
   }
 
@@ -417,6 +446,10 @@
     const body = $("[data-move-rows]");
     body.replaceChildren();
     if (!classId) {
+      const empty = document.createElement("div");
+      empty.className = "tool-message";
+      empty.textContent = "Choose a source class to load students.";
+      body.append(empty);
       $("[data-move-count]").textContent = "Choose a source class.";
       updateMoveButton();
       return;
@@ -444,24 +477,45 @@
     );
     const body = $("[data-move-rows]");
     body.replaceChildren();
+    if (!visible.length) {
+      const empty = document.createElement("div");
+      empty.className = "tool-message";
+      empty.textContent = state.moveStudents.length
+        ? "No students match this search."
+        : "No students are assigned to this class.";
+      body.append(empty);
+    }
     for (const student of visible) {
-      const tr = document.createElement("tr");
-      const checkCell = document.createElement("td");
-      const check = document.createElement("input");
-      check.type = "checkbox";
-      check.checked = state.selected.has(Number(student.id));
-      check.addEventListener("change", () => {
-        const id = Number(student.id);
-        check.checked ? state.selected.add(id) : state.selected.delete(id);
-        updateMoveButton();
+      const id = Number(student.id);
+      const selected = state.selected.has(id);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "move-student-card" + (selected ? " selected" : "");
+      button.setAttribute("aria-pressed", String(selected));
+      const name = studentName(student);
+      const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+      const avatar = document.createElement("span");
+      avatar.className = "move-student-avatar";
+      avatar.textContent = initials || "?";
+      const copy = document.createElement("span");
+      copy.className = "move-student-copy";
+      const studentLabel = document.createElement("b");
+      studentLabel.textContent = name;
+      const roll = document.createElement("small");
+      roll.textContent = "Roll " + (student.roll_number ?? student.rollNumber ?? "—");
+      copy.append(studentLabel, roll);
+      const indicator = document.createElement("span");
+      indicator.className = "move-select-indicator";
+      const icon = document.createElement("i");
+      icon.className = "iconsax " + (selected ? "icon-tick-circle-copy" : "icon-record-circle-copy");
+      icon.setAttribute("aria-hidden", "true");
+      indicator.append(icon);
+      button.append(avatar, copy, indicator);
+      button.addEventListener("click", () => {
+        state.selected.has(id) ? state.selected.delete(id) : state.selected.add(id);
+        renderMoveStudents();
       });
-      checkCell.append(check);
-      const name = document.createElement("td");
-      name.textContent = studentName(student);
-      const roll = document.createElement("td");
-      roll.textContent = student.roll_number ?? student.rollNumber ?? "—";
-      tr.append(checkCell, name, roll);
-      body.append(tr);
+      body.append(button);
     }
     $("[data-move-count]").textContent =
       `${visible.length} visible · ${state.selected.size} selected`;
@@ -474,11 +528,25 @@
   function updateMoveButton() {
     const from = $("[data-move-from]").value;
     const to = $("[data-move-to]").value;
-    $("[data-move-submit]").disabled =
-      !from || !to || from === to || !state.selected.size;
+    const button = $("[data-move-submit]");
+    button.disabled = !from || !to || from === to || !state.selected.size;
+    button.textContent = "Move " + (state.selected.size || "selected") + " student" + (state.selected.size === 1 ? "" : "s");
+    for (const option of $$("[data-move-to] option")) {
+      option.disabled = Boolean(option.value && option.value === from);
+    }
+    if (to && to === from) $("[data-move-to]").value = "";
+    const query = $("[data-move-search]").value.trim().toLowerCase();
+    const visible = state.moveStudents.filter((student) =>
+      (studentName(student) + " " + (student.roll_number ?? student.rollNumber ?? "")).toLowerCase().includes(query),
+    );
+    $("[data-move-all]").checked = visible.length > 0 && visible.every((student) => state.selected.has(Number(student.id)));
+    $("[data-move-count]").textContent = visible.length + " visible of " + state.moveStudents.length + " · " + state.selected.size + " selected";
   }
 
   async function moveStudents() {
+    const from = $("[data-move-from]").selectedOptions[0]?.textContent || "the current class";
+    const to = $("[data-move-to]").selectedOptions[0]?.textContent || "the destination class";
+    if (!window.confirm("Move " + state.selected.size + " student" + (state.selected.size === 1 ? "" : "s") + " from " + from + " to " + to + " for this academic year?")) return;
     const button = $("[data-move-submit]");
     button.disabled = true;
     try {
@@ -490,14 +558,20 @@
         }),
       });
       const result = payload.data || {};
-      const summary = Object.entries(result)
-        .filter(([, value]) => typeof value !== "object")
-        .map(([key, value]) => `${fieldLabel(key)}: ${value}`)
-        .join(" · ");
-      $("[data-move-result]").textContent =
-        payload.message || summary || "Student move completed.";
-      $("[data-move-result]").hidden = false;
-      await loadMoveStudents();
+      const moved = Array.isArray(result.moved) ? result.moved : [];
+      const failed = Array.isArray(result.failed) ? result.failed : [];
+      const skipped = Array.isArray(result.skipped) ? result.skipped : [];
+      const resultBox = $("[data-move-result]");
+      resultBox.replaceChildren();
+      const summary = document.createElement("strong");
+      summary.textContent = String(result.moved_count ?? moved.length) + " moved" + (skipped.length ? ", " + skipped.length + " skipped" : "") + (failed.length ? ", " + failed.length + " failed" : "");
+      resultBox.append(summary);
+      for (const item of [...skipped, ...failed]) {
+        const detail = document.createElement("p");
+        detail.textContent = (item.student_name || ("Student " + item.student_id)) + ": " + (item.reason || "Could not move");
+        resultBox.append(detail);
+      }
+      resultBox.hidden = false;      await loadMoveStudents();
     } catch (error) {
       message(error.message || "Could not move selected students.", true);
     } finally {
@@ -514,105 +588,127 @@
     state.enrolled.clear();
     const save = $("[data-elective-save]");
     save.disabled = true;
+    $("[data-elective-discard]").disabled = true;
     $("[data-elective-message]").textContent = classId
       ? "Loading elective subjects and students…"
       : "Select a class to load its elective subjects.";
     if (!classId) return;
     try {
-      const [subjectsPayload] = await Promise.all([request("/subjects/list")]);
-      state.electives = rowsOf(subjectsPayload.data ?? subjectsPayload).filter(
-        (subject) =>
-          Number(subject.standard_id ?? subject.standardId) ===
-            Number(classId) &&
-          (subject.is_elective ?? subject.elective) === true,
-      );
+      state.electives = state.electiveSubjects
+        .filter((subject) => Number(subject.standard_id ?? subject.standardId) === Number(classId))
+        .sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+      if (!state.electives.length) {
+        $("[data-elective-message]").textContent = "No elective subjects are configured for this class.";
+        return;
+      }
       const results = await Promise.all(
-        state.electives.map((subject) =>
-          request(`/subjects/${subject.id}/students`),
-        ),
+        state.electives.map((subject) => request("/subjects/" + subject.id + "/students")),
       );
+      const studentsById = new Map();
       state.electives.forEach((subject, index) => {
-        const data = results[index].data || {};
-        const students = data.students || [];
-        const selected = new Set(
-          students
-            .filter((student) => student.enrolled)
-            .map((student) => Number(student.id)),
-        );
-        state.original.set(Number(subject.id), new Set(selected));
-        state.enrolled.set(Number(subject.id), new Set(selected));
-        const card = document.createElement("section");
-        card.className = "elective-card";
-        const heading = document.createElement("div");
-        heading.className = "elective-card-heading";
-        const title = document.createElement("h3");
-        title.textContent = subject.name || `Subject ${subject.id}`;
-        const selectAllLabel = document.createElement("label");
-        selectAllLabel.className = "tool-select-all";
+        const students = results[index].data?.students || [];
+        const id = Number(subject.id);
+        const selected = new Set(students.filter((student) => student.enrolled).map((student) => Number(student.id)));
+        state.original.set(id, new Set(selected));
+        state.enrolled.set(id, new Set(selected));
+        for (const student of students) studentsById.set(Number(student.id), student);
+      });
+      if (!studentsById.size) {
+        $("[data-elective-message]").textContent = "No active students are assigned to this class.";
+        return;
+      }
+      state.electiveStudentsCount = studentsById.size;
+      const wrap = document.createElement("div");
+      wrap.className = "tool-table-wrap elective-matrix-wrap";
+      const table = document.createElement("table");
+      table.className = "elective-table";
+      const head = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+      const studentHeading = document.createElement("th");
+      studentHeading.textContent = "Student";
+      headerRow.append(studentHeading);
+      for (const subject of state.electives) {
+        const subjectId = Number(subject.id);
+        const heading = document.createElement("th");
+        const content = document.createElement("div");
+        content.className = "elective-matrix-heading";
         const selectAll = document.createElement("input");
         selectAll.type = "checkbox";
-        selectAll.checked =
-          students.length > 0 && selected.size === students.length;
+        selectAll.dataset.electiveAll = String(subjectId);
+        const enrolledCount = (state.enrolled.get(subjectId) || new Set()).size;
+        selectAll.checked = enrolledCount === studentsById.size;
         selectAll.addEventListener("change", () => {
-          const next = selectAll.checked
-            ? new Set(students.map((student) => Number(student.id)))
-            : new Set();
-          state.enrolled.set(Number(subject.id), next);
-          card.querySelectorAll("[data-elective-student]").forEach((check) => {
-            check.checked = next.has(Number(check.dataset.electiveStudent));
+          const next = selectAll.checked ? new Set(studentsById.keys()) : new Set();
+          state.enrolled.set(subjectId, next);
+          list.querySelectorAll('[data-elective-subject="' + subjectId + '"]').forEach((input) => {
+            input.checked = next.has(Number(input.dataset.electiveStudent));
           });
-          updateElectiveSave();
+          syncElectiveMatrix();
         });
-        selectAllLabel.append(
-          selectAll,
-          document.createTextNode(" Select all students"),
-        );
-        heading.append(title, selectAllLabel);
-        card.append(heading);
-        if (!students.length) {
-          const emptyText = document.createElement("p");
-          emptyText.textContent =
-            "No active students are assigned to this class.";
-          card.append(emptyText);
-        }
-        for (const student of students) {
-          const label = document.createElement("label");
-          label.className = "elective-student";
+        const title = document.createElement("span");
+        title.textContent = subject.name || "Elective";
+        const count = document.createElement("small");
+        count.dataset.electiveCount = String(subjectId);
+        count.textContent = String(enrolledCount) + " selected";
+        content.append(selectAll, title, count);
+        heading.append(content);
+        headerRow.append(heading);
+      }
+      head.append(headerRow);
+      const body = document.createElement("tbody");
+      const students = [...studentsById.values()].sort((a, b) => {
+        const left = String(a.roll_number || "");
+        const right = String(b.roll_number || "");
+        return left.localeCompare(right, undefined, { numeric: true }) ||
+          String(a.first_name || "").localeCompare(String(b.first_name || ""));
+      });
+      for (const student of students) {
+        const row = document.createElement("tr");
+        const nameCell = document.createElement("td");
+        const name = [student.first_name, student.middle_name, student.last_name].filter(Boolean).join(" ") || ("Student " + student.id);
+        nameCell.textContent = student.roll_number ? student.roll_number + ". " + name : name;
+        row.append(nameCell);
+        for (const subject of state.electives) {
+          const subjectId = Number(subject.id);
+          const cell = document.createElement("td");
           const check = document.createElement("input");
           check.type = "checkbox";
-          check.checked = Boolean(student.enrolled);
+          check.dataset.electiveSubject = String(subjectId);
           check.dataset.electiveStudent = String(student.id);
+          check.checked = state.enrolled.get(subjectId)?.has(Number(student.id)) || false;
           check.addEventListener("change", () => {
-            const next = new Set(state.enrolled.get(Number(subject.id)) || []);
-            check.checked
-              ? next.add(Number(student.id))
-              : next.delete(Number(student.id));
-            state.enrolled.set(Number(subject.id), next);
-            selectAll.checked =
-              next.size === students.length && students.length > 0;
-            updateElectiveSave();
+            const next = new Set(state.enrolled.get(subjectId) || []);
+            check.checked ? next.add(Number(student.id)) : next.delete(Number(student.id));
+            state.enrolled.set(subjectId, next);
+            syncElectiveMatrix();
           });
-          const name = document.createElement("span");
-          name.textContent =
-            `${student.first_name ?? ""} ${student.last_name ?? ""}`.trim() ||
-            `Student ${student.id}`;
-          const roll = document.createElement("small");
-          roll.textContent = student.roll_number || "";
-          label.append(check, name, roll);
-          card.append(label);
+          cell.append(check);
+          row.append(cell);
         }
-        list.append(card);
-      });
-      $("[data-elective-message]").textContent = state.electives.length
-        ? `${state.electives.length} elective subject${state.electives.length === 1 ? "" : "s"} found.`
-        : "No elective subjects are configured for this class.";
+        body.append(row);
+      }
+      table.append(head, body);
+      wrap.append(table);
+      list.append(wrap);
+      $("[data-elective-message]").textContent = state.electives.length + " elective subject" + (state.electives.length === 1 ? "" : "s") + " · " + students.length + " students";
+      updateElectiveSave();
     } catch (error) {
-      $("[data-elective-message]").textContent =
-        error.message || "Could not load elective subjects.";
+      $("[data-elective-message]").textContent = error.message || "Could not load elective subjects.";
       message(error.message || "Could not load electives.", true);
     }
   }
 
+  function syncElectiveMatrix() {
+    for (const subject of state.electives) {
+      const id = Number(subject.id);
+      const selected = state.enrolled.get(id) || new Set();
+      const selectAll = $(`[data-elective-all="${id}"]`);
+      const count = $(`[data-elective-count="${id}"]`);
+      if (selectAll) selectAll.checked = state.electiveStudentsCount > 0 && selected.size === state.electiveStudentsCount;
+      if (count) count.textContent = selected.size + " selected";
+    }
+    updateElectiveSave();
+  }
   function updateElectiveSave() {
     let dirty = false;
     for (const [id, selected] of state.enrolled) {
@@ -626,8 +722,19 @@
       }
     }
     $("[data-elective-save]").disabled = !dirty;
+    $("[data-elective-discard]").disabled = !dirty;
   }
 
+  function discardElectiveChanges() {
+    state.enrolled = new Map(
+      [...state.original.entries()].map(([id, selected]) => [id, new Set(selected)]),
+    );
+    for (const input of $$("[data-elective-subject]")) {
+      input.checked = state.enrolled.get(Number(input.dataset.electiveSubject))?.has(Number(input.dataset.electiveStudent)) || false;
+    }
+    syncElectiveMatrix();
+    message("Elective changes discarded.");
+  }
   async function saveElectives() {
     const button = $("[data-elective-save]");
     button.disabled = true;
@@ -709,8 +816,10 @@
         });
         $("[data-move-submit]")?.addEventListener("click", moveStudents);
       } else {
+        await loadElectiveClassChoices();
         $("[data-elective-class]")?.addEventListener("change", loadElectives);
         $("[data-elective-save]")?.addEventListener("click", saveElectives);
+        $("[data-elective-discard]")?.addEventListener("click", discardElectiveChanges);
       }
     } catch (error) {
       message(error.message || "Could not load student tools.", true);

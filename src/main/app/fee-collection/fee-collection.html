@@ -23,7 +23,8 @@
       rel="stylesheet"
       th:href="@{|/product/page-assets/fee-collection/fee-collection.css|}"
     />
-  </head>
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
+</head>
 
   <body
     class="app-page fee-collection-page"
@@ -45,7 +46,7 @@
           <section class="module-panel">
             <header
               class="module-panel-header"
-              th:unless="${pageTitle == 'Homework' or pageTitle == 'Assessments and exams' or pageTitle == 'Online tests' or pageTitle == 'Skills' or pageTitle == 'Events and announcements' or pageTitle == 'Holidays'}"
+              th:unless="${pageTitle == 'Homework' or pageTitle == 'Assessments and exams' or pageTitle == 'Online tests' or pageTitle == 'Skills' or pageTitle == 'Events and announcements' or pageTitle == 'Holidays' or pageTitle == 'Fee collection'}"
             >
               <div>
                 <span class="module-eyebrow">SCHOOL WORKSPACE</span>
@@ -71,91 +72,49 @@
             <div class="module-loading" data-module-loading>
               <span class="module-spinner"></span><span>Loading records…</span>
             </div>
-            <div class="module-empty" data-module-empty hidden>
-              <span class="module-empty-icon"
-                ><i
-                  class="iconsax icon-document-text-copy"
-                  aria-hidden="true"
-                ></i
-              ></span>
-              <h3 data-module-empty-title>No records to show</h3>
-              <p data-module-empty-copy>
-                This page is connected to the school data service. There are no
-                records available for the current account.
-              </p>
-            </div>
             <div class="module-data-view" data-module-data-view hidden>
-              <div class="module-toolbar">
-                <label class="module-search"
-                  ><span class="sr-only">Search records</span
-                  ><input
-                    type="search"
-                    placeholder="Search records..."
-                    data-module-search
-                /></label>
-                <label class="fee-collection-student">
-                  <span class="sr-only">Choose student</span>
-                  <select data-fee-collection-student>
-                    <option value="">All students</option>
-                  </select>
-                </label>
-                <nav class="fee-collection-views" aria-label="Fee views">
-                  <button type="button" class="is-active" data-fee-view="outstanding">Outstanding</button>
-                  <button type="button" data-fee-view="records">Fee records</button>
-                  <button type="button" data-fee-view="history">Payment history</button>
-                </nav>
-                <div class="module-filters" data-module-filters></div>
-                <label class="module-page-size"
-                  ><span>Rows</span
-                  ><select data-module-page-size>
-                    <option>10</option>
-                    <option>20</option>
-                    <option>25</option>
-                    <option>50</option>
-                    <option>100</option>
-                  </select></label
-                >
-                <button
-                  type="button"
-                  class="btn btn-outline-secondary secondary-button"
-                  data-module-export
-                >
-                  Export CSV
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-primary primary-button"
-                  data-module-add
-                  hidden
-                >
-                  Add record
-                </button>
-              </div>
-
-              <div class="module-table-wrap" data-module-table-wrap>
-                <table class="module-table">
-                  <thead data-module-head></thead>
-                  <tbody data-module-body></tbody>
-                </table>
-              </div>
-              <div class="module-pagination" data-module-pagination>
-                <span data-module-page-summary></span>
-                <div>
-                  <button
-                    type="button"
-                    class="btn btn-outline-secondary secondary-button"
-                    data-module-previous
-                  >
-                    Previous</button
-                  ><span data-module-page-label></span
-                  ><button
-                    type="button"
-                    class="btn btn-outline-secondary secondary-button"
-                    data-module-next
-                  >
-                    Next
-                  </button>
-                </div>
+              <div class="fee-collection-layout">
+                <aside class="fee-collection-sidebar" aria-label="Fee filters">
+                  <section class="fee-filter-group">
+                    <h3><i class="iconsax icon-filter-copy" aria-hidden="true"></i> Filters</h3>
+                    <label>Academic year<select data-fee-year-filter><option value="">All academic years</option><option value="2026-2027">2026-2027</option><option value="2025-2026">2025-2026</option><option value="2027-2028">2027-2028</option></select></label>
+                    <label>Class<select data-fee-class-filter><option value="">All classes</option></select></label>
+                  </section>
+                  <section class="fee-filter-group fee-student-group">
+                    <h3><i class="iconsax icon-people-copy" aria-hidden="true"></i> Select student</h3>
+                    <label class="fee-collection-student"><span class="sr-only">Choose student</span><select data-fee-collection-student><option value="">Select a student</option></select></label>
+                    <article class="fee-selected-student" data-fee-selected-student hidden></article>
+                  </section>
+                </aside>
+                <section class="fee-collection-main" aria-label="Fee collection records">
+                  <div class="fee-summary-cards" data-fee-summary>
+                    <article class="fee-summary-card billed"><span>Total billed</span><strong data-fee-total-billed>₹0</strong></article>
+                    <article class="fee-summary-card paid"><span>Paid</span><strong data-fee-total-paid>₹0</strong></article>
+                    <article class="fee-summary-card pending"><span>Pending</span><strong data-fee-total-pending>₹0</strong></article>
+                  </div>
+                  <div class="fee-collection-toolbar">
+                    <nav class="fee-collection-views" aria-label="Fee views">
+                      <button type="button" class="is-active" data-fee-view="outstanding">Outstanding <span data-fee-tab-count="outstanding">0</span></button>
+                      <button type="button" data-fee-view="records">Fee records <span data-fee-tab-count="records">0</span></button>
+                      <button type="button" data-fee-view="history">Payment history</button>
+                    </nav>
+                    <label class="module-search fee-collection-search"><span class="sr-only">Search fee records</span><input type="search" placeholder="Search fees..." data-module-search /></label>
+                    <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export CSV</button>
+                  </div>
+                  <div class="module-empty fee-collection-empty" data-module-empty hidden>
+                    <span class="module-empty-icon"><i class="iconsax icon-document-text-copy" aria-hidden="true"></i></span>
+                    <h3 data-module-empty-title>No records to show</h3>
+                    <p data-module-empty-copy>No fee records are available for the selected student.</p>
+                  </div>
+                  <div class="fee-collection-cards" data-fee-cards></div>
+                  <div class="module-table-wrap" data-module-table-wrap hidden>
+                    <table class="module-table"><thead data-module-head></thead><tbody data-module-body></tbody></table>
+                  </div>
+                  <div class="module-pagination" data-module-pagination hidden>
+                    <span data-module-page-summary></span>
+                    <div><button type="button" class="btn btn-outline-secondary secondary-button" data-module-previous>Previous</button><span data-module-page-label></span><button type="button" class="btn btn-outline-secondary secondary-button" data-module-next>Next</button></div>
+                  </div>
+                </section>
               </div>
             </div>
           </section>
@@ -267,6 +226,7 @@
       </div>
     </dialog>
 
+    <div th:replace="~{product/fragments/toast :: toast}"></div>
     <script th:src="@{/product/assets/shared/product.js}" defer></script>
     <script
       th:src="@{|/product/page-assets/fee-collection/fee-collection.js|}"

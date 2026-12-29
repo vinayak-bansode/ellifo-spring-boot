@@ -14,6 +14,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet" th:href="@{/product/page-assets/teachers/teachers.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 
 <body class="app-page">
@@ -184,10 +185,7 @@
                   <p>All registered faculty members and administrators</p>
                 </div>
                 <div class="toolbar-actions-row">
-                  <button class="icon-refresh-btn" type="button" aria-label="Refresh directory"
-                    title="Refresh directory" data-refresh-teachers>
-                    <i class="iconsax icon-refresh-2" aria-hidden="true"></i>
-                  </button>
+
                   <button class="outlined-action-btn" type="button" data-open-import-export>
                     <i class="iconsax icon-document-upload-copy" aria-hidden="true"></i> Import / Export
                   </button>
@@ -507,6 +505,7 @@
     window.SUBJECTS_LIST = /*[[${subjects}]]*/[];
     /*]]>*/
   </script>
+  <div th:replace="~{product/fragments/toast :: toast}"></div>
   <script th:src="@{/product/assets/shared/product.js}" defer></script>
   <script th:src="@{/product/page-assets/teachers/teachers.js}" defer></script>
 </body>

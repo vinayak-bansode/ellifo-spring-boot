@@ -14,6 +14,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet" th:href="@{/product/page-assets/students/student-details.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 
 <body class="app-page">
@@ -32,22 +33,19 @@
           <div class="student-profile-identity"><span class="eyebrow">STUDENT PROFILE</span>
             <h1 data-profile-name>Loading student…</h1>
             <div class="profile-identity-meta"><span data-profile-class></span><span data-profile-roll></span><span
-                data-profile-gender></span></div><span class="profile-status"><i class="status-dot"></i><span
+                data-profile-gender></span><span data-profile-id></span></div><span class="profile-status"><i class="status-dot"></i><span
                 data-profile-status></span></span>
           </div>
-          <div class="student-profile-actions"><a class="btn btn-outline-secondary secondary-button" href="/students"><i
-                class="iconsax icon-arrow-left-copy" aria-hidden="true"></i> Student list</a><a
+          <div class="student-profile-actions"><a
               class="btn btn-primary primary-button" data-profile-edit href="#"><i class="iconsax icon-edit-copy"
                 aria-hidden="true"></i> Edit profile</a></div>
         </section>
         <section class="profile-stat-row" data-profile-stats></section>
         <div class="profile-content-grid" data-profile-sections></div>
-        <footer class="profile-bottom-actions"><span>Student record <b data-profile-id></b></span><a
-            class="btn btn-primary primary-button" data-profile-edit href="#"><i class="iconsax icon-edit-copy"
-              aria-hidden="true"></i> Edit student information</a></footer>
       </div>
     </main>
   </div>
+  <div th:replace="~{product/fragments/toast :: toast}"></div>
   <script th:src="@{/product/assets/shared/product.js}" defer></script>
   <script th:src="@{/product/page-assets/students/student-details.js}" defer></script>
 </body>

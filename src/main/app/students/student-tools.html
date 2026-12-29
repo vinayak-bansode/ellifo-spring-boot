@@ -8,6 +8,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet" th:href="@{/product/page-assets/students/student-tools.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 <body class="app-page">
   <div class="app-frame">
@@ -52,13 +53,13 @@
             <label class="tool-field"><span>Search students</span><input class="form-control" type="search" placeholder="Name or roll number" data-move-search /></label>
           </div>
           <div class="tool-section-title"><label class="tool-select-all"><input type="checkbox" data-move-all /> Select visible students</label><span data-move-count>Choose a source class.</span></div>
-          <div class="tool-table-wrap"><table class="tool-table"><thead><tr><th>Select</th><th>Student</th><th>Roll number</th></tr></thead><tbody data-move-rows></tbody></table></div>
+          <div class="move-student-grid" data-move-rows><div class="tool-message">Choose a source class to load students.</div></div>
           <div class="tool-actions"><button type="button" class="btn btn-primary primary-button" data-move-submit disabled>Move selected students</button></div>
           <div class="tool-message" data-move-result hidden></div>
         </section>
 
         <section class="tool-panel" th:if="${toolMode == 'electives'}">
-          <div class="tool-panel-heading"><div><span class="module-eyebrow">ELECTIVE SUBJECTS</span><h2>Manage student enrollment</h2><p>Review elective subjects for a class and save the selected students for each subject.</p></div><button type="button" class="btn btn-primary primary-button" data-elective-save disabled>Save changes</button></div>
+          <div class="tool-panel-heading"><div><span class="module-eyebrow">ELECTIVE SUBJECTS</span><h2>Manage student enrollment</h2><p>Review elective subjects for a class and save the selected students for each subject.</p></div><div class="elective-actions"><button type="button" class="btn btn-outline-secondary secondary-button" data-elective-discard disabled>Discard changes</button><button type="button" class="btn btn-primary primary-button" data-elective-save disabled>Save electives</button></div></div>
           <label class="tool-field elective-class"><span>Class</span><select class="form-select" data-elective-class><option value="">Select class</option></select></label>
           <div class="tool-message" data-elective-message>Select a class to load its elective subjects.</div>
           <div class="elective-list" data-elective-list></div>
@@ -66,6 +67,7 @@
       </div>
     </main>
   </div>
+  <div th:replace="~{product/fragments/toast :: toast}"></div>
   <script th:src="@{/product/assets/shared/product.js}" defer></script>
   <script th:src="@{/product/page-assets/students/student-tools.js}" defer></script>
 </body>

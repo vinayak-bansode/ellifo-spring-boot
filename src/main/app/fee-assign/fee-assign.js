@@ -1,24 +1,40 @@
 (() => {
   const page = document.querySelector("[data-api-path]");
   if (!page) return;
-  const head = page.querySelector("[data-module-head]"),
-    body = page.querySelector("[data-module-body]");
-  const loading = page.querySelector("[data-module-loading]"),
-    wrap = page.querySelector("[data-module-table-wrap]");
+  const loading = page.querySelector("[data-module-loading]");
   const empty = page.querySelector("[data-module-empty]"),
     feedback = page.querySelector("[data-module-feedback]");
-  const dialog = document.querySelector("[data-module-dialog]"),
-    form = dialog?.querySelector("[data-module-form]");
-  if (!dialog || !form) return;
+  const dialog = document.querySelector("[data-module-dialog]");
+  const form = dialog?.querySelector("[data-module-form]");
+  const view = page.querySelector("[data-module-data-view]");
+  if (!form || !view) return;
+  view.replaceChildren(form);
+  view.hidden = false;
+  form.removeAttribute("method");
+  form.classList.add("fee-assignment-form");
+  form.querySelector(":scope > header")?.remove();
+  dialog?.remove();
+  page.querySelector("[data-module-details-dialog]")?.remove();
+  empty.hidden = true;
+  const stepGrid = form.querySelector(".fee-assignment-step-grid");
+  const academicYearLabel = document.createElement("label");
+  academicYearLabel.className = "module-form-field";
+  academicYearLabel.innerHTML = '<span>Academic year <b>*</b></span><select name="academic_year_id" data-fee-academic-year required><option value="">Select academic year</option></select>';
+  stepGrid?.insertBefore(academicYearLabel, stepGrid.children[1] || null);
   const feeSelect = form.querySelector("[data-fee-structure]"),
     studentOptions = form.querySelector("[data-fee-student-options]");
+  const academicYearSelect = form.querySelector("[data-fee-academic-year]");
   const search = form.querySelector("[data-fee-student-search]"),
     count = form.querySelector("[data-fee-selection-count]");
   const classFilter = form.querySelector("[data-fee-student-class]");
+  feeSelect.multiple = false;
+  feeSelect.size = 1;
+  form.querySelector("[data-fee-select-all]")?.closest(".fee-selection-actions")?.remove();
   let students = [],
     feeStructures = [],
-    selected = new Set(),
-    searchText = "";
+    academicYears = [],
+    standards = [],
+    selected = new Set();
   const money = (value) =>
     new Intl.NumberFormat("en-IN", {
       style: "currency",
@@ -58,35 +74,6 @@
     feedback.classList.toggle("error", error);
     feedback.hidden = false;
   }
-  function exportCsv() {
-    const lines = [
-      ["Student", "Student ID", "Fee", "Paid", "Balance", "Due date", "Status"],
-      ...fees.map((fee) => [
-        fee.student_name,
-        fee.student_id,
-        fee.fee_name,
-        fee.paid_amount,
-        fee.balance_amount,
-        fee.due_date,
-        fee.status,
-      ]),
-    ];
-    const csv = lines
-      .map((line) =>
-        line
-          .map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`)
-          .join(","),
-      )
-      .join("\r\n");
-    const url = URL.createObjectURL(
-      new Blob([csv], { type: "text/csv;charset=utf-8" }),
-    );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "pending-fees.csv";
-    link.click();
-    URL.revokeObjectURL(url);
-  }
   function studentName(student) {
     return (
       [student.first_name, student.middle_name, student.last_name]
@@ -96,15 +83,13 @@
   }
   function updateSelectionCount() {
     count.textContent = `${selected.size} selected`;
+    const save = form.querySelector("[data-module-dialog-save]");
+    if (save) save.textContent = `Assign fees to ${selected.size} student${selected.size === 1 ? "" : "s"}`;
   }
   function renderStudentOptions() {
     const query = search.value.trim().toLowerCase();
     const matches = students.filter((student) => {
-      const className =
-        [student.class_name, student.section].filter(Boolean).join(" - ") ||
-        "Class not assigned";
       return (
-        (!classFilter.value || className === classFilter.value) &&
         [
           studentName(student),
           student.class_name,
@@ -136,7 +121,7 @@
             .map((part) => part[0])
             .join("")
             .toUpperCase(),
-        )}</span><span class="fee-student-copy"><b>${escapeHtml(name)}</b><small>${escapeHtml(className)}${student.roll_number ? ` · Roll ${escapeHtml(student.roll_number)}` : ""}</small></span><span class="fee-student-check" aria-hidden="true">✓</span></label>`;
+        )}</span><span class="fee-student-copy"><b>${escapeHtml(name)}</b><small>${escapeHtml(className)}${student.roll_number ? ` · Roll ${escapeHtml(student.roll_number)}` : ""}</small></span><span class="fee-student-check" aria-hidden="true">âœ“</span></label>`;
       })
       .join("");
     studentOptions
@@ -151,229 +136,130 @@
     updateSelectionCount();
   }
   async function loadChoices() {
-    const [structuresResult, studentsResult] = await Promise.allSettled([
-      request("/api/fee/structure"),
-      request("/api/students/list?page=1&limit=500"),
-    ]);
-    if (structuresResult.status === "fulfilled") {
-      feeStructures = Array.isArray(structuresResult.value)
-        ? structuresResult.value
-        : [];
-      feeStructures
-        .filter((fee) => fee.is_active !== false)
-        .forEach((fee) =>
-          feeSelect.add(
-            new Option(`${fee.fee_name} · ${money(fee.amount)}`, fee.id),
-          ),
-        );
-    }
-    if (studentsResult.status === "fulfilled")
-      students = Array.isArray(studentsResult.value)
-        ? studentsResult.value
-        : Array.isArray(studentsResult.value?.content)
-          ? studentsResult.value.content
-          : [];
-    else
-      studentOptions.innerHTML = `<p class="fee-student-loading">${escapeHtml(studentsResult.reason?.message || "Could not load students.")}</p>`;
-    [
-      ...new Set(
-        students
-          .map((student) =>
-            [student.class_name, student.section].filter(Boolean).join(" - "),
-          )
-          .filter(Boolean),
-      ),
-    ]
-      .sort((a, b) => a.localeCompare(b))
-      .forEach((className) =>
-        classFilter.add(new Option(className, className)),
-      );
-    renderStudentOptions();
-  }
-  async function loadPendingFees() {
     loading.hidden = false;
+    const [structuresResult, yearsResult, currentYearResult, standardsResult] = await Promise.allSettled([
+      request("/api/fee/structure"),
+      request("/api/academic-years/list"),
+      request("/api/academic-years/current/me"),
+      request("/api/standards/list"),
+    ]);
+    if (structuresResult.status === "rejected") throw structuresResult.reason;
+    feeStructures = Array.isArray(structuresResult.value) ? structuresResult.value : [];
+    feeSelect.replaceChildren(new Option("Select fee template", ""));
+    feeStructures.filter((fee) => fee.is_active !== false).forEach((fee) => {
+      feeSelect.add(new Option(`${fee.fee_name} · ${money(fee.amount)}`, fee.id));
+    });
+    if (yearsResult.status === "fulfilled") {
+      academicYears = Array.isArray(yearsResult.value) ? yearsResult.value : [];
+      academicYearSelect.replaceChildren(new Option("Select academic year", ""));
+      academicYears.forEach((year) => academicYearSelect.add(new Option(year.name || year.year_name || `Year ${year.id}`, year.id)));
+      const currentYear = currentYearResult.status === "fulfilled" ? currentYearResult.value : null;
+      const currentId = currentYear?.id ?? currentYear?.academic_year_id;
+      if (currentId != null) academicYearSelect.value = String(currentId);
+      else {
+        const markedCurrent = academicYears.find((year) => year.is_current || year.isCurrent || year.current);
+        if (markedCurrent) academicYearSelect.value = String(markedCurrent.id);
+      }
+    }
+    if (standardsResult.status === "fulfilled") {
+      standards = Array.isArray(standardsResult.value) ? standardsResult.value : [];
+      classFilter.replaceChildren(new Option("Select standard", ""));
+      standards.forEach((standard) => classFilter.add(new Option(standard.display_name || standard.displayName || standard.class_name || standard.name || `Class ${standard.id}`, standard.id)));
+    }
+    const dateInput = (value) => `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
+    const today = new Date();
+    const due = new Date(today);
+    due.setDate(due.getDate() + 30);
+    form.elements.namedItem("start_date").value ||= dateInput(today);
+    form.elements.namedItem("due_date").value ||= dateInput(due);
+    students = [];
+    selected.clear();
+    studentOptions.innerHTML = '<p class="fee-student-loading">Select a standard above to load students.</p>';
+    updateSelectionCount();
+    view.hidden = false;
+    loading.hidden = true;
+  }
+  async function loadClassStudents() {
+    selected.clear();
+    students = [];
+    search.value = "";
+    if (!classFilter.value) {
+      studentOptions.innerHTML = '<p class="fee-student-loading">Select a standard above to load students.</p>';
+      updateSelectionCount();
+      return;
+    }
+    studentOptions.innerHTML = '<p class="fee-student-loading">Loading students…</p>';
     try {
-      const result = await request("/api/fee/pending");
-      const allRows = Array.isArray(result) ? result : [];
-      const rows = allRows.filter((fee) =>
-        [
-          fee.student_name,
-          fee.student_id,
-          fee.fee_name,
-          fee.status,
-          fee.due_date,
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(searchText),
-      );
-      head.innerHTML =
-        "<tr><th>Student</th><th>Fee</th><th>Due date</th><th>Paid</th><th>Balance</th><th>Status</th></tr>";
-      body.replaceChildren();
-      rows.forEach((fee) => {
-        const tr = document.createElement("tr");
-        const name = document.createElement("td");
-        name.innerHTML = `<strong class="fee-table-primary">${escapeHtml(fee.student_name || "Student")}</strong><small class="fee-table-secondary">ID ${escapeHtml(fee.student_id)}</small>`;
-        const label = document.createElement("td");
-        label.textContent = fee.fee_name || "Fee";
-        const due = document.createElement("td");
-        due.textContent = fee.due_date || "—";
-        const paid = document.createElement("td");
-        paid.textContent = money(fee.paid_amount);
-        const balance = document.createElement("td");
-        balance.className = "fee-table-balance";
-        balance.textContent = money(fee.balance_amount ?? fee.pending_amount);
-        const status = document.createElement("td");
-        const badge = document.createElement("span");
-        badge.className = `fee-status-pill ${String(fee.status || "pending").toLowerCase()}`;
-        badge.textContent = String(fee.status || "pending").replaceAll(
-          "_",
-          " ",
-        );
-        status.append(badge);
-        tr.append(name, label, due, paid, balance, status);
-        tr.tabIndex = 0;
-        tr.classList.add("fee-pending-row");
-        tr.addEventListener("click", () => openCollection(fee));
-        tr.addEventListener("keydown", (event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            openCollection(fee);
-          }
-        });
-        body.append(tr);
+      const result = await request("/api/students/getStudentByClassid", {
+        method: "POST",
+        body: JSON.stringify({ standard_id: Number(classFilter.value), limit: 1000 }),
       });
-      wrap.hidden = rows.length === 0;
-      empty.hidden = rows.length > 0;
-      page.querySelector("[data-module-data-view]").hidden = false;
-      page.querySelector("[data-module-add]").textContent = "Assign fees";
-      const emptyTitle = empty.querySelector("[data-module-empty-title]");
-      const emptyCopy = empty.querySelector("[data-module-empty-copy]");
-      if (emptyTitle)
-        emptyTitle.textContent = searchText
-          ? "No matching fee records"
-          : "No pending fee records";
-      if (emptyCopy)
-        emptyCopy.textContent = searchText
-          ? "Try another student, fee, or status."
-          : "Newly assigned balances will appear here.";
+      students = Array.isArray(result) ? result : result?.students || [];
+      renderStudentOptions();
+      if (!students.length) studentOptions.innerHTML = '<p class="fee-student-loading">No students found for this standard.</p>';
     } catch (error) {
-      notify(error.message, true);
-      wrap.hidden = true;
-      empty.hidden = false;
-    } finally {
-      loading.hidden = true;
+      studentOptions.innerHTML = `<p class="fee-student-loading">${escapeHtml(error.message)}</p>`;
     }
   }
-  function openCollection(fee) {
-    window.location.assign(
-      `/fee/collection?student_fee_id=${encodeURIComponent(fee.id)}`,
-    );
-  }
-  form.addEventListener("submit", async (event) => {
+  async function refreshAssignmentChoices() {
+    const selectedStandard = classFilter.value;
+    await loadChoices();
+    if (selectedStandard && standards.some((standard) => String(standard.id) === String(selectedStandard))) {
+      classFilter.value = selectedStandard;
+      await loadClassStudents();
+    }
+  }  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const save = form.querySelector("[data-module-dialog-save]");
+    const errorBox = form.querySelector("[data-module-dialog-error]");
     save.disabled = true;
+    errorBox.hidden = true;
     try {
+      if (!feeSelect.value) throw new Error("Select a fee template.");
+      if (!academicYearSelect.value) throw new Error("Select an academic year.");
+      if (!classFilter.value) throw new Error("Select a standard or class.");
       if (!selected.size) throw new Error("Select at least one student.");
-      const selectedFeeIds = Array.from(feeSelect.selectedOptions)
-        .map((option) => Number(option.value))
-        .filter(Number.isFinite);
-      if (!selectedFeeIds.length) throw new Error("Choose at least one fee structure.");
       const values = Object.fromEntries(new FormData(form).entries());
-      let assigned = 0;
-      const failures = [];
-      for (const feeStructureId of selectedFeeIds) {
-        const payload = {
-          fee_structure_id: feeStructureId,
+      const result = await request("/api/fee/assign/bulk", {
+        method: "POST",
+        body: JSON.stringify({
+          fee_structure_id: Number(feeSelect.value),
+          academic_year_id: Number(academicYearSelect.value),
           student_ids: [...selected].map(Number),
           start_date: values.start_date || null,
           due_date: values.due_date || null,
-          installment_name: values.installment_name || null,
-          remarks: values.remarks || null,
-        };
-        if (values.amount) payload.amount = Number(values.amount);
-        if (values.custom_amount)
-          payload.custom_amount = Number(values.custom_amount);
-        try {
-          await request("/api/fee/assign/bulk", {
-            method: "POST",
-            body: JSON.stringify(payload),
-          });
-          assigned += 1;
-        } catch (error) {
-          failures.push(error.message);
-        }
-      }
-      if (failures.length)
-        throw new Error(`${assigned} fee record(s) assigned; ${failures.length} failed. ${failures[0]}`);
-      dialog.close();
-      notify(`${assigned} fee record(s) assigned to ${selected.size} students.`);
+        }),
+      });
+      const assignedCount = Array.isArray(result?.data) ? result.data.length : selected.size;
+      notify(`Fee assigned to ${assignedCount} student${assignedCount === 1 ? "" : "s"}.`);
       selected.clear();
       renderStudentOptions();
-      await loadPendingFees();
     } catch (error) {
-      const target = form.querySelector("[data-module-dialog-error]");
-      target.textContent = error.message;
-      target.hidden = false;
+      errorBox.textContent = error.message;
+      errorBox.hidden = false;
     } finally {
       save.disabled = false;
     }
   });
-  const add = page.querySelector("[data-module-add]");
-  add.hidden = false;
-  add.textContent = "Assign fees";
-  add.addEventListener("click", () => {
-    form.reset();
-    selected.clear();
-    search.value = "";
-    form.querySelector("[data-module-dialog-error]").hidden = true;
-    renderStudentOptions();
-    dialog.showModal();
-  });
   search.addEventListener("input", renderStudentOptions);
-  classFilter.addEventListener("change", renderStudentOptions);
-  page
-    .querySelector("[data-module-search]")
-    ?.addEventListener("input", (event) => {
-      searchText = event.target.value.trim().toLowerCase();
-      loadPendingFees();
+  classFilter.addEventListener("change", loadClassStudents);
+  form.querySelector("[data-fee-select-visible]")?.addEventListener("click", () => {
+    studentOptions.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
+      checkbox.checked = true;
+      selected.add(checkbox.value);
     });
-  form
-    .querySelector("[data-fee-select-visible]")
-    .addEventListener("click", () => {
-      studentOptions
-        .querySelectorAll('input[type="checkbox"]')
-        .forEach((checkbox) => {
-          checkbox.checked = true;
-          selected.add(checkbox.value);
-        });
-      updateSelectionCount();
-    });
-  form
-    .querySelector("[data-fee-clear-students]")
-    .addEventListener("click", () => {
-      selected.clear();
-      renderStudentOptions();
-    });
-  form.querySelector("[data-fee-select-all]")?.addEventListener("click", () => {
-    Array.from(feeSelect.options).forEach((option) => { option.selected = true; });
+    updateSelectionCount();
   });
-  form.querySelector("[data-fee-clear-selection]")?.addEventListener("click", () => {
-    Array.from(feeSelect.options).forEach((option) => { option.selected = false; });
+  form.querySelector("[data-fee-clear-students]")?.addEventListener("click", () => {
+    selected.clear();
+    renderStudentOptions();
   });
-  page
-    .querySelector("[data-module-refresh]")
-    ?.addEventListener("click", loadPendingFees);
-  dialog
-    .querySelector("[data-module-dialog-close]")
-    ?.addEventListener("click", () => dialog.close());
-  dialog
-    .querySelector("[data-module-dialog-cancel]")
-    ?.addEventListener("click", () => dialog.close());
-  page
-    .querySelector("[data-module-export]")
-    ?.addEventListener("click", exportCsv);
-  loadChoices().catch((error) => notify(error.message, true));
-  loadPendingFees();
+  form.querySelector("[data-fee-cancel]")?.addEventListener("click", () => {
+    window.location.assign("/fee/fee-structures");
+  });
+  page.querySelector("[data-module-refresh]")?.addEventListener("click", refreshAssignmentChoices);
+  loadChoices().catch((error) => {
+    loading.hidden = true;
+    notify(error.message, true);
+  });
 })();

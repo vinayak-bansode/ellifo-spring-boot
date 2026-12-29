@@ -4,24 +4,90 @@
   const head = page.querySelector('[data-module-head]'), body = page.querySelector('[data-module-body]');
   const loading = page.querySelector('[data-module-loading]'), empty = page.querySelector('[data-module-empty]');
   const wrap = page.querySelector('[data-module-table-wrap]'), feedback = page.querySelector('[data-module-feedback]');
-  const dialog = page.querySelector('[data-module-dialog]'), form = page.querySelector('[data-module-form]');
-  async function request(url, options = {}) { const response = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}) }, ...options }); const result = await response.json().catch(() => null); if (!response.ok || result?.success === false) throw new Error(result?.message || `Request failed (${response.status}).`); return result?.data ?? result; }
-  function notify(value, error = false) { feedback.textContent = value; feedback.classList.toggle('error', error); feedback.hidden = false; }
+  const dialog = document.querySelector('[data-module-dialog]'), form = dialog?.querySelector('[data-module-form]');
+  const add = page.querySelector('[data-module-add]'), filters = page.querySelector('[data-module-filters]');
+  const routeInput = form?.elements.namedItem('route_id');
+  const routeSelect = document.createElement('select');
+  if (routeInput) { routeSelect.name = 'route_id'; routeSelect.required = true; routeSelect.innerHTML = '<option value="">Select route</option>'; routeInput.replaceWith(routeSelect); }
+  let routes = [], trips = [], pageNumber = 1, limit = 20, total = 0, status = '', routeId = '', tripType = '', date = '';
+  const request = async (url, options = {}) => {
+    const response = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}) }, ...options });
+    const result = await response.json().catch(() => null);
+    if (!response.ok || result?.success === false) throw new Error(result?.message || `Request failed (${response.status}).`);
+    return result?.data ?? result;
+  };
+  const notify = (message, error = false) => { feedback.textContent = message; feedback.classList.toggle('error', error); feedback.hidden = false; };
+  function addFilter(label, options) { const select = document.createElement('select'); select.setAttribute('aria-label', label); select.innerHTML = `<option value="">${label}</option>`; options.forEach(([value, text]) => select.add(new Option(text, value))); filters.append(select); return select; }
+  const dateInput = document.createElement('input'); dateInput.type = 'date'; dateInput.setAttribute('aria-label', 'Trip date'); filters.append(dateInput);
+  const statusSelect = addFilter('All statuses', [['IN_PROGRESS','In progress'],['COMPLETED','Completed'],['CANCELLED','Cancelled']]);
+  const typeSelect = addFilter('All trip types', [['PICKUP','Pickup'],['DROP','Drop'],['BOTH','Pickup & drop']]);
+  const routeFilter = addFilter('All routes', []);
   async function loadTrips() {
     loading.hidden = false;
     try {
-      const trips = await request('/api/transport/trips'); const rows = Array.isArray(trips) ? trips : [];
-      head.innerHTML = '<tr><th>Trip</th><th>Route</th><th>Type</th><th>Status</th><th>Started</th><th>Actions</th></tr>'; body.replaceChildren();
-      rows.forEach((trip) => { const tr = document.createElement('tr'); [trip.id, trip.route_name ?? trip.route_id, trip.trip_type, trip.status, trip.started_at].forEach((value) => { const td = document.createElement('td'); td.textContent = value == null ? '—' : String(value); tr.append(td); }); const actions = document.createElement('td');
-        const end = document.createElement('button'); end.type = 'button'; end.className = 'secondary-button'; end.textContent = 'End trip'; end.addEventListener('click', async () => { if (!window.confirm('End this trip?')) return; end.disabled = true; try { await request(`/api/transport/trips/${encodeURIComponent(trip.id)}/end`, { method: 'POST' }); notify('Trip ended.'); await loadTrips(); } catch (error) { notify(error.message, true); } finally { end.disabled = false; } });
-        const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'secondary-button danger'; cancel.textContent = 'Cancel trip'; cancel.addEventListener('click', async () => { if (!window.confirm('Cancel this trip?')) return; cancel.disabled = true; try { await request(`/api/transport/trips/${encodeURIComponent(trip.id)}/cancel`, { method: 'POST' }); notify('Trip cancelled.'); await loadTrips(); } catch (error) { notify(error.message, true); } finally { cancel.disabled = false; } });
-        actions.append(end, cancel); tr.append(actions); body.append(tr); });
-      wrap.hidden = rows.length === 0; empty.hidden = rows.length > 0; page.querySelector('[data-module-data-view]').hidden = false;
+      const params = new URLSearchParams({ page: String(pageNumber), limit: String(limit) });
+      if (date) params.set('date', date);
+      if (status) params.set('status', status);
+      if (tripType) params.set('trip_type', tripType);
+      if (routeId) params.set('route_id', routeId);
+      const response = await fetch(`/api/transport/trips?${params}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+      const envelope = await response.json().catch(() => null);
+      if (!response.ok || envelope?.success === false) throw new Error(envelope?.message || `Request failed (${response.status}).`);
+      trips = Array.isArray(envelope?.data) ? envelope.data : [];
+      total = Number(envelope?.pagination?.total ?? envelope?.total ?? trips.length);
+      head.innerHTML = '<tr><th>Trip</th><th>Route</th><th>Type</th><th>Status</th><th>Started</th><th>Actions</th></tr>';
+      body.replaceChildren();
+      trips.forEach((trip) => {
+        const tr = document.createElement('tr');
+        [trip.id, trip.route_name ?? trip.route_id, trip.trip_type, trip.status, trip.started_at ? new Date(trip.started_at).toLocaleString() : '—'].forEach((value) => { const td = document.createElement('td'); td.textContent = value == null ? '—' : String(value); tr.append(td); });
+        const actions = document.createElement('td');
+        const view = document.createElement('a'); view.className = 'secondary-button'; view.href = `/transport/trips/detail?id=${encodeURIComponent(trip.id)}`; view.textContent = 'View'; actions.append(view);
+        if (String(trip.status).toUpperCase() === 'IN_PROGRESS') {
+          const end = document.createElement('button'); end.type = 'button'; end.className = 'secondary-button'; end.textContent = 'End';
+          end.addEventListener('click', async () => { if (!window.confirm('End this trip?')) return; end.disabled = true; try { await request(`/api/transport/trips/${encodeURIComponent(trip.id)}/end`, { method: 'POST' }); notify('Trip ended.'); await loadTrips(); } catch (error) { notify(error.message, true); } finally { end.disabled = false; } }); actions.append(end);
+          const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'secondary-button danger'; cancel.textContent = 'Cancel';
+          cancel.addEventListener('click', async () => { if (!window.confirm('Cancel this trip?')) return; cancel.disabled = true; try { await request(`/api/transport/trips/${encodeURIComponent(trip.id)}/cancel`, { method: 'POST' }); notify('Trip cancelled.'); await loadTrips(); } catch (error) { notify(error.message, true); } finally { cancel.disabled = false; } }); actions.append(cancel);
+        }
+        tr.append(actions); body.append(tr);
+      });
+      const pages = Math.max(1, Math.ceil(total / limit));
+      page.querySelector('[data-module-page-label]').textContent = `Page ${pageNumber} of ${pages}`;
+      page.querySelector('[data-module-page-summary]').textContent = `${total} trips`;
+      page.querySelector('[data-module-previous]').disabled = pageNumber <= 1;
+      page.querySelector('[data-module-next]').disabled = pageNumber >= pages;
+      page.querySelector('[data-module-pagination]').hidden = total <= limit;
+      wrap.hidden = trips.length === 0; empty.hidden = trips.length > 0; page.querySelector('[data-module-data-view]').hidden = false;
     } catch (error) { notify(error.message, true); wrap.hidden = true; empty.hidden = false; }
     finally { loading.hidden = true; }
   }
-  form.addEventListener('submit', async (event) => { event.preventDefault(); const save = form.querySelector('[data-module-dialog-save]'); save.disabled = true; try { const values = Object.fromEntries(new FormData(form).entries()); values.route_id = Number(values.route_id); await request('/api/transport/trips/start', { method: 'POST', body: JSON.stringify(values) }); dialog.close(); notify('Trip started.'); await loadTrips(); } catch (error) { const target = form.querySelector('[data-module-dialog-error]'); target.textContent = error.message; target.hidden = false; } finally { save.disabled = false; } });
-  const add = page.querySelector('[data-module-add]'); add.hidden = false; add.textContent = 'Start trip'; add.addEventListener('click', () => { form.reset(); dialog.showModal(); });
-  page.querySelector('[data-module-refresh]')?.addEventListener('click', loadTrips); page.querySelector('[data-module-dialog-close]')?.addEventListener('click', () => dialog.close()); page.querySelector('[data-module-dialog-cancel]')?.addEventListener('click', () => dialog.close());
-  loadTrips();
+  async function init() {
+    try {
+      routes = await request('/api/transport/routes');
+      routes = Array.isArray(routes) ? routes : [];
+      routes.forEach((route) => { routeSelect.add(new Option(route.name || `Route ${route.id}`, route.id)); routeFilter.add(new Option(route.name || `Route ${route.id}`, route.id)); });
+      await loadTrips();
+    } catch (error) { notify(error.message, true); loading.hidden = true; }
+  }
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const save = form.querySelector('[data-module-dialog-save]'); save.disabled = true;
+    try {
+      if (!routeSelect.value) throw new Error('Select a route.');
+      await request('/api/transport/trips/start', { method: 'POST', body: JSON.stringify({ route_id: Number(routeSelect.value), trip_type: form.elements.namedItem('trip_type').value }) });
+      dialog?.close(); notify('Trip started.'); pageNumber = 1; await loadTrips();
+    } catch (error) { const target = form.querySelector('[data-module-dialog-error]'); target.textContent = error.message; target.hidden = false; }
+    finally { save.disabled = false; }
+  });
+  if (add && form && dialog) { add.hidden = false; add.textContent = 'Start trip'; add.addEventListener('click', () => { form.reset(); routeSelect.value = ''; dialog.showModal(); }); }
+  statusSelect.addEventListener('change', () => { status = statusSelect.value; pageNumber = 1; loadTrips(); });
+  typeSelect.addEventListener('change', () => { tripType = typeSelect.value; pageNumber = 1; loadTrips(); });
+  routeFilter.addEventListener('change', () => { routeId = routeFilter.value; pageNumber = 1; loadTrips(); });
+  dateInput.addEventListener('change', () => { date = dateInput.value; pageNumber = 1; loadTrips(); });
+  page.querySelector('[data-module-page-size]')?.addEventListener('change', (event) => { limit = Number(event.target.value) || 20; pageNumber = 1; loadTrips(); });
+  page.querySelector('[data-module-previous]')?.addEventListener('click', () => { pageNumber = Math.max(1, pageNumber - 1); loadTrips(); });
+  page.querySelector('[data-module-next]')?.addEventListener('click', () => { pageNumber += 1; loadTrips(); });
+  page.querySelector('[data-module-refresh]')?.addEventListener('click', loadTrips);
+  dialog?.querySelector('[data-module-dialog-close]')?.addEventListener('click', () => dialog.close());
+  dialog?.querySelector('[data-module-dialog-cancel]')?.addEventListener('click', () => dialog.close());
+  init();
 })();

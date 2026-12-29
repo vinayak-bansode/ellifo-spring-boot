@@ -23,7 +23,8 @@
       rel="stylesheet"
       th:href="@{|/product/page-assets/fee-fee-structures/fee-fee-structures.css|}"
     />
-  </head>
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
+</head>
 
   <body
     class="app-page fee-structure-page"
@@ -43,25 +44,6 @@
           th:attr="data-api-path=${moduleApiPath},data-page-path=${currentPath},data-page-mode=${modulePageMode},data-record-id=${moduleRecordId},data-unavailable-reason=${moduleUnavailableReason}"
         >
           <section class="module-panel">
-            <header
-              class="module-panel-header"
-              th:unless="${pageTitle == 'Homework' or pageTitle == 'Assessments and exams' or pageTitle == 'Online tests' or pageTitle == 'Skills' or pageTitle == 'Events and announcements' or pageTitle == 'Holidays'}"
-            >
-              <div>
-                <span class="module-eyebrow">SCHOOL WORKSPACE</span>
-                <h2 th:text="${pageTitle}">Workspace</h2>
-                <p th:text="${pageSubtitle}">Manage school information.</p>
-              </div>
-              <button
-                type="button"
-                class="btn btn-outline-secondary secondary-button module-refresh"
-                data-module-refresh
-              >
-                <i class="iconsax icon-refresh-2" aria-hidden="true"></i
-                ><span>Refresh</span>
-              </button>
-            </header>
-
             <div
               class="module-feedback"
               data-module-feedback
@@ -104,35 +86,16 @@
                     <option>100</option>
                   </select></label
                 >
-                <button
-                  type="button"
-                  class="btn btn-outline-secondary secondary-button"
-                  data-fee-template
-                >
-                  Download template
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-outline-secondary secondary-button"
-                  data-fee-import-button
-                >
-                  Import Excel
-                </button>
+                <details class="fee-structure-more" data-fee-more>
+                  <summary aria-label="More fee structure actions" title="More actions"><i class="iconsax icon-more-copy" aria-hidden="true"></i></summary>
+                  <div class="fee-structure-menu" role="menu" aria-label="Fee structure actions">
+                    <button type="button" role="menuitem" data-fee-template><i class="iconsax icon-import-copy" aria-hidden="true"></i><span>Download template</span></button>
+                    <button type="button" role="menuitem" data-fee-import-button><i class="iconsax icon-export-copy" aria-hidden="true"></i><span>Import Excel</span></button>
+                    <button type="button" role="menuitem" data-module-export><i class="iconsax icon-document-download-copy" aria-hidden="true"></i><span>Export Excel</span></button>
+                    <button type="button" role="menuitem" data-fee-copy-all><i class="iconsax icon-copy-copy" aria-hidden="true"></i><span>Copy all</span></button>
+                  </div>
+                </details>
                 <input type="file" data-fee-import accept=".xlsx,.xls" hidden />
-                <button
-                  type="button"
-                  class="btn btn-outline-secondary secondary-button"
-                  data-module-export
-                >
-                  Export Excel
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-outline-secondary secondary-button"
-                  data-fee-copy-all
-                >
-                  Copy all
-                </button>
                 <button
                   type="button"
                   class="btn btn-primary primary-button"
@@ -261,6 +224,7 @@
       </div>
     </dialog>
 
+    <div th:replace="~{product/fragments/toast :: toast}"></div>
     <script th:src="@{/product/assets/shared/product.js}" defer></script>
     <script
       th:src="@{|/product/page-assets/fee-fee-structures/fee-fee-structures.js|}"

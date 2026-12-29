@@ -15,6 +15,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet"
     th:href="@{|/product/page-assets/lesson-plans/lesson-plans.css|}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 
 <body class="app-page"
@@ -35,10 +36,9 @@
             <div><span class="module-eyebrow">SCHOOL WORKSPACE</span>
               <h2 th:text="${pageTitle}">Workspace</h2>
               <p th:text="${pageSubtitle}">Manage school information.</p>
-            </div><button type="button" class="btn btn-outline-secondary secondary-button module-refresh"
-              data-module-refresh><i class="iconsax icon-refresh-2" aria-hidden="true"></i><span>Refresh</span></button>
+            </div>
           </header>
-          
+
           <div class="module-feedback" data-module-feedback role="status" hidden></div>
           <div class="module-loading" data-module-loading><span class="module-spinner"></span><span>Loading
               records…</span></div>
@@ -49,10 +49,10 @@
               for the current account.</p>
           </div>
           <div class="module-data-view" data-module-data-view hidden>
-            
-            
-            
-            
+
+
+
+
             <section class="syllabus-plan-view" data-lesson-plan-view hidden aria-label="Lesson plans">
               <div class="module-toolbar lesson-plan-main-toolbar">
                 <label class="module-search"><span class="sr-only">Search lesson plans</span><input type="search" placeholder="Search lesson plans..." data-module-search /></label>
@@ -64,7 +64,7 @@
                   <button type="button" class="active" data-module-calendar-view="calendar" aria-pressed="true"><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i><span>Calendar</span></button>
                   <button type="button" data-module-calendar-view="list" aria-pressed="false"><i class="iconsax icon-category-copy" aria-hidden="true"></i><span>List</span></button>
                 </div>
-                <button type="button" class="btn btn-outline-secondary secondary-button" data-module-refresh aria-label="Refresh lesson plans"><i class="iconsax icon-refresh-2" aria-hidden="true"></i></button>
+
                 <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add lesson plan</button>
               </div>
               <div class="syllabus-plan-calendar-navigation" data-lesson-plan-calendar-navigation
@@ -141,9 +141,10 @@
           data-module-coverage-save>Save coverage</button></footer>
     </form>
   </dialog>
-  
-  
+
+
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js" defer></script>
+  <div th:replace="~{product/fragments/toast :: toast}"></div>
   <script th:src="@{/product/assets/shared/product.js}" defer></script>
   <script
     th:src="@{|/product/page-assets/lesson-plans/lesson-plans.js|}"

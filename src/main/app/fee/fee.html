@@ -20,7 +20,8 @@
       th:href="@{/product/assets/shared/product-controls.css}"
     />
     <link rel="stylesheet" th:href="@{|/product/page-assets/fee/fee.css|}" />
-  </head>
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
+</head>
 
   <body
     class="app-page"
@@ -235,6 +236,7 @@
       </div>
     </dialog>
 
+    <div th:replace="~{product/fragments/toast :: toast}"></div>
     <script th:src="@{/product/assets/shared/product.js}" defer></script>
     <script th:src="@{|/product/page-assets/fee/fee.js|}" defer></script>
   </body>

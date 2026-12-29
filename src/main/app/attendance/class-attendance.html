@@ -11,7 +11,8 @@
     <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
     <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
     <link rel="stylesheet" th:href="@{/product/page-assets/attendance/attendance.css}" />
-  </head>
+      <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
+</head>
   <body class="app-page">
     <div class="app-frame">
       <div class="sidebar-scrim" data-sidebar-close></div>
@@ -127,7 +128,7 @@
                   <p>Monthly attendance and subject-wise details</p>
                 </div>
                 <div class="attendance-child-selector" data-child-selector hidden></div>
-                <button type="button" class="btn btn-outline-secondary secondary-button attendance-icon-button" data-personal-refresh aria-label="Refresh attendance">Refresh</button>
+
               </div>
               <div class="attendance-personal-layout">
                 <section class="attendance-card attendance-calendar-card">
@@ -152,6 +153,7 @@
       </main>
     </div>
 
+    <div th:replace="~{product/fragments/toast :: toast}"></div>
     <script th:src="@{/product/assets/shared/product.js}" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js" defer></script>
     <script th:src="@{/product/page-assets/attendance/attendance.js}" defer></script>

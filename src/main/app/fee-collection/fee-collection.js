@@ -16,6 +16,10 @@
     viewMode = "outstanding",
     selectedStudentId = "";
   const studentSelect = page.querySelector("[data-fee-collection-student]");
+  const studentClassFilter = page.querySelector("[data-fee-class-filter]");
+  const academicYearFilter = page.querySelector("[data-fee-year-filter]");
+  const cards = page.querySelector("[data-fee-cards]");
+  let students = [];
   const money = (value) =>
     new Intl.NumberFormat("en-IN", {
       style: "currency",
@@ -95,80 +99,99 @@
     dialog.showModal();
   }
   function render() {
-    const rows = fees.filter((fee) =>
-      (viewMode !== "outstanding" || Number(fee.balance_amount ?? fee.pending_amount) > 0) &&
-      (!selectedStudentId || String(fee.student_id) === String(selectedStudentId)) &&
-      [fee.student_name, fee.student_id, fee.fee_name, fee.status, fee.due_date]
-        .join(" ")
-        .toLowerCase()
-        .includes(searchText),
+    const selectedClass = studentClassFilter?.value || "";
+    const classStudents = new Set(
+      students.filter((student) => !selectedClass || student.class_name === selectedClass).map((student) => String(student.id)),
     );
+    const yearMatches = (fee) => {
+      const selectedYear = academicYearFilter?.value;
+      if (!selectedYear) return true;
+      const explicitYear = String(fee.academic_year || fee.session || "");
+      if (explicitYear) return explicitYear === selectedYear;
+      const date = String(fee.due_date || fee.start_date || "");
+      if (!/^\d{4}-\d{2}/.test(date)) return true;
+      const [year, month] = date.slice(0, 7).split("-").map(Number);
+      const [startYear, endYear] = selectedYear.split("-").map(Number);
+      return (year === startYear && month >= 4) || (year === endYear && month < 4);
+    };
+    const allRows = fees.filter((fee) =>
+      (!selectedStudentId || String(fee.student_id) === String(selectedStudentId)) &&
+      (!selectedClass || classStudents.has(String(fee.student_id))) &&
+      yearMatches(fee),
+    );
+    const rows = allRows.filter((fee) =>
+      (viewMode !== "outstanding" || Number(fee.balance_amount ?? fee.pending_amount) > 0) &&
+      [fee.student_name, fee.student_id, fee.fee_name, fee.status, fee.due_date].join(" ").toLowerCase().includes(searchText),
+    );
+    renderSummary(allRows);
+    renderSelectedStudent();
+    page.querySelector('[data-fee-tab-count="outstanding"]').textContent = allRows.filter((fee) => Number(fee.balance_amount ?? fee.pending_amount) > 0).length;
+    page.querySelector('[data-fee-tab-count="records"]').textContent = allRows.length;
     if (viewMode === "history") {
+      cards.hidden = true;
       renderStudentHistory();
       return;
     }
-    head.innerHTML =
-      "<tr><th>Student</th><th>Fee item</th><th>Due date</th><th>Paid</th><th>Outstanding</th><th>Status</th><th>Actions</th></tr>";
+    cards.hidden = false;
+    wrap.hidden = true;
+    head.innerHTML = "<tr><th>Student</th><th>Fee item</th><th>Due date</th><th>Paid</th><th>Outstanding</th><th>Status</th><th>Actions</th></tr>";
     body.replaceChildren();
+    cards.replaceChildren();
     rows.forEach((fee) => {
-      const tr = document.createElement("tr");
-      const student = document.createElement("td");
-      student.innerHTML = `<strong class="fee-table-primary">${escapeHtml(fee.student_name || "Student")}</strong><small class="fee-table-secondary">Student ID ${escapeHtml(fee.student_id)}</small>`;
-      const item = document.createElement("td");
-      item.innerHTML = `<strong class="fee-table-primary">${escapeHtml(fee.fee_name || "Fee")}</strong>${fee.installment_name ? `<small class="fee-table-secondary">${escapeHtml(fee.installment_name)}</small>` : ""}`;
-      const due = document.createElement("td");
-      due.textContent = fee.due_date || "—";
-      const paid = document.createElement("td");
-      paid.textContent = money(fee.paid_amount);
-      const balance = document.createElement("td");
-      balance.className = "fee-table-balance";
-      balance.textContent = money(fee.balance_amount ?? fee.pending_amount);
-      const status = document.createElement("td");
-      const badge = document.createElement("span");
-      badge.className = `fee-status-pill ${String(fee.status || "pending").toLowerCase()}`;
-      badge.textContent = String(fee.status || "pending").replaceAll("_", " ");
-      status.append(badge);
-      const actions = document.createElement("td");
-      actions.className = "fee-collection-actions";
-      if (Number(fee.balance_amount ?? fee.pending_amount) > 0) {
+      const card = document.createElement("article");
+      card.className = "fee-balance-card";
+      const status = String(fee.status || "pending").replaceAll("_", " ");
+      const balanceValue = Number(fee.balance_amount ?? fee.pending_amount) || 0;
+      const totalValue = Number(fee.total_amount ?? fee.amount) || balanceValue + (Number(fee.paid_amount) || 0);
+      card.innerHTML = `<header class="fee-balance-heading"><div><h3>${escapeHtml(fee.fee_name || "Fee")}</h3><p>${escapeHtml(fee.academic_year || fee.session || "Fee record")}${fee.installment_name ? ` · ${escapeHtml(fee.installment_name)}` : ""}</p></div><span class="fee-status-pill ${escapeHtml(String(fee.status || "pending").toLowerCase())}">${escapeHtml(status)}</span></header><div class="fee-balance-metrics"><div class="total"><span>Total</span><strong>${money(totalValue)}</strong></div><div class="paid"><span>Paid</span><strong>${money(fee.paid_amount)}</strong></div><div class="balance"><span>Balance</span><strong>${money(balanceValue)}</strong></div></div><div class="fee-balance-due">Due: ${escapeHtml(fee.due_date || "Not set")}</div><div class="fee-balance-actions"></div>`;
+      const actions = card.querySelector(".fee-balance-actions");
+      if (balanceValue > 0) {
         const collect = document.createElement("button");
         collect.type = "button";
         collect.className = "fee-row-action primary";
-        collect.textContent = "Collect";
+        collect.textContent = "Collect remaining";
         collect.addEventListener("click", () => openPayment(fee));
         actions.append(collect);
       }
       const history = document.createElement("button");
       history.type = "button";
       history.className = "fee-row-action";
-      history.textContent = "History";
+      history.textContent = "Payment history";
       history.addEventListener("click", () => showHistory(fee));
       actions.append(history);
-      tr.append(student, item, due, paid, balance, status, actions);
-      body.append(tr);
+      cards.append(card);
     });
-    wrap.hidden = rows.length === 0;
     empty.hidden = rows.length > 0;
     page.querySelector("[data-module-data-view]").hidden = false;
     const title = empty.querySelector("[data-module-empty-title]");
     const copy = empty.querySelector("[data-module-empty-copy]");
-    if (title)
-      title.textContent = searchText
-        ? "No matching fee records"
-        : viewMode === "records" && !selectedStudentId
-          ? "Choose a student"
-          : "No pending fee records";
-    if (copy)
-      copy.textContent = searchText
-        ? "Try another student, fee, or status."
-        : viewMode === "records" && !selectedStudentId
-          ? "Select a student to review their assigned fee records and balances."
-          : "All outstanding fees have been collected.";
+    if (title) title.textContent = searchText ? "No matching fee records" : !selectedStudentId ? "Choose a student" : "No fee records found";
+    if (copy) copy.textContent = searchText ? "Try another student, fee, or status." : !selectedStudentId ? "Select a student to review their assigned fees, balances, and payment history." : "Fee records for these filters will appear here.";
   }
-  async function renderStudentHistory() {
+  function renderSummary(rows) {
+    const billed = rows.reduce((sum, fee) => sum + (Number(fee.total_amount ?? fee.amount) || (Number(fee.paid_amount) || 0) + (Number(fee.balance_amount ?? fee.pending_amount) || 0)), 0);
+    const paid = rows.reduce((sum, fee) => sum + (Number(fee.paid_amount) || 0), 0);
+    const pending = rows.reduce((sum, fee) => sum + (Number(fee.balance_amount ?? fee.pending_amount) || 0), 0);
+    page.querySelector("[data-fee-total-billed]").textContent = money(billed);
+    page.querySelector("[data-fee-total-paid]").textContent = money(paid);
+    page.querySelector("[data-fee-total-pending]").textContent = money(pending);
+  }
+  function renderSelectedStudent() {
+    const target = page.querySelector("[data-fee-selected-student]");
+    const student = students.find((row) => String(row.id) === String(selectedStudentId));
+    if (!target || !student) {
+      if (target) target.hidden = true;
+      return;
+    }
+    const name = [student.first_name, student.middle_name, student.last_name].filter(Boolean).join(" ") || `Student ${student.id}`;
+    const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+    target.innerHTML = `<div class="fee-selected-student-heading"><span>${escapeHtml(initials)}</span><div><strong>${escapeHtml(name)}</strong><small>Roll: ${escapeHtml(student.roll_number || "—")}</small></div></div><p><i class="iconsax icon-book-copy" aria-hidden="true"></i> ${escapeHtml([student.class_name, student.section].filter(Boolean).join(" ") || "Class not assigned")}</p><p><i class="iconsax icon-tag-copy" aria-hidden="true"></i> Adm: ${escapeHtml(student.admission_number || student.admission_no || "—")}</p>`;
+    target.hidden = false;
+  }  async function renderStudentHistory() {
     if (!selectedStudentId) {
       head.innerHTML = "";
       body.replaceChildren();
+      cards.hidden = true;
       wrap.hidden = true;
       empty.hidden = false;
       empty.querySelector("[data-module-empty-title]").textContent = "Choose a student";
@@ -194,6 +217,7 @@
         tr.append(date, item, amount, mode, receipt); body.append(tr);
       });
       wrap.hidden = visiblePayments.length === 0;
+      cards.hidden = true;
       empty.hidden = visiblePayments.length > 0;
       if (!visiblePayments.length) {
         empty.querySelector("[data-module-empty-title]").textContent = "No payments recorded";
@@ -203,22 +227,42 @@
   }
   async function loadStudentRecords() {
     if (!selectedStudentId) { fees = []; render(); return; }
+    loading.hidden = false;
     try {
       const rows = await request(`/api/fee/student/${encodeURIComponent(selectedStudentId)}`);
       fees = Array.isArray(rows) ? rows : [];
       render();
-    } catch (error) { notify(error.message, true); }
+    } catch (error) { fees = []; render(); notify(error.message, true); }
+    finally { loading.hidden = true; }
   }
   async function loadStudents() {
     if (!studentSelect) return;
     try {
       const result = await request("/api/students/list?page=1&limit=500");
-      const students = Array.isArray(result) ? result : (result?.content || []);
+      students = Array.isArray(result) ? result : (result?.content || []);
       students.forEach((student) => {
         const name = [student.first_name, student.middle_name, student.last_name].filter(Boolean).join(" ") || `Student ${student.id}`;
         studentSelect.add(new Option(`${name}${student.class_name ? ` · ${student.class_name}${student.section ? ` - ${student.section}` : ""}` : ""}`, student.id));
       });
+      [...new Set(students.map((student) => student.class_name).filter(Boolean))].sort((a, b) => a.localeCompare(b)).forEach((className) => studentClassFilter.add(new Option(className, className)));
+      const params = new URLSearchParams(window.location.search);
+      let requestedStudentId = params.get("student_id") || params.get("studentId") || "";
+      const requestedFeeId = params.get("student_fee_id") || "";
+      if (!requestedStudentId && requestedFeeId) {
+        const assignedFee = await request(`/api/fee/student-fee/${encodeURIComponent(requestedFeeId)}`);
+        requestedStudentId = assignedFee?.student_id ?? assignedFee?.studentId ?? "";
+      }
+      if (requestedStudentId && students.some((student) => String(student.id) === String(requestedStudentId))) {
+        studentSelect.value = String(requestedStudentId);
+        selectedStudentId = String(requestedStudentId);
+        await loadStudentRecords();
+        const requestedFee = fees.find((fee) => String(fee.id) === requestedFeeId);
+        if (requestedFee) openPayment(requestedFee);
+      } else {
+        render();
+      }
     } catch (error) { notify(`Could not load students: ${error.message}`, true); }
+    finally { loading.hidden = true; }
   }
   async function showHistory(fee) {
     const title = detailsDialog.querySelector("[data-module-details-title]");
@@ -283,7 +327,7 @@
             );
             notify("Payment deleted and balance restored.");
             detailsDialog.close();
-            await loadPendingFees();
+            await loadStudentRecords();
           } catch (error) {
             notify(error.message, true);
           }
@@ -291,20 +335,6 @@
       );
     } catch (error) {
       content.innerHTML = `<p class="fee-history-error">${escapeHtml(error.message)}</p>`;
-    }
-  }
-  async function loadPendingFees() {
-    loading.hidden = false;
-    try {
-      const rows = await request("/api/fee/pending");
-      fees = Array.isArray(rows) ? rows : [];
-      render();
-    } catch (error) {
-      notify(error.message, true);
-      wrap.hidden = true;
-      empty.hidden = false;
-    } finally {
-      loading.hidden = true;
     }
   }
   form.addEventListener("submit", async (event) => {
@@ -323,7 +353,7 @@
       notify(
         `Payment recorded.${payment?.receipt_number ? ` Receipt ${payment.receipt_number}.` : ""}`,
       );
-      await loadPendingFees();
+      await loadStudentRecords();
     } catch (error) {
       const target = form.querySelector("[data-module-dialog-error]");
       target.textContent = error.message;
@@ -332,10 +362,6 @@
       save.disabled = false;
     }
   });
-  const add = page.querySelector("[data-module-add]");
-  add.hidden = false;
-  add.textContent = "Record payment";
-  add.addEventListener("click", () => openPayment({}));
   page
     .querySelector("[data-module-search]")
     ?.addEventListener("input", (event) => {
@@ -344,18 +370,29 @@
     });
   studentSelect?.addEventListener("change", async () => {
     selectedStudentId = studentSelect.value;
-    if (viewMode === "outstanding") render();
-    else await loadStudentRecords();
+    await loadStudentRecords();
   });
+  studentClassFilter?.addEventListener("change", async () => {
+    const selected = students.find((student) => String(student.id) === String(studentSelect.value));
+    if (selected && selected.class_name !== studentClassFilter.value) {
+      studentSelect.value = "";
+      selectedStudentId = "";
+    }
+    [...studentSelect.options].slice(1).forEach((option) => {
+      const student = students.find((row) => String(row.id) === option.value);
+      option.hidden = Boolean(studentClassFilter.value && student?.class_name !== studentClassFilter.value);
+    });
+    await loadStudentRecords();
+  });
+  academicYearFilter?.addEventListener("change", render);
   page.querySelectorAll("[data-fee-view]").forEach((button) => button.addEventListener("click", async () => {
     viewMode = button.dataset.feeView;
     page.querySelectorAll("[data-fee-view]").forEach((tab) => tab.classList.toggle("is-active", tab === button));
-    if (viewMode === "outstanding") await loadPendingFees();
-    else await loadStudentRecords();
+    await loadStudentRecords();
   }));
   page
     .querySelector("[data-module-refresh]")
-    ?.addEventListener("click", () => viewMode === "outstanding" ? loadPendingFees() : loadStudentRecords());
+    ?.addEventListener("click", loadStudentRecords);
   dialog
     .querySelector("[data-module-dialog-close]")
     ?.addEventListener("click", () => dialog.close());
@@ -372,11 +409,4 @@
     .querySelector("[data-module-export]")
     ?.addEventListener("click", exportCsv);
   loadStudents();
-  loadPendingFees().then(() => {
-    const feeId = new URLSearchParams(window.location.search).get(
-      "student_fee_id",
-    );
-    const fee = fees.find((row) => String(row.id) === feeId);
-    if (fee) openPayment(fee);
-  });
 })();

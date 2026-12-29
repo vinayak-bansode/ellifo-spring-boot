@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title th:text="${pageTitle + ' · Ellifo'}">Documents · Ellifo</title>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
+  <link rel="stylesheet" th:href="@{/product/page-assets/documents/document-generation.css}" />
+  <link rel="stylesheet" th:href="@{/product/page-assets/documents/document-generation-overrides.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
+</head>
+<body class="app-page">
+  <div class="app-frame">
+    <div class="sidebar-scrim" data-sidebar-close></div>
+    <aside th:replace="~{product/fragments/shell :: sidebar(${activeNav})}"></aside>
+    <main class="app-main">
+      <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
+      <section class="documents-page" th:attr="data-document-path=${currentPath}">
+        <header class="documents-heading">
+          <div><span class="documents-kicker">DOCUMENT CENTER</span><h2 data-doc-title>Document templates</h2>
+            <p data-doc-subtitle>Choose a school document, select students, and generate ready to download PDFs.</p></div>
+          <button class="btn btn-outline-secondary secondary-button" type="button" data-doc-refresh>Refresh</button>
+        </header>
+        <div class="document-stats" data-document-stats></div>
+        <div class="document-toolbar" data-document-toolbar>
+          <label class="document-search"><span class="sr-only">Search templates</span><i class="iconsax icon-search-normal-1-copy" aria-hidden="true"></i><input type="search" placeholder="Search document templates" data-document-search /></label>
+          <span class="document-category-chip" data-document-category hidden></span>
+          <span class="document-result-count" data-document-count></span>
+        </div>
+        <div class="document-status" data-document-status role="status" hidden></div>
+        <div class="document-grid" data-document-grid></div>
+        <section class="report-workspace" data-report-workspace hidden>
+          <div class="report-stepbar">
+            <div class="report-step-items">
+              <button type="button" data-report-step-button="summary"><i class="iconsax icon-clock-copy" aria-hidden="true"></i>1. Report summary <b data-report-run-count>0</b></button>
+              <button type="button" data-report-step-button="configuration"><i class="iconsax icon-setting-copy" aria-hidden="true"></i>2. Configuration <b data-report-config-dot hidden></b></button>
+              <button type="button" data-report-step-button="students"><i class="iconsax icon-people-copy" aria-hidden="true"></i>3. Students &amp; dispatch <b data-report-student-count>0</b></button>
+            </div>
+            <div class="report-current-target"><small>Current target:</small><strong data-report-target>Select class</strong></div>
+          </div>
+
+          <section class="report-step-panel report-summary-panel" data-report-step-view="summary">
+            <header class="report-panel-heading"><h2>Report Summary</h2><span data-report-summary-count>Showing 0 runs</span></header>
+            <div class="report-summary-tools">
+              <label><span>Filter by Class:</span><select data-report-summary-class><option value="">All Classes</option></select></label>
+              <label><span>Search:</span><input type="search" data-report-summary-search placeholder="Search by report name, teacher, or class…" /></label>
+              <button class="btn btn-primary primary-button" type="button" data-report-new><i class="iconsax icon-add-copy" aria-hidden="true"></i> New Report</button>
+            </div>
+            <div class="report-config-list" data-report-config-list></div>
+          </section>
+
+          <section class="report-step-panel report-configuration-panel" data-report-step-view="configuration" hidden>
+            <div class="report-setup-card">
+              <div class="report-setup-heading"><div><h2>Selected Class Details</h2><p>Select a report template and class. The page loads the relevant exams, skill groups, staff, and attendance settings.</p></div></div>
+              <div class="report-setup-selectors">
+                <label class="document-field"><span>Report card template <b>*</b></span><select data-report-template-select><option value="">Choose report card template</option></select></label>
+                <label class="document-field"><span>Class <b>*</b></span><select data-report-class-select><option value="">Choose a class</option></select></label>
+              </div>
+            </div>
+            <div class="report-config-panel" data-report-config hidden>
+              <header><div><strong>Configuration</strong><small>Choose the exam groups, skill assessments, signatories, and attendance period for this class.</small></div><span class="report-config-state" data-report-config-state></span></header>
+              <div class="report-config-layout" data-report-config-fields></div>
+            </div>
+            <div class="report-config-error" data-report-error role="alert" hidden></div>
+            <div class="report-config-footer"><span data-report-validation>Choose a template and class to configure this report.</span><div><button type="button" class="btn btn-outline-secondary secondary-button" data-report-revert>Cancel &amp; Revert</button><button type="button" class="btn btn-primary primary-button" data-report-save-next>Save Configuration &amp; Show Students <span aria-hidden="true">→</span></button></div></div>
+          </section>
+
+          <section class="report-step-panel report-dispatch-panel" data-report-step-view="students" hidden>
+            <div class="report-dispatch-toolbar">
+              <label class="document-search"><i class="iconsax icon-search-normal-1-copy" aria-hidden="true"></i><input type="search" data-report-student-search placeholder="Search student by name, roll no, or admission no…" /></label>
+              <div class="report-dispatch-actions"><button type="button" class="btn btn-outline-secondary secondary-button" data-report-edit-config><i class="iconsax icon-setting-copy" aria-hidden="true"></i> Edit Config</button><button type="button" class="btn btn-primary primary-button" data-report-generate-all><i class="iconsax icon-flash-copy" aria-hidden="true"></i> Generate All</button><button type="button" class="btn btn-outline-secondary secondary-button" data-report-download-all><i class="iconsax icon-import-copy" aria-hidden="true"></i> Download All</button><label class="report-publish-toggle"><span>Publish All</span><input type="checkbox" data-report-publish-all /><i aria-hidden="true"></i></label></div>
+            </div>
+            <div class="report-progress" data-report-progress hidden></div>
+            <div class="report-student-table-wrap"><table class="report-student-table"><thead><tr><th>Student name</th><th>Roll</th><th>PDF status</th><th>Action</th></tr></thead><tbody data-student-list><tr><td colspan="4">Choose a report configuration to load students.</td></tr></tbody></table></div>
+            <div class="report-excel-tools" data-report-excel-tools hidden><div><strong>Generate with a marks sheet</strong><small>Download the class workbook, enter marks, and upload it to generate report cards.</small></div><div class="report-excel-actions"><button type="button" class="btn btn-outline-secondary secondary-button" data-download-marks-template>Download marks sheet</button><label class="file-button">Choose filled workbook<input type="file" accept=".xlsx,.xls" data-marks-file /></label><button type="button" class="btn btn-primary primary-button" data-upload-marks disabled>Generate report cards</button></div></div>
+          </section>
+        </section>
+        <section class="generated-section" data-generated-section hidden>
+          <div class="generated-toolbar"><label class="document-search"><i class="iconsax icon-search-normal-1-copy" aria-hidden="true"></i><input type="search" placeholder="Search generated documents" data-generated-search /></label>
+            <select data-generated-type aria-label="Filter by document type"><option value="">All document types</option><option value="REPORT_CARD">Report cards</option><option value="ID_CARD">ID cards</option><option value="LC">Leaving certificates</option><option value="BF">Bonafide</option><option value="CERTIFICATE">Certificates</option></select>
+            <button class="btn btn-outline-secondary secondary-button" type="button" data-generated-download-selected disabled>Download selected</button>
+            <button class="btn btn-outline-secondary secondary-button danger" type="button" data-generated-delete-selected disabled>Delete selected</button>
+          </div>
+          <div class="generated-table-wrap"><table class="generated-table"><thead><tr><th><input type="checkbox" data-generated-select-all aria-label="Select all documents" /></th><th>Document</th><th>Type</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody data-generated-body></tbody></table></div>
+          <div class="generated-empty" data-generated-empty hidden><span class="generated-empty-icon"><i class="iconsax icon-document-text-copy" aria-hidden="true"></i></span><h3>No generated documents yet</h3><p>Generated PDFs will appear here so your team can download and manage them.</p></div>
+        </section>
+      </section>
+    </main>
+  </div>
+  <dialog class="document-dialog" data-generate-dialog>
+    <form method="dialog" class="document-dialog-card" data-generate-form>
+      <header><div><span class="documents-kicker">DOCUMENT GENERATOR</span><h2 data-generate-title>Generate document</h2><p data-generate-description>Select a class and students.</p></div><button type="button" class="icon-button" aria-label="Close" data-dialog-close>×</button></header>
+      <div class="document-dialog-content">
+        <label class="document-field"><span>Class</span><select required data-generate-class><option value="">Choose a class</option></select></label>
+        <label class="document-field"><span>Search students</span><input type="search" placeholder="Name or roll number" data-generate-search /></label>
+        <div class="student-selection-tools"><span data-student-count>Select students below</span><button type="button" class="text-button" data-student-select-all>Select all</button></div>
+        <div class="document-student-list" data-student-list><div class="student-list-empty">Choose a class to load students.</div></div>
+        <div class="document-config" data-document-config hidden>
+          <label class="document-field" data-config-purpose><span>Certificate purpose</span><input name="purpose" value="General Purpose" /></label>
+          <label class="document-field" data-config-reason><span>Reason for leaving</span><input name="leavingReason" value="Completed study here" /></label>
+          <label class="document-field" data-config-conduct><span>Conduct</span><input name="conduct" value="Good" /></label>
+          <label class="document-field" data-config-remarks><span>Remarks</span><input name="remarks" value="Good" /></label>
+        </div>
+        <div class="document-dialog-error" data-generate-error role="alert" hidden></div>
+      </div>
+      <footer><button type="button" class="btn btn-outline-secondary secondary-button" data-dialog-cancel>Cancel</button><button type="button" class="btn btn-outline-secondary secondary-button" data-download-combined>Download selected PDF</button><button type="button" class="btn btn-outline-secondary secondary-button" data-generate-class-all>Generate whole class</button><button type="button" class="btn btn-primary primary-button" data-generate-submit>Generate selected</button></footer>
+    </form>
+  </dialog>
+  <dialog class="document-dialog preview-dialog" data-preview-dialog><div class="document-dialog-card"><header><div><span class="documents-kicker">TEMPLATE PREVIEW</span><h2 data-preview-title>Template preview</h2></div><button type="button" class="icon-button" aria-label="Close" data-preview-close>×</button></header><div class="preview-content" data-preview-content></div><footer><button class="btn btn-outline-secondary secondary-button" type="button" data-preview-close>Close</button><button class="btn btn-primary primary-button" type="button" data-preview-generate>Generate document</button></footer></div></dialog>
+  <div th:replace="~{product/fragments/toast :: toast}"></div>
+  <script th:src="@{/product/assets/shared/product.js}" defer></script>
+  <script th:src="@{/product/page-assets/documents/document-generation.js}" defer></script>
+</body>
+</html>

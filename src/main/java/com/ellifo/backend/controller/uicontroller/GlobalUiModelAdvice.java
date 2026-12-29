@@ -5,6 +5,7 @@ import com.ellifo.backend.entity.Organization;
 import com.ellifo.backend.repository.AcademicYearRepository;
 import com.ellifo.backend.repository.OrganizationRepository;
 import com.ellifo.backend.service.CurrentUserService;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -21,7 +22,9 @@ public class GlobalUiModelAdvice {
   private final AcademicYearRepository academicYearRepository;
 
   @ModelAttribute
-  public void addGlobalUiAttributes(Model model, Authentication authentication) {
+  public void addGlobalUiAttributes(
+      Model model, Authentication authentication, HttpServletRequest request) {
+    addBreadcrumb(model, request.getRequestURI());
     if (authentication instanceof JwtAuthenticationToken jwtAuthentication && authentication.isAuthenticated()) {
       Jwt jwt = jwtAuthentication.getToken();
       Integer organizationId = currentUserService.organizationId();
@@ -39,6 +42,55 @@ public class GlobalUiModelAdvice {
           : academicYearRepository.findByIdAndOrganization_Id(academicYearId, organizationId)
               .map(AcademicYear::getName).orElse("Academic year"));
     }
+  }
+
+  private void addBreadcrumb(Model model, String path) {
+    String parent = null;
+    String parentUrl = null;
+    String current = null;
+    if (path.matches("^/students/(new|form|detail(?:/\\d+)?|\\d+/view)$")) {
+      parent = "Students";
+      parentUrl = "/students";
+      current = firstNonBlank(modelString(model, "breadcrumbCurrent"),
+          modelString(model, "pageTitle"), null, "Student details");
+    } else if (path.matches("^/(admissions|enquiries)/(form|form-configuration)$")) {
+      parent = "admissions".equals(path.split("/")[1]) ? "Admissions" : "Enquiries";
+      parentUrl = "/" + path.split("/")[1];
+    } else if (path.matches("^/exams/\\d+/results$")) {
+      parent = "Exams";
+      parentUrl = "/exams";
+    } else if (path.matches("^/skills/\\d+/results$")) {
+      parent = "Skills";
+      parentUrl = "/skills";
+    } else if (path.matches("^/events/(new|\\d+(/edit)?)$")) {
+      parent = "Events & Announcements";
+      parentUrl = "/events";
+    } else if (path.equals("/lesson-plans/form")) {
+      parent = "Lesson plans";
+      parentUrl = "/lesson-plans";
+    } else if (path.matches("^/homework/detail/\\d+$")) {
+      parent = "Homework";
+      parentUrl = "/homework";
+    } else if (path.equals("/academic-planner/detail") || path.equals("/academic-planner/form")) {
+      parent = "Events & Announcements";
+      parentUrl = "/events";
+    } else if (path.matches("^/transport/routes/(form|detail)$")) {
+      parent = "Transport routes";
+      parentUrl = "/transport/routes";
+    } else if (path.equals("/transport/trips/detail")) {
+      parent = "Transport trips";
+      parentUrl = "/transport/trips";
+    }
+    if (parent == null) return;
+    if (current == null) current = firstNonBlank(modelString(model, "pageTitle"), "Details");
+    model.addAttribute("breadcrumbParent", parent);
+    model.addAttribute("breadcrumbParentUrl", parentUrl);
+    model.addAttribute("breadcrumbCurrent", current);
+  }
+
+  private String modelString(Model model, String key) {
+    Object value = model.asMap().get(key);
+    return value == null ? null : value.toString();
   }
 
   private static String firstNonBlank(String first, String fallback) {

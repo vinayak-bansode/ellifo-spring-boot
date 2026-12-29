@@ -1041,7 +1041,7 @@ public class TransportManagementService {
       addTripFields(response, trip, route, routeStopsForTrip,
           trip.getVehicleId() == null ? null : vehicleById.get(trip.getVehicleId()),
           trip.getDriverId() == null ? null : driverById.get(trip.getDriverId()));
-      addTripParticipants(response, trip, route,
+      addTripParticipants(response, route, routeStopsForTrip,
           stopsByTrip.getOrDefault(trip.getId(), List.of()),
           ridersByTrip.getOrDefault(trip.getId(), List.of()));
       if (includeTrail) response.put("trail", locationsByTrip
@@ -1082,12 +1082,18 @@ public class TransportManagementService {
 
   private void addTripParticipants(
       Map<String, Object> response,
-      TransportTrip trip,
       TransportRoute route,
+      List<RouteStop> routeStopsForTrip,
       List<TripStop> stops,
       List<TripStudent> riders) {
-    response.put("stops", tripStopRows(stops));
-    response.put("students", tripStudentRows(riders));
+    Map<Integer, RouteStop> routeStopById = routeStopsForTrip.stream()
+        .collect(java.util.stream.Collectors.toMap(RouteStop::getId, stop -> stop));
+    response.put("stops", tripStopRows(stops, routeStopById));
+    List<Integer> studentIds = riders.stream().map(TripStudent::getStudentId).distinct().toList();
+    Map<Integer, Student> studentById = studentIds.isEmpty() ? Map.of()
+        : students.findAllByOrganization_IdAndIdIn(current.organizationId(), studentIds).stream()
+            .collect(java.util.stream.Collectors.toMap(Student::getId, student -> student));
+    response.put("students", tripStudentRows(riders, studentById, routeStopById));
     long completedStops =
         stops.stream().filter(stop -> Set.of("DEPARTED", "SKIPPED").contains(stop.getStatus())).count();
     response.put("progress", Map.of("done", completedStops, "total", stops.size()));
@@ -1099,14 +1105,17 @@ public class TransportManagementService {
     response.put("path_geometry", route.getPathGeometry());
   }
 
-  private List<Map<String, Object>> tripStopRows(List<TripStop> stops) {
+  private List<Map<String, Object>> tripStopRows(
+      List<TripStop> stops, Map<Integer, RouteStop> routeStopById) {
     return stops.stream()
         .map(
             stop -> {
               Map<String, Object> row = new LinkedHashMap<>();
-              row.put("id", stop.getId());
+              row.put("trip_stop_id", stop.getId());
               row.put("stop_id", stop.getStopId());
               row.put("sequence", stop.getSequence());
+              RouteStop routeStop = routeStopById.get(stop.getStopId());
+              if (routeStop != null) row.putAll(stopView(routeStop));
               row.put("status", stop.getStatus());
               row.put("arrived_at", stop.getArrivedAt());
               row.put("departed_at", stop.getDepartedAt());
@@ -1115,14 +1124,25 @@ public class TransportManagementService {
         .toList();
   }
 
-  private List<Map<String, Object>> tripStudentRows(List<TripStudent> riders) {
+  private List<Map<String, Object>> tripStudentRows(
+      List<TripStudent> riders,
+      Map<Integer, Student> studentById,
+      Map<Integer, RouteStop> routeStopById) {
     return riders.stream()
         .map(
             rider -> {
               Map<String, Object> row = new LinkedHashMap<>();
               row.put("id", rider.getId());
               row.put("student_id", rider.getStudentId());
+              Student student = studentById.get(rider.getStudentId());
+              if (student != null) {
+                row.putAll(studentView(student));
+                row.put("name", (Objects.toString(student.getFirstName(), "") + " "
+                    + Objects.toString(student.getLastName(), "")).trim());
+              }
               row.put("stop_id", rider.getStopId());
+              RouteStop stop = routeStopById.get(rider.getStopId());
+              if (stop != null) row.put("stop_name", stop.getName());
               row.put("status", rider.getStatus());
               row.put("boarded_at", rider.getBoardedAt());
               row.put("dropped_at", rider.getDroppedAt());

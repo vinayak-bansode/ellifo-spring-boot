@@ -1,1 +1,16 @@
 /* No page-specific component styles. */
+.module-page[data-page-path="/transport/routes/form"] .transport-route-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:20px}.module-page[data-page-path="/transport/routes/form"] .transport-route-fields .module-form-field{display:grid;gap:7px;min-width:0}.module-page[data-page-path="/transport/routes/form"] .transport-route-fields .module-form-field:has(textarea[name="description"]),.module-page[data-page-path="/transport/routes/form"] .transport-route-fields .module-form-field:has(textarea[name="stops"]){grid-column:1/-1}.module-page[data-page-path="/transport/routes/form"] .transport-route-fields input:not([type="checkbox"]),.module-page[data-page-path="/transport/routes/form"] .transport-route-fields select,.module-page[data-page-path="/transport/routes/form"] .transport-route-fields textarea{width:100%;min-height:42px;padding:10px 12px;border:1px solid #d9e3e8;border-radius:8px;background:white;color:#29475e;font:13px Inter,Arial,sans-serif}.module-page[data-page-path="/transport/routes/form"] .transport-route-fields textarea[name="stops"]{min-height:240px;font:12px/1.5 ui-monospace,Consolas,monospace}.transport-route-form-title{margin:20px 24px 0;color:#193b54;font:700 21px Inter,Arial,sans-serif}.transport-route-stop-help{color:#728592;font-size:11px;line-height:1.5}.module-page[data-page-path="/transport/routes/form"] [data-module-dialog-error]{margin:0 20px 14px}.module-page[data-page-path="/transport/routes/form"] [data-module-form]>footer{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid #e7edf0}.module-page[data-page-path="/transport/routes/form"] .transport-route-stop-editor{grid-column:1/-1;border:1px solid #dfe7ef;border-radius:12px;padding:16px;background:#fbfcfe}
+.transport-route-stop-heading,.transport-route-stop-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.transport-route-stop-heading h3{margin:0;color:#193b54;font-size:16px}
+.transport-route-stop-heading p{margin:5px 0 14px;color:#728592;font-size:12px}
+.transport-route-stop-row{padding:14px;margin-top:10px;border:1px solid #e1e8ee;border-radius:10px;background:#fff}
+.transport-route-stop-top>div{display:flex;gap:7px}
+.transport-route-stop-top button{padding:5px 9px;border:1px solid #d9e3e8;border-radius:7px;background:white;color:#37556b;cursor:pointer}
+.transport-route-stop-top button:disabled{opacity:.45;cursor:default}
+.transport-route-stop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.transport-route-stop-grid label{display:grid;align-content:start;gap:5px;color:#5e7281;font-size:12px}
+.transport-route-stop-grid input{min-width:0;width:100%;min-height:38px;padding:8px 10px;border:1px solid #d9e3e8;border-radius:7px;background:white;color:#29475e;font:13px Inter,Arial,sans-serif}
+.transport-route-stop-grid .transport-school-stop{display:flex;align-items:center;gap:8px;padding-top:23px}
+.transport-route-stop-grid .transport-school-stop input{width:16px;min-height:16px}
+@media(max-width:800px){.transport-route-stop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.transport-route-stop-grid{grid-template-columns:1fr}.transport-route-stop-heading{align-items:flex-start;flex-direction:column}}

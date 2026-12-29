@@ -11,6 +11,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet" th:href="@{/product/page-assets/skills/skill-results.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 <body class="app-page assessments-page">
   <div class="app-frame">
@@ -19,7 +20,6 @@
     <main class="app-main">
       <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
       <div class="academic-page skill-results-page" data-skill-results-page th:attr="data-skill-id=${skillId}">
-        <a class="skill-results-back" th:href="@{/skills}">← Back to skills</a>
         <section class="skill-results-heading"><div><span class="skill-results-eyebrow">ASSESSMENT RECORDS</span><h1 data-skill-name>Loading skill…</h1><p data-skill-scope></p></div></section>
         <section class="skill-progress-dock" data-skill-progress>
           <div class="skill-progress-summary"><span class="skill-progress-icon">✓</span><div><strong>Class grading progress</strong><small data-skill-progress-class>All enrolled students</small></div></div>

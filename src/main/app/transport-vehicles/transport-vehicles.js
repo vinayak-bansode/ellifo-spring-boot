@@ -11,6 +11,13 @@
   const search = document.querySelector('[data-module-search]');
   const dialog = document.querySelector('[data-module-dialog]');
   const form = document.querySelector('[data-module-form]');
+  const driverInput = form?.elements.namedItem('driver_id');
+  const driverSelect = document.createElement('select');
+  if (driverInput) {
+    driverSelect.name = 'driver_id';
+    driverSelect.innerHTML = '<option value="">No driver assigned</option>';
+    driverInput.replaceWith(driverSelect);
+  }
   const records = [];
   let editingVehicleId = null;
 
@@ -72,6 +79,14 @@
     finally { loading.hidden = true; }
   }
 
+  async function loadDrivers() {
+    try {
+      const drivers = rowList(await json(await fetch('/api/transport/drivers', { credentials: 'same-origin', headers: { Accept: 'application/json' } })));
+      driverSelect.replaceChildren(new Option('No driver assigned', ''));
+      drivers.forEach((driver) => driverSelect.add(new Option(driver.name || `${driver.first_name || ''} ${driver.last_name || ''}`.trim() || `Driver ${driver.id}`, driver.id)));
+    } catch (error) { message(`Could not load drivers: ${error.message}`, true); }
+  }
+
   function openVehicleForm(vehicle = null) {
     editingVehicleId = vehicle?.id ?? null;
     form.reset();
@@ -80,7 +95,7 @@
       form.elements.namedItem('name').value = vehicle.name ?? '';
       form.elements.namedItem('vehicle_type').value = vehicle.vehicle_type ?? '';
       form.elements.namedItem('capacity').value = vehicle.capacity ?? '';
-      form.elements.namedItem('driver_id').value = vehicle.driver_id ?? '';
+      driverSelect.value = vehicle.driver_id == null ? '' : String(vehicle.driver_id);
       form.elements.namedItem('helper_name').value = vehicle.helper_name ?? '';
       form.elements.namedItem('helper_phone').value = vehicle.helper_phone ?? '';
       form.elements.namedItem('is_active').checked = Boolean(vehicle.is_active);
@@ -114,5 +129,6 @@
   document.querySelector('[data-module-dialog-close]')?.addEventListener('click', () => dialog.close());
   document.querySelector('[data-module-dialog-cancel]')?.addEventListener('click', () => dialog.close());
   document.querySelector('[data-module-export]')?.addEventListener('click', () => window.print());
+  loadDrivers();
   loadVehicles();
 })();

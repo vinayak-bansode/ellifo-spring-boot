@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
   <body>
     <aside th:fragment="sidebar(active)" class="sidebar" id="productSidebar">
@@ -318,7 +318,7 @@
               >Leaving Certificates</a
             ><a th:href="@{/templates/bonafide}">Bonafide</a
             ><a th:href="@{/templates/certificates}">Certificates</a
-            ><a th:href="@{/templates}">Generated Documents</a
+            ><a th:href="@{/templates/generated}">Generated Documents</a
             ><a th:href="@{/reports}">Excel Reports</a>
           </div>
         </div>
@@ -342,7 +342,10 @@
             aria-label="Breadcrumb"
             th:if="${breadcrumbCurrent != null}"
           >
-            <a th:href="@{/students}">Students</a
+            <a
+              th:href="${breadcrumbParentUrl ?: '/dashboard'}"
+              th:text="${breadcrumbParent ?: 'Dashboard'}"
+              >Dashboard</a
             ><span aria-hidden="true">/</span
             ><a
               th:if="${breadcrumbMiddle != null}"
@@ -363,20 +366,6 @@
           </p>
         </div>
       </div>
-      <nav
-        class="topbar-module-tabs"
-        aria-label="Timetable pages"
-        th:if="${title == 'Timetable'}"
-      >
-        <a href="/timetable/class" data-timetable-tab="class"
-          ><i class="iconsax icon-building-copy" aria-hidden="true"></i
-          ><span>Class timetable</span></a
-        >
-        <a href="/lecture-timetable" data-timetable-tab="lecture"
-          ><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i
-          ><span>Lecture timetable</span></a
-        >
-      </nav>
       <nav
         class="topbar-module-tabs topbar-homework-view"
         aria-label="Homework views"

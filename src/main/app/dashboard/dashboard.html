@@ -9,7 +9,8 @@
     <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
     <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
     <link rel="stylesheet" th:href="@{/product/page-assets/dashboard/dashboard.css}" />
-  </head>
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
+</head>
   <body class="app-page">
     <div class="app-frame">
       <div class="sidebar-scrim" data-sidebar-close></div>
@@ -32,6 +33,7 @@
         </div>
       </main>
     </div>
+    <div th:replace="~{product/fragments/toast :: toast}"></div>
     <script th:src="@{/product/assets/shared/product.js}" defer></script>
     <script th:src="@{/product/page-assets/dashboard/dashboard.js}" defer></script>
   </body>

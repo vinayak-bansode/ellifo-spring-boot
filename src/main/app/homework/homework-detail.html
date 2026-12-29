@@ -9,6 +9,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}"/>
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}"/>
   <link rel="stylesheet" th:href="@{/product/page-assets/homework/homework-detail.css}"/>
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 <body class="app-page">
   <div class="app-frame">
@@ -20,8 +21,7 @@
         <section class="module-panel homework-detail-panel">
           <header class="module-panel-header homework-detail-header">
             <div><span class="module-eyebrow">HOMEWORK</span><h2 data-homework-title>Loading assignment…</h2><p data-homework-description></p></div>
-            <a class="btn btn-outline-secondary secondary-button homework-back-link" th:href="@{/homework}">Back to homework</a>
-          </header>
+            </header>
           <div class="homework-detail-meta" data-homework-meta hidden></div>
           <div class="homework-detail-stats" data-homework-stats aria-label="Submission summary"></div>
           <div class="homework-detail-toolbar">
@@ -54,6 +54,7 @@
       <footer><button type="button" class="btn btn-outline-secondary secondary-button" data-homework-grade-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button" data-homework-grade-save>Save grade</button></footer>
     </form>
   </dialog>
+  <div th:replace="~{product/fragments/toast :: toast}"></div>
   <script th:src="@{/product/assets/shared/product.js}" defer></script>
   <script th:src="@{/product/page-assets/homework/homework-detail.js}" defer></script>
 </body>

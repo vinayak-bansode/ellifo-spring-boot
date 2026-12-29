@@ -8,6 +8,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}"/>
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}"/>
   <link rel="stylesheet" th:href="@{/product/page-assets/timetable/timetable.css}"/>
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 <body class="app-page">
 <div class="app-frame">
@@ -104,6 +105,7 @@
 
 <dialog class="timetable-dialog custom-length-dialog" data-length-dialog aria-labelledby="length-title"><form data-length-form class="simple-dialog-form"><header class="dialog-header"><span class="dialog-icon"><i class="iconsax icon-clock-copy" aria-hidden="true"></i></span><div><h2 id="length-title">Period length</h2><p>Set a custom duration for the next period.</p></div></header><div class="custom-length-fields"><label class="form-field">Hours<input type="number" min="0" max="8" value="1" name="hours"/></label><label class="form-field">Minutes<select name="minutes"><option>0</option><option>5</option><option>10</option><option>15</option><option>20</option><option>25</option><option>30</option><option>35</option><option>40</option><option>45</option><option>50</option><option>55</option></select></label></div><footer class="dialog-actions"><button type="button" class="btn btn-outline-secondary secondary-button" data-close-length>Cancel</button><button type="submit" class="btn btn-primary primary-button">Use duration</button></footer></form></dialog>
 
+<div th:replace="~{product/fragments/toast :: toast}"></div>
 <script th:src="@{/product/assets/shared/product.js}" defer></script>
 <script th:src="@{/product/page-assets/timetable/timetable.js}" defer></script>
 </body>

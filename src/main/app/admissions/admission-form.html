@@ -7,12 +7,12 @@
   <title th:text="${pageTitle + ' · Ellifo'}">Admission · Ellifo</title>
   <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" /><link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" /><link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet" th:href="@{/product/page-assets/admissions/admission-form.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 <body class="app-page"><div class="app-frame">
   <div class="sidebar-scrim" data-sidebar-close></div><aside th:replace="~{product/fragments/shell :: sidebar(${activeNav})}"></aside>
   <main class="app-main"><header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
     <div class="academic-page enrollment-form-page" data-admission-form-page th:attr="data-admission-id=${admissionId}">
-      <a class="enrollment-form-back" th:href="@{/admissions}"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i> Back to admissions</a>
       <form class="enrollment-form-card" data-admission-form novalidate>
         <header class="enrollment-form-heading"><span class="module-eyebrow">ENROLLMENT</span><h1 data-form-title th:text="${pageTitle}">Add admission</h1><p>Enter applicant and family information for the admission record.</p></header>
         <section class="enrollment-form-section"><div class="enrollment-section-heading"><span>01</span><div><h2>Applicant information</h2><p>Complete the enabled fields from your admission form configuration.</p></div></div><div class="enrollment-form-grid" data-admission-fields></div></section>

@@ -30,6 +30,39 @@
           );
           document.querySelector("#toast-container")?.style.setProperty("margin-top", "40px");
         };
+
+        // Keep API feedback consistent across every product page. Inspect a
+        // clone so existing request handlers can still read the original body.
+        if (!window.__ellifoToastFetchInstalled) {
+          window.__ellifoToastFetchInstalled = true;
+          const fetchWithToast = window.fetch.bind(window);
+          window.fetch = async (...args) => {
+            const request = args[0] instanceof Request ? args[0] : null;
+            const url = request?.url || String(args[0]);
+            if (!/\/api(?:\/|\?|$)/i.test(url)) return fetchWithToast(...args);
+
+            let response;
+            try {
+              response = await fetchWithToast(...args);
+            } catch (error) {
+              window.showToast(error?.message || "Unable to reach the server.", "error");
+              throw error;
+            }
+
+            const method = String(args[1]?.method || request?.method || "GET").toUpperCase();
+            const contentType = response.headers.get("content-type") || "";
+            if (!contentType.includes("json")) return response;
+
+            response.clone().json().then((result) => {
+              if (!response.ok || result?.success === false) {
+                window.showToast(result?.message || `Request failed (${response.status}).`, "error");
+              } else if (!["GET", "HEAD", "OPTIONS"].includes(method) && result?.message) {
+                window.showToast(result.message, "success");
+              }
+            }).catch(() => {});
+            return response;
+          };
+        }
       </script>
     </th:block>
   </body>

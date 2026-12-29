@@ -288,3 +288,546 @@
     flex: 1;
   }
 }
+
+/* Full-page assignment flow, matching the Flutter three-step screen. */
+.fee-assignment-page .module-panel {
+  padding: 8px 24px 24px;
+  border-color: #e0e8eb;
+  border-radius: 16px;
+}
+.fee-assignment-page .module-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 0 17px;
+}
+.fee-assignment-page .module-panel-header h2 {
+  margin: 5px 0;
+  font-size: 21px;
+}
+.fee-assignment-page .module-panel-header p {
+  margin: 0;
+  color: #718491;
+  font-size: 13px;
+}
+.fee-assignment-page .module-panel-header .module-refresh {
+  min-height: 40px;
+  flex: 0 0 auto;
+}
+.fee-assignment-page .fee-assignment-view {
+  display: block;
+}
+.fee-assignment-form {
+  display: grid;
+  gap: 20px;
+  padding-top: 18px;
+}
+.fee-assignment-form .module-dialog-fields {
+  display: grid;
+  gap: 20px;
+  padding: 0;
+  overflow: visible;
+}
+.fee-assignment-form .fee-assignment-step {
+  min-width: 0;
+  padding: 20px 22px 22px;
+  border: 1px solid #e7edf0;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(25, 53, 69, .045);
+}
+.fee-assignment-form .fee-assignment-step > h3 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 0 17px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #e2eaee;
+  color: #536b7b;
+  font: 700 16px/1.35 Inter, Arial, sans-serif;
+}
+.fee-assignment-form .fee-assignment-step > h3 > span {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #e8f5f2;
+  color: #07867c;
+  font-size: 13px;
+}
+.fee-assignment-form .fee-assignment-step-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.fee-assignment-form .fee-assignment-step-grid > label,
+.fee-assignment-form .fee-assignment-fields > label {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+  color: #687e8b;
+  font-size: 12px;
+  font-weight: 600;
+}
+.fee-assignment-form .fee-assignment-step-grid select,
+.fee-assignment-form .fee-assignment-fields input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid #d6e1e8;
+  border-radius: 10px;
+  background: #fff;
+  color: #243f53;
+  font: 500 13px Inter, Arial, sans-serif;
+}
+.fee-assignment-form .fee-assignment-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 300px));
+  gap: 16px 20px;
+}
+.fee-assignment-form .fee-student-picker-panel {
+  border-color: #dce7eb;
+  border-radius: 11px;
+}
+.fee-assignment-form .fee-student-picker-toolbar {
+  padding: 12px;
+}
+.fee-assignment-form .fee-student-picker-toolbar input {
+  min-height: 42px;
+  font-size: 13px;
+}
+.fee-assignment-form .fee-student-picker-toolbar button {
+  min-height: 40px;
+  padding-inline: 12px;
+  font-size: 11px;
+}
+.fee-assignment-form .fee-student-options {
+  max-height: 440px;
+}
+.fee-assignment-form .fee-student-option {
+  min-height: 58px;
+  padding-inline: 15px;
+}
+.fee-assignment-form .fee-student-copy b {
+  font-size: 13px;
+}
+.fee-assignment-form .fee-student-copy small {
+  font-size: 11px;
+}
+.fee-assignment-form .fee-student-selection-count {
+  padding: 11px 14px;
+  font-size: 12px;
+}
+.fee-assignment-form .fee-assignment-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 0;
+  padding: 4px 0 0;
+  border: 0;
+  background: transparent;
+}
+.fee-assignment-form .fee-assignment-footer button {
+  min-height: 46px;
+  padding-inline: 22px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.fee-assignment-form .fee-assignment-error {
+  padding: 11px 14px;
+  border: 1px solid #f0caca;
+  border-radius: 9px;
+  background: #fff5f4;
+  color: #a84343;
+  font-size: 12px;
+}
+.fee-assignment-form .fee-assignment-error[hidden] {
+  display: none;
+}
+@media (max-width: 760px) {
+  .fee-assignment-page .module-panel {
+    padding: 4px 13px 17px;
+  }
+  .fee-assignment-form .fee-assignment-step {
+    padding: 16px 14px;
+  }
+  .fee-assignment-form .fee-assignment-step-grid,
+  .fee-assignment-form .fee-assignment-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fee-assignment-form .fee-student-picker-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .fee-assignment-form .fee-student-picker-toolbar > div {
+    display: flex;
+  }
+  .fee-assignment-form .fee-student-picker-toolbar button {
+    flex: 1;
+  }
+  .fee-assignment-form .fee-assignment-footer {
+    flex-wrap: wrap;
+  }
+  .fee-assignment-form .fee-assignment-footer button {
+    flex: 1 1 160px;
+  }
+}
+
+/* Fee screens use the same roomy, aligned workspace gutters. */
+.fee-assignment-page .module-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 0;
+}
+.fee-assignment-page .module-toolbar .module-search {
+  flex: 1 1 280px;
+  min-width: min(100%, 240px);
+  max-width: 520px;
+}
+.fee-assignment-page .module-toolbar .module-search input,
+.fee-assignment-page .module-toolbar > button {
+  min-height: 44px;
+}
+.fee-assignment-page .module-toolbar > button {
+  flex: 0 0 auto;
+  padding-inline: 15px;
+  white-space: nowrap;
+}
+.fee-assignment-page .module-toolbar [data-module-export] {
+  margin-left: auto;
+}
+.fee-assignment-page .module-table {
+  min-width: 760px;
+}
+.fee-assignment-page .module-table th {
+  padding: 14px 16px;
+  color: #465f70;
+  font-size: 11px;
+  letter-spacing: .035em;
+}
+.fee-assignment-page .module-table td {
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.fee-assignment-page .module-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 2px 0;
+}
+.fee-assignment-page .module-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fee-assignment-page .module-pagination button {
+  min-height: 40px;
+  padding-inline: 14px;
+  white-space: nowrap;
+}
+
+/* Give the bulk assignment form the clear three-step hierarchy from the reference. */
+.fee-assignment-page dialog.module-dialog[data-module-dialog] {
+  width: min(1040px, calc(100vw - 32px));
+  max-width: 1040px;
+  max-height: min(92vh, 980px);
+  overflow: auto;
+}
+.fee-assignment-page dialog.module-dialog[data-module-dialog] > form {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+.fee-assignment-page dialog.module-dialog[data-module-dialog] > form > header,
+.fee-assignment-page dialog.module-dialog[data-module-dialog] > form > footer {
+  flex: none;
+  padding: 18px 24px;
+}
+.fee-assignment-page .module-dialog-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 16px;
+  overflow: visible;
+  padding: 20px 24px;
+}
+.fee-assignment-page .fee-assignment-step-label {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid #e3eaee;
+  border-radius: 12px;
+  background: #fff;
+  color: #405768;
+  font-size: 15px;
+  font-weight: 700;
+}
+.fee-assignment-page .fee-assignment-step-label small {
+  display: block;
+  margin-top: 5px;
+  color: #788b98;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.fee-assignment-page .fee-structure-picker,
+.fee-assignment-page .fee-student-picker {
+  grid-column: 1 / -1;
+  padding: 16px 18px;
+  border: 1px solid #e3eaee;
+  border-radius: 12px;
+  background: #fff;
+}
+.fee-assignment-page .module-form-field > span:first-child,
+.fee-assignment-page .fee-field-label {
+  color: #344b59;
+  font-size: 14px;
+  font-weight: 700;
+}
+.fee-assignment-page .fee-structure-picker select[multiple] {
+  min-height: 150px;
+  margin-top: 10px;
+  padding: 8px;
+  border-radius: 9px;
+  background-image: none;
+  font-size: 14px;
+}
+.fee-assignment-page .fee-structure-picker small {
+  display: block;
+  margin-top: 7px;
+  color: #788b98;
+  font-size: 12px;
+}
+.fee-assignment-page .fee-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.fee-assignment-page .fee-selection-actions button,
+.fee-assignment-page .fee-student-picker-toolbar button {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid #d7e2e5;
+  border-radius: 8px;
+  background: #fff;
+  color: #08796f;
+  font: 600 12px Inter, Arial, sans-serif;
+  white-space: nowrap;
+}
+.fee-assignment-page .fee-student-picker > .fee-field-label {
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+.fee-assignment-page .fee-student-picker-toolbar {
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 12px;
+}
+.fee-assignment-page .fee-student-picker-toolbar label {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.fee-assignment-page .fee-student-picker-toolbar input,
+.fee-assignment-page .fee-student-class-filter select {
+  min-height: 42px;
+  font-size: 13px;
+}
+.fee-assignment-page .fee-student-class-filter {
+  flex: 0 1 200px;
+}
+.fee-assignment-page .fee-student-picker-toolbar > div {
+  flex-wrap: wrap;
+}
+.fee-assignment-page .fee-student-options {
+  max-height: 320px;
+}
+.fee-assignment-page .fee-student-option {
+  min-height: 62px;
+  padding: 10px 14px;
+}
+.fee-assignment-page .fee-student-copy b {
+  font-size: 13px;
+}
+.fee-assignment-page .fee-student-copy small {
+  font-size: 11px;
+}
+.fee-assignment-page .fee-student-selection-count {
+  padding: 11px 14px;
+  font-size: 12px;
+}
+.fee-assignment-page .module-dialog-fields > .module-form-field:not(.fee-structure-picker):not(.fee-student-picker):not(.fee-assignment-step-label) {
+  min-width: 0;
+}
+.fee-assignment-page .module-dialog-fields > .module-form-field:not(.fee-structure-picker):not(.fee-student-picker):not(.fee-assignment-step-label) input,
+.fee-assignment-page .module-dialog-fields > .module-form-field:not(.fee-structure-picker):not(.fee-student-picker):not(.fee-assignment-step-label) textarea {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 7px;
+  padding: 10px 12px;
+  border: 1px solid #d6e0e3;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.fee-assignment-page .module-dialog-fields > .module-form-field:has(textarea) {
+  grid-column: 1 / -1;
+}
+.fee-assignment-page dialog.module-dialog[data-module-dialog] > form > footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid #e8eef0;
+}
+.fee-assignment-page dialog.module-dialog[data-module-dialog] > form > footer button {
+  min-height: 44px;
+  padding: 0 18px;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .fee-assignment-page .module-toolbar [data-module-export] {
+    margin-left: 0;
+  }
+  .fee-assignment-page .module-dialog-fields {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  .fee-assignment-page dialog.module-dialog[data-module-dialog] > form > header,
+  .fee-assignment-page dialog.module-dialog[data-module-dialog] > form > footer {
+    padding-inline: 16px;
+  }
+  .fee-assignment-page .fee-student-picker-toolbar > div {
+    width: 100%;
+  }
+  .fee-assignment-page .fee-student-picker-toolbar > div button {
+    flex: 1 1 auto;
+  }
+}
+@media (max-width: 520px) {
+  .fee-assignment-page .module-toolbar > button {
+    flex: 1 1 140px;
+  }
+  .fee-assignment-page .module-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .fee-assignment-page dialog.module-dialog[data-module-dialog] {
+    width: calc(100vw - 16px);
+    max-height: 96vh;
+  }
+  .fee-assignment-page dialog.module-dialog[data-module-dialog] > form > footer {
+    flex-wrap: wrap;
+  }
+  .fee-assignment-page dialog.module-dialog[data-module-dialog] > form > footer button {
+    flex: 1 1 120px;
+  }
+}
+
+.fee-assignment-page .module-dialog-fields > .fee-assignment-step {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 18px 20px 20px;
+  border: 1px solid #e0e8eb;
+  border-radius: 13px;
+  background: #fff;
+}
+.fee-assignment-page .fee-assignment-step > h3 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 0 16px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #e6edef;
+  color: #526b7b;
+  font: 700 16px/1.35 Inter, Arial, sans-serif;
+}
+.fee-assignment-page .fee-assignment-step > h3 > span {
+  width: 29px;
+  height: 29px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e8f6f3;
+  color: #087c73;
+  font-size: 13px;
+}
+.fee-assignment-page .fee-assignment-step-grid,
+.fee-assignment-page .fee-assignment-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px 18px;
+}
+.fee-assignment-page .fee-class-picker {
+  min-width: 0;
+}
+.fee-assignment-page .fee-class-picker select {
+  margin-top: 8px;
+}
+.fee-assignment-page .fee-class-picker small {
+  display: block;
+  margin-top: 8px;
+  color: #788b98;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.fee-assignment-page .fee-assignment-fields .module-form-field > span:first-child {
+  display: block;
+  margin-bottom: 7px;
+}
+.fee-assignment-page .fee-assignment-fields .module-form-field input,
+.fee-assignment-page .fee-assignment-fields .module-form-field textarea {
+  margin-top: 0 !important;
+}
+.fee-assignment-page .fee-assignment-fields .module-form-field:has(textarea) {
+  grid-column: 1 / -1;
+}
+.fee-assignment-page .fee-student-picker {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.fee-assignment-page .fee-student-picker-panel {
+  border-color: #dce6e8;
+}
+@media (max-width: 760px) {
+  .fee-assignment-page .fee-assignment-step {
+    padding: 15px 14px 16px;
+  }
+  .fee-assignment-page .fee-assignment-step-grid,
+  .fee-assignment-page .fee-assignment-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fee-assignment-page .fee-assignment-fields .module-form-field:has(textarea) {
+    grid-column: auto;
+  }
+}
+/* Fee assignment uses a clean full-width canvas with right-aligned actions. */
+.fee-assignment-page .module-panel { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.fee-assignment-page .fee-assignment-form { padding-top: 0; }
+.fee-assignment-page .fee-assignment-footer { width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin: 0; padding: 8px 0 0; border: 0; background: transparent; }
+.fee-assignment-page .fee-assignment-footer button { min-width: 150px; min-height: 48px; margin: 0; padding: 0 20px; border-radius: 9px; font-size: 14px; line-height: 1; }
+.fee-assignment-page .fee-assignment-footer [data-module-dialog-save] { min-width: 260px; }
+@media (max-width: 620px) {
+  .fee-assignment-page .fee-assignment-footer { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
+  .fee-assignment-page .fee-assignment-footer button, .fee-assignment-page .fee-assignment-footer [data-module-dialog-save] { min-width: 0; width: 100%; min-height: 46px; padding-inline: 10px; }
+}
+.fee-assignment-page .fee-assignment-step,
+.fee-assignment-page .fee-assignment-step-grid select,
+.fee-assignment-page .fee-assignment-fields input,
+.fee-assignment-page .fee-assignment-fields textarea,
+.fee-assignment-page .fee-student-picker-panel,
+.fee-assignment-page .fee-student-picker-toolbar input,
+.fee-assignment-page .fee-student-option,
+.fee-assignment-page .fee-assignment-footer button {
+  border-radius: 0;
+}

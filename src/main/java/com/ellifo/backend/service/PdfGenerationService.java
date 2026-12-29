@@ -141,13 +141,64 @@ public class PdfGenerationService {
       return generateSingleReportCard(
           userId, organizationId, studentId, standardId, templateId, requestDto);
     }
-    if (!"ID_CARD".equalsIgnoreCase(templateType)) {
-      throw new ResponseStatusException(BAD_REQUEST, "Unsupported templateType");
+    if ("ID_CARD".equalsIgnoreCase(templateType)) {
+      var batch = idCardDataProvider.prepareStudentIdCardData(userId, studentId);
+      byte[] pdf = generatePdf(batch.user(), batch.standard(), batch.students(), requestDto.getTemplateName());
+      return pdfResponse(pdf, batch.students().size());
     }
+    return generateSingleStudentDocument(userId, organizationId, studentId, requestDto);
+  }
 
-    var batch = idCardDataProvider.prepareStudentIdCardData(userId, studentId);
-    byte[] pdf = generatePdf(batch.user(), batch.standard(), batch.students(), requestDto.getTemplateName());
-    return pdfResponse(pdf, batch.students().size());
+  /** Generates and records certificates and other provider-backed student documents. */
+  private ApiResponseDto<?> generateSingleStudentDocument(
+      Integer userId, Integer organizationId, Integer studentId, PdfTemplateRequestDto request) {
+    String type = request.getTemplateType() == null ? "" : request.getTemplateType().toUpperCase(java.util.Locale.ROOT);
+    if (!List.of("LC", "BF", "CERTIFICATE").contains(type))
+      throw new ResponseStatusException(BAD_REQUEST, "Unsupported templateType");
+    Integer templateId = request.getTemplateId();
+    if (templateId == null) throw new ResponseStatusException(BAD_REQUEST, "templateId is required");
+    var template = docTemplateRepository.findById(templateId)
+        .filter(value -> value.getOrganizationId() == null || organizationId.equals(value.getOrganizationId()))
+        .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Template not found"));
+    if (template.getType() == null || !type.equalsIgnoreCase(template.getType()))
+      throw new ResponseStatusException(BAD_REQUEST, "Template type does not match the requested document type");
+    String templateKey = resolveProviderTemplate(
+        request.getTemplateName(), template.getTitle(), template.getDisplayName(), type);
+    Map<String, Object> config = new LinkedHashMap<>(request.getConfig() == null ? Map.of() : request.getConfig());
+    config.putAll(request.getExtensions());
+    Integer yearId = currentUserService.academicYearId();
+    Map<String, Object> data = reportDataProviderService.generate(
+        templateKey, config, studentId, organizationId, yearId);
+    try {
+      byte[] pdf = pdfComponent.generate(handlebars.compileInline(templateResources.readHtml(templateKey)).apply(data), Map.of());
+      String filename = UUID.randomUUID() + ".pdf";
+      writeGeneratedPdf(filename, pdf);
+      GeneratedDocument document = new GeneratedDocument();
+      Instant now = Instant.now();
+      document.setOrganizationId(organizationId);
+      document.setAcademicYearId(yearId);
+      document.setTemplateId(templateId);
+      document.setTemplateType(type);
+      document.setReferenceId(studentId);
+      document.setFilename(request.getFilename() == null ? filename : request.getFilename());
+      document.setFilePath("/uploads/" + filename);
+      document.setPublicUrl("/uploads/" + filename);
+      document.setFileSize(Integer.toString(pdf.length));
+      document.setStatus(GeneratedDocumentStatus.COMPLETED);
+      document.setGeneratedBy(userId);
+      document.setDataJson(data);
+      document.setRequestPayload(reportCardRequestPayload(request));
+      document.setLocked(false);
+      document.setPublished(false);
+      document.setBulk(false);
+      document.setCreatedAt(now);
+      document.setUpdatedAt(now);
+      GeneratedDocumentResponseDto saved = mapDocument(generatedDocumentRepository.save(document));
+      return ApiResponseDto.success("Document generated successfully", saved);
+    } catch (IOException exception) {
+      throw new ResponseStatusException(
+          org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR, "Could not render document PDF");
+    }
   }
 
   private ApiResponseDto<?> generateSingleReportCard(

@@ -15,6 +15,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet"
     th:href="@{|/product/page-assets/events/events.css|}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 
 <body class="app-page"
@@ -35,10 +36,9 @@
             <div><span class="module-eyebrow">SCHOOL WORKSPACE</span>
               <h2 th:text="${pageTitle}">Workspace</h2>
               <p th:text="${pageSubtitle}">Manage school information.</p>
-            </div><button type="button" class="btn btn-outline-secondary secondary-button module-refresh"
-              data-module-refresh><i class="iconsax icon-refresh-2" aria-hidden="true"></i><span>Refresh</span></button>
+            </div>
           </header>
-          
+
           <div class="module-feedback" data-module-feedback role="status" hidden></div>
           <div class="module-loading" data-module-loading><span class="module-spinner"></span><span>Loading
               records…</span></div>
@@ -49,13 +49,13 @@
               for the current account.</p>
           </div>
           <div class="module-data-view" data-module-data-view hidden>
-            
-            
-            
-            
-            
+
+
+
+
+
             <div class="module-toolbar">
-              
+
               <label class="module-search"><span class="sr-only">Search events and announcements</span><input type="search"
                   placeholder="Search events and announcements" data-module-search /></label>
               <div class="module-filters" data-module-filters>
@@ -74,7 +74,7 @@
                 CSV</button>
               <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
             </div>
-            
+
             <div class="module-table-wrap" data-module-table-wrap>
               <table class="module-table">
                 <thead data-module-head></thead>
@@ -92,6 +92,7 @@
       </div>
     </main>
   </div>
+  <div th:replace="~{product/fragments/toast :: toast}"></div>
   <script th:src="@{/product/assets/shared/product.js}" defer></script>
   <script
     th:src="@{|/product/page-assets/events/events.js|}"

@@ -11,6 +11,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet" th:href="@{/product/page-assets/lesson-plans/lesson-plan-form.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 <body class="app-page" th:classappend="${embedded} ? ' lesson-form-embedded'">
   <div class="app-frame">
@@ -19,7 +20,6 @@
     <main class="app-main">
       <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
       <div class="academic-page lesson-plan-form-page" data-lesson-plan-form-page th:attr="data-plan-id=${lessonPlanId},data-embedded=${embedded}">
-        <a class="lesson-form-back" th:href="@{/lesson-plans}"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i> Back to lesson plans</a>
         <form class="lesson-form-card" data-plan-form novalidate>
           <header class="lesson-form-header">
             <div class="lesson-form-title"><span class="module-eyebrow">TEACHING PLAN</span><h1 data-form-heading th:text="${pageTitle}">Create lesson plan</h1><p>Set the lesson schedule and prepare its content and resources.</p></div>

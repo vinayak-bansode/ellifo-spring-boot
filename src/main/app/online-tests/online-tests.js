@@ -285,7 +285,7 @@
     const menu = document.createElement("details");
     menu.className = "assessment-menu";
     const trigger = document.createElement("summary");
-    trigger.textContent = "⋯";
+    trigger.textContent = "⋮";
     trigger.setAttribute("aria-label", "More actions");
     trigger.setAttribute("aria-haspopup", "menu");
     trigger.setAttribute("aria-expanded", "false");

@@ -15,6 +15,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet"
     th:href="@{/product/page-assets/holidays/holidays.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 
 <body class="app-page"
@@ -35,8 +36,7 @@
             <div><span class="module-eyebrow">SCHOOL WORKSPACE</span>
               <h2 th:text="${pageTitle}">Workspace</h2>
               <p th:text="${pageSubtitle}">Manage school information.</p>
-            </div><button type="button" class="btn btn-outline-secondary secondary-button module-refresh"
-              data-module-refresh><i class="iconsax icon-refresh-2" aria-hidden="true"></i><span>Refresh</span></button>
+            </div>
           </header>
           <section class="holidays-workspace" data-holidays-workspace>
             <header class="holidays-toolbar">
@@ -45,7 +45,7 @@
                 <p>Plan school holidays and keep families informed throughout the academic year.</p>
               </div>
               <div class="holidays-actions">
-                <button type="button" class="holidays-button" data-holidays-refresh>Refresh</button>
+
                 <label class="holidays-button" for="holiday-csv-file">Import CSV</label>
                 <input id="holiday-csv-file" type="file" accept=".csv,text/csv" data-holidays-import hidden />
                 <button type="button" class="holidays-button" data-holidays-export>Export CSV</button>
@@ -89,13 +89,13 @@
               for the current account.</p>
           </div>
           <div class="module-data-view" data-module-data-view hidden>
-            
-            
-            
-            
-            
+
+
+
+
+
             <div class="module-toolbar">
-              
+
               <label class="module-search"><span class="sr-only">Search records</span><input type="search"
                   placeholder="Search records..." data-module-search /></label>
               <div class="module-filters" data-module-filters></div>
@@ -110,7 +110,7 @@
                 Excel</button>
               <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
             </div>
-            
+
             <div class="module-table-wrap" data-module-table-wrap>
               <table class="module-table">
                 <thead data-module-head></thead>
@@ -154,8 +154,8 @@
           data-module-details-dismiss>Close</button></footer>
     </div>
   </dialog>
-  
-  
+
+
   <dialog class="holidays-dialog" data-holidays-dialog>
     <form data-holidays-form>
       <header>
@@ -177,6 +177,7 @@
           class="holidays-button holidays-button-primary" data-holidays-save>Save holiday</button></footer>
     </form>
   </dialog>
+  <div th:replace="~{product/fragments/toast :: toast}"></div>
   <script th:src="@{/product/assets/shared/product.js}" defer></script>
   <script
     th:src="@{/product/page-assets/holidays/holidays.js}" defer></script>

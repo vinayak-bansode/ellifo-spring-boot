@@ -623,3 +623,291 @@
   }
 
 }
+
+/* Student add/edit layout: consistent page gutters, readable fields, and stable grids. */
+.student-workspace.student-record-page {
+  width: min(100%, 1504px);
+  margin: 0 auto;
+  padding: 26px clamp(18px, 2.4vw, 36px) 36px;
+}
+.student-record-page .record-page-heading {
+  min-height: 116px;
+  margin-bottom: 18px;
+  padding: 24px 28px;
+  border-color: #dce8e7;
+  border-radius: 16px;
+}
+.student-record-page .record-page-heading .eyebrow {
+  font-size: 11px;
+  letter-spacing: .12em;
+}
+.student-record-page .record-page-heading h1 {
+  margin: 7px 0 6px;
+  font-size: clamp(22px, 2vw, 27px);
+  line-height: 1.25;
+  letter-spacing: -.035em;
+}
+.student-record-page .record-page-heading p {
+  max-width: 680px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.student-record-page .record-heading-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  font-size: 22px;
+}
+.student-record-form {
+  gap: 12px;
+}
+.student-record-form .record-form-section {
+  border-color: #dfe8e9;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(24, 53, 59, .025);
+}
+.student-record-form .record-section-heading {
+  min-height: 66px;
+  gap: 14px;
+  padding: 13px 20px;
+}
+.student-record-form .record-section-heading > span:first-child {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 17px;
+}
+.student-record-form .record-section-heading h2 {
+  font-size: 15px;
+  line-height: 1.35;
+}
+.student-record-form .record-section-heading p {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.student-record-form .record-mandatory-note {
+  font-size: 12px;
+}
+.student-record-form .record-section-content {
+  padding: 22px 24px 24px;
+}
+.student-record-form .record-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px 22px;
+}
+.student-record-form .record-fields > label:not(.record-check-field) {
+  min-width: 0;
+  color: #344b59;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.student-record-form .record-fields > label:not(.record-check-field) > input,
+.student-record-form .record-fields > label:not(.record-check-field) > select,
+.student-record-form .record-fields > label:not(.record-check-field) > textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  margin-top: 7px;
+  padding: 11px 13px;
+  border-color: #d6e0e3;
+  border-radius: 9px;
+  color: #203748;
+  background-color: #fff;
+  font: 400 14px/1.4 Inter, sans-serif;
+}
+.student-record-form .record-fields > label:not(.record-check-field) > input::placeholder,
+.student-record-form .record-fields > label:not(.record-check-field) > textarea::placeholder {
+  color: #98a6ad;
+  opacity: 1;
+}
+.student-record-form .record-fields > label:not(.record-check-field) > input:hover,
+.student-record-form .record-fields > label:not(.record-check-field) > select:hover,
+.student-record-form .record-fields > label:not(.record-check-field) > textarea:hover {
+  border-color: #b9cecf;
+}
+.student-record-form .record-fields > label:not(.record-check-field) > input:focus-visible,
+.student-record-form .record-fields > label:not(.record-check-field) > select:focus-visible,
+.student-record-form .record-fields > label:not(.record-check-field) > textarea:focus-visible {
+  border-color: #15988d;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(20, 157, 145, .13);
+}
+.student-record-form .record-fields > label:not(.record-check-field) > textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+.student-record-form .record-fields > .record-select-field {
+  grid-template-rows: auto 46px;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.student-record-form .record-select-field .record-field-title {
+  color: #344b59;
+  font-size: 13px;
+  font-weight: 600;
+}
+.student-record-form .record-select-field select {
+  height: 46px;
+  min-height: 46px;
+  margin: 0 !important;
+  padding: 0 13px;
+  font-size: 14px;
+}
+.student-record-form .record-gender-field legend {
+  margin-bottom: 7px;
+  color: #344b59;
+  font-size: 13px;
+  font-weight: 600;
+}
+.student-record-form .record-gender-options {
+  gap: 9px;
+}
+.student-record-form .record-gender-options label {
+  min-height: 46px;
+  gap: 8px;
+  padding: 0 12px;
+  border-color: #d6e0e3;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.student-record-form .record-gender-options input[type="radio"] {
+  accent-color: #0d9286;
+}
+.student-record-form .record-check-field {
+  align-self: end;
+  min-height: 46px;
+  box-sizing: border-box;
+  padding: 10px 13px;
+  border-color: #d6e0e3;
+  border-radius: 9px;
+  color: #344b59;
+  font-size: 13px;
+  font-weight: 600;
+}
+.student-record-form .record-check-field input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  min-height: 17px;
+}
+.student-record-form .student-wide-field {
+  grid-column: 1 / -1;
+}
+.student-record-form .record-photo-row {
+  gap: 14px;
+}
+.student-record-form .record-photo-picker {
+  min-height: 42px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+.student-record-form .record-photo-row small {
+  font-size: 12px;
+}
+.student-record-form .record-form-alert {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.student-record-form .record-form-actions {
+  z-index: 2;
+  gap: 12px;
+  margin-top: 2px;
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+.student-record-form .record-form-actions .secondary-button,
+.student-record-form .record-form-actions .primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 9px;
+  font: 600 13px/1.3 Inter, sans-serif;
+}
+.student-record-form .record-form-actions .secondary-button {
+  border: 1px solid #d5e0e2;
+  color: #425966;
+  background: #fff;
+}
+.student-record-form .record-form-actions .primary-button {
+  gap: 9px;
+  background: #0f9186;
+}
+@media (max-width: 760px) {
+  .student-workspace.student-record-page {
+    padding: 18px 16px 28px;
+  }
+  .student-record-page .record-page-heading {
+    min-height: 0;
+    padding: 20px;
+  }
+  .student-record-page .record-page-heading p {
+    font-size: 12px;
+  }
+  .student-record-form .record-section-content {
+    padding: 18px 16px 20px;
+  }
+  .student-record-form .record-fields {
+    gap: 15px;
+  }
+}
+@media (max-width: 540px) {
+  .student-workspace.student-record-page {
+    padding: 14px 12px 24px;
+  }
+  .student-record-page .record-page-heading {
+    gap: 12px;
+    padding: 17px 15px;
+  }
+  .student-record-page .record-heading-icon {
+    width: 42px;
+    height: 42px;
+    flex: none;
+  }
+  .student-record-page .record-page-heading h1 {
+    font-size: 21px;
+  }
+  .student-record-page .record-page-heading p {
+    font-size: 12px;
+  }
+  .student-record-form .record-section-heading {
+    min-height: 60px;
+    gap: 10px;
+    padding: 11px 12px;
+  }
+  .student-record-form .record-section-heading h2 {
+    font-size: 14px;
+  }
+  .student-record-form .record-section-heading p {
+    display: block;
+    font-size: 11px;
+  }
+  .student-record-form .record-section-content {
+    padding: 16px 13px 18px;
+  }
+  .student-record-form .record-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .student-record-form .student-wide-field {
+    grid-column: auto;
+  }
+  .student-record-form .record-form-actions {
+    position: sticky;
+    bottom: 8px;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+  }
+  .student-record-form .record-form-actions .secondary-button,
+  .student-record-form .record-form-actions .primary-button {
+    flex: 1 1 130px;
+    padding: 0 12px;
+  }
+}

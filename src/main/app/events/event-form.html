@@ -11,6 +11,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet" th:href="@{/product/page-assets/events/event-form.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
 </head>
 <body class="app-page">
   <div class="app-frame">
@@ -19,7 +20,6 @@
     <main class="app-main">
       <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
       <div class="academic-page event-form-page" data-event-form-page th:attr="data-event-id=${eventId}">
-        <a class="event-form-back" th:href="@{/events}"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i> Back to events and announcements</a>
         <form class="event-form-card" data-event-form novalidate>
           <header class="event-form-header">
             <div><span class="module-eyebrow">SCHOOL COMMUNICATION</span><h1 data-event-form-heading th:text="${pageTitle}">Create event or announcement</h1><p>Write the message, set dates, and choose who can see it.</p></div>

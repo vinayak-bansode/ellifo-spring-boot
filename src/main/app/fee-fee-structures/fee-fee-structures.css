@@ -115,3 +115,305 @@
     flex: 1;
   }
 }
+
+/* Fee structure actions, row controls, and pagination. */
+.fee-structure-page .module-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.fee-structure-page .module-panel-header > div {
+  min-width: 0;
+}
+.fee-structure-page .module-panel-header .module-refresh {
+  flex: 0 0 auto;
+  min-height: 40px;
+  margin: 0;
+}
+.fee-structure-page .module-toolbar [data-module-page-size] {
+  display: block;
+  min-height: 42px;
+}
+.fee-structure-page .module-page-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #687d8b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.fee-structure-page .module-page-size select {
+  min-width: 68px;
+  padding: 0 10px;
+  border: 1px solid #dce6eb;
+  border-radius: 9px;
+  color: #294356;
+  background: #fff;
+}
+.fee-structure-page .fee-structure-more {
+  position: relative;
+  flex: 0 0 auto;
+  z-index: 3;
+}
+.fee-structure-page .fee-structure-more > summary {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #d7e3e8;
+  border-radius: 10px;
+  background: #fff;
+  color: #577083;
+  cursor: pointer;
+  list-style: none;
+}
+.fee-structure-page .fee-structure-more > summary::-webkit-details-marker {
+  display: none;
+}
+.fee-structure-page .fee-structure-more > summary .iconsax {
+  font-size: 20px;
+}
+.fee-structure-page .fee-structure-more[open] > summary,
+.fee-structure-page .fee-structure-more > summary:hover {
+  color: #087e73;
+  border-color: #a7d7d0;
+  background: #f1fbf8;
+}
+.fee-structure-page .fee-structure-menu {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  width: 206px;
+  display: grid;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid #dce6eb;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 14px 34px rgba(24, 48, 65, .15);
+}
+.fee-structure-page .fee-structure-menu button {
+  min-height: 39px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #40596a;
+  font: 500 12px Inter, Arial, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.fee-structure-page .fee-structure-menu button:hover {
+  background: #f0f8f6;
+  color: #087e73;
+}
+.fee-structure-page .fee-structure-menu .iconsax {
+  width: 17px;
+  color: #087e73;
+  font-size: 16px;
+}
+.fee-structure-page .module-table td.fee-row-action-cell {
+  width: 1%;
+  min-width: 0;
+  white-space: nowrap;
+}
+.fee-structure-page .fee-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  white-space: nowrap;
+}
+.fee-structure-page .fee-row-actions button {
+  min-height: 34px;
+  margin: 0;
+}
+.fee-structure-page .module-pagination {
+  min-height: 48px;
+  color: #687d8b;
+  font-size: 12px;
+}
+.fee-structure-page .module-pagination > div {
+  gap: 8px;
+}
+.fee-structure-page .module-pagination [data-module-page-label] {
+  min-width: 88px;
+  color: #294356;
+  font-weight: 600;
+  text-align: center;
+}
+.fee-structure-page .module-pagination button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+@media (max-width: 680px) {
+  .fee-structure-page .module-panel-header {
+    align-items: flex-start;
+  }
+  .fee-structure-page .module-panel-header .module-refresh {
+    min-width: 40px;
+    padding-inline: 10px;
+  }
+  .fee-structure-page .module-toolbar .module-page-size {
+    flex: 1 1 120px;
+  }
+  .fee-structure-page .module-toolbar .fee-structure-more {
+    margin-left: auto;
+  }
+  .fee-structure-page .fee-structure-menu {
+    right: 0;
+  }
+  .fee-structure-page .module-pagination {
+    align-items: center;
+    flex-direction: row;
+  }
+}
+
+/* Make the fee structure toolbar wrap while keeping every action readable. */
+.fee-structure-page .module-panel {
+  padding: 8px 24px 24px;
+  border-color: #e0e8eb;
+  border-radius: 16px;
+}
+.fee-structure-page .module-panel-header {
+  padding: 20px 0 17px;
+}
+.fee-structure-page .module-panel-header h2 {
+  margin: 5px 0;
+  font-size: 21px;
+  line-height: 1.3;
+}
+.fee-structure-page .module-panel-header p {
+  margin: 0;
+  color: #718491;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.fee-structure-page .module-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 0;
+}
+.fee-structure-page .module-toolbar .module-search {
+  flex: 1 1 300px;
+  min-width: min(100%, 240px);
+  max-width: 540px;
+}
+.fee-structure-page .module-toolbar .module-search input,
+.fee-structure-page .module-toolbar > button {
+  min-height: 44px;
+}
+.fee-structure-page .module-toolbar > button {
+  flex: 0 0 auto;
+  padding-inline: 14px;
+  white-space: nowrap;
+}
+.fee-structure-page .module-toolbar [data-fee-template] {
+  margin-left: auto;
+}
+.fee-structure-page .module-table-wrap {
+  border-color: #e0e8eb;
+  border-radius: 12px;
+}
+.fee-structure-page .module-table {
+  min-width: 760px;
+}
+.fee-structure-page .module-table th {
+  padding: 14px 16px;
+  color: #465f70;
+  font-size: 11px;
+  letter-spacing: .035em;
+}
+.fee-structure-page .module-table td {
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.fee-structure-page .module-table td:last-child {
+  width: 1%;
+  min-width: 220px;
+  white-space: normal;
+}
+.fee-structure-page .module-table td button {
+  min-height: 38px;
+  margin: 3px 5px 3px 0;
+  padding: 0 12px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.fee-structure-page .module-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 2px 0;
+}
+.fee-structure-page .module-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fee-structure-page .module-pagination button {
+  min-height: 40px;
+  padding-inline: 14px;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .fee-structure-page .module-toolbar [data-fee-template] {
+    margin-left: 0;
+  }
+}
+@media (max-width: 680px) {
+  .fee-structure-page .module-panel {
+    padding: 4px 14px 17px;
+  }
+  .fee-structure-page .module-toolbar {
+    gap: 9px;
+  }
+  .fee-structure-page .module-toolbar .module-search {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: none;
+  }
+  .fee-structure-page .module-toolbar > button {
+    flex: 1 1 140px;
+  }
+  .fee-structure-page .module-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+/* Fee structure table keeps its columns and row actions aligned. */
+.fee-structure-page .module-panel { margin: 0; padding: 20px 24px 24px; border: 1px solid #e0e8eb; border-radius: 14px; background: #fff; box-shadow: 0 5px 20px rgba(18, 47, 73, .035); }
+.fee-structure-page .module-toolbar { padding: 0 0 16px; }
+.fee-structure-page .module-toolbar .module-search { flex: 1 1 320px; max-width: none; }
+.fee-structure-page .module-toolbar .module-page-size { margin-left: auto; }
+.fee-structure-page .module-table-wrap { border-radius: 10px; }
+.fee-structure-page .module-table { min-width: 800px; }
+.fee-structure-page .module-table th, .fee-structure-page .module-table td { vertical-align: middle; }
+.fee-structure-page .module-table td.fee-row-action-cell { min-width: 1px; }
+.fee-structure-page .fee-row-actions { justify-content: flex-end; }
+.fee-structure-page .fee-row-actions button { min-height: 36px; margin: 0; }
+.fee-structure-page .module-pagination { padding-top: 15px; }
+@media (max-width: 680px) {
+  .fee-structure-page .module-panel { padding: 14px; }
+  .fee-structure-page .module-toolbar .module-page-size { margin-left: 0; }
+}
+.fee-structure-page .module-panel,
+.fee-structure-page .module-table-wrap,
+.fee-structure-page .module-search input,
+.fee-structure-page .module-page-size select,
+.fee-structure-page .fee-structure-more > summary,
+.fee-structure-page .fee-structure-menu,
+.fee-structure-page .fee-structure-menu button,
+.fee-structure-page .fee-row-actions button,
+.fee-structure-page .module-pagination button {
+  border-radius: 0;
+}
