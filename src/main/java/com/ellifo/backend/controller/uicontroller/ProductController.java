@@ -311,11 +311,15 @@ public class ProductController {
   }
 
   @GetMapping(value = "/lesson-plans/form", produces = MediaType.TEXT_HTML_VALUE)
-  public String lessonPlanForm(@RequestParam(required = false) Integer id, Model model) {
+  public String lessonPlanForm(
+      @RequestParam(required = false) Integer id,
+      @RequestParam(defaultValue = "false") boolean embedded,
+      Model model) {
     model.addAttribute("pageTitle", id == null ? "Create lesson plan" : "Edit lesson plan");
     model.addAttribute("pageSubtitle", "Plan a lesson, add teaching content, and connect it to your timetable.");
     model.addAttribute("activeNav", "lesson-plans");
     model.addAttribute("lessonPlanId", id);
+    model.addAttribute("embedded", embedded);
     return "product/lesson-plans/lesson-plan-form";
   }
 

@@ -26,12 +26,9 @@
       <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
       <div class="academic-page module-page"
         th:attr="data-api-path=${moduleApiPath},data-page-path=${currentPath},data-page-mode=${modulePageMode},data-record-id=${moduleRecordId},data-unavailable-reason=${moduleUnavailableReason}">
-        <nav class="module-subnav" aria-label="Related pages" th:if="${moduleNav.size() > 1}"><a
-            th:each="item : ${moduleNav}" th:href="${item.href}" th:text="${item.title}"
-            th:classappend="${currentPath == item.href} ? ' active'">Page</a></nav>
         <section class="module-panel">
           <header class="module-panel-header"
-            th:unless="${pageTitle == 'Homework' or pageTitle == 'Assessments and exams' or pageTitle == 'Online tests' or pageTitle == 'Skills' or pageTitle == 'Events and announcements' or pageTitle == 'Holidays'}">
+            th:unless="${currentPath == '/syllabus-library/assignments' or pageTitle == 'Homework' or pageTitle == 'Assessments and exams' or pageTitle == 'Online tests' or pageTitle == 'Skills' or pageTitle == 'Events and announcements' or pageTitle == 'Holidays'}">
             <div><span class="module-eyebrow">SCHOOL WORKSPACE</span>
               <h2 th:text="${pageTitle}">Workspace</h2>
               <p th:text="${pageSubtitle}">Manage school information.</p>
@@ -53,10 +50,8 @@
             
             <section class="syllabus-mapping-view" data-syllabus-mapping hidden aria-label="Syllabus assignments">
               <div class="syllabus-mapping-toolbar">
-                <div><span class="module-eyebrow">ACADEMIC SETUP</span>
-                  <h3>Class syllabus assignments</h3>
-                  <p>Choose the syllabus course and subject content for each class.</p>
-                </div><button type="button" class="secondary-button" data-syllabus-mapping-refresh>Refresh</button>
+                <div class="syllabus-mapping-heading"><button type="button" class="syllabus-mapping-back" data-syllabus-mapping-back aria-label="Back to syllabus library">←</button><h3>Syllabus Mapping</h3></div>
+                <div class="syllabus-mapping-actions"><label class="syllabus-mapping-year"><span class="sr-only">Academic year</span><select data-syllabus-mapping-year></select></label><label class="syllabus-mapping-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search class..." data-syllabus-class-search /></label><button type="button" class="secondary-button syllabus-mapping-icon-button" data-syllabus-mapping-refresh aria-label="Refresh assignments" title="Refresh">↻</button><button type="button" class="secondary-button syllabus-carry-forward-button" data-syllabus-carry-forward>↪ <span>Carry Forward</span></button></div>
               </div>
               <div class="syllabus-mapping-classes" data-syllabus-mapping-classes></div>
             </section>
@@ -76,7 +71,6 @@
                 </select></label>
               <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export
                 Excel</button>
-              <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
             </div>
             
             <div class="module-table-wrap" data-module-table-wrap>
@@ -110,6 +104,13 @@
           data-module-dialog-save>Save</button></footer>
     </form>
   </dialog>
+  <dialog class="module-dialog syllabus-carry-dialog" data-syllabus-carry-dialog>
+    <form method="dialog" data-syllabus-carry-form>
+      <header><div><span class="module-eyebrow">SYLLABUS MAPPING</span><h2>Carry forward assignments</h2></div><button type="button" class="icon-button" data-syllabus-carry-close aria-label="Close">×</button></header>
+      <div class="module-dialog-fields"><label class="module-form-field"><span>Source academic year</span><select data-syllabus-carry-source required></select></label><label class="module-form-field"><span>Target academic year</span><select data-syllabus-carry-target required></select></label><div class="syllabus-carry-preview" data-syllabus-carry-preview hidden></div><div class="module-dialog-error" data-syllabus-carry-error role="alert" hidden></div></div>
+      <footer><button type="button" class="btn btn-outline-secondary secondary-button" data-syllabus-carry-cancel>Cancel</button><button type="button" class="btn btn-outline-secondary secondary-button" data-syllabus-carry-preview-button>Preview</button><button type="button" class="btn btn-primary primary-button" data-syllabus-carry-commit disabled>Carry forward</button></footer>
+    </form>
+  </dialog>
   <dialog class="module-dialog" data-module-details-dialog>
     <div class="module-details">
       <header>
@@ -123,6 +124,7 @@
     </div>
   </dialog>
   
+  <div th:replace="~{product/fragments/toast :: toast}"></div>
   
   
   <script th:src="@{/product/assets/shared/product.js}" defer></script>

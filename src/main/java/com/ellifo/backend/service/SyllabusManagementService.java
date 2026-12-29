@@ -752,6 +752,9 @@ public class SyllabusManagementService {
     data.put("context", mapping == null ? "LIBRARY" : "MAPPING");
     data.put("mapping", mapping == null ? null : mappingView(mapping));
     data.put("items", its);
+    data.put("unlocked_item_ids", mapping == null ? List.of() : unlocks
+        .findAllByOrganizationIdAndMappingId(current.organizationId(), mapping.getId())
+        .stream().map(SyllabusUnlock::getItemId).toList());
     return ApiResponseDto.success(data);
   }
 

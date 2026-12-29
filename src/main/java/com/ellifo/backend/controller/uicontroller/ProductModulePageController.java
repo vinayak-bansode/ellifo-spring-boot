@@ -3,6 +3,8 @@ package com.ellifo.backend.controller.uicontroller;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
 import org.springframework.ui.Model;
 
@@ -158,6 +160,15 @@ public class ProductModulePageController {
           "Configure school integrations and organization preferences.", "/configs", "settings")));
 
   public String modulePage(HttpServletRequest request, Model model) {
+    var authentication = SecurityContextHolder.getContext().getAuthentication();
+    String role = authentication instanceof JwtAuthenticationToken jwt
+        ? jwt.getToken().getClaimAsString("role") : "ADMIN";
+    boolean student = "STUDENT".equalsIgnoreCase(role);
+    String path = request.getRequestURI();
+    if (student && ("/syllabus".equals(path) || "/syllabus-library".equals(path)
+        || "/syllabus-library/assignments".equals(path))) return "redirect:/my-syllabus";
+    if ("/syllabus".equals(path)) return "redirect:/syllabus-library";
+    if ("/my-syllabus".equals(path) && !student) return "redirect:/syllabus-library";
     ModulePage page = PAGES.get(request.getRequestURI());
     if (page == null)
       return "error";
@@ -180,7 +191,11 @@ public class ProductModulePageController {
     String pageAssetKey = "/fee".equals(request.getRequestURI()) ? "fees"
         : request.getRequestURI().substring(1).replace('/', '-');
     model.addAttribute("currentPath", request.getRequestURI());
-    model.addAttribute("moduleNav", navigationFor(page.active()));
+    model.addAttribute("isStudent", student);
+    List<Map<String, String>> moduleNav = new java.util.ArrayList<>(navigationFor(page.active()));
+    if (student) moduleNav.removeIf(item -> !"/my-syllabus".equals(item.get("href")));
+    else moduleNav.removeIf(item -> "/my-syllabus".equals(item.get("href")));
+    model.addAttribute("moduleNav", moduleNav);
     return "product/" + pageAssetKey + "/" + pageAssetKey;
   }
 
@@ -198,7 +213,7 @@ public class ProductModulePageController {
           link("Fee dashboard", "/fees"), link("Fee structures", "/fee/fee-structures"),
           link("Assign fees", "/fee/assign"), link("Fee collection", "/fee/collection"));
       case "admissions", "enquiries" -> List.of(link("Enquiries", "/enquiries"), link("Admissions", "/admissions"));
-      case "syllabus" -> List.of(link("Syllabus library", "/syllabus-library"), link("Syllabus assignments", "/syllabus-library/assignments"), link("My syllabus", "/my-syllabus"));
+      case "syllabus" -> List.of(link("Syllabus library", "/syllabus-library"), link("Class assignment", "/syllabus-library/assignments"), link("My syllabus", "/my-syllabus"));
       case "events" -> List.of();
       case "organization", "settings" ->
         List.of(link("Organization", "/organization/organization-page"), link("Settings", "/organization/configs"),

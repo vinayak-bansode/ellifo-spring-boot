@@ -26,9 +26,6 @@
       <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
       <div class="academic-page module-page"
         th:attr="data-api-path=${moduleApiPath},data-page-path=${currentPath},data-page-mode=${modulePageMode},data-record-id=${moduleRecordId},data-unavailable-reason=${moduleUnavailableReason}">
-        <nav class="module-subnav" aria-label="Related pages" th:if="${moduleNav.size() > 1}"><a
-            th:each="item : ${moduleNav}" th:href="${item.href}" th:text="${item.title}"
-            th:classappend="${currentPath == item.href} ? ' active'">Page</a></nav>
         <section class="module-panel">
           <header class="module-panel-header"
             th:unless="${pageTitle == 'Homework' or pageTitle == 'Assessments and exams' or pageTitle == 'Online tests' or pageTitle == 'Skills' or pageTitle == 'Events and announcements' or pageTitle == 'Holidays'}">
@@ -51,11 +48,12 @@
           <div class="module-data-view" data-module-data-view hidden>
             
             <section class="syllabus-library-view" data-syllabus-library hidden aria-label="Syllabus library">
+              <div class="syllabus-library-load-state" data-syllabus-load-state role="status" aria-live="polite" hidden><span class="module-spinner"></span><span>Loading syllabus library…</span></div>
+              <div class="syllabus-library-error-state" data-syllabus-error-state role="alert" hidden><span data-syllabus-error-copy>Unable to load the syllabus library.</span><button type="button" data-syllabus-retry>Retry</button></div>
               <aside class="syllabus-library-sidebar">
-                <div class="syllabus-course-heading"><span>ACTIVE COURSE</span><b data-syllabus-course-count>0 courses</b></div>
-                <label class="syllabus-course-field"><span class="sr-only">Active course</span><select data-syllabus-course aria-label="Active course"></select></label>
+                <div class="syllabus-course-heading"><span>GRADES &amp; SUBJECTS</span><b data-syllabus-course-count>0 grades</b></div>
                 <p class="syllabus-course-subject-count"><i></i><span data-syllabus-subject-count>0 subjects</span></p>
-                <div class="syllabus-subject-heading"><h3><i class="iconsax icon-book-1-copy" aria-hidden="true"></i> Learning Subject</h3><button type="button" data-syllabus-add-subject>+ Subject</button></div>
+                <div class="syllabus-subject-heading"><h3><i class="iconsax icon-book-1-copy" aria-hidden="true"></i> Learning Subject</h3><button type="button" class="syllabus-add-subject" data-syllabus-add-subject><i class="iconsax icon-add-copy" aria-hidden="true"></i> Add subject</button></div>
                 <div class="syllabus-subject-list" data-syllabus-subject-list></div>
                 <form class="syllabus-inline-add" data-syllabus-inline-subject hidden><input name="subject_name" maxlength="100" placeholder="Subject name" required /><button type="submit">Save</button><button type="button" data-syllabus-subject-cancel>Cancel</button></form>
                 <div class="syllabus-grade-heading"><h3><i class="iconsax icon-layers-copy" aria-hidden="true"></i> Manage Grades</h3><button type="button" data-syllabus-add-course>+ Grade</button></div>
@@ -63,8 +61,7 @@
                 <section class="syllabus-coverage-card" data-syllabus-coverage hidden><header><b>Curriculum Coverage</b><strong data-syllabus-coverage-percent>0% Complete</strong></header><div class="syllabus-coverage-track"><span data-syllabus-coverage-bar></span></div><p data-syllabus-coverage-copy></p></section>
               </aside>
               <section class="syllabus-editor">
-                <header class="syllabus-editor-banner"><span class="syllabus-banner-icon"><i class="iconsax icon-book-1-copy" aria-hidden="true"></i></span><div class="syllabus-banner-title"><h2 data-syllabus-title>Select a subject</h2><p data-syllabus-description>Choose a learning subject to view its syllabus.</p></div><div class="syllabus-banner-actions"><input type="file" data-syllabus-import-file accept=".xlsx,.xls,.csv" hidden /><button type="button" data-syllabus-import><i class="iconsax icon-export-1-copy" aria-hidden="true"></i> Import</button><button type="button" data-syllabus-export><i class="iconsax icon-import-1-copy" aria-hidden="true"></i> Export PDF</button></div></header>
-                <div class="syllabus-tree-toolbar"><span data-syllabus-tree-summary></span><button type="button" class="syllabus-add-unit" data-syllabus-add-unit><i class="iconsax icon-add-copy" aria-hidden="true"></i> Add Unit</button></div>
+                <div class="syllabus-tree-toolbar"><div class="syllabus-tree-heading"><h2 data-syllabus-title>Select a subject</h2><span data-syllabus-tree-summary></span></div><div class="syllabus-tree-actions"><input type="file" data-syllabus-import-file accept=".xlsx,.xls,.csv" hidden /><button type="button" class="syllabus-tree-action" data-syllabus-import><i class="iconsax icon-export-1-copy" aria-hidden="true"></i> Import</button><button type="button" class="syllabus-tree-action" data-syllabus-export><i class="iconsax icon-import-1-copy" aria-hidden="true"></i> Export PDF</button><button type="button" class="syllabus-add-unit" data-syllabus-add-unit><i class="iconsax icon-add-copy" aria-hidden="true"></i> Add Unit</button></div></div>
                 <div class="syllabus-tree" data-syllabus-tree></div>
               </section>
             </section>
@@ -85,7 +82,6 @@
                 </select></label>
               <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export
                 Excel</button>
-              <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
             </div>
             
             <div class="module-table-wrap" data-module-table-wrap>
@@ -105,10 +101,32 @@
       </div>
     </main>
   </div>
+  <dialog class="module-dialog syllabus-note-dialog" data-syllabus-note-dialog>
+    <form method="dialog" data-syllabus-note-form>
+      <header><div><span class="module-eyebrow">SYLLABUS LIBRARY</span><h2>Add teaching note</h2></div><button type="button" class="icon-button" data-syllabus-note-close aria-label="Close">×</button></header>
+      <div class="module-dialog-fields syllabus-note-fields"><label class="module-form-field"><span>Note title</span><input data-syllabus-note-title maxlength="160" required placeholder="Enter a note title" /></label><label class="module-form-field"><span>Section</span><select data-syllabus-note-purpose><option value="NOTES">Notes</option><option value="INTRODUCTION">Introduction</option><option value="EXPLANATION">Explanation</option><option value="DEFINITIONS">Definitions</option><option value="EXAMPLES">Examples</option><option value="SOLVED_PROBLEMS">Solved problems</option><option value="KEY_POINTS">Important points</option><option value="KEY_TERMS">Key terms</option><option value="SUMMARY">Summary</option><option value="REVISION_NOTES">Revision notes</option><option value="IMPORTANT_QUESTIONS">Important questions</option><option value="LEARNING_OBJECTIVES">Learning objectives</option><option value="LEARNING_OUTCOMES">Expected outcomes</option><option value="TEACHER_INSTRUCTIONS">Teacher instructions (staff only)</option><option value="REFERENCE">Reference material</option><option value="PRACTICE">Practice</option></select></label><label class="module-form-field"><span>Estimated reading minutes</span><input data-syllabus-note-minutes type="number" min="0" step="1" placeholder="Optional" /></label><div class="module-form-field module-form-field-wide"><span>Note content</span><textarea id="syllabus-note-body" data-syllabus-note-body></textarea></div><div class="module-dialog-error" data-syllabus-note-error role="alert" hidden></div></div>
+      <footer><button type="button" class="btn btn-outline-secondary secondary-button" data-syllabus-note-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button" data-syllabus-note-save>Save note</button></footer>
+    </form>
+  </dialog>
+  <dialog class="module-dialog syllabus-resource-dialog" data-syllabus-resource-dialog>
+    <form method="dialog" data-syllabus-resource-form>
+      <header><div><span class="module-eyebrow">SYLLABUS LIBRARY</span><h2 data-syllabus-resource-heading>Add resource</h2></div><button type="button" class="icon-button" data-syllabus-resource-close aria-label="Close">×</button></header>
+      <div class="module-dialog-fields syllabus-resource-fields">
+        <label class="module-form-field"><span data-syllabus-resource-title-label>Title</span><input data-syllabus-resource-title maxlength="160" placeholder="Enter a title" /></label>
+        <label class="module-form-field"><span>Section</span><select data-syllabus-resource-purpose><option value="REFERENCE">Reference material</option><option value="NOTES">Notes</option><option value="INTRODUCTION">Introduction</option><option value="EXPLANATION">Explanation</option><option value="DEFINITIONS">Definitions</option><option value="EXAMPLES">Examples</option><option value="SOLVED_PROBLEMS">Solved problems</option><option value="KEY_POINTS">Important points</option><option value="KEY_TERMS">Key terms</option><option value="SUMMARY">Summary</option><option value="REVISION_NOTES">Revision notes</option><option value="IMPORTANT_QUESTIONS">Important questions</option><option value="LEARNING_OBJECTIVES">Learning objectives</option><option value="LEARNING_OUTCOMES">Expected outcomes</option><option value="TEACHER_INSTRUCTIONS">Teacher instructions (staff only)</option><option value="PRACTICE">Practice</option></select></label>
+        <label class="module-form-field"><span>Estimated minutes</span><input data-syllabus-resource-minutes type="number" min="0" step="1" placeholder="Optional" /></label>
+        <label class="module-form-field module-form-field-wide"><span data-syllabus-resource-url-label>Link *</span><input data-syllabus-resource-url type="url" placeholder="https://" /></label>
+        <p class="syllabus-resource-hint" data-syllabus-resource-hint hidden></p>
+        <div class="syllabus-video-preview" data-syllabus-video-preview hidden></div>
+        <div class="module-dialog-error" data-syllabus-resource-error role="alert" hidden></div>
+      </div>
+      <footer><button type="button" class="btn btn-outline-secondary secondary-button" data-syllabus-resource-cancel>Cancel</button><button type="button" class="btn btn-outline-secondary secondary-button" data-syllabus-resource-preview hidden>Preview</button><button type="submit" class="btn btn-primary primary-button" data-syllabus-resource-save>Save resource</button></footer>
+    </form>
+  </dialog>
   <dialog class="module-dialog syllabus-course-dialog" data-syllabus-course-dialog>
     <form method="dialog" data-syllabus-course-form>
       <header><div><span class="module-eyebrow">SYLLABUS LIBRARY</span><h2>Add grade</h2></div><button type="button" class="icon-button" data-syllabus-course-close aria-label="Close">×</button></header>
-      <div class="module-dialog-fields"><label class="module-form-field"><span>School class</span><select name="standard_id" data-syllabus-standard required></select></label><label class="module-form-field"><span>Grade name</span><input name="course_name" required maxlength="100" placeholder="e.g. Grade 1" /></label><div class="module-dialog-error" data-syllabus-course-error role="alert" hidden></div></div>
+      <div class="module-dialog-fields"><label class="module-form-field"><span>Grade name</span><input name="course_name" required maxlength="100" placeholder="e.g. Grade 1" /></label><div class="module-dialog-error" data-syllabus-course-error role="alert" hidden></div></div>
       <footer><button type="button" class="btn btn-outline-secondary secondary-button" data-syllabus-course-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button" data-syllabus-course-save>Add grade</button></footer>
     </form>
   </dialog>
@@ -141,6 +159,7 @@
   
   
   
+  <script th:src="@{/product/assets/vendor/tinymce/tinymce.min.js}" defer></script>
   <script th:src="@{/product/assets/shared/product.js}" defer></script>
   <script
     th:src="@{|/product/page-assets/syllabus-library/syllabus-library.js|}"

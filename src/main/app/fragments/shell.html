@@ -161,17 +161,16 @@
           ><span class="nav-label">Study Material</span
           ><b class="active-rail"></b
         ></a>
-        <a
-          class="nav-link"
-          th:classappend="${active == 'syllabus'} ? ' active'"
-          th:href="@{/syllabus}"
-          ><i
-            class="iconsax icon-book-saved-copy nav-icon"
-            aria-hidden="true"
-          ></i
-          ><span class="nav-label">Syllabus Library</span
-          ><b class="active-rail"></b
-        ></a>
+        <div class="nav-group" th:classappend="${active == 'syllabus'} ? ' active expanded'">
+          <button type="button" class="nav-group-toggle" th:attr="aria-expanded=${active == 'syllabus'}" aria-expanded="false">
+            <i class="iconsax icon-book-saved-copy nav-icon" aria-hidden="true"></i><span class="nav-label" th:text="${isStudent} ? 'My syllabus' : 'Syllabus Library'">Syllabus Library</span><i class="nav-chevron"></i>
+          </button>
+          <div class="nav-children">
+            <a th:unless="${isStudent}" th:href="@{/syllabus-library}" th:classappend="${currentPath == '/syllabus-library' or currentPath == '/syllabus'} ? ' active'" th:attr="aria-current=${currentPath == '/syllabus-library' or currentPath == '/syllabus'} ? 'page' : null">Syllabus library</a>
+            <a th:unless="${isStudent}" th:href="@{/syllabus-library/assignments}" th:classappend="${currentPath == '/syllabus-library/assignments'} ? ' active'" th:attr="aria-current=${currentPath == '/syllabus-library/assignments'} ? 'page' : null">Class assignment</a>
+            <a th:if="${isStudent}" th:href="@{/my-syllabus}" th:classappend="${currentPath == '/my-syllabus'} ? ' active'" th:attr="aria-current=${currentPath == '/my-syllabus'} ? 'page' : null">My syllabus</a>
+          </div>
+        </div>
         <a
           class="nav-link"
           th:classappend="${active == 'lesson-plans'} ? ' active'"

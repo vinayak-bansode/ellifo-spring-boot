@@ -391,6 +391,50 @@
   });
   const sidebar = document.getElementById("productSidebar");
   const scrim = document.querySelector("[data-sidebar-close]");
+  const sideNav = sidebar?.querySelector(".side-nav");
+  const sideNavScrollKey = "ellifo-sidebar-scroll-top";
+  if (sideNav) {
+    let savedScroll = null;
+    try {
+      savedScroll = window.sessionStorage.getItem(sideNavScrollKey);
+    } catch (_) {
+      savedScroll = null;
+    }
+    if (savedScroll !== null && Number.isFinite(Number(savedScroll))) {
+      requestAnimationFrame(() => {
+        sideNav.scrollTop = Number(savedScroll);
+      });
+    } else {
+      const activeLink = sideNav.querySelector(
+        ".nav-children a.active, .nav-link.active",
+      );
+      if (activeLink) {
+        requestAnimationFrame(() => {
+          const navRect = sideNav.getBoundingClientRect();
+          const activeRect = activeLink.getBoundingClientRect();
+          if (activeRect.top < navRect.top || activeRect.bottom > navRect.bottom) {
+            sideNav.scrollTop += activeRect.top - navRect.top - (navRect.height - activeRect.height) / 2;
+          }
+        });
+      }
+    }
+    sideNav.addEventListener("scroll", () => {
+      try {
+        window.sessionStorage.setItem(sideNavScrollKey, String(sideNav.scrollTop));
+      } catch (_) {
+        // Keep navigation usable when browser storage is unavailable.
+      }
+    }, { passive: true });
+    sideNav.querySelectorAll('a[href]').forEach((link) => {
+      link.addEventListener("click", () => {
+        try {
+          window.sessionStorage.setItem(sideNavScrollKey, String(sideNav.scrollTop));
+        } catch (_) {
+          // The current scroll position will still be restored by the browser.
+        }
+      });
+    });
+  }
   const mobileSidebar = () => window.matchMedia("(max-width: 1023px)").matches;
   const closeSidebar = () => {
     sidebar?.classList.remove("open");

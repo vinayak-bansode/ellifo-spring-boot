@@ -81,12 +81,14 @@
   }
 
   function button(text, handler, extra = '') {
-    const control = document.createElement('button'); control.type = 'button'; control.className = `assessment-action ${extra}`.trim(); control.textContent = text; control.addEventListener('click', handler); return control;
+    const control = document.createElement('button'); control.type = 'button'; control.className = `assessment-action ${extra}`.trim();
+    const icon = text === 'View / enter results' ? 'task-square' : text === 'Edit skill' ? 'edit' : text === 'Delete' ? 'trash' : text === 'Publish' ? 'send' : 'close-circle';
+    control.innerHTML = `<i class="iconsax icon-${icon}-copy" aria-hidden="true"></i><span>${text}</span>`; control.addEventListener('click', handler); return control;
   }
 
   function actionMenu(items) {
     const menu = document.createElement('details'); menu.className = 'assessment-menu';
-    const trigger = document.createElement('summary'); trigger.textContent = '⋯'; trigger.setAttribute('aria-label', 'More actions');
+    const trigger = document.createElement('summary'); trigger.innerHTML = '<i class="iconsax icon-more-copy" aria-hidden="true"></i>'; trigger.setAttribute('aria-label', 'More actions');
     const panel = document.createElement('div'); panel.className = 'assessment-menu-panel';
     items.forEach(([label, handler, extra]) => panel.append(button(label, () => { menu.open = false; trigger.setAttribute('aria-expanded', 'false'); handler(); }, extra || '')));
     menu.append(trigger, panel);
@@ -136,7 +138,7 @@
       const classCell = document.createElement('td'); classCell.textContent = skill.level === 'School' ? '—' : classText(skill.standard_id); tr.append(classCell);
       const subjectCell = document.createElement('td'); subjectCell.textContent = skill.level === 'Subject' ? (subject?.name || '—') : '—'; tr.append(subjectCell);
       const actions = document.createElement('td'); actions.className = 'assessment-actions';
-      const results = document.createElement('button'); results.type = 'button'; results.className = 'skill-results-button'; results.setAttribute('aria-label', `View or enter results for ${skill.name || 'skill'}`); results.innerHTML = '<i class="iconsax icon-task-square" aria-hidden="true"></i>';
+      const results = document.createElement('button'); results.type = 'button'; results.className = 'skill-results-button'; results.setAttribute('aria-label', `View or enter results for ${skill.name || 'skill'}`); results.innerHTML = '<i class="iconsax icon-task-square-copy" aria-hidden="true"></i>';
       results.addEventListener('click', () => window.location.assign(`/skills/${encodeURIComponent(skill.id)}/results`)); actions.append(results);
       actions.append(actionMenu([
         ['View / enter results', () => window.location.assign(`/skills/${encodeURIComponent(skill.id)}/results`)],
@@ -235,12 +237,6 @@
 
   $('[data-module-add]').textContent = 'Add skill';
   $('[data-module-add]').addEventListener('click', () => openSkill());
-  $('[data-module-refresh]')?.addEventListener('click', loadSkills);
-  $('[data-skill-filter-toggle]').addEventListener('click', (event) => {
-    const button = event.currentTarget; const filters = $('[data-skill-filters]');
-    const open = button.getAttribute('aria-expanded') !== 'true';
-    button.setAttribute('aria-expanded', String(open)); filters.hidden = !open;
-  });
   $('[data-module-export]').addEventListener('click', exportSkills);
   form.querySelector('[data-skill-add-option]').addEventListener('click', () => addOption());
   classInput.addEventListener('change', () => refillSubjects(subjectInput, classInput.value, 'Select class first'));

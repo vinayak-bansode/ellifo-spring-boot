@@ -60,6 +60,10 @@
                 <select data-lesson-plan-subject aria-label="Filter by subject"><option value="">All subjects</option></select>
                 <select data-lesson-plan-teacher aria-label="Filter by teacher"><option value="">All teachers</option></select>
                 <select data-lesson-plan-status aria-label="Filter by status"><option value="">All statuses</option><option>DRAFT</option><option>PUBLISHED</option><option>COMPLETED</option></select>
+                <div class="lesson-plan-view-switch lesson-plan-view-switch-top" role="group" aria-label="Lesson plan display">
+                  <button type="button" class="active" data-module-calendar-view="calendar" aria-pressed="true"><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i><span>Calendar</span></button>
+                  <button type="button" data-module-calendar-view="list" aria-pressed="false"><i class="iconsax icon-category-copy" aria-hidden="true"></i><span>List</span></button>
+                </div>
                 <button type="button" class="btn btn-outline-secondary secondary-button" data-module-refresh aria-label="Refresh lesson plans"><i class="iconsax icon-refresh-2" aria-hidden="true"></i></button>
                 <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add lesson plan</button>
               </div>
@@ -70,11 +74,10 @@
                   <h3 data-lesson-plan-calendar-title>Loading calendar…</h3>
                   <button type="button" class="today-button" data-lesson-plan-today>Today</button>
                 </div>
-                <div class="calendar-range-actions syllabus-plan-calendar-actions"><div class="lesson-plan-view-switch view-switch" role="group" aria-label="Calendar view">
-                  <button type="button" data-module-calendar-view="day">Day</button>
+                <div class="calendar-range-actions syllabus-plan-calendar-actions"><div class="lesson-plan-calendar-modes" role="group" aria-label="Calendar range">
                   <button type="button" class="active" data-module-calendar-view="week" aria-pressed="true">Week</button>
-                  <button type="button" data-module-calendar-view="month">Month</button>
-                  <button type="button" data-module-calendar-view="list"><i class="iconsax icon-category-copy" aria-hidden="true"></i><span>List</span></button>
+                  <button type="button" data-module-calendar-view="day" aria-pressed="false">Day</button>
+                  <button type="button" data-module-calendar-view="month" aria-pressed="false">Month</button>
                 </div><div class="date-arrows"><button type="button" data-lesson-plan-previous aria-label="Previous range"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i></button><button type="button" data-lesson-plan-next aria-label="Next range"><i class="iconsax icon-arrow-right-copy" aria-hidden="true"></i></button></div><div class="lesson-plan-calendar-legend" aria-label="Calendar status legend"><span><i class="unplanned"></i> Unplanned</span><span><i class="draft"></i> Planned · unpublished</span><span><i class="published"></i> Published</span></div></div>
               </div>
               <div data-lesson-plan-calendar class="syllabus-plan-calendar"></div>
@@ -97,6 +100,10 @@
       </div>
     </main>
   </div>
+  <dialog class="lesson-plan-form-dialog" data-lesson-plan-form-dialog aria-label="Lesson plan form">
+    <button type="button" class="lesson-plan-dialog-close" data-lesson-plan-form-close aria-label="Close lesson plan form">×</button>
+    <iframe title="Lesson plan form" data-lesson-plan-form-frame></iframe>
+  </dialog>
   <dialog class="module-dialog" data-module-details-dialog>
     <div class="module-details">
       <header>

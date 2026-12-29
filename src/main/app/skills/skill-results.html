@@ -20,7 +20,23 @@
       <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
       <div class="academic-page skill-results-page" data-skill-results-page th:attr="data-skill-id=${skillId}">
         <a class="skill-results-back" th:href="@{/skills}">← Back to skills</a>
-        <section class="skill-results-heading"><div><span class="skill-results-eyebrow">ASSESSMENT RECORDS</span><h1 data-skill-name>Loading skill…</h1><p data-skill-scope></p></div><button type="button" class="skill-record-open" data-skill-record-open>Record result</button></section>
+        <section class="skill-results-heading"><div><span class="skill-results-eyebrow">ASSESSMENT RECORDS</span><h1 data-skill-name>Loading skill…</h1><p data-skill-scope></p></div></section>
+        <section class="skill-progress-dock" data-skill-progress>
+          <div class="skill-progress-summary"><span class="skill-progress-icon">✓</span><div><strong>Class grading progress</strong><small data-skill-progress-class>All enrolled students</small></div></div>
+          <div class="skill-progress-detail"><div><strong data-skill-progress-count>0 of 0 students evaluated</strong><b data-skill-progress-percent>0%</b></div><div class="skill-progress-track"><span data-skill-progress-bar></span></div><div class="skill-progress-pills"><span data-skill-evaluated-pill>0 Evaluated</span><span data-skill-pending-pill>0 Pending</span></div></div>
+        </section>
+        <section class="skill-evaluation-tools">
+          <div class="skill-evaluation-tools-heading"><h2>Filter &amp; evaluation tools</h2><div class="skill-quick-fill" data-skill-quick-fill hidden><label>Quick fill<select data-skill-quick-value></select></label><button type="button" data-skill-quick-apply>Apply to empty</button></div></div>
+          <div class="skill-evaluation-controls"><label class="skill-eval-class" data-skill-class-filter-wrap><span>Class</span><select data-skill-class-filter><option value="">All classes</option></select></label><label class="skill-eval-search"><span>Search students</span><input type="search" placeholder="Name, roll number, or admission ID…" data-skill-result-search /></label></div>
+          <div class="skill-status-filters" role="group" aria-label="Filter students by evaluation status"><button type="button" class="active" data-skill-status="all">All enrolled <b data-skill-all-count>0</b></button><button type="button" data-skill-status="entered">Evaluated <b data-skill-evaluated-count>0</b></button><button type="button" data-skill-status="pending">Pending <b data-skill-pending-count>0</b></button></div>
+        </section>
+        <section class="skill-inline-entry-card">
+          <div class="skill-inline-entry-heading"><div><h2>Student evaluation</h2><p>Enter results and remarks for each student. Save all entered rows together.</p></div><button type="button" class="skill-inline-save" data-skill-bulk-save>Save &amp; commit results</button></div>
+          <div class="skill-results-table-wrap"><table class="skill-results-table skill-entry-table"><thead data-skill-entry-head></thead><tbody data-skill-results-rows></tbody></table></div>
+          <div class="skill-results-empty" data-skill-results-empty hidden><span>◎</span><h3>No students match these filters</h3><p>Change the class, search, or evaluation status filter.</p></div>
+          <div class="skill-results-error" data-skill-results-error hidden></div>
+          <footer class="skill-entry-table-footer"><span data-skill-result-count>Loading students…</span><span>Use the quick fill tool to fill empty result fields.</span></footer>
+        </section>
         <section class="skill-result-entry-panel" data-skill-entry-panel hidden>
           <header><div><span class="skill-results-eyebrow">STUDENT RESULT</span><h2 data-skill-entry-heading>Record result</h2></div><button type="button" class="skill-entry-cancel-icon" data-skill-entry-close aria-label="Close">×</button></header>
           <form data-skill-entry-form novalidate>
@@ -28,12 +44,6 @@
             <div class="skill-entry-error" data-skill-entry-error role="alert" hidden></div>
             <footer><button type="button" class="skill-entry-cancel" data-skill-entry-cancel>Cancel</button><button type="submit" class="skill-entry-save" data-skill-entry-save>Save result</button></footer>
           </form>
-        </section>
-        <section class="skill-results-list-card">
-          <div class="skill-results-toolbar"><div><h2>Student results</h2><p data-skill-result-count>Loading results…</p></div><label class="skill-results-search"><span class="sr-only">Search student results</span><input type="search" placeholder="Search student or result…" data-skill-result-search /></label></div>
-          <div class="skill-results-table-wrap"><table class="skill-results-table"><thead><tr><th>Student</th><th>Term</th><th>Result</th><th>Comment</th><th>Visibility</th><th>Actions</th></tr></thead><tbody data-skill-results-rows></tbody></table></div>
-          <div class="skill-results-empty" data-skill-results-empty hidden><span>◎</span><h3>No results recorded</h3><p>Record the first student result for this skill.</p></div>
-          <div class="skill-results-error" data-skill-results-error hidden></div>
         </section>
         <footer class="app-footer"><span>Ellifo | Skill assessment</span></footer>
       </div>

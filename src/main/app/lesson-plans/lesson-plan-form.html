@@ -12,61 +12,73 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
   <link rel="stylesheet" th:href="@{/product/page-assets/lesson-plans/lesson-plan-form.css}" />
 </head>
-<body class="app-page">
+<body class="app-page" th:classappend="${embedded} ? ' lesson-form-embedded'">
   <div class="app-frame">
     <div class="sidebar-scrim" data-sidebar-close></div>
     <aside th:replace="~{product/fragments/shell :: sidebar(${activeNav})}"></aside>
     <main class="app-main">
       <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
-      <div class="academic-page lesson-plan-form-page" data-lesson-plan-form-page th:attr="data-plan-id=${lessonPlanId}">
+      <div class="academic-page lesson-plan-form-page" data-lesson-plan-form-page th:attr="data-plan-id=${lessonPlanId},data-embedded=${embedded}">
         <a class="lesson-form-back" th:href="@{/lesson-plans}"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i> Back to lesson plans</a>
         <form class="lesson-form-card" data-plan-form novalidate>
           <header class="lesson-form-header">
-            <div><span class="module-eyebrow">TEACHING PLAN</span><h1 data-form-heading th:text="${pageTitle}">Create lesson plan</h1><p>Set the lesson schedule and prepare its content and resources.</p></div>
+            <div class="lesson-form-title"><span class="module-eyebrow">TEACHING PLAN</span><h1 data-form-heading th:text="${pageTitle}">Create lesson plan</h1><p>Set the lesson schedule and prepare its content and resources.</p></div>
+            <nav class="lesson-form-tabs" aria-label="Lesson plan sections"><button type="button" class="active" data-form-tab="details">Details</button><button type="button" data-form-tab="lecture">Lecture Note</button><button type="button" data-form-tab="attachments">Attachments &amp; Notes</button></nav>
+            <button type="button" class="lesson-form-close" data-form-close th:if="${embedded}" aria-label="Close">×</button>
           </header>
           <div class="lesson-form-content">
-            <section class="lesson-form-section">
+            <section class="lesson-form-section" data-form-tab-pane="details">
               <div class="lesson-form-section-heading"><span>01</span><div><h2>Lesson details</h2><p>Choose the class, subject, teacher, and time for this lesson.</p></div></div>
-              <div class="lesson-form-grid">
+              <div class="lesson-form-grid lesson-details-top-row">
+                <label class="lesson-field"><span>Title <b>*</b></span><input name="title" required maxlength="255" placeholder="Enter Lesson Plan Title" /></label>
                 <label class="lesson-field"><span>Class <b>*</b></span><select name="standard_id" data-form-class required><option value="">Select class</option></select></label>
                 <label class="lesson-field"><span>Subject</span><select name="subject_id" data-form-subject><option value="">Select subject</option></select></label>
+              </div>
+              <label class="lesson-field lesson-chapter-field"><span>Chapter</span><input data-form-chapter maxlength="255" placeholder="Enter Chapter Title" /></label>
+              <div class="lesson-field lesson-topic-picker"><span>Topics / Sub-topics</span><div class="lesson-topic-actions"><button type="button" class="lesson-library-button" data-form-open-library><i class="iconsax icon-book-1-copy" aria-hidden="true"></i> Select from Syllabus Library</button></div><div class="lesson-custom-topic-row"><input type="text" data-form-custom-topic placeholder="Type custom topic or sub-topic name" /><button type="button" class="lesson-topic-add" data-form-add-topic>＋ Add Topic</button></div><div class="lesson-selected-topics" data-form-selected-topics><span class="lesson-topic-empty">No topics added yet. Type a topic above or pick from the Syllabus Library.</span></div></div>
+              <div class="lesson-form-grid lesson-schedule-fields">
+                <label class="lesson-field"><span>Start Date <b>*</b></span><input name="planned_date" type="date" required /></label>
                 <label class="lesson-field"><span>Teacher</span><select name="teacher_id" data-form-teacher><option value="">Select teacher</option></select></label>
-                <label class="lesson-field"><span>Title <b>*</b></span><input name="title" required maxlength="255" placeholder="Lesson title" /></label>
-                <label class="lesson-field"><span>Planned date <b>*</b></span><input name="planned_date" type="date" required /></label>
-                <label class="lesson-field"><span>Start time</span><input name="start_time" type="time" /></label>
-                <label class="lesson-field"><span>End time</span><input name="end_time" type="time" /></label>
+                <label class="lesson-field"><span>Lecture start time</span><input name="start_time" type="time" /></label>
+                <label class="lesson-field"><span>Lecture end time</span><input name="end_time" type="time" /></label>
                 <label class="lesson-field"><span>Duration (minutes)</span><input name="planned_duration_minutes" type="number" min="1" step="1" placeholder="e.g. 45" /></label>
-                <label class="lesson-field lesson-field-wide"><span>Description / lecture note</span><textarea name="description" rows="4" placeholder="Describe what will be taught in this lesson"></textarea></label>
-                <label class="lesson-field"><span>Learning objectives</span><textarea name="learning_objectives" rows="3" placeholder="What should students learn?"></textarea></label>
-                <label class="lesson-field"><span>Learning outcomes</span><textarea name="learning_outcomes" rows="3" placeholder="What should students be able to do?"></textarea></label>
               </div>
               <input type="hidden" name="section_id" />
               <input type="hidden" name="timetable_id" data-form-timetable />
+              <div class="lesson-timetable-attached" data-form-timetable-label hidden><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i><span data-form-timetable-copy>Timetable period attached. Class, subject, teacher, and lesson time are linked to this timetable slot.</span></div>
             </section>
-            <section class="lesson-form-section">
+            <section class="lesson-form-section" data-form-tab-pane="lecture" hidden>
               <div class="lesson-form-section-heading"><span>02</span><div><h2>Topics and references</h2><p>Add the topics to cover and any reading or learning links.</p></div></div>
               <div class="lesson-form-grid">
-                <label class="lesson-field lesson-field-wide"><span>Topics <small>One topic per line</small></span><textarea name="plan_topics" data-form-topics rows="4" placeholder="Chapter or topic name"></textarea></label>
+                <label class="lesson-field lesson-field-wide"><span>Lecture note &amp; teaching instructions</span><textarea name="description" id="lesson-plan-lecture-note" data-form-lecture-note placeholder="Write detailed formatted lecture notes, learning summary, or HTML instructions..."></textarea></label>
+                <label class="lesson-field"><span>Learning objectives</span><textarea name="learning_objectives" rows="3" placeholder="What should students learn?"></textarea></label>
+                <label class="lesson-field"><span>Learning outcomes</span><textarea name="learning_outcomes" rows="3" placeholder="What should students be able to do?"></textarea></label>
                 <label class="lesson-field"><span>Reference title</span><input name="reference_title" data-form-reference-title placeholder="Book, article, or resource" /></label>
                 <label class="lesson-field"><span>Reference URL</span><input name="reference_url" data-form-reference-url type="url" placeholder="https://" /></label>
                 <label class="lesson-field lesson-field-wide"><span>Teacher notes</span><textarea name="plan_notes" data-form-notes rows="3" placeholder="Private teaching notes or instructions"></textarea></label>
               </div>
             </section>
-            <section class="lesson-form-section">
+            <section class="lesson-form-section" data-form-tab-pane="attachments" hidden>
               <div class="lesson-form-section-heading"><span>03</span><div><h2>Attachments <small>Optional</small></h2><p>Attach a lesson resource for students or staff.</p></div></div>
               <label class="lesson-file-picker"><i class="iconsax icon-folder-open-copy" aria-hidden="true"></i><span><strong>Choose a file</strong><small data-form-attachment-hint>PDF, Word, PowerPoint, image, or text file. Up to 25 MB.</small></span><input type="file" data-form-attachment accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.txt" /></label>
               <div class="lesson-existing-files" data-form-existing-files></div>
             </section>
           </div>
           <div class="lesson-form-error" data-form-error role="alert" hidden></div>
-          <footer class="lesson-form-actions"><a class="lesson-cancel-button" th:href="@{/lesson-plans}">Cancel</a><button type="submit" class="lesson-save-button" data-form-save>Save lesson plan</button></footer>
+          <footer class="lesson-form-actions"><button type="button" class="lesson-cancel-button" data-form-close>Close</button><button type="submit" class="lesson-save-button" data-form-save>Plan &amp; Do not Publish</button></footer>
         </form>
         <footer class="app-footer"><span>Ellifo | Lesson plans</span></footer>
       </div>
     </main>
   </div>
+  <dialog class="lesson-library-dialog" data-form-library-dialog>
+    <header><div><span class="module-eyebrow">SYLLABUS REPOSITORY</span><h2>Select topics</h2><p data-form-library-subtitle>Choose the class and subject syllabus topics to add.</p></div><button type="button" data-form-library-close aria-label="Close">×</button></header>
+    <div class="lesson-library-body"><label class="lesson-field"><span>Assigned syllabus</span><select data-form-library-mapping><option value="">Select class and subject first</option></select></label><div class="lesson-library-tree" data-form-library-tree><p>Select a class and subject to browse assigned syllabus topics.</p></div></div>
+    <footer><button type="button" class="lesson-cancel-button" data-form-library-cancel>Cancel</button><button type="button" class="lesson-save-button" data-form-library-add>Add selected topics</button></footer>
+  </dialog>
   <div th:replace="~{product/fragments/toast :: toast}"></div>
   <script th:src="@{/product/assets/shared/product.js}" defer></script>
+  <script th:src="@{/product/assets/vendor/tinymce/tinymce.min.js}" defer></script>
   <script th:src="@{/product/page-assets/lesson-plans/lesson-plan-form.js}" defer></script>
 </body>
 </html>
