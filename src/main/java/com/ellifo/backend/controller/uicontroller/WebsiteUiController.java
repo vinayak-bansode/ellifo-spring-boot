@@ -48,10 +48,7 @@ public class WebsiteUiController {
 
   public String login(HttpServletRequest request, Authentication authentication, Model model) {
     var tenantSlug = tenantHostResolver.tenantSlug(request.getServerName());
-    if (tenantSlug.isEmpty()) {
-      model.addAttribute("productApiBaseUrl", productApiBaseUrl);
-      return "product/auth/login";
-    }
+    if (tenantSlug.isEmpty()) return platformLogin(model);
     var tenant = organizationRepository
         .findBySlugIgnoreCaseAndActiveTrueAndDeletedAtIsNull(tenantSlug.get());
     if (tenant.isEmpty()) {
@@ -70,6 +67,12 @@ public class WebsiteUiController {
   }
 
   private String platformLogin(Model model) {
+    var schools = new java.util.ArrayList<com.ellifo.backend.dto.SchoolLoginOptionDto>();
+    for (var school : organizationRepository.findAll(org.springframework.data.domain.Sort.by("name").ascending())) {
+      if (school.isActive() && school.getDeletedAt() == null)
+        schools.add(new com.ellifo.backend.dto.SchoolLoginOptionDto(school.getId(), school.getName()));
+    }
+    model.addAttribute("loginSchools", schools);
     model.addAttribute("productApiBaseUrl", productApiBaseUrl);
     return "product/auth/login";
   }

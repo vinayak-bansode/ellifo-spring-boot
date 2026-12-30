@@ -193,13 +193,12 @@
             <label
               class="optional-org"
               th:unless="${tenantOrganizationId != null}"
-              >Organization ID <span>(only if requested)</span
-              ><input
-                type="number"
-                name="organizationId"
-                min="1"
-                placeholder="Leave blank for most accounts"
-            /></label>
+              ><span class="input-label">School <span>(optional)</span></span>
+              <select name="organizationId" data-native-dropdown="true" aria-label="School">
+                <option value="">Select your school</option>
+                <option th:each="school : ${loginSchools}" th:value="${school.id}" th:text="${school.name}">School name</option>
+              </select>
+            </label>
             <div class="login-options">
               <label class="check-label"
                 ><input type="checkbox" name="rememberMe" />Remember me</label

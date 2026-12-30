@@ -18,6 +18,35 @@ class WebsiteUiControllerTest {
   private final WebsiteUiController controller =
       new WebsiteUiController(new TenantHostResolver("localhost"), organizations);
 
+  @org.junit.jupiter.api.BeforeEach
+  void configurePlatformHost() {
+    org.springframework.test.util.ReflectionTestUtils.setField(controller, "platformHostLabel", "app");
+  }
+
+  @Test
+  void genericLoginProvidesNamedSchoolChoices() {
+    var schools = java.util.List.of(new com.ellifo.backend.dto.SchoolLoginOptionDto(7, "Model School"));
+    Organization school = new Organization(); school.setId(7); school.setName("Model School"); school.setActive(true);
+    when(organizations.findAll(org.mockito.ArgumentMatchers.any(org.springframework.data.domain.Sort.class)))
+        .thenReturn(java.util.List.of(school));
+    var request = new MockHttpServletRequest(); request.setServerName("localhost");
+    var model = new ConcurrentModel();
+    assertThat(controller.login(request, null, model)).isEqualTo("product/auth/login");
+    assertThat(model).containsEntry("loginSchools", schools).doesNotContainKey("tenantOrganizationId");
+  }
+
+  @Test
+  void platformHostLoginAlsoProvidesSchoolChoices() {
+    var schools = java.util.List.of(new com.ellifo.backend.dto.SchoolLoginOptionDto(7, "Model School"));
+    Organization school = new Organization(); school.setId(7); school.setName("Model School"); school.setActive(true);
+    when(organizations.findAll(org.mockito.ArgumentMatchers.any(org.springframework.data.domain.Sort.class)))
+        .thenReturn(java.util.List.of(school));
+    var request = new MockHttpServletRequest(); request.setServerName("app.localhost");
+    var model = new ConcurrentModel();
+    assertThat(controller.login(request, null, model)).isEqualTo("product/auth/login");
+    assertThat(model).containsEntry("loginSchools", schools);
+  }
+
   @Test
   void validTenantRootShowsThatOrganizationsLoginPage() {
     Organization school = new Organization();
@@ -41,7 +70,7 @@ class WebsiteUiControllerTest {
     MockHttpServletRequest request = new MockHttpServletRequest();
     request.setServerName("missing-school.localhost");
 
-    assertThat(controller.home(request, null, new ConcurrentModel())).isEqualTo("redirect:https://ellifo.com/");
+    assertThat(controller.home(request, null, new ConcurrentModel())).isEqualTo("redirect:https://ellifo.com");
   }
 
   @Test
@@ -70,6 +99,6 @@ class WebsiteUiControllerTest {
     MockHttpServletRequest request = new MockHttpServletRequest();
     request.setServerName("missing-school.localhost");
 
-    assertThat(controller.register(request, null, new ConcurrentModel())).isEqualTo("redirect:https://ellifo.com/");
+    assertThat(controller.register(request, null, new ConcurrentModel())).isEqualTo("redirect:https://ellifo.com");
   }
 }

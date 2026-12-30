@@ -24,6 +24,13 @@
   const statusBox = $("[data-document-status]");
   const generateDialog = document.querySelector("[data-generate-dialog]");
   const previewDialog = document.querySelector("[data-preview-dialog]");
+  const generatorSteps = $("[data-generator-steps]");
+  const generatorSummary = $("[data-generator-summary]");
+  const generatorStepButtons = [...document.querySelectorAll("[data-generator-step-button]")];
+  const generatorStepViews = [...document.querySelectorAll("[data-generator-step-view]")];
+  const generatorBack = $("[data-generator-back]");
+  const generatorNext = $("[data-generator-next]");
+  const generatorActions = $("[data-generator-actions]");
   const classSelect = $("[data-generate-class]");
   const studentList = generateDialog.querySelector("[data-student-list]");
   const reportStudentList = root.querySelector("[data-report-workspace] [data-student-list]");
@@ -48,6 +55,7 @@
   let busy = false;
   let reportRuns = [];
   let reportStep = "summary";
+  let generatorStep = "summary";
   let userNames = new Map();
 
   const typeNames = {
@@ -388,6 +396,41 @@
     return standards;
   }
 
+  function setGeneratorStep(step) {
+    generatorStep = step;
+    if (selectedTemplate?.type === "REPORT_CARD") {
+      generatorSteps.hidden = true;
+      generatorStepViews.forEach((view) => {
+        view.hidden = view.dataset.generatorStepView === "summary";
+      });
+      generatorBack.hidden = true;
+      generatorNext.hidden = true;
+      generatorActions.hidden = false;
+      return;
+    }
+    generatorSteps.hidden = false;
+    generatorStepViews.forEach((view) => {
+      view.hidden = view.dataset.generatorStepView !== step;
+    });
+    generatorStepButtons.forEach((button) => {
+      const active = button.dataset.generatorStepButton === step;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-current", active ? "step" : "false");
+    });
+    generatorBack.hidden = step === "summary";
+    generatorNext.hidden = step === "students";
+    generatorActions.hidden = step !== "students";
+    generatorNext.textContent = step === "summary" ? "Next: Configuration" : "Next: Students";
+    const error = $("[data-generate-error]");
+    error.hidden = true;
+    error.textContent = "";
+  }
+
+  function renderGeneratorSummary(template) {
+    const image = template.image_url || template.imageUrl;
+    generatorSummary.innerHTML = `<article class="document-generation-summary-card"><span class="document-generation-summary-art">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(titleFor(template))} preview">` : `<i class="iconsax ${iconFor(template.type)}" aria-hidden="true"></i>`}</span><span class="document-generation-summary-copy"><span class="document-generation-summary-type">${escapeHtml(typeNames[template.type] || "Document")}</span><h3>${escapeHtml(titleFor(template))}</h3><p>${escapeHtml(template.description || "This document will be generated for the students you select.")}</p></span></article>`;
+  }
+
   async function openGenerator(template) {
     selectedTemplate = template;
     selectedStudentIds = new Set();
@@ -423,6 +466,8 @@
     classSelect.value = "";
     studentList.innerHTML =
       '<div class="student-list-empty">Choose a class to load students.</div>';
+    renderGeneratorSummary(template);
+    setGeneratorStep("summary");
     generateDialog.showModal();
     try {
       await loadStandards();
@@ -1778,6 +1823,30 @@
     generatedMode ? loadGenerated : loadTemplates,
   );
   classSelect.addEventListener("change", loadStudents);
+  generatorSteps.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-generator-step-button]");
+    if (!button) return;
+    const step = button.dataset.generatorStepButton;
+    if (step === "students" && !classSelect.value) {
+      setDialogError("Choose a class before continuing to students.");
+      return;
+    }
+    setGeneratorStep(step);
+  });
+  generatorBack.addEventListener("click", () => {
+    setGeneratorStep(generatorStep === "students" ? "configuration" : "summary");
+  });
+  generatorNext.addEventListener("click", () => {
+    if (generatorStep === "summary") {
+      setGeneratorStep("configuration");
+      return;
+    }
+    if (!classSelect.value) {
+      setDialogError("Choose a class before continuing to students.");
+      return;
+    }
+    setGeneratorStep("students");
+  });
   $("[data-generate-search]").addEventListener("input", renderStudents);
   $("[data-student-select-all]").addEventListener("click", () => {
     const rows = filteredStudents();

@@ -19,13 +19,48 @@
 </head>
   <body class="auth-page registration-page">
     <main class="registration-page-content">
+      <aside class="registration-story" aria-label="Your school workspace">
+        <a class="brand registration-story-brand" th:href="@{/}" aria-label="Ellifo home"><img class="brand-logo" th:src="@{/product/assets/shared/product-logo.png}" alt="" /><span>ellifo</span></a>
+        <span class="registration-story-eyebrow">A GOOD SCHOOL DAY STARTS HERE</span>
+        <h2>Less admin.<br>More room to teach.</h2>
+        <p>Bring your classrooms, people, and everyday school work into one thoughtful workspace.</p>
+        <div class="registration-campus-art" aria-hidden="true">
+          <span class="campus-art-label">YOUR SCHOOL, CONNECTED</span>
+          <svg viewBox="0 0 420 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="316" cy="64" r="35" fill="#F2CB79"/>
+            <path d="M32 235C75 208 115 217 154 228C204 242 263 201 313 213C349 222 373 221 394 208V262H32V235Z" fill="#27645A"/>
+            <path d="M58 244H372" stroke="#8EC3AA" stroke-width="2" stroke-linecap="round"/>
+            <rect x="87" y="131" width="246" height="111" rx="6" fill="#EAF3E9"/>
+            <path d="M75 134L210 72L345 134H75Z" fill="#A9D4C2"/>
+            <path d="M144 242V119L210 88L276 119V242H144Z" fill="#FFF9E9"/>
+            <path d="M175 242V201C175 182 191 167 210 167C229 167 245 182 245 201V242" fill="#285C55"/>
+            <path d="M210 188V242" stroke="#91B9A5" stroke-width="2"/>
+            <circle cx="210" cy="128" r="18" fill="#D5E9DB"/>
+            <path d="M210 117V128L218 132" stroke="#286358" stroke-width="3" stroke-linecap="round"/>
+            <path d="M103 157H125V180H103V157ZM103 195H125V218H103V195ZM295 157H317V180H295V157ZM295 195H317V218H295V195Z" fill="#75A99C"/>
+            <path d="M56 242V180M361 242V166" stroke="#B1CBA7" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="56" cy="175" rx="20" ry="32" fill="#77AA88"/><ellipse cx="361" cy="164" rx="24" ry="37" fill="#8FB58A"/>
+            <path d="M210 71V40" stroke="#D5E9DB" stroke-width="3"/><path d="M212 40H246L236 49L246 57H212V40Z" fill="#F2CB79"/>
+            <path d="M74 56H108M91 39V73M336 107H352M344 99V115" stroke="#8EBBA7" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div class="campus-art-chip"><span aria-hidden="true">✦</span> Everything in its place.</div>
+        </div>
+        <div class="registration-story-note"><span class="registration-note-mark" aria-hidden="true">✓</span><p>One home for learning, school operations, and your team.</p></div>
+        <span class="registration-story-foot">Made for the people behind every classroom.</span>
+      </aside>
+
       <section class="register-card flutter-register-card" aria-labelledby="registrationTitle">
         <a class="register-mobile-brand brand" th:href="@{/}" aria-label="Ellifo home">
           <img class="brand-logo" th:src="@{/product/assets/shared/product-logo.png}" alt="" /><span>ellifo</span>
         </a>
-        <span class="auth-form-kicker register-kicker">GET STARTED</span>
+        <span class="auth-form-kicker register-kicker" data-registration-step-copy aria-live="polite">STEP 1 OF 3</span>
         <h1 id="registrationTitle" class="register-hero">Create your school workspace.</h1>
-        <p class="register-intro">Tell us about your school and create your administrator account.</p>
+        <p class="register-intro">A few details, and you are ready to bring your school together.</p>
+        <ol class="registration-progress" aria-label="Registration steps">
+          <li><button type="button" data-registration-go="0" aria-current="step"><span>1</span>School</button></li>
+          <li><button type="button" data-registration-go="1"><span>2</span>Administrator</button></li>
+          <li><button type="button" data-registration-go="2"><span>3</span>Review</button></li>
+        </ol>
         <div class="register-divider" aria-hidden="true"></div>
         <div class="form-alert" data-form-alert role="alert" aria-live="polite" hidden></div>
 
@@ -36,10 +71,10 @@
           th:data-otp-url="${productApiBaseUrl + '/auth/send-otp'}"
           th:data-verify-otp-url="${productApiBaseUrl + '/auth/verify-otp'}"
           th:data-countries-url="${productApiBaseUrl + '/public/locations/countries'}"
-          method="post" data-async-form data-auth-mode="register">
+          method="post" data-async-form data-auth-mode="register" novalidate>
           <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
           <div class="registration-columns">
-            <section class="registration-campus" aria-labelledby="campusDetailsHeading">
+            <section class="registration-campus" data-registration-step="0" aria-labelledby="campusDetailsHeading">
               <h2 id="campusDetailsHeading" class="registration-section-badge"><i class="iconsax icon-building-copy" aria-hidden="true"></i> School details</h2>
               <label class="registration-field">Institution name <b>*</b>
                 <span class="registration-input-wrap"><i class="iconsax icon-building-copy" aria-hidden="true"></i><input name="organizationName" autocomplete="organization" required maxlength="255" placeholder="e.g. Model Public School / Success Academy" /></span>
@@ -99,9 +134,8 @@
               </fieldset>
             </section>
 
-            <div class="registration-divider" aria-hidden="true"></div>
 
-            <section class="registration-admin" aria-labelledby="adminDetailsHeading">
+            <section class="registration-admin" data-registration-step="1" hidden aria-labelledby="adminDetailsHeading">
               <h2 id="adminDetailsHeading" class="registration-section-badge admin-badge"><i class="iconsax icon-user-copy" aria-hidden="true"></i> Administrator account</h2>
               <div class="registration-field-pair">
                 <label class="registration-field">First Name <b>*</b>
@@ -133,11 +167,23 @@
                 <span class="registration-input-wrap password-field"><i class="iconsax icon-verify-copy" aria-hidden="true"></i><input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="Create a secure password" /><button type="button" class="password-toggle" aria-label="Show password" data-password-toggle><i class="iconsax icon-eye-copy eye-visible"></i><i class="iconsax icon-eye-slash-copy eye-hidden"></i></button></span>
                 <small class="password-strength" data-password-strength aria-live="polite">Use at least 8 characters.</small>
               </label>
-              <button class="btn btn-primary primary-button full-button register-submit" type="submit"><span>Create school account</span></button>
-              <p class="register-login-prompt">Already have an account? <a th:href="@{/login}">Sign in</a></p>
-              <p class="auth-security">Your school workspace. One secure account.</p>
+
+            </section>
+            <section class="registration-review" data-registration-step="2" hidden aria-labelledby="registrationReviewHeading">
+              <h2 id="registrationReviewHeading" class="registration-section-badge">Make it yours.</h2>
+              <p class="registration-review-intro">Everything look right? Your school workspace will be created with these details.</p>
+              <div class="registration-review-block"><header><h3>Your school</h3><button type="button" data-registration-go="0">Edit details</button></header><dl data-registration-school-review></dl></div>
+              <div class="registration-review-block"><header><h3>Administrator account</h3><button type="button" data-registration-go="1">Edit account</button></header><dl data-registration-admin-review></dl></div>
+              <p class="registration-review-note">You can add your team, classes, and students after creating your workspace.</p>
             </section>
           </div>
+          <div class="registration-wizard-actions">
+            <button type="button" class="registration-back" data-registration-back hidden>Back</button>
+            <button type="button" class="btn btn-primary primary-button" data-registration-next>Continue <span aria-hidden="true">→</span></button>
+            <button class="btn btn-primary primary-button register-submit" type="submit" data-registration-create hidden>Create school workspace <span aria-hidden="true">→</span></button>
+          </div>
+          <p class="register-login-prompt">Already have an account? <a th:href="@{/login}">Sign in</a></p>
+          <p class="auth-security">Your school workspace. One secure account.</p>
         </form>
         <noscript><p class="auth-note">JavaScript must be enabled to create an account securely.</p></noscript>
       </section>

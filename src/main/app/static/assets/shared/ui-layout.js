@@ -193,6 +193,33 @@
     },
   };
 
+  // Sidebar transitions and hidden views resize containers without a window
+  // resize. FullCalendar must measure its columns again after those changes.
+  window.EllifoCalendarLayout = {
+    observe(calendar, element) {
+      if (typeof ResizeObserver !== 'function' || !element) return;
+      let previousWidth = -1;
+      let frame = null;
+      const observer = new ResizeObserver(([entry]) => {
+        const width = entry.contentRect.width;
+        if (Math.abs(width - previousWidth) < 1) return;
+        previousWidth = width;
+        if (frame !== null) cancelAnimationFrame(frame);
+        if (width <= 0) { frame = null; return; }
+        frame = requestAnimationFrame(() => {
+          frame = null;
+          if (!element.isConnected) { observer.disconnect(); return; }
+          calendar.updateSize();
+        });
+      });
+      observer.observe(element);
+      window.addEventListener('pagehide', () => {
+        observer.disconnect();
+        if (frame !== null) cancelAnimationFrame(frame);
+      }, { once: true });
+    },
+  };
+
   const searchSelector = 'input[type="search"],input[placeholder^="Search"],input[placeholder^="search"]';
   const searchParents = '.enrollment-search,.product-search,.module-search,.flutter-search-container,.calendar-search,.holidays-search,.document-search,.attendance-search,.exam-results-search,.homework-detail-search,.enrollment-config-search,.syllabus-mapping-search,.skill-eval-search,.ellifo-dropdown-search-wrap';
   const prepareSearch = (input) => {

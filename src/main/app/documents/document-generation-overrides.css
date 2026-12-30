@@ -171,3 +171,171 @@ html body.app-page .report-student-name { cursor: pointer; }
 html body.app-page .report-student-table tr:has(.report-student-name input:checked) { background: var(--color-primary-50); }
 html body.app-page .report-dispatch-actions [hidden] { display: none; }
 @media (max-width: 1100px) { html body.app-page .report-config-fields { grid-template-columns: minmax(0, 1fr); } .report-dispatch-toolbar { flex-wrap: wrap; } .report-config-footer { flex-wrap: wrap; } }
+
+.document-generation-steps {
+  display: flex;
+  min-width: 0;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 6px;
+  border: 1px solid var(--color-slate-100);
+  border-radius: 12px;
+  background: var(--color-white);
+}
+
+.document-generation-steps[hidden],
+.document-generation-step-view[hidden],
+.document-generation-footer-actions [hidden],
+.document-generation-dispatch-actions[hidden] {
+  display: none !important;
+}
+
+.document-generation-steps button {
+  display: inline-flex;
+  min-height: 42px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--color-slate-600);
+  background: transparent;
+  font: 650 11px Inter, Arial, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.document-generation-steps button.active {
+  color: var(--color-primary-800);
+  background: var(--color-primary-100);
+}
+
+.document-generation-steps button i {
+  color: var(--color-primary-600);
+  font-size: 15px;
+}
+
+.document-generation-summary-card,
+.document-generator-setup-card {
+  padding: 18px;
+  border: 1px solid var(--color-slate-200);
+  border-radius: 13px;
+  background: var(--color-white);
+}
+
+.document-generation-summary-card {
+  display: flex;
+  min-height: 144px;
+  align-items: center;
+  gap: 16px;
+}
+
+.document-generation-summary-art {
+  display: grid;
+  width: 94px;
+  height: 108px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--color-slate-200);
+  border-radius: 10px;
+  color: var(--color-primary-600);
+  background: var(--color-primary-50);
+  font-size: 27px;
+}
+
+.document-generation-summary-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6px;
+}
+
+.document-generation-summary-copy {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.document-generation-summary-type {
+  color: var(--color-primary-700);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+
+.document-generation-summary-copy h3,
+.document-generator-setup-card h3 {
+  margin: 0;
+  color: var(--color-slate-800);
+  font-size: 16px;
+}
+
+.document-generation-summary-copy p,
+.document-generator-setup-card header p {
+  margin: 0;
+  color: var(--color-slate-500);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.document-generator-setup-card {
+  display: grid;
+  gap: 16px;
+}
+
+.document-generator-setup-card header {
+  display: grid;
+  gap: 5px;
+}
+
+.document-generator-setup-card .document-config {
+  padding-top: 0;
+}
+
+.document-generation-footer {
+  align-items: center;
+  justify-content: space-between !important;
+}
+
+.document-generation-footer-actions,
+.document-generation-dispatch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.document-generation-dispatch-actions {
+  margin-left: auto;
+}
+
+.document-generation-footer [data-generator-next] {
+  min-width: 148px;
+}
+
+@media (max-width: 640px) {
+  .document-generation-summary-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .document-generation-footer {
+    align-items: stretch !important;
+    flex-direction: column;
+  }
+
+  .document-generation-footer-actions,
+  .document-generation-dispatch-actions {
+    justify-content: stretch;
+    flex-direction: column;
+  }
+
+  .document-generation-footer-actions > button,
+  .document-generation-dispatch-actions > button {
+    width: 100%;
+  }
+}

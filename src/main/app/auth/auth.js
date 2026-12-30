@@ -177,3 +177,95 @@
   updateSlug();
   loadCountries();
 })();
+
+(() => {
+  const form = document.querySelector('form[data-auth-mode="register"]');
+  const steps = form ? [...form.querySelectorAll('[data-registration-step]')] : [];
+  if (!steps.length) return;
+  let currentStep = 0;
+  const progress = [...document.querySelectorAll('.registration-progress [data-registration-go]')];
+  const alert = document.querySelector('[data-form-alert]');
+  const next = form.querySelector('[data-registration-next]');
+  const back = form.querySelector('[data-registration-back]');
+  const create = form.querySelector('[data-registration-create]');
+  const value = name => form.elements.namedItem(name)?.value.trim() || '';
+  const message = text => {
+    alert.textContent = text;
+    alert.hidden = false;
+    alert.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  const reviewList = (selector, rows) => {
+    const root = form.querySelector(selector);
+    root.replaceChildren();
+    rows.forEach(([label, text]) => {
+      const entry = document.createElement('div');
+      const term = document.createElement('dt'); term.textContent = label;
+      const description = document.createElement('dd'); description.textContent = text || 'Not provided';
+      entry.append(term, description); root.append(entry);
+    });
+  };
+  const showStep = (index, focus = true) => {
+    currentStep = index;
+    steps.forEach((step, i) => { step.hidden = i !== index; });
+    progress.forEach((button, i) => {
+      button.classList.toggle('complete', i < index);
+      if (i === index) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
+    document.querySelector('[data-registration-step-copy]').textContent = `STEP ${index + 1} OF 3`;
+    next.hidden = index === 2; create.hidden = index !== 2; back.hidden = index === 0;
+    if (index === 2) {
+      reviewList('[data-registration-school-review]', [
+        ['Institution', value('organizationName')],
+        ['School portal', document.querySelector('[data-tenant-preview]').textContent],
+        ['Type', form.elements.organizationType.selectedOptions[0]?.textContent],
+        ['Location', [value('city'), value('state'), value('country'), value('postalCode')].filter(Boolean).join(', ')],
+        ['Enrollment', form.querySelector('input[name="enrollmentTier"]:checked')?.closest('label').querySelector('strong').textContent.replace('Popular', '').trim()],
+      ]);
+      reviewList('[data-registration-admin-review]', [
+        ['Name', `${value('firstName')} ${value('lastName')}`],
+        ['Email', `${value('email')} · Verified`],
+        ['Mobile', `${value('phoneCountryCode')} ${value('phone')}`],
+      ]);
+    }
+    if (focus) {
+      const heading = steps[index].querySelector('h2');
+      heading.tabIndex = -1; heading.focus({ preventScroll: true });
+      document.querySelector('.register-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+  const validateStep = index => {
+    const controls = [...steps[index].querySelectorAll('input,select')];
+    const unavailable = controls.find(control => control.required && control.disabled);
+    if (unavailable) { showStep(index); message('Location options are not ready. Please wait for them to load or choose another country.'); return false; }
+    const invalid = controls.find(control => !control.checkValidity());
+    if (invalid) { showStep(index); invalid.reportValidity(); return false; }
+    if (index === 1 && form.dataset.emailVerified !== 'true') {
+      showStep(1); message('Verify your email address before continuing.');
+      form.elements.registrationOtp.focus(); return false;
+    }
+    return true;
+  };
+  const moveTo = index => {
+    alert.hidden = true;
+    if (index > currentStep) {
+      for (let i = 0; i < index; i++) if (!validateStep(i)) return;
+    }
+    showStep(index);
+  };
+  document.querySelectorAll('[data-registration-go]').forEach(button => {
+    button.addEventListener('click', () => moveTo(Number(button.dataset.registrationGo)));
+  });
+  next.addEventListener('click', () => moveTo(currentStep + 1));
+  back.addEventListener('click', () => moveTo(currentStep - 1));
+  // Stop implicit Enter submission until the user has completed all steps.
+  form.addEventListener('submit', event => {
+    if (currentStep !== 2) {
+      event.preventDefault(); event.stopImmediatePropagation(); moveTo(currentStep + 1); return;
+    }
+    for (let i = 0; i < 2; i++) if (!validateStep(i)) {
+      event.preventDefault(); event.stopImmediatePropagation(); return;
+    }
+  }, true);
+  showStep(0, false);
+})();

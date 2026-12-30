@@ -274,6 +274,7 @@
         },
       });
       calendarInstance.render();
+      window.EllifoCalendarLayout?.observe(calendarInstance, calendarGrid);
     } else {
       calendarInstance.removeAllEvents();
       calendarInstance.addEventSource(events);

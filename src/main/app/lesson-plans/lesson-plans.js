@@ -252,6 +252,7 @@
       },
     });
     calendar.render();
+    window.EllifoCalendarLayout?.observe(calendar, calendarEl);
   }
   async function loadOptions() {
     const [classResult, subjectResult, teacherResult] = await Promise.allSettled([

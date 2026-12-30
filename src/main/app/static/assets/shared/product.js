@@ -145,7 +145,7 @@
         const result = await requestJson(form.dataset.apiUrl, payload);
         if (result.requiresOrganizationSelection)
           throw new Error(
-            "This email belongs to more than one organization. Enter the Organization ID and try again.",
+            "This email belongs to more than one school. Select your school and try again.",
           );
         const remember = values.get("rememberMe") === "on";
         if (remember)
@@ -378,7 +378,7 @@
         });
         if (result.requiresOrganizationSelection)
           throw new Error(
-            "This email belongs to more than one organization. Enter your Organization ID and try again.",
+            "This email belongs to more than one school. Select your school and try again.",
           );
         await establishSession(loginForm, result, false);
       } catch (error) {

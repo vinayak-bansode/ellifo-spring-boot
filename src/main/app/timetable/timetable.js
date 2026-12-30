@@ -478,6 +478,7 @@
         },
       });
       fullCalendar.render();
+      window.EllifoCalendarLayout?.observe(fullCalendar, content);
       if (window.FullCalendar.Draggable && schedulePanel && !externalDraggable) {
         externalDraggable = new FullCalendar.Draggable(schedulePanel, {
           itemSelector: '.palette-item',

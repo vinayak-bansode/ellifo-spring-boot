@@ -232,6 +232,24 @@ class ApplicationIntegrationTest {
     }
 
     @Test
+    void loginSchoolDropdownListsActiveSchoolsAndRegistrationRendersThreeSteps() {
+        Organization active = new Organization(); active.setName("North Hill School"); active.setActive(true);
+        active = organizations.saveAndFlush(active);
+        Organization inactive = new Organization(); inactive.setName("Inactive school fixture"); inactive.setActive(false);
+        organizations.saveAndFlush(inactive);
+        Organization deleted = new Organization(); deleted.setName("Deleted school fixture"); deleted.setActive(true);
+        deleted.setDeletedAt(java.time.Instant.now()); organizations.saveAndFlush(deleted);
+        var login = http.getForEntity("/login", String.class);
+        assertThat(login.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(login.getBody()).contains("name=\"organizationId\"", "North Hill School", "value=\"" + active.getId() + "\"")
+                .doesNotContain("Inactive school fixture", "Deleted school fixture", "Organization ID");
+        var registration = http.getForEntity("/register", String.class);
+        assertThat(registration.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(registration.getBody()).contains("data-registration-step=\"0\"", "data-registration-step=\"1\"",
+                "data-registration-step=\"2\"", "registration-story", "data-registration-next", "data-registration-back", "data-register-verify-otp");
+    }
+
+    @Test
     void productLoginAndRegistrationPagesRenderWithSameAppApiRoutes() throws Exception {
         ResponseEntity<String> login = http.getForEntity("/product/login", String.class);
         ResponseEntity<String> registration = http.getForEntity("/product/register", String.class);

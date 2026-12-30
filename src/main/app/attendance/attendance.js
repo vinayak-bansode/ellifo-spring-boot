@@ -291,6 +291,7 @@
       },
     });
     state.calendar.render();
+    window.EllifoCalendarLayout?.observe(state.calendar, container);
   }
 
   function updateDailyKpis() {
@@ -838,6 +839,7 @@
       },
     });
     state.reportCalendar.render();
+    window.EllifoCalendarLayout?.observe(state.reportCalendar, target);
   }
 
   async function exportMonthlyReport() {
@@ -1016,6 +1018,7 @@
         },
       });
       state.personalCalendar.render();
+    window.EllifoCalendarLayout?.observe(state.personalCalendar, calendar);
     }
     renderPersonalDetails(records);
   }
