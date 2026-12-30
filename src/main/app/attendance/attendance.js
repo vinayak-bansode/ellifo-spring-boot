@@ -982,23 +982,32 @@
         initialView: 'dayGridMonth', initialDate: state.personalMonth, firstDay: 1, fixedWeekCount: false,
         height: 'auto', contentHeight: 'auto', headerToolbar: false,
         dayCellClassNames: (arg) => {
-          const record = records.overall.get(localDate(arg.date));
-          const classes = [record ? (record.is_present ? 'is-present' : 'is-absent') : 'is-no-class'];
+          const key = localDate(arg.date);
+          const record = records.overall.get(key);
+          const hasSubjectAttendance = (records.subject.get(key) || []).length > 0;
+          const classes = [record || hasSubjectAttendance
+            ? 'is-recorded'
+            : 'is-no-class'];
+          if (record) classes.push(record.is_present ? 'is-present' : 'is-absent');
           if (state.personalDate === localDate(arg.date)) classes.push('is-selected');
           return classes;
         },
         dayCellDidMount: (arg) => {
           const key = localDate(arg.date), record = records.overall.get(key);
+          const subjectRecords = records.subject.get(key) || [];
           const frame = arg.el.querySelector('.fc-daygrid-day-frame');
-          if (frame && record) {
-            frame.dataset.attendanceCount = record.is_present ? 'Present' : 'Absent';
-            const color = record.is_present ? 'var(--color-success-soft)' : 'var(--color-danger-soft)';
-            arg.el.style.backgroundColor = color;
-            frame.style.backgroundColor = color;
-            frame.style.boxShadow = `inset 0 0 0 1px ${record.is_present ? 'var(--color-success-border)' : 'var(--color-danger-border)'}`;
-            frame.style.borderRadius = '8px';
+          if (frame && (record || subjectRecords.length)) {
+            frame.dataset.attendanceCount = record
+              ? (record.is_present ? 'Present' : 'Absent')
+              : `${subjectRecords.length} subject record${subjectRecords.length === 1 ? '' : 's'}`;
           }
-          if (record) arg.el.title = [record.is_present ? 'Present' : 'Absent', record.reason].filter(Boolean).join(' · ');
+          if (record || subjectRecords.length) {
+            arg.el.title = [
+              record ? (record.is_present ? 'Present' : 'Absent') : '',
+              subjectRecords.length ? `${subjectRecords.length} subject attendance record${subjectRecords.length === 1 ? '' : 's'}` : '',
+              record?.reason,
+            ].filter(Boolean).join(' · ');
+          }
         },
         dateClick: (info) => {
           if (!records.overall.has(info.dateStr) && !records.subject.has(info.dateStr)) return;

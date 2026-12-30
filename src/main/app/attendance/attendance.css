@@ -285,6 +285,37 @@
   .fc-daygrid-day-frame::after {
   color: var(--color-amber-700);
 }
+.attendance-personal-view
+  .attendance-library-calendar
+  .fc
+  .fc-daygrid-day.is-recorded,
+.attendance-personal-view
+  .attendance-library-calendar
+  .fc
+  .fc-daygrid-day.is-recorded
+  .fc-daygrid-day-frame {
+  background: var(--color-blue-800) !important;
+}
+.attendance-personal-view
+  .attendance-library-calendar
+  .fc
+  .fc-daygrid-day.is-recorded
+  .fc-daygrid-day-frame {
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--color-blue-900);
+}
+.attendance-personal-view
+  .attendance-library-calendar
+  .fc
+  .fc-daygrid-day.is-recorded
+  .fc-daygrid-day-number,
+.attendance-personal-view
+  .attendance-library-calendar
+  .fc
+  .fc-daygrid-day.is-recorded
+  .fc-daygrid-day-frame::after {
+  color: var(--color-white);
+}
 .attendance-period-bar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
