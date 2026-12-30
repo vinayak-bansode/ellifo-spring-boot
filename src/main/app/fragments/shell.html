@@ -434,7 +434,10 @@
           ><span th:text="${academicYear}">Academic year</span
           ><span class="academic-chevron" aria-hidden="true"></span>
         </div>
-        <details class="settings-menu">
+        <details
+          class="settings-menu"
+          th:if="${#strings.toUpperCase(roleLabel) != 'STUDENT' and #strings.toUpperCase(roleLabel) != 'PARENT'}"
+        >
           <summary
             class="icon-button settings-button"
             aria-label="Open settings menu"
