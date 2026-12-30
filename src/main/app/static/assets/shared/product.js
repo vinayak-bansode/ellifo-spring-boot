@@ -393,6 +393,21 @@
   const scrim = document.querySelector("[data-sidebar-close]");
   const sideNav = sidebar?.querySelector(".side-nav");
   const sideNavScrollKey = "ellifo-sidebar-scroll-top";
+  // Keep the selected child visible after navigating into a module's detail pages.
+  const currentNavPath = window.location.pathname.replace(/\/$/, '');
+  const childLinks = [...(sideNav?.querySelectorAll('.nav-children a[href]') || [])];
+  const selectedNav = childLinks.filter(link => {
+    const target = new URL(link.href, window.location.origin).pathname.replace(/\/$/, '');
+    return currentNavPath === target || currentNavPath.startsWith(target + '/');
+  }).sort((a, b) => b.pathname.length - a.pathname.length)[0];
+  if (selectedNav) {
+    selectedNav.classList.add('active');
+    selectedNav.setAttribute('aria-current', 'page');
+    const group = selectedNav.closest('.nav-group');
+    group?.classList.add('expanded');
+    group?.querySelector('.nav-group-toggle')?.setAttribute('aria-expanded', 'true');
+  }
+
   if (sideNav) {
     let savedScroll = null;
     try {
@@ -659,6 +674,7 @@
         trigger.focus();
       }
     });
+    select.addEventListener("ellifo:sync", syncValue);
     select.addEventListener("change", () => {
       if (select.validity.valid) dropdown.showInvalid = false;
       syncValue();

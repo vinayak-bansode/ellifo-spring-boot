@@ -47,7 +47,7 @@
               <div class="roster-tools">
                 <label class="product-search"><i class="iconsax icon-search-normal-copy" aria-hidden="true"></i><input type="search" placeholder="Search by student name or roll..." aria-label="Search students" data-student-search /></label>
                 <div class="student-gender-filter" role="group" aria-label="Filter by gender"><button type="button" class="active" data-student-gender="">All</button><button type="button" data-student-gender="MALE">Male</button><button type="button" data-student-gender="FEMALE">Female</button></div>
-                <label class="student-page-size-label"><select class="form-select ui-select pagination-size" data-page-size aria-label="Students per page"><option value="10">10 / page</option><option value="20">20 / page</option><option value="50">50 / page</option><option value="100">100 / page</option></select></label>
+
                 <select class="form-select ui-select student-class-filter" data-class-filter aria-label="Filter students by class"><option value="">All classes</option><option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' · ' + schoolClass.section : '')}">Class</option></select>
 
                 <button th:if="${canAddStudent}" class="btn btn-primary primary-button student-add-button" type="button" data-open-add-student><i class="iconsax icon-user-add-copy" aria-hidden="true"></i><span>Add student</span></button>
@@ -97,7 +97,7 @@
                 <p>Try another name, gender or class filter.</p>
               </div>
             </div>
-            <footer class="student-pagination" data-pagination><span data-pagination-info>Page 1 of 1</span>
+            <footer class="student-pagination" data-pagination><label class="student-page-size-label"><select class="form-select ui-select pagination-size" data-page-size aria-label="Students per page"><option value="10">10 / page</option><option value="20">20 / page</option><option value="50">50 / page</option><option value="100">100 / page</option></select></label><span data-pagination-info>Page 1 of 1</span>
               <div class="pagination-controls"><button class="pagination-btn" data-page-prev aria-label="Previous page"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i></button><div class="pagination-pages" data-page-numbers></div><button class="pagination-btn" data-page-next aria-label="Next page"><i class="iconsax icon-arrow-right-copy" aria-hidden="true"></i></button></div>
             </footer>
           </article>

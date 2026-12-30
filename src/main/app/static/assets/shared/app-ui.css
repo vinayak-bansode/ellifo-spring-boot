@@ -31,8 +31,8 @@ html body.app-page :is(input, select, textarea, button, a):focus-visible {
   outline-offset: 3px;
 }
 /* Form fields, including the previously unstyled move/search/date inputs. */
-html body.app-page :is(.app-main, dialog) input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="range"]),
-html body.app-page :is(.app-main, dialog) textarea {
+:where(html body.app-page :is(.app-main, dialog)) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="range"])),
+:where(html body.app-page :is(.app-main, dialog)) textarea {
   box-sizing: border-box;
   min-width: 0;
   min-height: var(--control-height);
@@ -365,3 +365,439 @@ html body.app-page .module-toolbar .toolbar-controls > :is(select, .ellifo-dropd
     flex-basis: 100%; width: 100%; margin: 0 !important;
   }
 }
+
+html body.app-page :is(.events-row-actions, .fee-row-actions) {
+  display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+}
+html body.app-page :is(.events-action, .fee-row-actions button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: var(--font-detail);
+  line-height: 1.25;
+}
+
+/* The data view sits between the panel and toolbar on calendar/list pages. */
+html body.app-page .module-panel .module-toolbar {
+  border-radius: var(--card-inner-radius) var(--card-inner-radius) 0 0 !important;
+}
+html body.app-page :is(.events-title-link, .lesson-plan-title-link, .assessment-name,
+  .skill-name, .leave-person-copy b, .leave-dates b) { font-size: var(--font-body) !important; }
+
+/* Display/type switches share one location in the shell on every calendar page. */
+html body.app-page .topbar:has(.topbar-page-controls) {
+  height: auto;
+  min-height: 60px;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-block: 10px;
+}
+html body.app-page .topbar-page-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
+}
+html body.app-page .topbar-page-controls .topbar-module-tabs {
+  flex: 0 0 auto;
+  margin: 0;
+}
+html body.app-page .topbar-page-controls :is(a, button) {
+  min-height: 36px;
+  font-size: var(--font-detail);
+}
+@media (max-width: 1100px) {
+  html body.app-page .topbar-page-controls {
+    order: 3;
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+  html body.app-page .topbar:has(.topbar-page-controls) .topbar-actions { margin-left: auto; }
+}
+
+/* Composite fields own one border and one focus indicator. */
+html body.app-page .ui-search-field {
+  display: flex !important; flex-direction: row !important; align-items: center !important; gap: 10px !important;
+  box-sizing: border-box; position: relative; min-width: 0;
+  height: var(--control-height) !important; min-height: var(--control-height);
+  padding: 0 12px !important; border: 1px solid var(--color-border-strong) !important;
+  border-radius: var(--control-radius) !important; background: var(--color-surface) !important;
+}
+html body.app-page .ui-search-field::before {
+  content: ''; display: block !important; position: static !important;
+  flex: 0 0 18px; width: 18px; height: 18px;
+  background: var(--icon-search) center / contain no-repeat !important;
+  transform: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important;
+}
+html body.app-page .ui-search-field::after { display: none !important; }
+html body.app-page .ui-search-field > :is(i,svg) { display: none !important; }
+html body.app-page .ui-search-field input {
+  flex: 1 1 0; width: 100% !important; min-width: 0 !important;
+  height: 100% !important; min-height: 0 !important; margin: 0 !important;
+  padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+  background: transparent !important; outline: none !important; box-shadow: none !important;
+  text-indent: 0 !important;
+}
+html body.app-page :is(.ui-search-field,.input-wrap):focus-within {
+  outline: 2px solid var(--color-brand); outline-offset: 2px;
+}
+html body.app-page .input-wrap input {
+  border: 0 !important; background: transparent !important;
+  outline: none !important; box-shadow: none !important; width: 100%; min-width: 0;
+}
+html body.app-page .input-wrap { min-width: 0; }
+html body.app-page .ui-standard-toolbar {
+  display: flex !important; flex-wrap: wrap !important; align-items: center !important;
+  gap: 12px !important; min-width: 0;
+}
+html body.app-page .ui-standard-toolbar > .ui-search-field {
+  order: -1 !important; flex: 1 1 260px !important; width: auto !important;
+  max-width: 360px !important; min-width: min(240px,100%); margin: 0 auto 0 0 !important;
+}
+html body.app-page .ui-standard-toolbar > .toolbar-controls {
+  display: flex !important; flex-direction: row !important; flex: 0 1 auto !important; align-items: flex-end;
+  justify-content: flex-end; flex-wrap: wrap; gap: 10px; min-width: 0;
+  margin: 0 !important; width: auto !important;
+}
+html body.app-page .toolbar-controls > :is(.calendar-filters,.calendar-toolbar-actions) { display: contents !important; }
+html body.app-page .toolbar-controls > :is([data-module-add],.primary-button,.btn-primary),
+html body.app-page .toolbar-controls [data-new-entry] { order: 100 !important; }
+html body.app-page .toolbar-controls .ellifo-dropdown { min-width: 150px; max-width: 100%; }
+html body.app-page .ellifo-dropdown-trigger { padding-left: 14px !important; padding-right: 34px !important; }
+html body.app-page .ellifo-dropdown:has(:is([data-module-page-size],[data-page-size])) { min-width: 100px; width: 100px; }
+html body.app-page :is(.module-panel,.module-data-view,.module-table-wrap,.responsive-table) { min-width: 0; box-sizing: border-box; max-width: 100%; }
+html body.app-page :is(.module-table-wrap,.responsive-table) { width: 100%; overflow-x: auto; }
+html body.app-page :is(.module-table-wrap:has(+ .module-pagination),.responsive-table:has(+ .student-pagination)) {
+  border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important;
+}
+html body.app-page :is(.module-pagination,.student-pagination) {
+  box-sizing: border-box; width: 100%; margin: 0 !important;
+  border-top-left-radius: 0 !important; border-top-right-radius: 0 !important;
+}
+html body.app-page dialog { box-sizing: border-box; max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); }
+html body.app-page dialog.flutter-onboarding-modal { height: min(800px,calc(100dvh - 32px)); overflow: hidden; padding: 0; }
+html body.app-page .onboarding-modal-container { height: 100%; min-height: 0; overflow: hidden; }
+html body.app-page .onboarding-form-body { height: 100%; min-height: 0; min-width: 0; overflow: auto; }
+html body.app-page .flutter-modal-form { min-width: 0; box-sizing: border-box; }
+html body.app-page .lesson-plan-form-dialog { padding: 0; height: min(800px,calc(100dvh - 32px)); overflow: hidden; }
+html body.app-page .lesson-plan-form-dialog iframe { display: block; width: 100%; height: 100%; border: 0; }
+html body.app-page.lesson-form-embedded { height: 100dvh; overflow: hidden; }
+html body.app-page.lesson-form-embedded :is(.app-frame,.app-main) { height: 100%; min-height: 0; }
+html body.app-page.lesson-form-embedded .app-main > .lesson-plan-form-page { height: 100%; padding: 0 !important; }
+html body.app-page.lesson-form-embedded .lesson-form-card { display: flex; flex-direction: column; height: 100%; min-height: 0; border: 0; border-radius: 0; }
+html body.app-page.lesson-form-embedded .lesson-form-header { flex-shrink: 0; }
+html body.app-page.lesson-form-embedded .lesson-form-content { flex: 1 1 auto; min-height: 0; max-height: none; overflow: auto; }
+html body.app-page.lesson-form-embedded .lesson-form-actions { position: static; flex-shrink: 0; }
+html body.app-page.lesson-form-embedded .app-footer { display: none; }
+@media (max-width: 760px) {
+  html body.app-page .ui-standard-toolbar > .ui-search-field { flex-basis: 100% !important; max-width: none !important; }
+  html body.app-page .ui-standard-toolbar > .toolbar-controls { flex-basis: 100% !important; }
+  html body.app-page .onboarding-sidebar { display: none; }
+  html body.app-page .onboarding-form-body { width: 100%; }
+  html body.app-page .form-input-grid { grid-template-columns: minmax(0,1fr); }
+  html body.app-page .lesson-form-header { flex-wrap: wrap; }
+}
+
+/* Row count belongs with the table's result count and pagination. */
+html body.app-page :is(.module-pagination,.student-pagination) {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+}
+html body.app-page :is(.module-pagination,.student-pagination) > :is(.module-page-size,.student-page-size-label) {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0; flex: 0 0 auto;
+}
+html body.app-page :is(.module-pagination,.student-pagination) .ellifo-dropdown {
+  width: 110px; min-width: 110px;
+}
+
+/* Component boundaries: pagination arrows and select triggers are different controls. */
+html body.app-page :is(.module-pagination,.student-pagination,[data-subject-pagination]) .ellifo-dropdown-trigger {
+  flex: 1 1 auto !important; width: 100% !important; min-width: 0 !important; max-width: none !important;
+  height: var(--control-height) !important; min-height: var(--control-height) !important;
+  padding: 0 32px 0 12px !important; justify-content: flex-start !important;
+  font-size: var(--font-body) !important; line-height: 1.4;
+}
+html body.app-page :is(.module-pagination,.student-pagination) > :is(.module-page-size,.student-page-size-label,.enrollment-page-size) {
+  width: auto !important; min-width: 0; max-width: none; gap: 8px;
+}
+html body.app-page .module-pagination > [data-module-page-summary] { margin-right: auto; }
+html body.app-page .module-pagination > div:last-child { margin-left: auto; }
+html body.app-page .student-pagination .ellifo-dropdown,
+html body.app-page .enrollment-page-size :is(select,.ellifo-dropdown) { width: 130px !important; min-width: 130px !important; }
+html body.app-page .ui-standard-toolbar { flex-direction: row !important; align-items: flex-end !important; }
+html body.app-page .ui-standard-toolbar > .ui-search-field { align-self: flex-end; }
+html body.app-page .ui-standard-toolbar > .toolbar-controls { margin-left: auto !important; }
+html body.app-page .toolbar-controls > .module-filters { display: contents !important; }
+html body.app-page .toolbar-controls :is(.module-filter,.events-type-filter) {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+}
+html body.app-page .toolbar-controls :is(.module-filter,.events-type-filter) .ellifo-dropdown { width: 170px !important; }
+html body.app-page .toolbar-controls > .enrollment-add-button { order: 100; }
+html body.app-page .calendar-toolbar .toolbar-controls { gap: 10px; }
+html body.app-page .calendar-toolbar .filter-mode { order: 1; margin-left: 0 !important; }
+html body.app-page .calendar-toolbar .multi-filter { width: 170px; min-width: 150px; flex: 0 1 170px; }
+html body.app-page .calendar-toolbar [data-open-palette] { order: 4; }
+html body.app-page .calendar-toolbar .calendar-more-menu { order: 5; }
+html body.app-page .calendar-toolbar [data-new-entry] { order: 6 !important; }
+html body.app-page .input-wrap > .ellifo-dropdown { flex: 1 1 0; width: 100%; min-width: 0; }
+html body.app-page .input-wrap > .ellifo-dropdown > .ellifo-dropdown-trigger {
+  border: 0 !important; background: transparent !important; box-shadow: none !important;
+  padding-left: 0 !important; min-height: 40px; outline: none !important;
+}
+html body.app-page .class-dialog-control > :is(input,textarea) { padding-left: 43px; }
+html body.app-page .ellifo-dropdown-search-wrap.ui-search-field { margin: 8px; flex: none; }
+html body.app-page .fee-collection-toolbar { align-items: center; }
+html body.app-page .fee-collection-toolbar > .fee-collection-views { flex: 1 1 100%; order: 0; }
+html body.app-page .fee-collection-toolbar > .ui-search-field { order: 1 !important; flex: 1 1 260px; }
+html body.app-page .fee-collection-toolbar > [data-module-export] { order: 2; margin-left: auto; }
+html body.app-page .skill-title-row { display: flex; align-items: center; gap: 12px; }
+html body.app-page .skill-title-copy { display: grid; gap: 4px; min-width: 0; }
+html body.app-page .module-page[data-page-path="/skills"] .toolbar-controls > .module-filters { gap: 10px; }
+html body.app-page .toolbar-controls > .events-type-filter { width: auto; }
+html body.app-page .topbar { align-items: center; }
+html body.app-page .topbar-page-controls { flex-shrink: 0; }
+html body.app-page .module-page[data-page-path="/online-tests"] :is(.online-test-toolbar,.module-table-wrap) { margin-inline: 0 !important; }
+html body.app-page :is(.module-pagination,.student-pagination) select:not(.ellifo-dropdown-native) {
+  height: var(--control-height); min-height: var(--control-height);
+}
+html body.app-page .input-wrap > i { flex: 0 0 auto; }
+
+/* Connected tables share a square edge with the toolbar above them. */
+html body.app-page :is(.module-table-wrap,.responsive-table,[data-module-table-wrap]),
+html body.app-page :is(.module-table,.module-table thead,.module-table th) {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}
+/* Equal action targets within each dialog, including embedded lesson forms. */
+html body.app-page dialog :is(footer,.dialog-actions,.modal-footer,.onboarding-form-footer,.leave-dialog-footer,.footer-btn-row,.flutter-modal-footer),
+html body.app-page .lesson-form-actions {
+  display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px;
+}
+html body.app-page dialog :is(footer,.dialog-actions,.modal-footer,.onboarding-form-footer,.leave-dialog-footer,.footer-btn-row,.flutter-modal-footer) > :is(button,a),
+html body.app-page .lesson-form-actions > :is(button,a) {
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 1 var(--dialog-action-width,160px); width: var(--dialog-action-width,160px) !important;
+  min-width: 0 !important; max-width: none !important;
+  height: var(--control-height) !important; min-height: var(--control-height) !important;
+  padding: 0 16px !important; margin: 0 !important; line-height: 1.2; white-space: normal; text-align: center;
+}
+html body.app-page .lesson-form-actions { --dialog-action-width: 220px; }
+html body.app-page .toolbar-controls .events-type-filter {
+  width: 160px !important; flex: 0 0 160px; min-width: 0;
+}
+html body.app-page .toolbar-controls .events-type-filter > span {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+html body.app-page .toolbar-controls .events-type-filter :is(select,.ellifo-dropdown) { width: 160px !important; }
+html body.app-page .enrollment-toolbar-controls > :is(select,.ellifo-dropdown,.enrollment-class-filter) {
+  flex: 0 1 150px !important; width: 150px !important; min-width: 100px !important; max-width: 150px;
+}
+html body.app-page .enrollment-toolbar-controls > button { flex: 0 0 auto; white-space: nowrap; }
+@media (min-width: 1200px) {
+  html body.app-page .ui-standard-toolbar:has(.enrollment-toolbar-controls),
+  html body.app-page .ui-standard-toolbar:has(.events-type-filter) { flex-wrap: nowrap !important; }
+  html body.app-page .ui-standard-toolbar > .enrollment-toolbar-controls,
+  html body.app-page .ui-standard-toolbar:has(.events-type-filter) > .toolbar-controls { flex-wrap: nowrap !important; width: auto !important; }
+  html body.app-page .ui-standard-toolbar:has(.enrollment-toolbar-controls) > .ui-search-field { flex: 1 1 220px !important; min-width: 160px !important; }
+}
+/* A compact filter row gives fee records the full workspace width. */
+html body.app-page.fee-collection-page .fee-collection-layout { display: flex; flex-direction: column; gap: 20px; }
+html body.app-page.fee-collection-page .fee-collection-sidebar {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: start;
+  width: 100%; box-sizing: border-box; gap: 16px; padding: 18px 0;
+  border: 0; border-bottom: 1px solid var(--color-slate-200); background: transparent;
+}
+html body.app-page.fee-collection-page .fee-filter-group { display: contents; }
+html body.app-page.fee-collection-page .fee-filter-group > label {
+  display: grid; gap: 7px; width: 100%; min-width: 0; margin: 0;
+  color: var(--color-slate-500); font-size: var(--font-label); font-weight: 600;
+}
+html body.app-page.fee-collection-page .fee-filter-group :is(select,.ellifo-dropdown) { width: 100% !important; }
+html body.app-page.fee-collection-page .fee-selected-student { grid-column: 1 / -1; }
+html body.app-page.fee-collection-page .fee-collection-main { width: 100%; }
+html body.app-page.fee-collection-page .fee-collection-toolbar { display: grid; grid-template-columns: minmax(180px,1fr) auto; gap: 16px; }
+html body.app-page.fee-collection-page .fee-collection-toolbar > .fee-collection-views { grid-column: 1 / -1; grid-row: 2; }
+html body.app-page.fee-collection-page .fee-collection-toolbar > .ui-search-field { grid-column: 1; grid-row: 1; margin: 0; width: 100%; max-width: 360px; }
+html body.app-page.fee-collection-page .fee-collection-toolbar > [data-module-export] { grid-column: 2; grid-row: 1; }
+html body.app-page.fee-collection-page .module-panel { min-height: 0; }
+@media (max-width: 680px) {
+  html body.app-page.fee-collection-page .fee-collection-sidebar { grid-template-columns: minmax(0,1fr); }
+  html body.app-page.fee-collection-page .fee-collection-views { overflow-x: auto; flex-wrap: nowrap; }
+}
+
+html body.app-page .lesson-plan-form-dialog iframe[hidden] { display: none !important; }
+html body.app-page .lesson-plan-frame-status { margin: 64px 24px 24px; color: var(--color-slate-600); line-height: 1.6; }
+html body.app-page .lesson-plan-frame-status button { margin: 12px; }
+html body.app-page.lesson-form-embedded .app-main { margin-left: 0 !important; width: 100% !important; }
+
+/* Keep a separate text lane between leading field icons and dropdown arrows.
+   Select enhancement wraps the select, so icon spacing must reach the trigger. */
+html body.app-page select:not(.ellifo-dropdown-native):not([multiple]) {
+  box-sizing: border-box;
+  padding-right: 36px !important;
+  text-overflow: ellipsis;
+}
+html body.app-page :is(.subject-filter-group,.class-dialog-control,.subject-dialog-control):has(> :is(.filter-icon,.class-field-symbol,.subject-field-symbol,i,svg)) {
+  position: relative;
+  min-width: 0;
+}
+html body.app-page :is(.subject-filter-group,.class-dialog-control,.subject-dialog-control) > :is(.filter-icon,.class-field-symbol,.subject-field-symbol,i,svg) {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  margin: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 1;
+}
+html body.app-page :is(.subject-filter-group,.class-dialog-control,.subject-dialog-control):has(> :is(.filter-icon,i,svg)) > .ellifo-dropdown {
+  width: 100%;
+  min-width: 0;
+}
+html body.app-page :is(.subject-filter-group,.class-dialog-control,.subject-dialog-control):has(> :is(.filter-icon,i,svg)) > .ellifo-dropdown > .ellifo-dropdown-trigger,
+html body.app-page :is(.subject-filter-group,.class-dialog-control,.subject-dialog-control):has(> :is(.filter-icon,i,svg)) > select:not(.ellifo-dropdown-native) {
+  padding-left: 44px !important;
+  padding-right: 36px !important;
+}
+html body.app-page .ellifo-dropdown-trigger {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html body.app-page .ellifo-dropdown-trigger > .ellifo-dropdown-value {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Text fields need the same icon lane as enhanced selects. Keep this stronger
+   than generic form padding, including optional-code symbol fields. */
+html body.app-page :is(.class-dialog-control,.subject-dialog-control,.icon-input,.registration-input-wrap):has(> :is(i,svg,.class-field-symbol,.subject-field-symbol)) > :is(input:not([type="hidden"]),textarea) {
+  padding-left: 44px !important;
+}
+html body.app-page :is(.class-dialog-control,.subject-dialog-control):has(> textarea) > :is(i,svg,.class-field-symbol,.subject-field-symbol) {
+  top: 14px;
+  transform: none;
+}
+
+/* The student table and pagination belong to the roster card itself. */
+html body.app-page .student-panel.roster-panel {
+  padding-inline: 0 !important;
+  padding-bottom: 0;
+}
+html body.app-page .student-panel.roster-panel > .roster-heading {
+  padding-inline: 20px;
+}
+html body.app-page .student-panel.roster-panel > .responsive-table {
+  box-sizing: border-box;
+  width: 100%;
+  margin-inline: 0;
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+}
+html body.app-page .student-panel.roster-panel > .responsive-table > .student-table {
+  width: 100%;
+}
+html body.app-page .student-panel.roster-panel > .student-pagination {
+  margin-inline: 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+/* Plain file controls share the same button treatment on import and form pages. */
+html body.app-page :is(input.class-import-file,.module-form-field input[type="file"],.admin-field input[type="file"]) {
+  box-sizing: border-box; width: 100%; min-width: 0;
+  height: 56px; min-height: 56px; padding: 6px;
+  border: 1px solid var(--color-border-strong); border-radius: 10px;
+  background: var(--color-slate-50); color: var(--color-text);
+  font: 500 var(--font-body)/1.4 Inter, Arial, sans-serif;
+}
+html body.app-page :is(input.class-import-file,.module-form-field input[type="file"],.admin-field input[type="file"])::file-selector-button {
+  box-sizing: border-box; height: var(--control-height); margin: 0 12px 0 0; padding: 0 16px;
+  border: 0; border-radius: 7px; background: var(--color-brand); color: var(--color-on-brand);
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+html body.app-page :is(input.class-import-file,.module-form-field input[type="file"],.admin-field input[type="file"])::file-selector-button:hover { background: var(--color-brand-hover); }
+html body.app-page dialog[data-teacher-import-dialog] { width: min(560px,calc(100vw - 32px)) !important; }
+html body.app-page [data-teacher-import-form] { padding: 28px; gap: 20px; }
+html body.app-page [data-teacher-import-form] .flutter-modal-header { align-items: center; gap: 14px; }
+html body.app-page [data-teacher-import-form] h2 { margin: 0; font-size: 20px; line-height: 1.3; }
+html body.app-page [data-teacher-import-form] .modal-header-text p { margin: 6px 0 0; font-size: var(--font-detail); line-height: 1.5; }
+html body.app-page [data-teacher-import-form] .import-export-options { display: grid; gap: 10px; }
+html body.app-page [data-teacher-import-form] .option-btn {
+  box-sizing: border-box; width: 100%; min-height: var(--control-height); height: auto;
+  justify-content: flex-start; padding: 10px 14px; gap: 10px; white-space: normal; text-align: left;
+}
+html body.app-page [data-teacher-import-form] .dialog-divider { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--color-border-strong); }
+html body.app-page [data-teacher-import-form] .teacher-import-file-field { display: grid; gap: 9px; letter-spacing: 0; font-weight: 600; color: var(--color-text); font-size: var(--font-label); }
+html body.app-page [data-teacher-import-form] .teacher-import-file-field small { color: var(--color-muted); font-size: var(--font-caption); line-height: 1.5; font-weight: 400; }
+html body.app-page [data-teacher-import-form] .flutter-modal-footer { padding-top: 16px; margin: 0; border-top: 1px solid var(--color-border-strong); }
+@media (max-width: 480px) { html body.app-page [data-teacher-import-form] { padding: 20px; } }
+
+/* The nested syllabus drawer fills its iframe, with only the topic list scrolling. */
+html body.app-page dialog.lesson-library-dialog {
+  box-sizing: border-box;
+  inset: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh !important;
+  max-width: 100vw !important;
+  margin: 0;
+  overflow: hidden;
+}
+html body.app-page dialog.lesson-library-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+html body.app-page .lesson-library-dialog > :is(header,footer) { flex: 0 0 auto; }
+html body.app-page .lesson-library-dialog > header > div { min-width: 0; }
+html body.app-page .lesson-library-dialog > header > button { flex: 0 0 32px; }
+html body.app-page .lesson-library-dialog .lesson-library-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+html body.app-page .lesson-library-dialog .lesson-library-body > .lesson-field { flex: 0 0 auto; }
+html body.app-page .lesson-library-dialog .lesson-library-tree {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+}
+
+/* Receipt downloads use a recognizable PDF action in tables and payment history. */
+html body.app-page .fee-receipt-pdf {
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 var(--control-height); width: var(--control-height); height: var(--control-height);
+  min-height: var(--control-height); padding: 0;
+  border: 1px solid var(--color-red-200); background: var(--color-red-50); color: var(--color-red-700);
+  text-decoration: none; vertical-align: middle;
+}
+html body.app-page .fee-receipt-pdf:hover { color: var(--color-red-800); background: var(--color-red-100); border-color: var(--color-red-400); }
+html body.app-page .fee-receipt-pdf:focus-visible { outline: 2px solid var(--color-red-700); outline-offset: 3px; }
+html body.app-page .fee-receipt-pdf svg { display: block; width: 24px; height: 28px; flex: none; }
+
+/* Transport map and route lookup share the product control dimensions. */
+html body.app-page .transport-map { height: 360px; width: 100%; min-width: 0; margin-block: 16px; border: 1px solid var(--color-border-strong); border-radius: 12px; background: var(--color-slate-50); z-index: 0; }
+html body.app-page .transport-map-pin { display: grid; place-items: center; border: 2px solid var(--color-white); border-radius: 50%; background: var(--color-brand); color: var(--color-on-brand); font: 700 13px Inter,Arial,sans-serif; box-shadow: 0 2px 6px color-mix(in srgb,var(--color-slate-900) 25%,transparent); }
+html body.app-page .transport-map-pin.school { background: var(--color-blue-700); }
+html body.app-page .transport-map-bus { display: grid; place-items: center; border-radius: 50%; background: var(--color-white); font-size: 24px; box-shadow: 0 2px 8px color-mix(in srgb,var(--color-slate-900) 25%,transparent); }
+html body.app-page .transport-map-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+html body.app-page .transport-map-tools > .ui-search-field { flex: 1 1 220px; }
+html body.app-page .transport-place-results { display: grid; gap: 6px; max-height: 200px; overflow: auto; }
+html body.app-page .transport-place-results > button { padding: 10px 12px; border: 1px solid var(--color-border-strong); border-radius: 8px; background: var(--color-surface); color: var(--color-text); text-align: left; cursor: pointer; }
+html body.app-page .transport-route-map-section { grid-column: 1 / -1; min-width: 0; }
+html body.app-page .transport-route-map-summary { color: var(--color-muted); font-size: var(--font-detail); }
+@media(max-width:680px) { html body.app-page .transport-map { height: 300px; } }

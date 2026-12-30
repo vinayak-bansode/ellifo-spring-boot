@@ -15,7 +15,9 @@
     return result?.data ?? {};
   };
   const value = (obj, ...keys) => { for (const key of keys) if (obj?.[key] != null && obj[key] !== '') return obj[key]; return null; };
+  let familyMaps = [];
   function render(children) {
+    familyMaps.forEach(map => map?.destroy()); familyMaps = [];
     cards.replaceChildren();
     if (!children.length) {
       empty.hidden = false; view.hidden = false;
@@ -28,14 +30,14 @@
       const card = document.createElement('article'); card.className = 'transport-family-card';
       const header = document.createElement('header');
       const title = document.createElement('div');
-      const studentTitle = document.createElement('h2'); studentTitle.textContent = value(student, 'name', 'full_name') || 'Student';
+      const studentTitle = document.createElement('h2'); studentTitle.textContent = value(student, 'name', 'full_name') || [student.first_name, student.last_name].filter(Boolean).join(' ') || 'Student';
       const studentMeta = document.createElement('p'); studentMeta.textContent = [student.class_name, student.section, student.roll_number ? `Roll ${student.roll_number}` : ''].filter(Boolean).join(' · ') || 'Student transport';
       title.append(studentTitle, studentMeta);
       const status = document.createElement('span'); status.className = `transport-family-status ${child.assigned ? (trip ? 'running' : 'assigned') : 'unassigned'}`; status.textContent = !child.assigned ? 'No bus assigned' : trip ? 'Bus running' : 'Assigned';
       header.append(title, status); card.append(header);
       if (child.assigned) {
         const grid = document.createElement('div'); grid.className = 'transport-family-grid';
-        [['Route', value(route, 'name') || 'Not set'], ['Stop', value(stop, 'name') || 'Not set'], ['Vehicle', value(vehicle, 'vehicle_number', 'name') || 'Not set'], ['Driver', value(driver, 'name', 'full_name') || 'Not set'], ['Uses', child.trip_type || 'BOTH'], ['Trip status', trip?.status || 'No trip running']].forEach(([label, text]) => { const item = document.createElement('div'); const itemLabel = document.createElement('small'); itemLabel.textContent = label; const itemValue = document.createElement('strong'); itemValue.textContent = text; item.append(itemLabel, itemValue); grid.append(item); }); card.append(grid);
+        [['Route', value(route, 'name') || 'Not set'], ['Stop', value(stop, 'name') || 'Not set'], ['Vehicle', value(vehicle, 'vehicle_number', 'name') || 'Not set'], ['Driver', value(driver, 'name', 'full_name') || [driver.first_name, driver.last_name].filter(Boolean).join(' ') || 'Not set'], ['Uses', child.trip_type || 'BOTH'], ['Trip status', trip?.status || 'No trip running']].forEach(([label, text]) => { const item = document.createElement('div'); const itemLabel = document.createElement('small'); itemLabel.textContent = label; const itemValue = document.createElement('strong'); itemValue.textContent = text; item.append(itemLabel, itemValue); grid.append(item); }); card.append(grid);
         if (trip) {
           const live = document.createElement('div'); live.className = 'transport-family-live';
           const lat = trip.current_latitude, lng = trip.current_longitude;
@@ -47,6 +49,7 @@
       } else {
         const hint = document.createElement('p'); hint.className = 'transport-family-unassigned'; hint.textContent = `Contact the school office if ${value(student, 'name', 'full_name') || 'this student'} should use the school bus.`; card.append(hint);
       }
+      if (child.assigned) { const map = window.EllifoTransport?.map(card); familyMaps.push(map); map?.draw({ stops: route.stops || [], path: route.path_geometry || [], buses: trip ? [trip] : [] }); }
       cards.append(card);
     });
     empty.hidden = true; view.hidden = false;
@@ -59,6 +62,6 @@
   }
   page.querySelector('[data-module-refresh]')?.addEventListener('click', load);
   load();
-  const timer = window.setInterval(load, 20000);
+  const timer = window.setInterval(() => { if (!document.hidden) load(); }, 20000);
   window.addEventListener('pagehide', () => window.clearInterval(timer), { once: true });
 })();

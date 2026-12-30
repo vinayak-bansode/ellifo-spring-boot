@@ -12,7 +12,7 @@
   border-radius: 12px;
   outline: none;
   background-color: var(--color-slate-50);
-  background-image: var(--icon-4);
+  background-image: var(--icon-select-chevron);
   background-repeat: no-repeat;
   background-position: right 14px center;
   color: var(--color-slate-900);

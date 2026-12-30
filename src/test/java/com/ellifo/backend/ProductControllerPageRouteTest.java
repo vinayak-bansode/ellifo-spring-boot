@@ -121,4 +121,24 @@ class ProductControllerPageRouteTest {
       assertThat(model.getAttribute("moduleUnavailableReason")).isEqualTo("");
     }
   }
+  @Test
+  void administrationAliasesLeadToImplementedProductPages() {
+    for (var entry : java.util.Map.of(
+        "/configs", "/organization/configs",
+        "/academic-years", "/organization/academic-year",
+        "/migration", "/organization/migration").entrySet()) {
+      MockHttpServletRequest request = new MockHttpServletRequest();
+      request.setServletPath(entry.getKey());
+      assertThat(controller.administrationAlias(request)).isEqualTo("redirect:" + entry.getValue());
+    }
+    ProductModulePageController modules = new ProductModulePageController();
+    for (String path : List.of("/organization/organization-page", "/organization/configs",
+        "/organization/academic-year", "/organization/migration", "/access-control")) {
+      MockHttpServletRequest request = new MockHttpServletRequest();
+      request.setRequestURI(path);
+      assertThat(modules.modulePage(request, new ConcurrentModel()))
+          .isEqualTo("product/" + path.substring(1).replace('/', '-') + "/" + path.substring(1).replace('/', '-'));
+    }
+  }
+
 }

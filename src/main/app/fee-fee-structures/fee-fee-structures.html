@@ -169,9 +169,18 @@
             ><span>Amount</span
             ><input name="amount" type="number" min="0" step="0.01" required
           /></label>
-          <label class="module-form-field"
-            ><span>Rule</span><input name="rule"
-          /></label>
+          <label class="module-form-field"><span>Rule</span>
+            <select name="rule" data-fee-rule>
+              <option value="">Select billing rule (optional)</option>
+              <option value="One-time fee">One-time fee</option>
+              <option value="Monthly fee">Monthly fee</option>
+              <option value="Quarterly fee">Quarterly fee</option>
+              <option value="Half-yearly fee">Half-yearly fee</option>
+              <option value="Annual fee">Annual fee</option>
+              <option value="__custom__">Other / custom description</option>
+            </select>
+          </label>
+          <label class="module-form-field" data-fee-custom-rule hidden><span>Rule description</span><textarea name="rule_custom" rows="3" placeholder="Enter the fee rule or description"></textarea></label>
           <label class="module-form-field"
             ><span>Active</span><input name="is_active" type="checkbox"
           /></label>

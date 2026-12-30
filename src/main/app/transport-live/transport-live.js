@@ -5,6 +5,7 @@
   const loading = page.querySelector('[data-module-loading]'), empty = page.querySelector('[data-module-empty]');
   const wrap = page.querySelector('[data-module-table-wrap]'), feedback = page.querySelector('[data-module-feedback]');
   const search = page.querySelector('[data-module-search]');
+  const mapHost = document.createElement('section'); wrap.before(mapHost); const liveMap = window.EllifoTransport?.map(mapHost);
   let trips = [], updatedAt = null, timer = null;
   const notify = (text, error = false) => { feedback.textContent = text; feedback.classList.toggle('error', error); feedback.hidden = false; };
   async function load() {
@@ -21,7 +22,8 @@
   }
   function render() {
     const query = search.value.trim().toLowerCase();
-    const rows = trips.filter((trip) => [trip.route_name, trip.vehicle?.vehicle_number, trip.driver?.name, trip.trip_type].join(' ').toLowerCase().includes(query));
+    const rows = trips.filter((trip) => [trip.route_name, trip.vehicle?.vehicle_number, trip.driver?.name, trip.driver?.first_name, trip.driver?.last_name, trip.trip_type].join(' ').toLowerCase().includes(query));
+    liveMap?.draw({ paths: rows.map(trip => trip.path_geometry || trip.route?.path_geometry || []), buses: rows });
     head.innerHTML = '<tr><th>Route / vehicle</th><th>Driver</th><th>Trip</th><th>Progress</th><th>Current location</th><th>Last update</th><th>Actions</th></tr>';
     body.replaceChildren();
     rows.forEach((trip) => {
@@ -30,7 +32,7 @@
       const routeName = document.createElement('strong'); routeName.textContent = trip.route_name || `Route ${trip.route_id}`;
       const vehicleName = document.createElement('small'); vehicleName.textContent = trip.vehicle?.vehicle_number || 'Vehicle not set';
       route.append(routeName, vehicleName);
-      const driver = document.createElement('td'); driver.textContent = trip.driver?.name || trip.driver?.full_name || 'Driver not set';
+      const driver = document.createElement('td'); driver.textContent = trip.driver?.name || trip.driver?.full_name || [trip.driver?.first_name, trip.driver?.last_name].filter(Boolean).join(' ') || 'Driver not set';
       const type = document.createElement('td'); type.textContent = `${trip.trip_type || 'Trip'} · ${trip.status || 'IN_PROGRESS'}`;
       const progress = document.createElement('td'); progress.textContent = `${trip.stops_done ?? trip.progress?.done ?? 0} / ${trip.stops_total ?? trip.progress?.total ?? trip.stops?.length ?? 0} stops`;
       const location = document.createElement('td');
@@ -49,6 +51,6 @@
   search?.addEventListener('input', render);
   page.querySelector('[data-module-refresh]')?.addEventListener('click', load);
   load();
-  timer = window.setInterval(load, 15000);
+  timer = window.setInterval(() => { if (!document.hidden) load(); }, 15000);
   window.addEventListener('pagehide', () => window.clearInterval(timer), { once: true });
 })();

@@ -26,12 +26,16 @@
     const input = document.createElement('input'); input.type = 'search'; input.placeholder = 'Search name or phone…'; input.value = search; input.setAttribute('aria-label', 'Search name or phone'); input.dataset.enrollmentSearch = 'true'; searchWrap.append(input);
     const statusSelect = document.createElement('select'); statusSelect.setAttribute('aria-label', 'Filter by status'); statusSelect.innerHTML = '<option value="">All statuses</option><option value="NEW">New</option><option value="CONTACTED">Contacted</option><option value="CONVERTED">Converted</option><option value="DROPPED">Dropped</option>'; statusSelect.value = status; statusSelect.dataset.enrollmentStatus = 'true';
     const sourceSelect = document.createElement('select'); sourceSelect.setAttribute('aria-label', 'Filter by source'); sourceSelect.innerHTML = '<option value="">All sources</option><option value="ONLINE">Online</option><option value="WALK_IN">Walk in</option><option value="PHONE">Phone</option><option value="REFERRAL">Referral</option><option value="OTHER">Other</option>'; sourceSelect.value = source; sourceSelect.dataset.enrollmentSource = 'true';
-    const rowsLabel = document.createElement('label'); rowsLabel.className = 'enrollment-page-size'; rowsLabel.innerHTML = '<span class="sr-only">Rows per page</span>'; const size = document.createElement('select'); size.setAttribute('aria-label', 'Rows per page'); [10, 25, 50, 100].forEach((n) => size.add(new Option(`${n} / page`, n))); size.value = String(pageSize); rowsLabel.append(size);
+    const rowsLabel = document.createElement('label'); rowsLabel.className = 'module-page-size enrollment-page-size'; rowsLabel.innerHTML = '<span class="sr-only">Rows per page</span>'; const size = document.createElement('select'); size.setAttribute('aria-label', 'Rows per page'); [10, 25, 50, 100].forEach((n) => size.add(new Option(`${n} / page`, n))); size.value = String(pageSize); rowsLabel.append(size);
     const configure = document.createElement('button'); configure.type = 'button'; configure.className = 'enrollment-configure-icon'; configure.title = 'Configure enquiry form'; configure.setAttribute('aria-label', 'Configure enquiry form'); configure.innerHTML = '<i class="iconsax icon-setting-2-copy" aria-hidden="true"></i>';
     const add = document.createElement('button'); add.type = 'button'; add.className = 'enrollment-add-button'; add.innerHTML = '<i class="iconsax icon-add-copy" aria-hidden="true"></i><span>Add enquiry</span>';
     const controls = document.createElement('div'); controls.className = 'enrollment-toolbar-controls';
-    controls.append(statusSelect, sourceSelect, rowsLabel, configure, add);
+    controls.append(statusSelect, sourceSelect, configure, add);
     toolbar.append(searchWrap, controls);
+    const footer = page.querySelector('[data-module-pagination]');
+    const oldSize = footer?.querySelector('.module-page-size');
+    if (oldSize) oldSize.replaceWith(rowsLabel);
+    else footer?.prepend(rowsLabel);
     let timer; input.addEventListener('input', () => { window.clearTimeout(timer); timer = window.setTimeout(() => { search = input.value.trim(); pageNumber = 1; load(); }, 250); });
     statusSelect.addEventListener('change', () => { status = statusSelect.value; pageNumber = 1; load(); });
     sourceSelect.addEventListener('change', () => { source = sourceSelect.value; pageNumber = 1; load(); });

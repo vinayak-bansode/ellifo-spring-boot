@@ -6,3 +6,6 @@ window.EllifoTheme = Object.freeze({
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   },
 });
+
+const ellifoThemeMeta = document.querySelector('meta[name="theme-color"]');
+if (ellifoThemeMeta) ellifoThemeMeta.content = window.EllifoTheme.color('canvas');

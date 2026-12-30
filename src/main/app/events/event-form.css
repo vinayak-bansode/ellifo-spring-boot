@@ -108,3 +108,34 @@
   .event-file-picker { flex-wrap: wrap; }
   .event-file-picker input { width: 100%; margin-left: 30px; }
 }
+
+/* Participants mirror Flutter: whole school, class groups, and sections. */
+.event-form-card:has(.event-audience-dropdown[open]) { overflow: visible; }
+.event-audience-dropdown { position: relative; min-width: 0; }
+.event-audience-dropdown > summary {
+  display: flex; align-items: center; gap: 10px; box-sizing: border-box;
+  min-height: var(--control-height); padding: 10px 14px;
+  border: 1px solid var(--color-slate-200); border-radius: 9px;
+  background: var(--color-white); color: var(--color-slate-700);
+  font: 500 var(--font-body)/1.4 Inter, Arial, sans-serif; cursor: pointer; list-style: none;
+}
+.event-audience-dropdown > summary::-webkit-details-marker { display: none; }
+.event-audience-dropdown > summary > i { color: var(--color-primary-600); flex: none; }
+.event-audience-dropdown [data-audience-summary] { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.event-audience-chevron { width: 7px; height: 7px; flex: none; margin: 0 3px 4px 8px; border-right: 1.5px solid var(--color-slate-500); border-bottom: 1.5px solid var(--color-slate-500); transform: rotate(45deg); }
+.event-audience-dropdown[open] .event-audience-chevron { transform: rotate(225deg); margin-bottom: 0; }
+.event-audience-panel {
+  position: absolute; z-index: 20; top: calc(100% + 6px); left: 0;
+  box-sizing: border-box; width: 100%; max-width: 680px;
+  padding: 12px; border: 1px solid var(--color-slate-200); border-radius: 12px;
+  background: var(--color-white); box-shadow: 0 10px 30px color-mix(in srgb,var(--color-slate-900) 14%,transparent);
+}
+.event-audience-search { display: block; margin-bottom: 10px; }
+.event-audience-search .ui-search-field { width: 100%; box-sizing: border-box; }
+.event-audience-options { max-height: min(340px,40dvh); overflow-y: auto; overscroll-behavior: contain; }
+.event-audience-group { min-width: 0; margin: 10px 0 0; padding: 8px 12px 12px; border: 1px solid var(--color-slate-200); border-radius: 9px; background: var(--color-slate-50); }
+.event-audience-group legend { padding: 0 4px; }
+.event-audience-option { display: flex; align-items: center; gap: 9px; padding: 6px 2px; color: var(--color-slate-700); font-size: var(--font-body); font-weight: 500; cursor: pointer; }
+.event-audience-option input[type="checkbox"] { box-sizing: border-box; flex: 0 0 17px; width: 17px; height: 17px; min-height: 0; padding: 0; margin: 0; box-shadow: none; accent-color: var(--color-primary-600); }
+.event-audience-sections { display: flex; flex-wrap: wrap; gap: 6px 16px; padding-left: 24px; }
+.event-audience-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-top: 12px; margin-top: 10px; border-top: 1px solid var(--color-slate-200); }

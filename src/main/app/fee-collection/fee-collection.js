@@ -38,6 +38,10 @@
           "'": "&#39;",
         })[char],
     );
+  function receiptPdfLink(payment) {
+    const label = `Open PDF receipt${payment.receipt_number ? ` ${payment.receipt_number}` : ''}`;
+    return `<a class="fee-row-action fee-receipt-pdf" href="${escapeHtml(payment.receipt_pdf_url)}" target="_blank" rel="noopener" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"><svg viewBox="0 0 24 28" fill="none" aria-hidden="true" focusable="false"><path d="M5 2h10l5 5v19H5V2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M15 2v6h5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><text x="12" y="20" text-anchor="middle" fill="currentColor" font-family="Arial,sans-serif" font-size="7" font-weight="700">PDF</text></svg></a>`;
+  }
   async function request(url, options = {}) {
     const response = await fetch(url, {
       credentials: "same-origin",
@@ -213,7 +217,7 @@
         const amount = document.createElement("td"); amount.textContent = money(payment.amount);
         const mode = document.createElement("td"); mode.textContent = String(payment.payment_mode || "—").replaceAll("_", " ");
         const receipt = document.createElement("td");
-        receipt.innerHTML = payment.receipt_pdf_url ? `<a class="fee-row-action" href="${escapeHtml(payment.receipt_pdf_url)}" target="_blank" rel="noopener">Receipt</a>` : escapeHtml(payment.receipt_number || "—");
+        receipt.innerHTML = payment.receipt_pdf_url ? receiptPdfLink(payment) : escapeHtml(payment.receipt_number || "—");
         tr.append(date, item, amount, mode, receipt); body.append(tr);
       });
       wrap.hidden = visiblePayments.length === 0;
@@ -280,7 +284,7 @@
           '<p class="fee-history-loading">No payments have been recorded for this fee.</p>';
         return;
       }
-      content.innerHTML = `<div class="fee-history-summary"><span>Fee total <b>${money(fee.total_amount)}</b></span><span>Paid so far <b>${money(fee.paid_amount)}</b></span><span>Remaining <b>${money(fee.balance_amount)}</b></span></div><div class="fee-payment-history">${payments.map((payment) => `<article class="fee-payment-item"><span class="fee-payment-icon">₹</span><div class="fee-payment-copy"><b>${money(payment.amount)}</b><small>${escapeHtml(payment.payment_date)} · ${escapeHtml(String(payment.payment_mode || "").replaceAll("_", " "))}</small><small>${escapeHtml(payment.receipt_number || payment.transaction_reference || "Receipt pending")}</small></div>${payment.receipt_pdf_url ? `<a class="fee-row-action" href="${escapeHtml(payment.receipt_pdf_url)}" target="_blank" rel="noopener">Receipt</a>` : ""}<button class="fee-row-action" type="button" data-payment-edit="${escapeHtml(payment.id)}">Edit</button><button class="fee-row-action danger" type="button" data-payment-delete="${escapeHtml(payment.id)}">Delete</button></article>`).join("")}</div>`;
+      content.innerHTML = `<div class="fee-history-summary"><span>Fee total <b>${money(fee.total_amount)}</b></span><span>Paid so far <b>${money(fee.paid_amount)}</b></span><span>Remaining <b>${money(fee.balance_amount)}</b></span></div><div class="fee-payment-history">${payments.map((payment) => `<article class="fee-payment-item"><span class="fee-payment-icon">₹</span><div class="fee-payment-copy"><b>${money(payment.amount)}</b><small>${escapeHtml(payment.payment_date)} · ${escapeHtml(String(payment.payment_mode || "").replaceAll("_", " "))}</small><small>${escapeHtml(payment.receipt_number || payment.transaction_reference || "Receipt pending")}</small></div>${payment.receipt_pdf_url ? receiptPdfLink(payment) : ""}<button class="fee-row-action" type="button" data-payment-edit="${escapeHtml(payment.id)}">Edit</button><button class="fee-row-action danger" type="button" data-payment-delete="${escapeHtml(payment.id)}">Delete</button></article>`).join("")}</div>`;
       content.querySelectorAll("[data-payment-edit]").forEach((button) =>
         button.addEventListener("click", async () => {
           const payment = payments.find(

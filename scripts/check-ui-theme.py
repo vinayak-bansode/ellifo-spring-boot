@@ -22,6 +22,13 @@ for p in css_files:
         if name not in defined:
             errors.append(f'{p.relative_to(ROOT)}: undefined token {name}')
 
+# JavaScript must use tokens too, including canvas/native color values.
+for p in ROOT.rglob('*.js'):
+    if 'vendor' in p.parts:
+        continue
+    if re.search(r'#[\da-fA-F]{3,8}\b|rgba?\(', p.read_text()):
+        errors.append(f'{p.relative_to(ROOT)}: hardcoded JavaScript color')
+
 pages = 0
 for p in ROOT.rglob('*.html'):
     source = p.read_text()

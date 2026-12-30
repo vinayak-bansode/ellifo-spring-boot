@@ -67,13 +67,7 @@
               <label class="module-search"><span class="sr-only">Search records</span><input type="search"
                   placeholder="Search records..." data-module-search /></label>
               <div class="module-filters" data-module-filters></div>
-              <label class="module-page-size"><span>Rows</span><select data-module-page-size>
-                  <option>10</option>
-                  <option>20</option>
-                  <option>25</option>
-                  <option>50</option>
-                  <option>100</option>
-                </select></label>
+
               <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export
                 Excel</button>
               <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
@@ -104,7 +98,13 @@
                 <tbody data-module-body></tbody>
               </table>
             </div>
-            <div class="module-pagination" data-module-pagination><span data-module-page-summary></span>
+            <div class="module-pagination" data-module-pagination><label class="module-page-size"><span>Rows</span><select data-module-page-size>
+                  <option>10</option>
+                  <option>20</option>
+                  <option>25</option>
+                  <option>50</option>
+                  <option>100</option>
+                </select></label><span data-module-page-summary></span>
               <div><button type="button" class="btn btn-outline-secondary secondary-button"
                   data-module-previous>Previous</button><span data-module-page-label></span><button type="button"
                   class="btn btn-outline-secondary secondary-button" data-module-next>Next</button></div>

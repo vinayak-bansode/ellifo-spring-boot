@@ -213,6 +213,7 @@ public class TransportManagementService {
                 current.organizationId(), List.of("STUDENT", "PARENT", "ADMIN"))
             .stream()
             .filter(User::isActive)
+            .filter(user -> "DRIVER".equalsIgnoreCase(user.getRole()))
             .map(this::userView)
             .toList());
   }
@@ -241,7 +242,13 @@ public class TransportManagementService {
     if (b.getName() != null) v.setName(java.util.Objects.toString(b.getName(), null));
     if (b.getVehicleType() != null) v.setVehicleType(java.util.Objects.toString(b.getVehicleType(), null));
     if (b.getCapacity() != null) v.setCapacity(b.getCapacity());
-    if (b.getDriverId() != null) v.setDriverId(b.getDriverId());
+    if (b.getDriverId() != null) {
+      User driver = users.findByIdAndOrganization_Id(b.getDriverId(), current.organizationId())
+          .orElseThrow(() -> new IllegalArgumentException("Selected driver was not found"));
+      if (!"DRIVER".equalsIgnoreCase(driver.getRole()))
+        throw new IllegalArgumentException("The selected user must have the Driver role");
+    }
+    v.setDriverId(b.getDriverId());
     if (b.getHelperName() != null) v.setHelperName(java.util.Objects.toString(b.getHelperName(), null));
     if (b.getHelperPhone() != null) v.setHelperPhone(java.util.Objects.toString(b.getHelperPhone(), null));
     if (b.getActive() != null) v.setActive(b.getActive());
@@ -285,15 +292,15 @@ public class TransportManagementService {
     if (b.getVehicleId() != null) {
       if (vehicles.findByIdAndOrganizationId(b.getVehicleId(), current.organizationId()).isEmpty())
         throw new IllegalArgumentException("Selected vehicle was not found");
-      r.setVehicleId(b.getVehicleId());
     }
+    r.setVehicleId(b.getVehicleId());
     if (b.getDriverId() != null) {
       User driver = users.findByIdAndOrganization_Id(b.getDriverId(), current.organizationId())
           .orElseThrow(() -> new IllegalArgumentException("Selected driver was not found"));
       if (!"DRIVER".equalsIgnoreCase(driver.getRole()))
         throw new IllegalArgumentException("Selected driver was not found (the user must have the Driver role)");
-      r.setDriverId(b.getDriverId());
     }
+    r.setDriverId(b.getDriverId());
     if (b.getActive() != null) r.setActive(b.getActive());
     routes.save(r);
     if (b.getStops() != null) {
@@ -350,6 +357,23 @@ public class TransportManagementService {
         toSave.add(s);
       }
       if (!toSave.isEmpty()) routeStops.saveAll(toSave);
+      List<List<Double>> geometry = b.getPathGeometry();
+      if (geometry == null || geometry.isEmpty()) {
+        geometry = toSave.stream().map(stop -> List.of(
+            stop.getLatitude().doubleValue(), stop.getLongitude().doubleValue())).toList();
+        r.setDistanceMeters(null);
+        r.setDurationSeconds(null);
+      } else {
+        if (geometry.size() > 10000 || geometry.stream().anyMatch(point -> point == null
+            || point.size() != 2 || point.get(0) == null || point.get(1) == null
+            || !Double.isFinite(point.get(0)) || !Double.isFinite(point.get(1))
+            || Math.abs(point.get(0)) > 90 || Math.abs(point.get(1)) > 180))
+          throw new IllegalArgumentException("Route path contains invalid coordinates");
+        r.setDistanceMeters(b.getDistanceMeters() == null ? null : Math.max(0, b.getDistanceMeters()));
+        r.setDurationSeconds(b.getDurationSeconds() == null ? null : Math.max(0, b.getDurationSeconds()));
+      }
+      r.setPathGeometry(geometry);
+      routes.save(r);
     }
     return ApiResponseDto.success(
         id == null ? "Route created" : "Route updated", routeView(r, true));
@@ -577,12 +601,16 @@ public class TransportManagementService {
     TransportRoute r = routeEntity(rid);
     if (!staffCanView() && !Objects.equals(r.getDriverId(), current.userId()))
       throw new org.springframework.security.access.AccessDeniedException("Access denied");
+    if (!r.isActive()) throw new IllegalArgumentException("Activate this route before starting a trip");
+    String tripType = Objects.requireNonNullElse(b.getTripType(), "PICKUP").toUpperCase(Locale.ROOT);
+    if (!Set.of("PICKUP", "DROP").contains(tripType))
+      throw new IllegalArgumentException("Trip type must be PICKUP or DROP");
     TransportTrip t = new TransportTrip();
     t.setOrganizationId(current.organizationId());
     t.setRouteId(rid);
     t.setVehicleId(r.getVehicleId());
     t.setDriverId(r.getDriverId());
-    t.setTripType(Objects.requireNonNullElse(java.util.Objects.toString(b.getTripType(), null), "PICKUP"));
+    t.setTripType(tripType);
     t.setTripDate(LocalDate.now());
     t.setStartedAt(Instant.now());
     t.setStartedBy(current.userId());
@@ -590,17 +618,21 @@ public class TransportManagementService {
     trips.save(t);
     List<RouteStop> stops =
         routeStops.findAllByOrganizationIdAndRouteIdOrderBySequence(current.organizationId(), rid);
+    List<RouteStop> orderedStops = new ArrayList<>(stops);
+    if ("DROP".equals(tripType)) Collections.reverse(orderedStops);
     List<TripStop> newStops = new ArrayList<>();
-    for (RouteStop s : stops) {
+    for (RouteStop s : orderedStops) {
       TripStop ts = new TripStop();
       ts.setTripId(t.getId());
       ts.setStopId(s.getId());
-      ts.setSequence(s.getSequence());
+      ts.setSequence(newStops.size() + 1);
       newStops.add(ts);
     }
     if (!newStops.isEmpty()) tripStops.saveAll(newStops);
     List<StudentTransport> routeAssignments = assignments.findAllByOrganizationId(current.organizationId()).stream()
-        .filter(StudentTransport::isActive).filter(a -> a.getRouteId().equals(rid)).toList();
+        .filter(StudentTransport::isActive).filter(a -> a.getRouteId().equals(rid))
+        .filter(a -> "BOTH".equalsIgnoreCase(a.getTripType()) || tripType.equalsIgnoreCase(a.getTripType()))
+        .toList();
     List<TripStudent> newStudents = new ArrayList<>();
     for (StudentTransport a : routeAssignments)
       if (a.isActive() && a.getRouteId().equals(rid)) {
@@ -977,6 +1009,7 @@ public class TransportManagementService {
     m.put("longitude", s.getLongitude());
     m.put("sequence", s.getSequence());
     m.put("is_school", s.isSchool());
+    m.put("radius_m", s.getRadiusMeters());
     m.put("pickup_time", s.getPickupTime());
     m.put("drop_time", s.getDropTime());
     return m;

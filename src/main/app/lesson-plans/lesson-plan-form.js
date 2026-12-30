@@ -249,9 +249,13 @@
     }
     refreshLibraryMappings();
     libraryDialog.showModal();
+    if (embedded && window.parent !== window) window.parent.postMessage({ type: 'lesson-plan-library-state', open: true }, window.location.origin);
     if (mappings.length === 1) { libraryMapping.value = String(mappings[0].id); loadLibraryTree().catch((loadError) => { libraryTree.textContent = loadError.message; }); }
   });
   libraryDialog.querySelector('[data-form-library-close]').addEventListener('click', () => libraryDialog.close());
+  libraryDialog.addEventListener('close', () => {
+    if (embedded && window.parent !== window) window.parent.postMessage({ type: 'lesson-plan-library-state', open: false }, window.location.origin);
+  });
   libraryDialog.querySelector('[data-form-library-cancel]').addEventListener('click', () => libraryDialog.close());
   libraryDialog.querySelector('[data-form-library-add]').addEventListener('click', addSelectedSyllabusTopics);
   libraryMapping.addEventListener('change', () => loadLibraryTree().catch((error) => { libraryTree.textContent = error.message; }));

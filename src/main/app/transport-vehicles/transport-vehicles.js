@@ -16,10 +16,13 @@
   if (driverInput) {
     driverSelect.name = 'driver_id';
     driverSelect.innerHTML = '<option value="">No driver assigned</option>';
+    driverInput.closest('label')?.querySelector('span')?.replaceChildren(document.createTextNode('Driver'));
     driverInput.replaceWith(driverSelect);
   }
   const records = [];
-  let editingVehicleId = null;
+  let drivers = [];
+  let editingVehicleId = null, pageNumber = 1;
+  const pageSize = root.querySelector('[data-module-page-size]');
 
   function message(value, isError = false) {
     feedback.textContent = value;
@@ -41,13 +44,15 @@
 
   function renderVehicles() {
     const term = search.value.trim().toLowerCase();
-    const visible = records.filter((vehicle) => [vehicle.vehicle_number, vehicle.name, vehicle.vehicle_type, vehicle.helper_name]
+    const filtered = records.filter((vehicle) => [vehicle.vehicle_number, vehicle.name, vehicle.vehicle_type, vehicle.helper_name]
       .some((value) => String(value ?? '').toLowerCase().includes(term)));
+    const limit = Number(pageSize?.value) || 20, pages = Math.max(1,Math.ceil(filtered.length/limit)); pageNumber=Math.min(pageNumber,pages);
+    const visible=filtered.slice((pageNumber-1)*limit,pageNumber*limit);
     tableHead.innerHTML = '<tr><th>Vehicle number</th><th>Name</th><th>Type</th><th>Capacity</th><th>Driver</th><th>Active</th><th>Actions</th></tr>';
     tableBody.replaceChildren();
     visible.forEach((vehicle) => {
       const tr = document.createElement('tr');
-      [vehicle.vehicle_number, vehicle.name, vehicle.vehicle_type, vehicle.capacity, vehicle.driver_name ?? vehicle.driver_id, vehicle.is_active ? 'Yes' : 'No']
+      [vehicle.vehicle_number, vehicle.name, vehicle.vehicle_type, vehicle.capacity, vehicle.driver_name || (() => { const driver = drivers.find(row => Number(row.id) === Number(vehicle.driver_id)); return driver ? driver.name || [driver.first_name, driver.last_name].filter(Boolean).join(' ') : 'Not assigned'; })(), vehicle.is_active ? 'Yes' : 'No']
         .forEach((value) => { const td = document.createElement('td'); td.textContent = value == null ? '—' : String(value); tr.append(td); });
       const actions = document.createElement('td'); const actionGroup = document.createElement('div'); actionGroup.className = 'module-row-actions'; actions.append(actionGroup);
       const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'secondary-button'; edit.textContent = 'Edit';
@@ -60,8 +65,9 @@
         catch (error) { message(error.message, true); }
         finally { remove.disabled = false; }
       });
-      actionGroup.append(edit, remove); tr.append(actions); tableBody.append(tr);
+      if (root.dataset.transportEdit !== 'false') actionGroup.append(edit); if (root.dataset.transportDelete !== 'false') actionGroup.append(remove); tr.append(actions); tableBody.append(tr);
     });
+    root.querySelector('[data-module-page-label]').textContent = `Page ${pageNumber} of ${pages}`;root.querySelector('[data-module-page-summary]').textContent=`${filtered.length} vehicles`;root.querySelector('[data-module-previous]').disabled=pageNumber<=1;root.querySelector('[data-module-next]').disabled=pageNumber>=pages;root.querySelector('[data-module-pagination]').hidden=!filtered.length;
     tableWrap.hidden = visible.length === 0;
     empty.hidden = visible.length > 0;
     document.querySelector('[data-module-data-view]').hidden = false;
@@ -81,7 +87,7 @@
 
   async function loadDrivers() {
     try {
-      const drivers = rowList(await json(await fetch('/api/transport/drivers', { credentials: 'same-origin', headers: { Accept: 'application/json' } })));
+      drivers = rowList(await json(await fetch('/api/transport/drivers', { credentials: 'same-origin', headers: { Accept: 'application/json' } })));
       driverSelect.replaceChildren(new Option('No driver assigned', ''));
       drivers.forEach((driver) => driverSelect.add(new Option(driver.name || `${driver.first_name || ''} ${driver.last_name || ''}`.trim() || `Driver ${driver.id}`, driver.id)));
     } catch (error) { message(`Could not load drivers: ${error.message}`, true); }
@@ -90,11 +96,14 @@
   function openVehicleForm(vehicle = null) {
     editingVehicleId = vehicle?.id ?? null;
     form.reset();
+    form.querySelector('[data-module-dialog-error]').hidden = true;
+    form.elements.namedItem('is_active').checked = true;
     if (vehicle) {
       form.elements.namedItem('vehicle_number').value = vehicle.vehicle_number ?? '';
       form.elements.namedItem('name').value = vehicle.name ?? '';
       form.elements.namedItem('vehicle_type').value = vehicle.vehicle_type ?? '';
       form.elements.namedItem('capacity').value = vehicle.capacity ?? '';
+      if (vehicle.driver_id != null && ![...driverSelect.options].some(option=>option.value===String(vehicle.driver_id))) driverSelect.add(new Option(`Current driver #${vehicle.driver_id} (unavailable)`, vehicle.driver_id));
       driverSelect.value = vehicle.driver_id == null ? '' : String(vehicle.driver_id);
       form.elements.namedItem('helper_name').value = vehicle.helper_name ?? '';
       form.elements.namedItem('helper_phone').value = vehicle.helper_phone ?? '';
@@ -106,6 +115,7 @@
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (!form.reportValidity()) return;
     const save = form.querySelector('[data-module-dialog-save]'); save.disabled = true;
     try {
       const payload = Object.fromEntries(new FormData(form).entries());
@@ -123,12 +133,14 @@
   });
 
   const add = document.querySelector('[data-module-add]');
-  add.hidden = false; add.textContent = 'Add vehicle'; add.addEventListener('click', () => openVehicleForm());
+  add.hidden = root.dataset.transportAdd === 'false'; add.textContent = 'Add vehicle'; add.addEventListener('click', () => openVehicleForm());
   document.querySelector('[data-module-refresh]')?.addEventListener('click', loadVehicles);
-  search.addEventListener('input', renderVehicles);
+  search.addEventListener('input', () => {pageNumber=1;renderVehicles();});
+  pageSize?.addEventListener('change',()=>{pageNumber=1;renderVehicles();});
+  root.querySelector('[data-module-previous]').addEventListener('click',()=>{pageNumber=Math.max(1,pageNumber-1);renderVehicles();});
+  root.querySelector('[data-module-next]').addEventListener('click',()=>{pageNumber++;renderVehicles();});
   document.querySelector('[data-module-dialog-close]')?.addEventListener('click', () => dialog.close());
   document.querySelector('[data-module-dialog-cancel]')?.addEventListener('click', () => dialog.close());
-  document.querySelector('[data-module-export]')?.addEventListener('click', () => window.print());
-  loadDrivers();
-  loadVehicles();
+
+  loadDrivers().then(loadVehicles);
 })();

@@ -92,6 +92,7 @@
   const startMinute = 6 * 60;
   const endMinute = 22 * 60;
   let mode = 'week';
+  let lastCalendarView = 'week';
   let selectedDate = parseDate(root.dataset.initialDate) || new Date();
   let entries = [];
   let assignments = [];
@@ -264,14 +265,31 @@
     return subject;
   }
 
+  const subjectColorPalette = ['event-blue', 'event-teal', 'event-violet', 'event-amber', 'event-rose', 'event-cyan', 'event-green', 'event-orange', 'event-pink', 'event-indigo'];
+  const subjectColors = new Map();
+  function subjectColorKey(entry) {
+    const subject = subjects.find(item => String(item.id) === String(entry.subject_id));
+    return String(entry.Subject?.name || subject?.name || entry.period_name || entry.type || 'period').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+  }
+  function assignSubjectColor(key) {
+    if (subjectColors.has(key)) return subjectColors.get(key);
+    let hash = 0; for (const char of key) hash = (hash * 31 + char.charCodeAt(0)) | 0;
+    const used = new Set(subjectColors.values());
+    const start = Math.abs(hash) % subjectColorPalette.length;
+    let color = subjectColorPalette[start];
+    for (let offset = 0; offset < subjectColorPalette.length; offset++) {
+      const candidate = subjectColorPalette[(start + offset) % subjectColorPalette.length];
+      if (!used.has(candidate)) { color = candidate; break; }
+    }
+    subjectColors.set(key, color);
+    return color;
+  }
   function eventColor(entry) {
     if (entry.type === 'BREAK') return 'event-break';
+    if (entry.subject_id || entry.Subject?.name) return assignSubjectColor(subjectColorKey(entry));
     if (entry.type === 'ACTIVITY') return 'event-activity';
     if (entry.type === 'LAB') return 'event-lab';
-    const palette = ['event-blue', 'event-teal', 'event-violet', 'event-amber', 'event-rose', 'event-cyan', 'event-green'];
-    const label = (entry.Subject?.name || entry.period_name || entry.type || 'period').toLowerCase();
-    let hash = 0; for (const char of label) hash = (hash * 31 + char.charCodeAt(0)) | 0;
-    return palette[Math.abs(hash) % palette.length];
+    return assignSubjectColor(subjectColorKey(entry));
   }
 
   function isReadonlyWeekly(entry) { return lectureMode && !entry.specific_date; }
@@ -747,8 +765,14 @@
   }
 
   function setView(next) {
+    if (next === 'calendar') next = lastCalendarView;
     mode = next;
-    document.querySelectorAll('[data-view]').forEach((button) => { const active = button.dataset.view === next; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
+    if (next !== 'list') lastCalendarView = next;
+    document.querySelectorAll('[data-view]').forEach((button) => {
+      const active = button.dataset.view === 'calendar' ? next !== 'list' : button.dataset.view === next;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
     render();
   }
 
@@ -772,7 +796,10 @@
     ]);
     assignments = assignmentResult.status === 'fulfilled' && Array.isArray(assignmentResult.value) ? assignmentResult.value : [];
     subjects = subjectResult.status === 'fulfilled' && Array.isArray(subjectResult.value) ? subjectResult.value : [];
+    subjectColors.clear();
+    [...new Set(subjects.map(item => String(item.name || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase()).filter(Boolean))].sort().forEach(assignSubjectColor);
     renderPalette();
+    render();
   }
 
   function renderPalette() {

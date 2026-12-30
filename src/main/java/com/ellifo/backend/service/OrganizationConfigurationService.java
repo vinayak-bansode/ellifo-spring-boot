@@ -114,6 +114,7 @@ public class OrganizationConfigurationService {
                   return n;
                 });
     c.setConfigData(data);
+    if (b.getActive() != null) c.setActive(b.getActive());
     if (b.getDescription() != null) c.setDescription(java.util.Objects.toString(b.getDescription(), null));
     c.setUpdatedBy(currentUserService.userId());
     c.setUpdatedAt(Instant.now());

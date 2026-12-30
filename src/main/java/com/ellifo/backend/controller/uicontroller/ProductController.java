@@ -277,6 +277,15 @@ public class ProductController {
     return modulePageController.modulePage(request, model);
   }
 
+  @GetMapping(value = {"/configs", "/academic-years", "/migration"}, produces = MediaType.TEXT_HTML_VALUE)
+  public String administrationAlias(HttpServletRequest request) {
+    return "redirect:" + switch (request.getServletPath()) {
+      case "/academic-years" -> "/organization/academic-year";
+      case "/migration" -> "/organization/migration";
+      default -> "/organization/configs";
+    };
+  }
+
   @GetMapping(value = "/enquiries/form", produces = MediaType.TEXT_HTML_VALUE)
   public String enquiryForm(@RequestParam(required = false) Integer id, Model model) {
     model.addAttribute("pageTitle", id == null ? "Add enquiry" : "Edit enquiry");

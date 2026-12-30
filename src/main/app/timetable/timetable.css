@@ -1977,3 +1977,27 @@
     break-inside: avoid;
   }
 }
+
+/* Subject colours must also override FullCalendar's default event theme. */
+.calendar-content .calendar-event.event-blue { background: var(--color-blue-50); border-color: var(--color-blue-400); color: var(--color-blue-800); }
+.list-color.event-blue { background: var(--color-blue-400); }
+.calendar-content .calendar-event.event-teal { background: var(--color-primary-100); border-color: var(--color-primary-500); color: var(--color-primary-800); }
+.list-color.event-teal { background: var(--color-primary-500); }
+.calendar-content .calendar-event.event-violet { background: var(--color-violet-50); border-color: var(--color-violet-400); color: var(--color-violet-800); }
+.list-color.event-violet { background: var(--color-violet-400); }
+.calendar-content .calendar-event.event-amber { background: var(--color-amber-50); border-color: var(--color-amber-600); color: var(--color-amber-900); }
+.list-color.event-amber { background: var(--color-amber-600); }
+.calendar-content .calendar-event.event-rose { background: var(--color-red-50); border-color: var(--color-red-400); color: var(--color-red-800); }
+.list-color.event-rose { background: var(--color-red-400); }
+.calendar-content .calendar-event.event-cyan { background: var(--color-cyan-50); border-color: var(--color-cyan-400); color: var(--color-cyan-800); }
+.list-color.event-cyan { background: var(--color-cyan-400); }
+.calendar-content .calendar-event.event-green { background: var(--color-green-50); border-color: var(--color-green-800); color: var(--color-green-900); }
+.list-color.event-green { background: var(--color-green-800); }
+.calendar-content .calendar-event.event-orange { background: var(--color-orange-50); border-color: var(--color-orange-400); color: var(--color-orange-800); }
+.list-color.event-orange { background: var(--color-orange-400); }
+.calendar-content .calendar-event.event-pink { background: var(--color-pink-50); border-color: var(--color-pink-400); color: var(--color-pink-800); }
+.list-color.event-pink { background: var(--color-pink-400); }
+.calendar-content .calendar-event.event-indigo { background: var(--color-indigo-50); border-color: var(--color-indigo-400); color: var(--color-indigo-800); }
+.list-color.event-indigo { background: var(--color-indigo-400); }
+
+.calendar-content .calendar-event .fc-event-main { color: inherit; }

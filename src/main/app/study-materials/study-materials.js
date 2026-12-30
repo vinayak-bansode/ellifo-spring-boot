@@ -340,7 +340,10 @@
       const creatorName = [item.Creator?.first_name, item.Creator?.last_name].filter(Boolean).join(' ');
       uploader.textContent = item.uploaded_by_name || item.teacher_name || item.created_by_name || item.uploader_name || creatorName || '—'; row.append(uploader);
       const actionCell = document.createElement('td');
-      actionCell.className = 'study-material-actions';
+      actionCell.className = 'study-material-action-cell';
+      const actionGroup = document.createElement('div');
+      actionGroup.className = 'study-material-actions';
+      actionCell.append(actionGroup);
       const play = document.createElement('button'); play.type = 'button'; play.className = 'study-material-play'; play.setAttribute('aria-label', `Open ${item.title || 'study material'}`); play.innerHTML = '<i class="iconsax icon-play" aria-hidden="true"></i>'; play.addEventListener('click', () => openPreview(item));
       const edit = document.createElement('button');
       edit.type = 'button';
@@ -352,7 +355,7 @@
       remove.className = 'secondary-button danger study-material-delete';
       remove.setAttribute('aria-label', `Delete ${item.title || 'study material'}`); remove.innerHTML = '<i class="iconsax icon-trash" aria-hidden="true"></i>';
       remove.addEventListener('click', () => deleteMaterial(item, remove));
-      actionCell.append(play, edit, remove);
+      actionGroup.append(play, edit, remove);
       row.append(actionCell);
       body.append(row);
     });

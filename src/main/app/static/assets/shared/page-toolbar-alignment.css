@@ -578,7 +578,7 @@ html body.app-page :is(.module-pagination > div, .pagination-controls, .paginati
 html body.app-page :is(.module-pagination > div, .pagination-controls, .page-buttons) {
   margin-left: auto;
 }
-html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button {
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:not(.ellifo-dropdown-trigger) {
   box-sizing: border-box;
   display: inline-flex !important;
   align-items: center;
@@ -599,33 +599,33 @@ html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pa
   box-shadow: none;
   cursor: pointer;
 }
-html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:is(.active, [aria-current="page"]) {
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:not(.ellifo-dropdown-trigger):is(.active, [aria-current="page"]) {
   border-color: var(--color-primary-600) !important;
   background: var(--color-primary-600);
   color: var(--color-white);
 }
-html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:hover:not(:disabled):not(.active):not([aria-current="page"]) {
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:not(.ellifo-dropdown-trigger):hover:not(:disabled):not(.active):not([aria-current="page"]) {
   border-color: var(--color-primary-600) !important;
   background: var(--color-primary-50);
   color: var(--color-primary-600);
 }
-html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:focus-visible {
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:not(.ellifo-dropdown-trigger):focus-visible {
   outline: 2px solid var(--color-primary-600);
   outline-offset: 2px;
 }
-html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:disabled {
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:not(.ellifo-dropdown-trigger):disabled {
   opacity: .4;
   cursor: default;
 }
 /* Draw matching arrows independently of the page's icon font. The existing
-   button text / aria-label remains the accessible name. */
-html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:is([data-module-previous], [data-module-next], [data-page-prev], [data-page-previous], [data-page-next]) {
+   button:not(.ellifo-dropdown-trigger) text / aria-label remains the accessible name. */
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:not(.ellifo-dropdown-trigger):is([data-module-previous], [data-module-next], [data-page-prev], [data-page-previous], [data-page-next]) {
   font-size: 0 !important;
 }
-html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button > i {
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:not(.ellifo-dropdown-trigger) > i {
   display: none;
 }
-html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:is([data-module-previous], [data-module-next], [data-page-prev], [data-page-previous], [data-page-next])::before {
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:not(.ellifo-dropdown-trigger):is([data-module-previous], [data-module-next], [data-page-prev], [data-page-previous], [data-page-next])::before {
   content: "" !important;
   width: 7px;
   height: 7px;
@@ -633,7 +633,7 @@ html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pa
   border-width: 0 1.5px 1.5px 0;
   transform: translateX(-2px) rotate(-45deg);
 }
-html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:is([data-module-previous], [data-page-prev], [data-page-previous])::before {
+html body.app-page :is(.module-pagination, .student-pagination, [data-subject-pagination]) button:not(.ellifo-dropdown-trigger):is([data-module-previous], [data-page-prev], [data-page-previous])::before {
   transform: translateX(2px) rotate(135deg);
 }
 @media (max-width: 600px) {

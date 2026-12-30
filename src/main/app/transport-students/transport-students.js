@@ -4,7 +4,7 @@
   const head = page.querySelector('[data-module-head]'), body = page.querySelector('[data-module-body]');
   const loading = page.querySelector('[data-module-loading]'), empty = page.querySelector('[data-module-empty]');
   const wrap = page.querySelector('[data-module-table-wrap]'), feedback = page.querySelector('[data-module-feedback]');
-  const dialog = page.querySelector('[data-module-dialog]'), form = dialog?.querySelector('[data-module-form]');
+  const dialog = document.querySelector('[data-module-dialog]'), form = dialog?.querySelector('[data-module-form]');
   const filters = page.querySelector('[data-module-filters]');
   const routeInput = form?.elements.namedItem('route_id');
   const stopInput = form?.elements.namedItem('stop_id');
@@ -12,6 +12,7 @@
   if (!form || !routeInput || !stopInput || !idsInput) return;
   let routes = [], students = [], assignments = [], pageNumber = 1, total = 0;
   let routeFilter = '', stopFilter = '', searchText = '', studentSearch = '', unassignedOnly = false;
+  let stopRevision = 0, studentRevision = 0, assignmentRevision = 0;
   let limit = Number(page.querySelector('[data-module-page-size]')?.value) || 20;
   const request = async (url, options = {}) => {
     const response = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}) }, ...options });
@@ -23,7 +24,8 @@
   const rowsFrom = (data) => Array.isArray(data) ? data : data?.items || data?.content || [];
   const select = (input, label) => {
     const element = document.createElement('select');
-    element.name = input.name;
+    element.name = input.name; element.required = true;
+    input.closest('label')?.querySelector('span')?.replaceChildren(document.createTextNode(input.name === 'route_id' ? 'Route' : 'Stop'));
     input.replaceWith(element);
     element.add(new Option(label, ''));
     return element;
@@ -50,19 +52,24 @@
     for (const r of routes) routeSelect.add(new Option(r.name || `Route ${r.id}`, r.id));
   }
   async function fillStops(routeId, selected = '') {
+    const revision = ++stopRevision; stopSelect.disabled = true;
     stopSelect.replaceChildren(new Option('Select stop', ''));
     if (!routeId) return;
     const route = await request(`/api/transport/routes/${encodeURIComponent(routeId)}`);
+    if (revision !== stopRevision) return;
+    stopSelect.disabled = false;
     (route.stops || []).filter((stop) => !stop.is_school).forEach((stop) => stopSelect.add(new Option(stop.name, stop.id)));
     if (selected) stopSelect.value = String(selected);
   }
   async function searchStudents() {
+    const revision = ++studentRevision;
     studentList.innerHTML = '<p class="transport-assignment-loading">Loading students…</p>';
     try {
       const params = new URLSearchParams({ limit: '50' });
       if (studentSearch.trim()) params.set('search', studentSearch.trim());
       if (unassignedOnly) params.set('unassigned', 'true');
-      students = rowsFrom(await request(`/api/transport/students?${params}`));
+      const rows = rowsFrom(await request(`/api/transport/students?${params}`));
+      if (revision !== studentRevision) return; students = rows;
       studentList.replaceChildren();
       if (!students.length) { studentList.innerHTML = '<p class="transport-assignment-loading">No students match these filters.</p>'; return; }
       students.forEach((student) => {
@@ -72,23 +79,23 @@
         const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.value = id; checkbox.checked = chosen.has(id);
         checkbox.addEventListener('change', () => { checkbox.checked ? chosen.add(id) : chosen.delete(id); chosenCount.textContent = `${chosen.size} selected`; });
         const name = document.createElement('span');
-        const primary = document.createElement('b'); primary.textContent = student.name || student.student_name || `Student ${id}`;
+        const primary = document.createElement('b'); primary.textContent = student.name || student.student_name || [student.first_name, student.last_name].filter(Boolean).join(' ') || `Student ${id}`;
         const secondary = document.createElement('small'); secondary.textContent = [student.class_name, student.section, student.admission_number ? `Adm. ${student.admission_number}` : '', student.assignment?.route_name ? `Currently ${student.assignment.route_name}` : ''].filter(Boolean).join(' · ');
         name.append(primary, secondary);
         label.append(checkbox, name); studentList.append(label);
       });
-    } catch (error) { studentList.innerHTML = `<p class="transport-assignment-loading">${error.message}</p>`; }
+    } catch (error) { studentList.replaceChildren(); const message = document.createElement('p'); message.className = 'transport-assignment-loading'; message.textContent = error.message; studentList.append(message); }
   }
   function render() {
     head.innerHTML = '<tr><th>Student</th><th>Route</th><th>Stop</th><th>Pickup / drop</th><th>Actions</th></tr>';
     body.replaceChildren();
     assignments.forEach((a) => {
       const tr = document.createElement('tr');
-      [a.student_name || a.student_id, a.route_name || a.route_id, a.stop_name || a.stop_id, a.trip_type].forEach((value) => { const td = document.createElement('td'); td.textContent = value ?? '—'; tr.append(td); });
+      [a.student_name || a.student_id, a.route_name || a.route?.name || a.route_id, a.stop_name || a.stop?.name || a.stop_id, a.trip_type].forEach((value) => { const td = document.createElement('td'); td.textContent = value ?? '—'; tr.append(td); });
       const action = document.createElement('td');
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'secondary-button danger'; remove.textContent = 'Remove';
       remove.addEventListener('click', async () => { if (!window.confirm(`Remove ${a.student_name || 'this student'} from the bus?`)) return; remove.disabled = true; try { await request(`/api/transport/assignments/${encodeURIComponent(a.id)}`, { method: 'DELETE' }); notify('Transport assignment removed.'); await loadAssignments(); } catch (error) { notify(error.message, true); } finally { remove.disabled = false; } });
-      action.append(remove); tr.append(action); body.append(tr);
+      if (page.dataset.transportEdit !== 'false' || page.dataset.transportDelete !== 'false') action.append(remove); tr.append(action); body.append(tr);
     });
     const totalPages = Math.max(1, Math.ceil(total / limit));
     pageLabel.textContent = `Page ${pageNumber} of ${totalPages}`;
@@ -99,7 +106,7 @@
     page.querySelector('[data-module-data-view]').hidden = false;
   }
   async function loadAssignments() {
-    loading.hidden = false;
+    const revision = ++assignmentRevision; loading.hidden = false;
     try {
       const params = new URLSearchParams({ page: String(pageNumber), limit: String(limit) });
       if (routeFilter) params.set('route_id', routeFilter);
@@ -108,6 +115,7 @@
       const response = await fetch(`/api/transport/assignments?${params}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
       const envelope = await response.json().catch(() => null);
       if (!response.ok || envelope?.success === false) throw new Error(envelope?.message || `Request failed (${response.status}).`);
+      if (revision !== assignmentRevision) return;
       assignments = rowsFrom(envelope?.data ?? envelope);
       total = Number(envelope?.pagination?.total ?? envelope?.total ?? assignments.length);
       render();
@@ -147,10 +155,11 @@
     } catch (error) { errorBox.textContent = error.message; errorBox.hidden = false; }
     finally { save.disabled = false; }
   });
-  const add = page.querySelector('[data-module-add]'); add.hidden = false; add.textContent = 'Assign students';
-  add.addEventListener('click', async () => { form.reset(); chosen.clear(); chosenCount.textContent = '0 selected'; studentSearch = ''; const requestedRoute = new URLSearchParams(window.location.search).get('route_id'); if (requestedRoute) { routeSelect.value = requestedRoute; await fillStops(requestedRoute); } else stopSelect.replaceChildren(new Option('Select stop', '')); await searchStudents(); dialog.showModal(); });
-  routeSelect.addEventListener('change', () => fillStops(routeSelect.value));
-  studentSearchInput.addEventListener('input', () => { studentSearch = studentSearchInput.value; searchStudents(); });
+  const add = page.querySelector('[data-module-add]'); add.hidden = page.dataset.transportAdd === 'false' && page.dataset.transportEdit === 'false'; add.textContent = 'Assign students';
+  add.addEventListener('click', async () => { form.reset(); chosen.clear(); chosenCount.textContent = '0 selected'; studentSearch = ''; studentSearchInput.value = ''; unassignedOnly = false; unassignedInput.checked = false; form.querySelector('[data-module-dialog-error]').hidden = true; const requestedRoute = new URLSearchParams(window.location.search).get('route_id'); if (requestedRoute) { routeSelect.value = requestedRoute; await fillStops(requestedRoute); } else stopSelect.replaceChildren(new Option('Select stop', '')); dialog.showModal(); await searchStudents(); });
+  routeSelect.addEventListener('change', () => fillStops(routeSelect.value).catch(error => notify(error.message, true)));
+  let studentSearchTimer;
+  studentSearchInput.addEventListener('input', () => { studentSearch = studentSearchInput.value; clearTimeout(studentSearchTimer); studentSearchTimer = setTimeout(searchStudents, 250); });
   unassignedInput.addEventListener('change', () => { unassignedOnly = unassignedInput.checked; searchStudents(); });
   form.querySelector('[data-module-dialog-close]')?.addEventListener('click', () => dialog.close());
   form.querySelector('[data-module-dialog-cancel]')?.addEventListener('click', () => dialog.close());
@@ -159,7 +168,7 @@
   pageSize?.addEventListener('change', () => { limit = Number(pageSize.value) || 20; pageNumber = 1; loadAssignments(); });
   prev.addEventListener('click', () => { pageNumber = Math.max(1, pageNumber - 1); loadAssignments(); });
   next.addEventListener('click', () => { pageNumber += 1; loadAssignments(); });
-  pageSize?.addEventListener('change', () => { pageNumber = 1; loadAssignments(); });
+
   loadChoices().catch((error) => {
     loading.hidden = true;
     notify(error.message, true);

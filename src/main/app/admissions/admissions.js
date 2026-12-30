@@ -6,7 +6,7 @@
   const detailsDialog = document.querySelector('[data-module-details-dialog]');
   const detailsTitle = detailsDialog.querySelector('[data-module-details-title]');
   const detailsBody = detailsDialog.querySelector('[data-module-details-body]');
-  let rows = [], total = 0, pageNumber = 1, pageSize = 25, search = '', status = '', classApplied = '';
+  let rows = [], total = 0, pageNumber = 1, pageSize = 25, search = '', status = '';
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
   const readable = (value) => String(value ?? '—').replaceAll('_', ' ').toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
   const dateLabel = (value) => { if (!value) return '—'; const date = new Date(value); return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(date); };
@@ -24,16 +24,18 @@
     const searchWrap = document.createElement('label'); searchWrap.className = 'enrollment-search'; searchWrap.innerHTML = '<span class="sr-only">Search name or phone</span><i class="iconsax icon-search-normal-copy" aria-hidden="true"></i>';
     const input = document.createElement('input'); input.type = 'search'; input.placeholder = 'Search name or phone…'; input.value = search; input.setAttribute('aria-label', 'Search name or phone'); searchWrap.append(input);
     const statusSelect = document.createElement('select'); statusSelect.setAttribute('aria-label', 'Filter by status'); statusSelect.innerHTML = '<option value="">All statuses</option><option value="PENDING">Pending</option><option value="UNDER_REVIEW">Under review</option><option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option><option value="CONVERTED">Converted</option>'; statusSelect.value = status;
-    const classInput = document.createElement('input'); classInput.className = 'enrollment-class-filter'; classInput.placeholder = 'Class applied…'; classInput.setAttribute('aria-label', 'Filter by class applied'); classInput.value = classApplied;
-    const rowsLabel = document.createElement('label'); rowsLabel.className = 'enrollment-page-size'; rowsLabel.innerHTML = '<span class="sr-only">Rows per page</span>'; const size = document.createElement('select'); size.setAttribute('aria-label', 'Rows per page'); [10, 25, 50, 100].forEach((n) => size.add(new Option(`${n} / page`, n))); size.value = String(pageSize); rowsLabel.append(size);
+    const rowsLabel = document.createElement('label'); rowsLabel.className = 'module-page-size enrollment-page-size'; rowsLabel.innerHTML = '<span class="sr-only">Rows per page</span>'; const size = document.createElement('select'); size.setAttribute('aria-label', 'Rows per page'); [10, 25, 50, 100].forEach((n) => size.add(new Option(`${n} / page`, n))); size.value = String(pageSize); rowsLabel.append(size);
     const configure = document.createElement('button'); configure.type = 'button'; configure.className = 'enrollment-configure-button'; configure.innerHTML = '<i class="iconsax icon-setting-2-copy" aria-hidden="true"></i><span>Configure Form</span>';
     const add = document.createElement('button'); add.type = 'button'; add.className = 'enrollment-add-button'; add.innerHTML = '<i class="iconsax icon-add-copy" aria-hidden="true"></i><span>Add admission</span>';
     const controls = document.createElement('div'); controls.className = 'enrollment-toolbar-controls';
-    controls.append(statusSelect, classInput, rowsLabel, configure, add);
+    controls.append(statusSelect, configure, add);
     toolbar.append(searchWrap, controls);
+    const footer = page.querySelector('[data-module-pagination]');
+    const oldSize = footer?.querySelector('.module-page-size');
+    if (oldSize) oldSize.replaceWith(rowsLabel);
+    else footer?.prepend(rowsLabel);
     let searchTimer; input.addEventListener('input', () => { window.clearTimeout(searchTimer); searchTimer = window.setTimeout(() => { search = input.value.trim(); pageNumber = 1; load(); }, 250); });
     statusSelect.addEventListener('change', () => { status = statusSelect.value; pageNumber = 1; load(); });
-    let classTimer; classInput.addEventListener('input', () => { window.clearTimeout(classTimer); classTimer = window.setTimeout(() => { classApplied = classInput.value.trim(); pageNumber = 1; load(); }, 250); });
     size.addEventListener('change', () => { pageSize = Number(size.value); pageNumber = 1; load(); });
     configure.addEventListener('click', () => window.location.assign('/admissions/form-configuration')); add.addEventListener('click', () => editAdmission());
     page.querySelector('[data-module-refresh]')?.addEventListener('click', load, { once: true });
@@ -73,7 +75,7 @@
   }
   async function load() {
     loading.hidden = false; const params = new URLSearchParams({ offset: String((pageNumber - 1) * pageSize), limit: String(pageSize) });
-    if (status) params.set('status', status); if (classApplied) params.set('class_applied', classApplied);
+    if (status) params.set('status', status);
     if (search) { params.set('name', search); params.set('phone', search); }
     try { const result = await requestRaw(`/api/admissions/list?${params}`); rows = Array.isArray(result?.data) ? result.data : []; total = Number(result?.total ?? rows.length); render(); }
     catch (error) { notify(error.message, true); wrap.hidden = true; empty.hidden = false; }

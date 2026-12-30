@@ -237,11 +237,11 @@
   async function loadReportSummary() {
     const [configs, users] = await Promise.all([
       request("/api/pdf-generation/report-card/configs"),
-      request("/api/users/").catch(() => []),
+      request("/api/users/list"),
     ]);
     reportRuns = Array.isArray(configs) ? configs : [];
     const staff = Array.isArray(users) ? users : users?.users || [];
-    userNames = new Map(staff.map((item) => [Number(item.id), item.name || item.full_name || item.display_name || item.email || `User ${item.id}`]));
+    userNames = new Map(staff.map((item) => [Number(item.id), staffName(item)]));
     const classIds = [...new Set(reportRuns.map((run) => Number(run.standard_id ?? run.standardId)).filter(Boolean))];
     const counts = await Promise.all(classIds.map(async (standardId) => {
       const result = await request("/api/students/getStudentByClassid", {
@@ -253,7 +253,8 @@
     }));
     const studentCounts = new Map(counts);
     reportRuns = reportRuns.map((run) => ({ ...run, student_count: studentCounts.get(Number(run.standard_id ?? run.standardId)) ?? 0 }));
-    $("[data-report-run-count]").textContent = reportRuns.length;
+    const scopedTemplate = new URLSearchParams(window.location.search).get("templateId");
+    $("[data-report-run-count]").textContent = reportRuns.filter(run => !scopedTemplate || Number(run.template_id ?? run.templateId) === Number(scopedTemplate)).length;
     renderReportSummary();
   }
 
@@ -261,7 +262,10 @@
     const host = $("[data-report-config-list]");
     const classFilter = $("[data-report-summary-class]").value;
     const query = $("[data-report-summary-search]").value.trim().toLowerCase();
+    const selectedId = new URLSearchParams(window.location.search).get("templateId");
+    $("[data-report-run-count]").textContent = reportRuns.filter(run => !selectedId || Number(run.template_id ?? run.templateId) === Number(selectedId)).length;
     const rows = reportRuns.filter((run) => {
+      if (selectedId && Number(run.template_id ?? run.templateId) !== Number(selectedId)) return false;
       if (classFilter && Number(run.standard_id ?? run.standardId) !== Number(classFilter)) return false;
       const template = templates.find((item) => Number(item.id) === Number(run.template_id ?? run.templateId));
       const searchable = `${titleFor(template || {})} ${classNameFor(run.standard_id ?? run.standardId)} ${userNames.get(Number(run.updated_by ?? run.updatedBy)) || ""}`.toLowerCase();
@@ -287,6 +291,8 @@
   }
 
   async function openSavedReport(run) {
+    const requestedId = new URLSearchParams(window.location.search).get("templateId");
+    if (requestedId && Number(run.template_id ?? run.templateId) !== Number(requestedId)) return toast("Choose a configuration for the selected template.", true);
     selectedTemplate = templates.find((item) => Number(item.id) === Number(run.template_id ?? run.templateId));
     if (!selectedTemplate) return toast("The report card template is unavailable.", true);
     const standardId = Number(run.standard_id ?? run.standardId);
@@ -294,6 +300,7 @@
     classSelect.value = String(standardId);
     $("[data-report-template-select]").value = String(selectedTemplate.id);
     $("[data-report-class-select]").value = classSelect.value;
+    for (const select of [classSelect, $("[data-report-template-select]"), $("[data-report-class-select]")]) select.dispatchEvent(new Event("ellifo:sync"));
     selectedStudentIds.clear();
     try {
       const result = await request("/api/students/getStudentByClassid", {
@@ -332,6 +339,9 @@
   async function loadReportWorkspace() {
     await Promise.all([loadTemplates(), loadStandards()]);
     fillReportSelectors();
+    const requested = new URLSearchParams(window.location.search).get("templateId");
+    selectedTemplate = templates.find((item) => Number(item.id) === Number(requested)) || null;
+    $("[data-report-template-select]").value = selectedTemplate ? String(selectedTemplate.id) : "";
     await loadReportSummary();
     setReportStep("summary");
   }
@@ -528,8 +538,12 @@
     });
   }
 
+  $("[data-report-generate-selected]")?.addEventListener("click", generateSelected);
+
   function renderReportDispatch(rows = filteredStudents()) {
     reportStudentList.replaceChildren();
+    const selectedAction = $("[data-report-generate-selected]");
+    if (selectedAction) { selectedAction.hidden = selectedStudentIds.size === 0; selectedAction.textContent = `Generate selected (${selectedStudentIds.size})`; }
     $("[data-report-student-count]").textContent = students.length;
     if (!selectedTemplate || !classSelect.value) {
       reportStudentList.innerHTML = '<tr><td colspan="4">Choose a report template and class in Configuration to load students.</td></tr>';
@@ -539,7 +553,7 @@
       reportStudentList.innerHTML = `<tr><td colspan="4">${students.length ? "No students match this search." : "No students are enrolled in this class."}</td></tr>`;
       return;
     }
-    rows.forEach((student) => {
+    [...rows].sort((a,b) => Number(selectedStudentIds.has(Number(b.id))) - Number(selectedStudentIds.has(Number(a.id)))).forEach((student) => {
       const id = Number(student.id);
       const report = studentReports.find((item) => Number(item.studentId) === id);
       const row = document.createElement("tr");
@@ -548,7 +562,10 @@
       row.querySelector("input").addEventListener("change", (event) => {
         if (event.target.checked) selectedStudentIds.add(id);
         else selectedStudentIds.delete(id);
+        renderReportDispatch();
       });
+      row.querySelectorAll("button").forEach(button => button.disabled = busy);
+      if (report?.isLocked) { const generate = row.querySelector("[data-report-generate]"); if (generate) { generate.disabled = true; generate.title = "Unlock this report before regenerating."; } }
       row.querySelector("[data-report-generate]")?.addEventListener("click", () => generateOneReport(id));
       row.querySelector("[data-report-preview]")?.addEventListener("click", () => previewGeneratedPdf(report?.public_url));
       row.querySelector("[data-report-publish]")?.addEventListener("click", () => setReportPublished(report, !report.isPublished));
@@ -601,7 +618,7 @@
           key,
           label: value?.label || key,
           required: value?.required === true,
-          level: value?.level || "school",
+          level: String(value?.level || "school").toLowerCase(),
         })),
       staff: Object.entries(schema)
         .filter(([, value]) => value?.type === "teacher")
@@ -616,7 +633,7 @@
           ([, value]) => value?.type === "attendance",
         )?.[1] ||
         schema.attendance ||
-        null,
+        Object.values(skills).find(value => value?.type === "attendance") || null,
     };
   }
 
@@ -628,11 +645,35 @@
     );
   }
 
+  function staffName(person) {
+    return person.name || person.full_name || person.display_name ||
+      [person.first_name || person.firstName, person.middle_name || person.middleName, person.last_name || person.lastName].filter(Boolean).join(" ") || person.email || "Staff member";
+  }
+
+  function selectionIds(values) {
+    return [...new Set((Array.isArray(values) ? values : []).map(Number).filter(id => Number.isFinite(id) && id > 0))];
+  }
+
+  function selectionRows(rows, ids, kind) {
+    const result = [...rows];
+    ids.forEach(id => {
+      if (!result.some(row => Number(row.id) === id)) result.push({id, name: `Saved ${kind} (unavailable)`, unavailable: true});
+    });
+    return result.sort((a, b) => Number(ids.includes(Number(b.id))) - Number(ids.includes(Number(a.id))) || String(a.name || a.title || "").localeCompare(String(b.name || b.title || "")));
+  }
+
+  function reportChanged() {
+    reportConfigSaved = false;
+    $("[data-report-config-dot]").hidden = true;
+    $("[data-report-config-state]").textContent = "Unsaved changes. Save before generating reports.";
+    $("[data-report-validation]").textContent = "Review your selections, then save to continue.";
+  }
+
   async function loadReportOptions(standardId) {
     const [exams, skills, team] = await Promise.all([
-      request(`/api/exams?standard_id=${standardId}`).catch(() => []),
-      request("/api/skills?is_active=true").catch(() => []),
-      request("/api/users/").catch(() => []),
+      request(`/api/exams/list?standard_id=${standardId}`),
+      request("/api/skills/list"),
+      request("/api/users/list"),
     ]);
     availableExams = Array.isArray(exams) ? exams : [];
     availableSkills = Array.isArray(skills) ? skills : [];
@@ -646,19 +687,21 @@
     const groups = reportGroups();
     const parts = [];
     for (const group of groups.exams) {
-      const rows = availableExams.filter(
+      const ids = selectionIds(reportConfig.exams[group.key]);
+      const rows = selectionRows(availableExams.filter(
         (exam) =>
           Number(exam.standard_id || exam.standardId) ===
           Number(classSelect.value),
-      );
+      ), ids, "exam");
       parts.push(
-        `<div class="report-config-group"><strong>${escapeHtml(group.label)}${group.required ? " · Required" : ""}</strong><div class="report-config-options">${rows.length ? rows.map((exam) => `<label><input type="checkbox" data-report-kind="exams" data-report-group="${escapeHtml(group.key)}" value="${exam.id}" ${(reportConfig.exams[group.key] || []).includes(Number(exam.id)) ? "checked" : ""}><span>${escapeHtml(exam.title || exam.name || `Exam ${exam.id}`)}</span></label>`).join("") : "<small>No exams are available for this class.</small>"}</div></div>`,
+        `<div class="report-config-group"><strong>${escapeHtml(group.label)}${group.required ? " · Required" : ""}</strong><div class="report-config-options">${rows.length ? rows.map((exam) => `<label><input type="checkbox" data-report-kind="exams" data-report-group="${escapeHtml(group.key)}" value="${exam.id}" ${ids.includes(Number(exam.id)) ? "checked" : ""}><span>${escapeHtml(exam.title || exam.name || `Exam ${exam.id}`)}</span></label>`).join("") : "<small>No exams are available for this class.</small>"}</div></div>`,
       );
     }
     for (const group of groups.skills) {
-      const rows = availableSkills.filter((skill) => {
+      const ids = selectionIds(reportConfig.skills[group.key]);
+      const rows = selectionRows(availableSkills.filter((skill) => {
         const level = String(skill.level || "School").toLowerCase();
-        if (group.level === "subject") return level === "subject";
+        if (group.level === "subject") return level === "subject" && availableExams.some(exam => Number(exam.subject_id || exam.subjectId) === Number(skill.subject_id || skill.subjectId));
         if (["class", "standard"].includes(group.level))
           return (
             ["class", "standard"].includes(level) &&
@@ -666,20 +709,19 @@
               Number(classSelect.value)
           );
         return level === "school";
-      });
+      }), ids, "skill");
       parts.push(
-        `<div class="report-config-group"><strong>${escapeHtml(group.label)}${group.required ? " · Required" : ""}</strong><div class="report-config-options">${rows.length ? rows.map((skill) => `<label><input type="checkbox" data-report-kind="skills" data-report-group="${escapeHtml(group.key)}" value="${skill.id}" ${(reportConfig.skills[group.key] || []).includes(Number(skill.id)) ? "checked" : ""}><span>${escapeHtml(skill.name || skill.title || `Skill ${skill.id}`)}</span></label>`).join("") : "<small>No matching skills are available.</small>"}</div></div>`,
+        `<div class="report-config-group"><strong>${escapeHtml(group.label)}${group.required ? " · Required" : ""}</strong><div class="report-config-options">${rows.length ? rows.map((skill) => `<label><input type="checkbox" data-report-kind="skills" data-report-group="${escapeHtml(group.key)}" value="${skill.id}" ${ids.includes(Number(skill.id)) ? "checked" : ""}><span>${escapeHtml(skill.name || skill.title || `Skill ${skill.id}`)}</span></label>`).join("") : "<small>No matching skills are available.</small>"}</div></div>`,
       );
     }
     for (const group of groups.staff) {
-      const rows = availableStaff.filter(
-        (person) =>
-          !group.role ||
-          String(person.role || person.role_name).toLowerCase() ===
-            group.role.toLowerCase(),
-      );
+      const rows = availableStaff.filter(person => {
+        if (Number(reportConfig.staff[group.key]) === Number(person.id)) return true;
+        const role = String(person.role || person.role_name).toLowerCase();
+        return group.role ? role === group.role.toLowerCase() : group.key.toLowerCase().includes("principal") ? ["admin", "principal"].includes(role) : role === "teacher";
+      });
       parts.push(
-        `<label class="document-field"><span>${escapeHtml(group.label)}${group.required ? " · Required" : ""}</span><select data-report-staff="${escapeHtml(group.key)}"><option value="">Choose staff member</option>${rows.map((person) => `<option value="${person.id}" ${Number(reportConfig.staff[group.key]) === Number(person.id) ? "selected" : ""}>${escapeHtml(person.name || person.full_name || person.display_name || `Staff ${person.id}`)}</option>`).join("")}</select></label>`,
+        `<label class="document-field"><span>${escapeHtml(group.label)}${group.required ? " · Required" : ""}</span><select data-report-staff="${escapeHtml(group.key)}"><option value="">Choose staff member</option>${rows.map((person) => `<option value="${person.id}" ${Number(reportConfig.staff[group.key]) === Number(person.id) ? "selected" : ""}>${escapeHtml(staffName(person))}</option>`).join("")}</select></label>`,
       );
     }
     if (groups.attendance)
@@ -692,12 +734,12 @@
     const nodes = [...host.children];
     const assessment = document.createElement("section");
     assessment.className = "report-config-card report-assessment-config";
-    assessment.innerHTML = '<header><span class="report-config-card-icon">✧</span><div><h3>Skill Assessments</h3><p>Select the exam groups and skills included in this report card.</p></div></header>';
+    assessment.innerHTML = '<header><span class="report-config-card-icon">✧</span><div><h3>Exams &amp; Skill Assessments</h3><p>Select the exam groups and skills included in this report card.</p></div></header>';
     const side = document.createElement("div");
     side.className = "report-config-aside";
     const staffSection = document.createElement("section");
     staffSection.className = "report-config-card report-staff-config";
-    staffSection.innerHTML = '<header><span class="report-config-card-icon">♙</span><div><h3>Signatories &amp; Staff</h3><p>Select authenticated staff signatures to stamp on generated PDFs.</p></div></header>';
+    staffSection.innerHTML = '<header><span class="report-config-card-icon">♙</span><div><h3>Signatories &amp; Staff</h3><p>Choose staff members whose stored signatures will appear on the report.</p></div></header>';
     const attendanceSection = document.createElement("section");
     attendanceSection.className = "report-config-card report-attendance-config";
     attendanceSection.innerHTML = '<header><span class="report-config-card-icon">▦</span><div><h3>Attendance</h3><p>Calculate working and present days for the academic evaluation cycle.</p></div></header>';
@@ -742,10 +784,13 @@
           input.dataset.reportKind === "exams"
             ? reportConfig.exams
             : reportConfig.skills;
-        const ids = new Set(target[input.dataset.reportGroup] || []);
+        const ids = new Set(selectionIds(target[input.dataset.reportGroup]));
         if (input.checked) ids.add(Number(input.value));
         else ids.delete(Number(input.value));
         target[input.dataset.reportGroup] = [...ids];
+        reportChanged();
+        const options = input.closest(".report-config-options");
+        [...options.children].sort((a,b) => Number(b.querySelector("input")?.checked) - Number(a.querySelector("input")?.checked)).forEach(row => options.append(row));
         const selected = host.querySelector(`[data-skill-selected-count="${CSS.escape(input.dataset.reportGroup)}"]`);
         if (selected) selected.textContent = `${target[input.dataset.reportGroup].length} selected`;
       }),
@@ -755,13 +800,18 @@
         if (select.value)
           reportConfig.staff[select.dataset.reportStaff] = Number(select.value);
         else delete reportConfig.staff[select.dataset.reportStaff];
+        reportChanged();
       }),
     );
     host.querySelectorAll("[data-report-date]").forEach((input) =>
       input.addEventListener("change", () => {
         reportConfig[input.dataset.reportDate] = input.value;
+        reportChanged();
       }),
     );
+    const published = studentReports.some(row => row.isPublished);
+    host.querySelectorAll("input,select").forEach(input => input.disabled = published);
+    $("[data-report-validation]").textContent = published ? "Unpublish reports to change this configuration." : reportConfigSaved ? "Configuration is ready. Continue to students and generate reports." : "Review your selections, then save to continue.";
     $(`[data-report-config-state]`).textContent = reportConfigSaved
       ? "Configuration saved for this class."
       : "Save these selections before generating report cards.";
@@ -769,6 +819,8 @@
 
   async function loadReportState(standardId) {
     if (selectedTemplate?.type !== "REPORT_CARD") return;
+    const templateId = selectedTemplate.id;
+    const isCurrentSelection = () => Number(selectedTemplate?.id) === Number(templateId) && Number(classSelect.value) === Number(standardId);
     $(`[data-report-config]`).hidden = false;
     reportConfig = {
       exams: {},
@@ -780,25 +832,39 @@
     reportConfigSaved = false;
     studentReports = [];
     await loadReportOptions(standardId);
+    if (!isCurrentSelection()) return;
     const [saved, rows] = await Promise.all([
       request(
-        `/api/pdf-generation/report-card/config?templateId=${encodeURIComponent(selectedTemplate.id)}&standardId=${standardId}`,
+        `/api/pdf-generation/report-card/config?templateId=${encodeURIComponent(templateId)}&standardId=${standardId}`,
       ),
       request(
-        `/api/pdf-generation/report-card/students?templateId=${encodeURIComponent(selectedTemplate.id)}&standardId=${standardId}`,
+        `/api/pdf-generation/report-card/students?templateId=${encodeURIComponent(templateId)}&standardId=${standardId}`,
       ),
     ]);
-    const stored = saved?.config_data || saved?.configData;
+    if (!isCurrentSelection()) return;
+    let stored = saved?.config_data || saved?.configData;
+    if (stored?.config) stored = {...stored, ...stored.config};
     if (stored) {
       reportConfig = {
-        exams: stored.exams || {},
-        skills: stored.skills || {},
-        staff: stored.staff || {},
-        startDate: stored.startDate || "",
-        endDate: stored.endDate || "",
+        exams: Object.fromEntries(Object.entries(stored.exams || {}).map(([key, ids]) => [key, selectionIds(ids)])),
+        skills: Object.fromEntries(Object.entries(stored.skills || {}).map(([key, ids]) => [key, selectionIds(ids)])),
+        staff: stored.staff || Object.fromEntries([["principal", stored.principalId], ["classTeacher", stored.classTeacherId]].filter(([,id]) => id)),
+        startDate: stored.startDate || stored.fromDate || "",
+        endDate: stored.endDate || stored.toDate || "",
       };
       reportConfigSaved = true;
     }
+    if (stored && !Object.keys(reportConfig.skills).length && Array.isArray(stored.skillIds)) {
+      const firstGroup = reportGroups().skills[0];
+      if (firstGroup) reportConfig.skills[firstGroup.key] = selectionIds(stored.skillIds);
+    }
+    // Resolve saved selections even when they are inactive or absent from the current catalogue.
+    await Promise.all([
+      ...selectionIds(Object.values(reportConfig.skills).flat()).filter(id => !availableSkills.some(row => Number(row.id) === id)).map(async id => {
+        try { const skill = await request(`/api/skills/${id}`); if (skill?.id) availableSkills.push(skill); } catch (_) { /* Keep an explicit unavailable selection so it can be removed. */ }
+      }),
+    ]);
+    if (!isCurrentSelection()) return;
     studentReports = Array.isArray(rows)
       ? rows.map((row) => ({
           ...row,
@@ -834,6 +900,7 @@
     const standardId = Number(classSelect.value);
     if (!standardId || !selectedTemplate)
       return setDialogError("Choose a class and template first.");
+    if (studentReports.some(row => row.isPublished)) return setDialogError("Unpublish reports before changing configuration.");
     const groups = reportGroups();
     for (const group of groups.exams)
       if (group.required && !(reportConfig.exams[group.key] || []).length)
@@ -892,8 +959,13 @@
     payload.exams = reportConfig.exams;
     payload.skillIds = [...new Set(Object.values(reportConfig.skills).flat())];
     payload.staff = reportConfig.staff;
+    payload.config = {...payload.config, staff: reportConfig.staff};
+    payload.classTeacherId = reportConfig.staff.classTeacher || null;
+    payload.principalId = reportConfig.staff.principal || null;
     payload.startDate = reportConfig.startDate || null;
     payload.endDate = reportConfig.endDate || null;
+    payload.fromDate = payload.startDate;
+    payload.toDate = payload.endDate;
     return payload;
   }
 
@@ -928,9 +1000,13 @@
   async function generateOneReport(studentId) {
     if (!reportConfigSaved)
       return setDialogError("Save the report configuration first.");
+    if (busy) return;
+    if (studentReports.some(row => Number(row.studentId) === Number(studentId) && (row.isPublished || row.isLocked))) return setDialogError("Unpublish and unlock this report before regenerating.");
     const previewWindow = window.open("about:blank", "_blank");
     try {
-      const result = await request(
+      busy = true;
+      renderReportDispatch();
+      const result = isExcelReportTemplate() ? await generateExcelReportStudent(studentId, Number(classSelect.value)) : await request(
         "/api/pdf-generation/generate-single-server",
         { method: "POST", body: JSON.stringify(reportPayload(studentId)) },
       );
@@ -944,7 +1020,7 @@
       previewWindow?.close();
       setDialogError(error.message);
       toast(error.message, true);
-    }
+    } finally { busy = false; renderReportDispatch(); }
   }
 
   async function previewGeneratedPdf(key, previewWindow = null) {
@@ -1063,9 +1139,9 @@
 
   async function generateSelected() {
     const standardId = Number(classSelect.value);
-    const ids = [...selectedStudentIds];
+    const ids = [...selectedStudentIds].filter(id => !studentReports.some(row => Number(row.studentId) === id && (row.isPublished || row.isLocked)));
     if (!standardId) return setDialogError("Choose a class first.");
-    if (!ids.length) return setDialogError("Select at least one student.");
+    if (!ids.length) return setDialogError("Select at least one unpublished, unlocked student report.");
     const button = $("[data-generate-submit]");
     button.disabled = true;
     busy = true;
@@ -1094,7 +1170,7 @@
             document.filename || `${titleFor(selectedTemplate)}.pdf`,
           );
       }
-      generateDialog.close();
+      if (!reportWorkspaceMode) generateDialog.close();
       toast(
         `${generatedCount} ${generatedCount === 1 ? "document" : "documents"} generated successfully.`,
       );
@@ -1714,6 +1790,17 @@
   $("[data-report-summary-search]").addEventListener("input", renderReportSummary);
   $("[data-report-template-select]").addEventListener("change", async (event) => {
     selectedTemplate = templates.find((item) => Number(item.id) === Number(event.target.value)) || null;
+    const url = new URL(window.location.href);
+    if (selectedTemplate) url.searchParams.set('templateId', selectedTemplate.id);
+    else url.searchParams.delete('templateId');
+    history.replaceState({}, '', url);
+    classSelect.value = '';
+    $("[data-report-class-select]").value = '';
+    $("[data-report-class-select]").dispatchEvent(new Event('ellifo:sync'));
+    students = [];
+    selectedStudentIds.clear();
+    renderReportSummary();
+    renderStudents();
     reportConfigSaved = false;
     studentReports = [];
     reportConfig = { exams: {}, skills: {}, staff: {}, startDate: "", endDate: "" };

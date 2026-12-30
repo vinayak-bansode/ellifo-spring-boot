@@ -46,7 +46,19 @@
                 <label class="event-field"><span>Priority</span><select name="priority"><option value="">Normal</option><option>Low</option><option>Medium</option><option>High</option><option>Urgent</option></select></label>
                 <label class="event-field"><span>Status</span><select name="status"><option value="Published">Published</option><option value="Draft">Draft</option><option value="Archived">Archived</option><option value="Cancelled">Cancelled</option></select></label>
                 <label class="event-field"><span>Color</span><input name="color_code" type="color" /></label>
-                <label class="event-field event-field-full"><span>Audience</span><select name="target_audience" data-event-audience multiple size="5"></select><small>Leave all classes unselected to share with the whole school. Use Ctrl or Command to select multiple classes.</small></label>
+                <div class="event-field event-field-full">
+                  <span id="event-audience-label">Audience</span>
+                  <select name="target_audience" data-event-audience multiple hidden aria-hidden="true" tabindex="-1"></select>
+                  <details class="event-audience-dropdown" data-audience-dropdown>
+                    <summary aria-labelledby="event-audience-label event-audience-summary"><i class="iconsax icon-people-copy" aria-hidden="true"></i><span id="event-audience-summary" data-audience-summary>Whole School</span><span class="event-audience-chevron" aria-hidden="true"></span></summary>
+                    <div class="event-audience-panel">
+                      <label class="event-audience-search"><span class="sr-only">Search classes and sections</span><input type="search" placeholder="Search classes or sections…" data-audience-search /></label>
+                      <div class="event-audience-options" data-audience-options></div>
+                      <div class="event-audience-actions"><button type="button" class="btn secondary-button" data-audience-reset>Reset to Whole School</button><button type="button" class="btn primary-button" data-audience-done>Done</button></div>
+                    </div>
+                  </details>
+                  <small>Choose the whole school, a class, or specific sections and streams.</small>
+                </div>
               </div>
             </section>
             <section class="event-form-section">

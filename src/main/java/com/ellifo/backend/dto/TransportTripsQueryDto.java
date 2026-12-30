@@ -18,4 +18,6 @@ public class TransportTripsQueryDto {
   private String status;
   @BindParam("route_id") private Integer routeId;
   @BindParam("trip_type") private String tripType;
+  public void setRoute_id(Integer value) { this.routeId = value; }
+  public void setTrip_type(String value) { this.tripType = value; }
 }

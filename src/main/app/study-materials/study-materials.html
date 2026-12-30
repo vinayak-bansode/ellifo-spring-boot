@@ -56,13 +56,7 @@
                   placeholder="Search records..." data-module-search /></label>
               <label class="module-filter"><span class="sr-only">Filter by class</span><select data-material-class-filter><option value="">Filter Class</option></select></label>
               <label class="module-filter"><span class="sr-only">Filter by subject</span><select data-material-subject-filter><option value="">Filter Subject</option></select></label>
-              <label class="module-page-size"><span>Rows</span><select data-module-page-size>
-                  <option>10</option>
-                  <option>20</option>
-                  <option>25</option>
-                  <option>50</option>
-                  <option>100</option>
-                </select></label>
+
               <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export
                 Excel</button>
 
@@ -75,7 +69,13 @@
                 <tbody data-module-body></tbody>
               </table>
             </div>
-            <div class="module-pagination" data-module-pagination><span data-module-page-summary></span>
+            <div class="module-pagination" data-module-pagination><label class="module-page-size"><span>Rows</span><select data-module-page-size>
+                  <option>10</option>
+                  <option>20</option>
+                  <option>25</option>
+                  <option>50</option>
+                  <option>100</option>
+                </select></label><span data-module-page-summary></span>
               <div><button type="button" class="btn btn-outline-secondary secondary-button"
                   data-module-previous>Previous</button><span data-module-page-label></span><button type="button"
                   class="btn btn-outline-secondary secondary-button" data-module-next>Next</button></div>

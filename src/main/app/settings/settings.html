@@ -43,7 +43,7 @@
             </div><button type="button" class="btn btn-outline-secondary secondary-button module-refresh"
               data-module-refresh><i class="iconsax icon-refresh-2" aria-hidden="true"></i><span>Refresh</span></button>
           </header>
-          
+
           <div class="module-feedback" data-module-feedback role="status" hidden></div>
           <div class="module-loading" data-module-loading><span class="module-spinner"></span><span>Loading
               records…</span></div>
@@ -54,35 +54,35 @@
               for the current account.</p>
           </div>
           <div class="module-data-view" data-module-data-view hidden>
-            
-            
-            
-            
-            
+
+
+
+
+
             <div class="module-toolbar">
-              
+
               <label class="module-search"><span class="sr-only">Search records</span><input type="search"
                   placeholder="Search records..." data-module-search /></label>
               <div class="module-filters" data-module-filters></div>
-              <label class="module-page-size"><span>Rows</span><select data-module-page-size>
-                  <option>10</option>
-                  <option>20</option>
-                  <option>25</option>
-                  <option>50</option>
-                  <option>100</option>
-                </select></label>
+
               <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export
                 Excel</button>
               <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
             </div>
-            
+
             <div class="module-table-wrap" data-module-table-wrap>
               <table class="module-table">
                 <thead data-module-head></thead>
                 <tbody data-module-body></tbody>
               </table>
             </div>
-            <div class="module-pagination" data-module-pagination><span data-module-page-summary></span>
+            <div class="module-pagination" data-module-pagination><label class="module-page-size"><span>Rows</span><select data-module-page-size>
+                  <option>10</option>
+                  <option>20</option>
+                  <option>25</option>
+                  <option>50</option>
+                  <option>100</option>
+                </select></label><span data-module-page-summary></span>
               <div><button type="button" class="btn btn-outline-secondary secondary-button"
                   data-module-previous>Previous</button><span data-module-page-label></span><button type="button"
                   class="btn btn-outline-secondary secondary-button" data-module-next>Next</button></div>
@@ -124,9 +124,9 @@
           data-module-details-dismiss>Close</button></footer>
     </div>
   </dialog>
-  
-  
-  
+
+
+
   <div th:replace="~{product/fragments/toast :: toast}"></div>
   <script th:src="@{/product/assets/shared/product.js}" defer></script>
   <script

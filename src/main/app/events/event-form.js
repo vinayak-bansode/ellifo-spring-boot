@@ -109,20 +109,96 @@
     });
   }
 
+  const audienceDropdown = root.querySelector('[data-audience-dropdown]');
+  const audienceSummary = root.querySelector('[data-audience-summary]');
+  const audienceOptions = root.querySelector('[data-audience-options]');
+  const audienceSearch = root.querySelector('[data-audience-search]');
+  let audienceStandards = [];
+  function classLabel(standard) {
+    const name = String(standard.class_name || standard.className || standard.id);
+    return /^class\s/i.test(name) ? name : `Class ${name}`;
+  }
+  function sectionLabel(standard) { return [standard.section, standard.stream].filter(Boolean).join(' · ') || 'All students'; }
+  function selectedAudienceIds() { return new Set([...audience.selectedOptions].map(option => option.value)); }
+  function setAudienceIds(ids) {
+    [...audience.options].forEach(option => { option.selected = ids.has(option.value); });
+    syncAudience();
+  }
+  function syncAudience() {
+    const ids = selectedAudienceIds();
+    const labels = [...new Set(audienceStandards.filter(row => ids.has(String(row.id))).map(classLabel))];
+    audienceSummary.textContent = !ids.size ? 'Whole School' : labels.length <= 2 ? labels.join(', ') : `${labels.length} classes selected`;
+    audienceSummary.title = !ids.size ? 'Whole School' : audienceStandards.filter(row => ids.has(String(row.id))).map(row => `${classLabel(row)} · ${sectionLabel(row)}`).join(', ');
+    audienceOptions.querySelectorAll('[data-audience-id]').forEach(input => { input.checked = ids.has(input.dataset.audienceId); });
+    audienceOptions.querySelectorAll('[data-audience-group]').forEach(input => {
+      const groupIds = JSON.parse(input.dataset.audienceGroup);
+      const count = groupIds.filter(id => ids.has(id)).length;
+      input.checked = count === groupIds.length;
+      input.indeterminate = count > 0 && count < groupIds.length;
+    });
+    const whole = audienceOptions.querySelector('[data-audience-whole]');
+    if (whole) whole.checked = !ids.size;
+  }
+  function audienceCheckbox(label, onChange) {
+    const row = document.createElement('label'); row.className = 'event-audience-option';
+    const input = document.createElement('input'); input.type = 'checkbox';
+    input.addEventListener('change', () => onChange(input));
+    const text = document.createElement('span'); text.textContent = label;
+    row.append(input, text); return { row, input };
+  }
+  function renderAudience() {
+    audienceOptions.replaceChildren();
+    const whole = audienceCheckbox('Whole School', () => setAudienceIds(new Set()));
+    whole.input.dataset.audienceWhole = ''; audienceOptions.append(whole.row);
+    const query = audienceSearch.value.trim().toLocaleLowerCase();
+    const groups = new Map();
+    audienceStandards.forEach(row => { const label = classLabel(row); if (!groups.has(label)) groups.set(label, []); groups.get(label).push(row); });
+    let matches = 0;
+    [...groups].sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true })).forEach(([label, rows]) => {
+      if (query && !rows.some(row => `${label} ${sectionLabel(row)}`.toLocaleLowerCase().includes(query))) return;
+      matches++;
+      const fieldset = document.createElement('fieldset'); fieldset.className = 'event-audience-group';
+      const legend = document.createElement('legend');
+      const groupIds = rows.map(row => String(row.id));
+      const group = audienceCheckbox(`${label} · ${rows.length} section${rows.length === 1 ? '' : 's'}`, input => {
+        const ids = selectedAudienceIds(); groupIds.forEach(id => input.checked ? ids.add(id) : ids.delete(id)); setAudienceIds(ids);
+      });
+      group.input.dataset.audienceGroup = JSON.stringify(groupIds); legend.append(group.row); fieldset.append(legend);
+      if (rows.length > 1 || rows[0].section || rows[0].stream) {
+        const sections = document.createElement('div'); sections.className = 'event-audience-sections';
+        [...rows].sort((a, b) => sectionLabel(a).localeCompare(sectionLabel(b))).forEach(standard => {
+          const item = audienceCheckbox(sectionLabel(standard), input => {
+            const ids = selectedAudienceIds(); input.checked ? ids.add(String(standard.id)) : ids.delete(String(standard.id)); setAudienceIds(ids);
+          });
+          item.input.dataset.audienceId = String(standard.id); sections.append(item.row);
+        });
+        fieldset.append(sections);
+      }
+      audienceOptions.append(fieldset);
+    });
+    if (!matches) { const empty = document.createElement('p'); empty.textContent = query ? 'No matching classes or sections.' : 'No classes are available.'; audienceOptions.append(empty); }
+    syncAudience();
+  }
+  audienceSearch.addEventListener('input', renderAudience);
+  root.querySelector('[data-audience-reset]').addEventListener('click', () => setAudienceIds(new Set()));
+  root.querySelector('[data-audience-done]').addEventListener('click', () => { audienceDropdown.open = false; audienceDropdown.querySelector('summary').focus(); });
+  audienceDropdown.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { event.preventDefault(); audienceDropdown.open = false; audienceDropdown.querySelector('summary').focus(); }
+    if (event.key === 'Enter' && event.target === audienceSearch) event.preventDefault();
+  });
+  document.addEventListener('click', event => { if (!audienceDropdown.contains(event.target)) audienceDropdown.open = false; });
   async function loadAudience(selected = []) {
-    try {
-      const data = rowsFrom(await request('/api/standards/list'));
-      audience.replaceChildren(...data.map((standard) => {
-      const option = document.createElement('option');
-      option.value = String(standard.id);
-      option.textContent = [standard.class_name || standard.className || `Class ${standard.id}`, standard.section]
-        .filter(Boolean).join(' - ');
-      option.selected = selected.map(String).includes(option.value);
-      return option;
-      }));
-    } catch (_) {
-      audience.replaceChildren();
-    }
+    const data = rowsFrom(await request('/api/standards/list'));
+    const ids = new Set(selected.map(String));
+    audienceStandards = [...new Map(data.map(row => [String(row.id), row])).values()];
+    // Preserve saved recipients even if a class is no longer in the current list.
+    ids.forEach(id => { if (!audienceStandards.some(row => String(row.id) === id)) audienceStandards.push({ id, class_name: `${id} (saved audience)` }); });
+    audience.replaceChildren(...audienceStandards.map(standard => {
+      const option = document.createElement('option'); option.value = String(standard.id);
+      option.textContent = `${classLabel(standard)} · ${sectionLabel(standard)}`;
+      option.selected = ids.has(option.value); return option;
+    }));
+    renderAudience();
   }
 
   const editorReady = window.tinymce ? window.tinymce.init({
@@ -163,11 +239,10 @@
       renderAttachments();
       root.querySelector('[data-event-form-heading]').textContent = `Edit ${record.type?.toLowerCase() || 'event or announcement'}`;
       save.textContent = 'Save changes';
+      save.disabled = false;
     } catch (loadError) {
       error.textContent = loadError.message || 'Could not load this event or announcement.';
       error.hidden = false;
-    } finally {
-      save.disabled = false;
     }
   }
 
@@ -249,9 +324,9 @@
   });
 
   renderAttachments();
-  Promise.resolve(editorReady).then(() => {
-    if (!id) save.disabled = false;
-  });
   if (id) loadRecord();
-  else loadAudience();
+  else Promise.all([editorReady, loadAudience()]).then(() => { save.disabled = false; }).catch(loadError => {
+    error.textContent = loadError.message || 'Could not load the audience. Reload this page before saving.';
+    error.hidden = false; save.disabled = true;
+  });
 })();

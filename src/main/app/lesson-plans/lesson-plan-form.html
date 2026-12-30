@@ -20,9 +20,9 @@
 <body class="app-page" th:classappend="${embedded} ? ' lesson-form-embedded'">
   <div class="app-frame">
     <div class="sidebar-scrim" data-sidebar-close></div>
-    <aside th:replace="~{product/fragments/shell :: sidebar(${activeNav})}"></aside>
+    <th:block th:unless="${embedded}"><aside th:replace="~{product/fragments/shell :: sidebar(${activeNav})}"></aside></th:block>
     <main class="app-main">
-      <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
+      <th:block th:unless="${embedded}"><header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header></th:block>
       <div class="academic-page lesson-plan-form-page" data-lesson-plan-form-page th:attr="data-plan-id=${lessonPlanId},data-embedded=${embedded}">
         <form class="lesson-form-card" data-plan-form novalidate>
           <header class="lesson-form-header">

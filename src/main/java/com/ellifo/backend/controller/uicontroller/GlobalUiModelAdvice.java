@@ -20,11 +20,18 @@ public class GlobalUiModelAdvice {
   private final CurrentUserService currentUserService;
   private final OrganizationRepository organizationRepository;
   private final AcademicYearRepository academicYearRepository;
+  private final com.ellifo.backend.security.PermissionEvaluator permissionEvaluator;
 
   @ModelAttribute
   public void addGlobalUiAttributes(
       Model model, Authentication authentication, HttpServletRequest request) {
+    model.addAttribute("currentPath", request.getRequestURI());
     addBreadcrumb(model, request.getRequestURI());
+    if (request.getRequestURI().startsWith("/transport/") && authentication != null && authentication.isAuthenticated()) {
+      model.addAttribute("transportCanAdd", permissionEvaluator.allows(authentication, "ADD_TRANSPORT", false));
+      model.addAttribute("transportCanEdit", permissionEvaluator.allows(authentication, "EDIT_TRANSPORT", false));
+      model.addAttribute("transportCanDelete", permissionEvaluator.allows(authentication, "DELETE_TRANSPORT", false));
+    }
     if (authentication instanceof JwtAuthenticationToken jwtAuthentication && authentication.isAuthenticated()) {
       Jwt jwt = jwtAuthentication.getToken();
       Integer organizationId = currentUserService.organizationId();

@@ -1,209 +1,31 @@
 (() => {
-  const page = document.querySelector("[data-api-path]");
-  if (!page) return;
-  const head = page.querySelector("[data-module-head]"),
-    body = page.querySelector("[data-module-body]");
-  const loading = page.querySelector("[data-module-loading]"),
-    empty = page.querySelector("[data-module-empty]");
-  const wrap = page.querySelector("[data-module-table-wrap]"),
-    feedback = page.querySelector("[data-module-feedback]");
-  const dialog = page.querySelector("[data-module-dialog]"),
-    form = page.querySelector("[data-module-form]");
-  let configs = [],
-    editingConfigId = null;
-  async function json(response) {
-    const data = await response.json().catch(() => null);
-    if (!response.ok || data?.success === false)
-      throw new Error(data?.message || `Request failed (${response.status}).`);
-    return data?.data ?? data;
-  }
-  function notify(text, error = false) {
-    feedback.textContent = text;
-    feedback.classList.toggle("error", error);
-    feedback.hidden = false;
-  }
-  function renderConfigs() {
-    head.innerHTML =
-      "<tr><th>Type</th><th>Description</th><th>Status</th><th>Actions</th></tr>";
-    body.replaceChildren();
-    configs.forEach((item) => {
-      const tr = document.createElement("tr");
-      [
-        item.config_type,
-        item.description,
-        item.is_active ? "Active" : "Inactive",
-      ].forEach((value) => {
-        const td = document.createElement("td");
-        td.textContent = value == null ? "—" : String(value);
-        tr.append(td);
-      });
-      const actions = document.createElement("td");
-      const edit = document.createElement("button");
-      edit.type = "button";
-      edit.className = "secondary-button";
-      edit.textContent = "Edit";
-      edit.addEventListener("click", () => {
-        editingConfigId = item.id;
-        form.reset();
-        form.elements.namedItem("config_type").value = item.config_type ?? "";
-        form.elements.namedItem("config_data").value = JSON.stringify(
-          item.config_data ?? {},
-          null,
-          2,
-        );
-        form.elements.namedItem("description").value = item.description ?? "";
-        form.elements.namedItem("is_active").checked = Boolean(item.is_active);
-        page.querySelector("[data-module-dialog-title]").textContent =
-          "Edit configuration";
-        dialog.showModal();
-      });
-      const toggle = document.createElement("button");
-      toggle.type = "button";
-      toggle.className = "secondary-button";
-      toggle.textContent = item.is_active ? "Deactivate" : "Activate";
-      toggle.addEventListener("click", async () => {
-        toggle.disabled = true;
-        try {
-          await json(
-            await fetch(
-              `/api/configs/${encodeURIComponent(item.id)}/${item.is_active ? "deactivate" : "activate"}`,
-              {
-                method: "PATCH",
-                credentials: "same-origin",
-                headers: { Accept: "application/json" },
-              },
-            ),
-          );
-          notify(
-            item.is_active
-              ? "Configuration deactivated."
-              : "Configuration activated.",
-          );
-          await loadConfigs();
-        } catch (error) {
-          notify(error.message, true);
-        } finally {
-          toggle.disabled = false;
-        }
-      });
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "secondary-button danger";
-      remove.textContent = "Delete";
-      remove.addEventListener("click", async () => {
-        if (!window.confirm(`Delete configuration ${item.config_type}?`))
-          return;
-        remove.disabled = true;
-        try {
-          await json(
-            await fetch(`/api/configs/${encodeURIComponent(item.id)}`, {
-              method: "DELETE",
-              credentials: "same-origin",
-              headers: { Accept: "application/json" },
-            }),
-          );
-          notify("Configuration deleted.");
-          await loadConfigs();
-        } catch (error) {
-          notify(error.message, true);
-        } finally {
-          remove.disabled = false;
-        }
-      });
-      actions.append(edit, toggle, remove);
-      tr.append(actions);
-      body.append(tr);
-    });
-    const hasRows = configs.length > 0;
-    wrap.hidden = !hasRows;
-    empty.hidden = hasRows;
-    page.querySelector("[data-module-data-view]").hidden = false;
-  }
-  async function loadConfigs() {
-    loading.hidden = false;
-    try {
-      const rows = await json(
-        await fetch("/api/configs/list", {
-          credentials: "same-origin",
-          headers: { Accept: "application/json" },
-        }),
-      );
-      configs = Array.isArray(rows) ? rows : [];
-      renderConfigs();
-    } catch (error) {
-      notify(error.message, true);
-      wrap.hidden = true;
-      empty.hidden = false;
-    } finally {
-      loading.hidden = true;
-    }
-  }
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const save = form.querySelector("[data-module-dialog-save]");
-    save.disabled = true;
-    try {
-      const values = Object.fromEntries(new FormData(form).entries());
-      let configData;
-      try {
-        configData = JSON.parse(values.config_data);
-      } catch {
-        throw new Error("Configuration data must be valid JSON.");
+  const A=window.EllifoAdmin,ui=A.workspace('Organization settings','Manage submission storage, document signatures, and school working days.');if(!ui)return;
+  const catalog=[['GOOGLE_DRIVE','Soft Submission (Drive)'],['document_signature','Document Signatures'],['weekday_config','Weekday & Week Off']];let configs=[],selected='weekday_config',staff=[];
+  const act=async fn=>{try{await fn();}catch(e){ui.notify(e.message,true);}};
+  const title=key=>key.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
+  async function load(){const rows=await A.request('/configs/list');configs=Array.isArray(rows)?rows:[];render();}
+  function render(){ui.content.replaceChildren();const split=A.el('div',null,'admin-split'),nav=A.el('nav',null,'admin-nav');nav.setAttribute('aria-label','Configuration categories');const editor=A.el('div');const types=[...catalog,...configs.filter(c=>!catalog.some(([key])=>key===c.config_type)).map(c=>[c.config_type,title(c.config_type)])];
+    types.forEach(([key,label])=>{const button=A.button(label,()=>{selected=key;render();});button.classList.toggle('active',key===selected);nav.append(button);});split.append(nav,editor);ui.content.append(split);
+    const current=configs.find(c=>c.config_type===selected),data=current?.config_data&&typeof current.config_data==='object'?structuredClone(current.config_data):{};editor.append(A.el('h3',types.find(([key])=>key===selected)?.[1]||title(selected)));
+    const form=A.el('form',null,'admin-form'),grid=A.el('div',null,'admin-grid');const active=A.field('Active','is_active',current?current.is_active:true,'checkbox');const description=A.field('Description','description',current?.description,'textarea');grid.append(active,description);
+    const readers=[];
+    if(selected==='weekday_config'){
+      const days=A.el('fieldset',null,'admin-wide');days.append(A.el('legend','Week off days'));const checks=A.el('div',null,'admin-permissions');const selectedDays=Array.isArray(data.week_off_days)?data.week_off_days:['SUNDAY'];for(const day of ['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY'])checks.append(A.field(title(day),day,selectedDays.includes(day),'checkbox'));days.append(checks);grid.append(days);readers.push(()=>{data.week_off_days=[...checks.querySelectorAll('input:checked')].map(n=>n.name);});
+    }else{
+      const entries=A.el('div',null,'admin-grid admin-wide');grid.append(entries);
+      function setting(key='',value=''){
+        const row=A.el('div',null,'admin-form');const name=A.field('Setting name','setting_key',key);const input=name.querySelector('input');input.required=true;const isStaff=selected==='document_signature' && /teacher|principal|signatory|signature/i.test(key) && (value==='' || Number.isInteger(Number(value)));let field;
+        if(isStaff){field=A.select('Staff signature',[['','No signature'],...staff.map(p=>[p.id,p.name||p.full_name||[p.first_name,p.last_name].filter(Boolean).join(' ')||p.email])],value);}
+        else {field={host:A.field(title(key)||'Value','setting_value',typeof value==='object'?JSON.stringify(value):value,/secret|token|password/i.test(key)?'password':'text')};field.input=field.host.querySelector('input');}
+        const remove=A.button('Remove setting',()=>{row.remove();});row.append(name,field.host,remove);entries.append(row);readers.push(()=>{if(!row.isConnected){delete data[key];return;}const name=input.value.trim();if(!name)throw new Error('Every setting needs a name.');if(key&&key!==name)delete data[key];const raw=field.input.value;if(isStaff)data[name]=raw?Number(raw):null;else if(typeof value==='boolean')data[name]=raw==='true';else if(typeof value==='number')data[name]=Number(raw);else if(value&&typeof value==='object'){try{data[name]=JSON.parse(raw);}catch{throw new Error(`Enter a valid value for ${name}.`);}}else data[name]=raw;});
       }
-      const payload = {
-        config_type: values.config_type,
-        config_data: configData,
-        description: values.description,
-        is_active: form.elements.namedItem("is_active").checked,
-        ...(editingConfigId == null ? {} : { id: editingConfigId }),
-      };
-      const editing = editingConfigId != null;
-      await json(
-        await fetch(
-          editing
-            ? `/api/configs/${encodeURIComponent(editingConfigId)}`
-            : "/api/configs/create",
-          {
-            method: editing ? "PUT" : "POST",
-            credentials: "same-origin",
-            headers: {
-              Accept: "application/json",
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(payload),
-          },
-        ),
-      );
-      dialog.close();
-      notify(editing ? "Configuration updated." : "Configuration created.");
-      await loadConfigs();
-    } catch (error) {
-      const target = form.querySelector("[data-module-dialog-error]");
-      target.textContent = error.message;
-      target.hidden = false;
-    } finally {
-      save.disabled = false;
+      Object.entries(data).forEach(([key,value])=>setting(key,value));grid.append(A.button('Add setting',()=>setting()));
+      if(selected==='GOOGLE_DRIVE'){
+        editor.append(A.el('p',current?.is_active?'Google Drive storage is configured.':'Connect Google Drive using an authorization code from your configured Google application.'));
+        const code=A.field('Google authorization code','authCode','','password');const codeInput=code.querySelector('input');grid.append(code,A.button('Connect Drive',()=>act(async()=>{if(!codeInput.value.trim())throw new Error('Enter a Google authorization code first.');await A.request('/homework/configure-drive',{method:'POST',body:JSON.stringify({authCode:codeInput.value.trim()})});codeInput.value='';await load();ui.notify('Google Drive connected.');})));
+      }
     }
-  });
-  const add = page.querySelector("[data-module-add]");
-  add.hidden = false;
-  add.textContent = "Add configuration";
-  add.addEventListener("click", () => {
-    editingConfigId = null;
-    form.reset();
-    form.elements.namedItem("config_data").value = "{}";
-    page.querySelector("[data-module-dialog-title]").textContent =
-      "Add configuration";
-    dialog.showModal();
-  });
-  page
-    .querySelector("[data-module-refresh]")
-    ?.addEventListener("click", loadConfigs);
-  page
-    .querySelector("[data-module-dialog-close]")
-    ?.addEventListener("click", () => dialog.close());
-  page
-    .querySelector("[data-module-dialog-cancel]")
-    ?.addEventListener("click", () => dialog.close());
-  loadConfigs();
+    const save=A.el('button','Save configuration','btn primary-button');save.type='submit';form.append(grid,save);form.addEventListener('submit',async event=>{event.preventDefault();if(!form.reportValidity())return;save.disabled=true;await act(async()=>{readers.forEach(read=>read());await A.request(`/configs/type/${encodeURIComponent(selected)}`,{method:'POST',body:JSON.stringify({config_type:selected,config_data:data,description:description.querySelector('textarea').value,is_active:active.querySelector('input').checked})});await load();ui.notify('Configuration saved.');});save.disabled=false;});editor.append(form);
+  }
+  ui.heading.append(A.button('Refresh',()=>act(load)));act(async()=>{const users=await A.request('/users/list').catch(()=>[]);staff=Array.isArray(users)?users:users?.users||[];await load();});
 })();

@@ -1,4 +1,5 @@
 (() => {
+  let detailMap = null;
   const page = document.querySelector('[data-api-path]');
   if (!page) return;
   const loading = page.querySelector('[data-module-loading]');
@@ -44,6 +45,7 @@
     }
   }
   function render(trip) {
+    detailMap?.destroy();
     view.replaceChildren();
 
     const card = el('section', null, 'transport-trip-overview');
@@ -71,6 +73,8 @@
       card.append(actions);
     }
     view.append(card);
+    const mapHost = el('section', null, 'transport-trip-section'); view.append(mapHost);
+    detailMap = window.EllifoTransport?.map(mapHost); detailMap?.draw({ stops: [...(trip.stops?.length ? trip.stops : trip.route?.stops || [])].sort((a,b)=>Number(a.sequence||0)-Number(b.sequence||0)), path: trip.path_geometry || trip.route?.path_geometry || [], trail: trip.trail || [], buses: [trip] });
 
     const routeStops = trip.route?.stops || [];
     const stopById = new Map(routeStops.map((stop) => [Number(stop.id), stop]));
@@ -83,7 +87,7 @@
       const item = el('article', null, 'transport-stop-item');
       const info = el('div', null, 'transport-stop-info');
       info.append(el('span', `Stop ${index + 1}`, 'transport-stop-sequence'));
-      info.append(el('strong', stop.name || `Stop #${tripStop.stop_id}`));
+      info.append(el('strong', tripStop.name || stop.name || `Stop #${tripStop.stop_id}`));
       info.append(el('small', [stop.landmark, `${stop.latitude ?? ''}${stop.latitude != null ? ', ' : ''}${stop.longitude ?? ''}`].filter(Boolean).join(' \u2014 ')));
       item.append(info);
       const state = el('div', null, 'transport-stop-state');
@@ -127,7 +131,7 @@
     empty.hidden = true;
     view.hidden = false;
     window.clearInterval(refreshTimer);
-    if (trip.status === 'IN_PROGRESS') refreshTimer = window.setInterval(loadTrip, 10000);
+    if (trip.status === 'IN_PROGRESS') refreshTimer = window.setInterval(() => { if (!document.hidden) loadTrip(); }, 10000);
   }
   async function loadTrip() {
     loading.hidden = false;

@@ -13,4 +13,7 @@ public class TransportRouteRequestDto {
   @JsonProperty("driver_id") private Integer driverId;
   @JsonProperty("is_active") private Boolean active;
   private List<TransportRouteStopRequestDto> stops;
+  @JsonProperty("path_geometry") private List<List<Double>> pathGeometry;
+  @JsonProperty("distance_m") private Integer distanceMeters;
+  @JsonProperty("duration_s") private Integer durationSeconds;
 }

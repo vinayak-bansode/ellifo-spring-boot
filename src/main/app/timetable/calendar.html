@@ -23,6 +23,7 @@
     <div class="timetable-page" data-timetable-root>
       <section class="timetable-board">
         <header class="calendar-toolbar">
+            <label class="calendar-search"><i class="iconsax icon-search-normal-copy" aria-hidden="true"></i><input type="search" placeholder="Search subjects, staff, rooms…" aria-label="Search timetable" data-timetable-search/><button type="button" data-clear-search aria-label="Clear search" hidden>&times;</button></label>
           <div class="calendar-filters">
             <div class="filter-mode" role="group" aria-label="Filter timetable by">
               <button type="button" class="active" data-filter-mode="class" aria-pressed="true">Classes</button>
@@ -40,7 +41,6 @@
                 <div data-teacher-options></div>
               </div>
             </details>
-            <label class="calendar-search"><i class="iconsax icon-search-normal-copy" aria-hidden="true"></i><input type="search" placeholder="Search subjects, staff, rooms…" aria-label="Search timetable" data-timetable-search/><button type="button" data-clear-search aria-label="Clear search" hidden>&times;</button></label>
           </div>
           <div class="calendar-toolbar-actions">
             <button type="button" class="calendar-tool-button" data-open-palette><i class="iconsax icon-add-copy" aria-hidden="true"></i><span>Schedule panel</span></button>
@@ -59,7 +59,7 @@
 
         <section class="calendar-navigation" aria-label="Calendar controls">
           <div class="calendar-range-heading"><span class="calendar-heading-icon"><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i></span><h2 data-calendar-title>Loading calendar…</h2><button type="button" class="today-button" data-today>Today</button></div>
-          <div class="calendar-range-actions"><div class="view-switch" role="group" aria-label="Calendar view"><button type="button" data-view="day">Day</button><button type="button" class="active" data-view="week" aria-pressed="true">Week</button><button type="button" data-view="month">Month</button><button type="button" data-view="list"><i class="iconsax icon-category-copy" aria-hidden="true"></i><span>List</span></button></div><div class="date-arrows"><button type="button" data-previous aria-label="Previous range"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i></button><button type="button" data-next aria-label="Next range"><i class="iconsax icon-arrow-right-copy" aria-hidden="true"></i></button></div><button type="button" class="bulk-mode-button" data-bulk-start hidden>Bulk select</button><div class="bulk-controls" data-bulk-controls hidden><span data-bulk-count>0 selected</span><button type="button" data-bulk-all>Select all</button><button type="button" class="danger-button" data-bulk-delete disabled>Delete selected</button><button type="button" data-bulk-cancel>Cancel</button></div></div>
+          <div class="calendar-range-actions"><div class="view-switch" role="group" aria-label="Calendar view"><button type="button" data-view="day">Day</button><button type="button" class="active" data-view="week" aria-pressed="true">Week</button><button type="button" data-view="month">Month</button></div><div class="date-arrows"><button type="button" data-previous aria-label="Previous range"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i></button><button type="button" data-next aria-label="Next range"><i class="iconsax icon-arrow-right-copy" aria-hidden="true"></i></button></div><button type="button" class="bulk-mode-button" data-bulk-start hidden>Bulk select</button><div class="bulk-controls" data-bulk-controls hidden><span data-bulk-count>0 selected</span><button type="button" data-bulk-all>Select all</button><button type="button" class="danger-button" data-bulk-delete disabled>Delete selected</button><button type="button" data-bulk-cancel>Cancel</button></div></div>
         </section>
 
         <div class="calendar-loading" data-calendar-loading><span class="loading-spinner"></span>Loading timetable…</div>

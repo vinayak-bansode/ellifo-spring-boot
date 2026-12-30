@@ -1,39 +1,20 @@
 (() => {
-  const page = document.querySelector('[data-api-path]');
-  if (!page) return;
-  const head = page.querySelector('[data-module-head]');
-  const body = page.querySelector('[data-module-body]');
-  const loading = page.querySelector('[data-module-loading]');
-  const empty = page.querySelector('[data-module-empty]');
-  const wrap = page.querySelector('[data-module-table-wrap]');
-  const feedback = page.querySelector('[data-module-feedback]');
-
-  async function loadPermissionStructure() {
-    loading.hidden = false;
-    try {
-      const response = await fetch('/api/users/permissions/structure', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-      const result = await response.json().catch(() => null);
-      if (!response.ok || result?.success === false) throw new Error(result?.message || `Request failed (${response.status}).`);
-      const permissions = result?.data ?? [];
-      head.innerHTML = '<tr><th>Permission</th><th>Description</th><th>Roles</th></tr>';
-      body.replaceChildren();
-      permissions.forEach((permission) => {
-        const tr = document.createElement('tr');
-        const roles = Array.isArray(permission.roles) ? permission.roles.join(', ') : permission.roles ?? permission.role ?? '—';
-        [permission.permission ?? permission.name ?? permission.key, permission.description, roles].forEach((value) => {
-          const td = document.createElement('td'); td.textContent = value == null || value === '' ? '—' : String(value); tr.append(td);
-        });
-        body.append(tr);
-      });
-      wrap.hidden = permissions.length === 0;
-      empty.hidden = permissions.length > 0;
-      page.querySelector('[data-module-data-view]').hidden = false;
-    } catch (error) {
-      feedback.textContent = error.message; feedback.classList.add('error'); feedback.hidden = false;
-      empty.hidden = false; wrap.hidden = true;
-    } finally { loading.hidden = true; }
+  const A=window.EllifoAdmin,ui=A.workspace('Access control','Review and edit staff permissions, or shared Student and Parent role defaults.');if(!ui)return;
+  let users=[],role='',userId='',entities=[],pending={},entity='',query='',dirty=false,revision=0;
+  const roleWide=()=>['STUDENT','PARENT'].includes(role);
+  const act=async fn=>{try{await fn();}catch(e){ui.notify(e.message,true);}};
+  const scoped=new Set(['Subject','Student','Homework','Attendance','Exam','Timetable','Academic Planner','Exam Result','Online Test','Skill','Lesson Plan']);
+  const groupFor=(name,action)=>{if(name==='Standard'&&['VIEW','VIEW_STANDARD_LEVEL','VIEW_SUBJECT_LEVEL'].includes(action))return 'VIEW';if(scoped.has(name)&&/^(ADD|VIEW|EDIT|DELETE)(_|$)/.test(action))return action.split('_')[0];return null;};
+  const changeAllowed=()=>!dirty||confirm('Discard unsaved permission changes?');
+  async function loadPermissions(){const version=++revision;dirty=false;entities=[];pending={};render();if(!userId&&!roleWide())return;const rows=await A.request(roleWide()?`/users/permissions/role/${role}`:`/users/${userId}/permissions`);if(version!==revision)return;entities=Array.isArray(rows)?rows:rows?.permissions||[];pending=Object.fromEntries(entities.map(item=>[item.entity,[...(item.userpermission||[])]]));entity=entities.some(e=>e.entity===entity)?entity:entities[0]?.entity||'';render();}
+  function render(){ui.content.replaceChildren();const toolbar=A.el('div',null,'admin-toolbar');const roleSelect=A.select('Role',[['','All staff'],...['ADMIN','CO_ORDINATOR','TEACHER','DRIVER','STUDENT','PARENT'].map(v=>[v,v.replaceAll('_',' ')])],role);roleSelect.input.addEventListener('change',()=>act(async()=>{if(!changeAllowed()){roleSelect.input.value=role;return;}role=roleSelect.input.value;userId='';await loadPermissions();}));toolbar.append(roleSelect.host);
+    if(!roleWide()){const filtered=users.filter(u=>!['STUDENT','PARENT'].includes(u.role)&&(!role||u.role===role));const person=A.select('Staff member',[['','Choose staff'],...filtered.map(u=>[u.id,u.name||u.full_name||[u.first_name,u.last_name].filter(Boolean).join(' ')||u.email])],userId);person.input.addEventListener('change',()=>act(async()=>{if(!changeAllowed()){person.input.value=userId;return;}userId=person.input.value;await loadPermissions();}));toolbar.append(person.host);}
+    const save=A.button('Save permissions',()=>act(async()=>{await A.request('/users/permissions',{method:'PUT',body:JSON.stringify({...roleWide()?{role}:{id:Number(userId)},permissions:Object.entries(pending).map(([entity,userpermission])=>({entity,userpermission}))})});dirty=false;await loadPermissions();ui.notify('Permissions saved.');}),true);save.disabled=!entities.length;const reset=A.button('Reset to defaults',()=>act(async()=>{if(!confirm('Reset these permissions to the role defaults?'))return;await A.request(roleWide()?`/users/permissions/role/${role}/reset`:`/users/${userId}/permissions/reset`,{method:roleWide()?'POST':'PUT',body:'{}'});await loadPermissions();ui.notify('Default permissions restored.');}));reset.disabled=!entities.length;toolbar.append(reset,save);ui.content.append(toolbar);
+    if(!entities.length){ui.content.append(A.el('p','Select a staff member, or the Student or Parent role, to manage permissions.','admin-empty'));return;}
+    const split=A.el('div',null,'admin-split'),nav=A.el('nav',null,'admin-nav'),panel=A.el('section');nav.setAttribute('aria-label','Permission entities');const search=A.field('Find module','entity_search',query,'search');search.querySelector('input').addEventListener('input',event=>{query=event.target.value;nav.querySelectorAll('[data-entity]').forEach(n=>n.hidden=!n.textContent.toLowerCase().includes(query.toLowerCase()));});nav.append(search);
+    for(const item of entities){const link=A.button(item.entity,()=>{entity=item.entity;render();});link.dataset.entity=item.entity;link.classList.toggle('active',entity===item.entity);link.hidden=!item.entity.toLowerCase().includes(query.toLowerCase());nav.append(link);}const current=entities.find(item=>item.entity===entity);panel.append(A.el('h3',entity));const options=A.el('div',null,'admin-permissions');
+    for(const action of current?.permissions||[]){const label=A.el('label',null,'admin-permission'),input=A.el('input');input.type='checkbox';input.checked=pending[entity]?.includes(action);input.addEventListener('change',()=>{const group=groupFor(entity,action);let selected=pending[entity]||[];if(input.checked&&group)selected=selected.filter(other=>groupFor(entity,other)!==group);selected=selected.filter(other=>other!==action);if(input.checked)selected.push(action);pending[entity]=selected;dirty=true;render();});label.append(input,A.el('span',action.replaceAll('_',' ').toLowerCase()));options.append(label);}panel.append(options,A.el('p',dirty?'Unsaved changes':'All changes saved'));split.append(nav,panel);ui.content.append(split);
   }
-
-  page.querySelector('[data-module-refresh]')?.addEventListener('click', loadPermissionStructure);
-  loadPermissionStructure();
+  window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
+  act(async()=>{const data=await A.request('/users/list');users=Array.isArray(data)?data:data?.users||[];render();});
 })();

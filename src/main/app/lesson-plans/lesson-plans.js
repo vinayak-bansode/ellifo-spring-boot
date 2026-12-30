@@ -244,7 +244,7 @@
         calendarMode = info.view.type === 'dayGridMonth' ? 'month' : info.view.type === 'timeGridDay' ? 'day' : 'week';
         calendarTitle.textContent = info.view.title;
         applyWeekOffColumns();
-        section.querySelectorAll('[data-module-calendar-view="day"], [data-module-calendar-view="week"], [data-module-calendar-view="month"]').forEach((button) => {
+        document.querySelectorAll('[data-module-calendar-view="day"], [data-module-calendar-view="week"], [data-module-calendar-view="month"]').forEach((button) => {
           const active = button.dataset.moduleCalendarView === calendarMode;
           button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active));
         });
@@ -321,6 +321,9 @@
       }
     }
     query.set('embedded', 'true');
+    const frameStatus = planFormDialog.querySelector('[data-lesson-plan-frame-status]');
+    if (frameStatus) { frameStatus.textContent = 'Loading lesson plan form…'; frameStatus.hidden = false; }
+    planFormFrame.hidden = true;
     planFormFrame.src = `/lesson-plans/form?${query}`;
     planFormDialog.showModal();
   }
@@ -389,7 +392,7 @@
   add.hidden = false; add.textContent = 'Add lesson plan'; add.addEventListener('click', () => openPlan());
   page.querySelectorAll('[data-module-refresh]').forEach((button) => button.addEventListener('click', loadPlans));
   detailDialog.querySelector('[data-module-details-close]')?.addEventListener('click', () => detailDialog.close());
-  detailDialog.querySelector('[data-module-details-dismiss]')?.addEventListener('click', () => detailDialog.close());  section.querySelectorAll('[data-module-calendar-view]').forEach((button) => button.addEventListener('click', () => {
+  detailDialog.querySelector('[data-module-details-dismiss]')?.addEventListener('click', () => detailDialog.close());  document.querySelectorAll('[data-module-calendar-view]').forEach((button) => button.addEventListener('click', () => {
     const mode = button.dataset.moduleCalendarView;
     if (mode === 'list') {
       viewMode = 'list'; calendarEl.hidden = true; listEl.hidden = false;
@@ -402,14 +405,35 @@
       section.querySelector('[data-lesson-plan-calendar-navigation]').hidden = false;
       calendarMode = mode; calendar?.changeView({ day: 'timeGridDay', week: 'timeGridWeek', month: 'dayGridMonth' }[mode]);
     }
-    section.querySelectorAll('[data-module-calendar-view="calendar"], [data-module-calendar-view="list"]').forEach((item) => { const active = item.dataset.moduleCalendarView === viewMode; item.classList.toggle('active', active); item.setAttribute('aria-pressed', String(active)); });
-    if (mode === 'day' || mode === 'week' || mode === 'month') section.querySelectorAll('[data-module-calendar-view="day"], [data-module-calendar-view="week"], [data-module-calendar-view="month"]').forEach((item) => { const active = item === button; item.classList.toggle('active', active); item.setAttribute('aria-pressed', String(active)); });
+    document.querySelectorAll('[data-module-calendar-view="calendar"], [data-module-calendar-view="list"]').forEach((item) => { const active = item.dataset.moduleCalendarView === viewMode; item.classList.toggle('active', active); item.setAttribute('aria-pressed', String(active)); });
+    if (mode === 'day' || mode === 'week' || mode === 'month') document.querySelectorAll('[data-module-calendar-view="day"], [data-module-calendar-view="week"], [data-module-calendar-view="month"]').forEach((item) => { const active = item === button; item.classList.toggle('active', active); item.setAttribute('aria-pressed', String(active)); });
     calendar?.updateSize();
   }));
+  planFormFrame?.addEventListener('load', () => {
+    if (!planFormDialog.open || planFormFrame.getAttribute('src') === 'about:blank') return;
+    const status = planFormDialog.querySelector('[data-lesson-plan-frame-status]');
+    const form = planFormFrame.contentDocument?.querySelector('[data-plan-form]');
+    planFormFrame.hidden = !form;
+    if (!status) return;
+    status.hidden = Boolean(form);
+    if (!form) {
+      status.textContent = 'The lesson plan form could not load. ';
+      const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'btn secondary-button'; retry.textContent = 'Retry';
+      retry.addEventListener('click', () => { status.textContent = 'Loading lesson plan form…'; planFormFrame.contentWindow.location.reload(); });
+      const link = document.createElement('a'); link.href = planFormFrame.src.replace(/([?&])embedded=true(&|$)/, '$1').replace(/[?&]$/, ''); link.textContent = 'Open full page';
+      status.append(retry, document.createTextNode(' '), link);
+    }
+  });
   planFormDialog?.querySelector('[data-lesson-plan-form-close]')?.addEventListener('click', () => planFormDialog.close());
-  planFormDialog?.addEventListener('close', () => { planFormFrame.src = 'about:blank'; });
+  planFormDialog?.addEventListener('close', () => {
+    planFormFrame.src = 'about:blank';
+    planFormDialog.querySelector('[data-lesson-plan-form-close]').hidden = false;
+  });
   window.addEventListener('message', (event) => {
     if (event.origin !== window.location.origin || event.source !== planFormFrame?.contentWindow) return;
+    if (event.data?.type === 'lesson-plan-library-state') {
+      planFormDialog.querySelector('[data-lesson-plan-form-close]').hidden = event.data.open === true;
+    }
     if (event.data?.type === 'lesson-plan-saved') { planFormDialog.close(); notify('Lesson plan saved.'); loadPlans(); }
     if (event.data?.type === 'lesson-plan-close') planFormDialog.close();
   });

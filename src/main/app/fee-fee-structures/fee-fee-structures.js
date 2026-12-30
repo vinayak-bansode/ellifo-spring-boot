@@ -10,6 +10,22 @@
   const dialog = document.querySelector("[data-module-dialog]");
   const form = dialog?.querySelector("[data-module-form]");
   if (!dialog || !form) return;
+  const ruleSelect = form.elements.namedItem('rule');
+  const customRuleField = form.querySelector('[data-fee-custom-rule]');
+  const customRule = form.elements.namedItem('rule_custom');
+  function syncRuleField() {
+    const custom = ruleSelect.value === '__custom__';
+    customRuleField.hidden = !custom;
+    customRule.required = custom;
+  }
+  function setRule(value = '') {
+    const known = [...ruleSelect.options].some(option => option.value === value && value !== '__custom__');
+    ruleSelect.value = known ? value : '__custom__';
+    customRule.value = known ? '' : value;
+    syncRuleField();
+    ruleSelect.dispatchEvent(new Event('ellifo:sync'));
+  }
+  ruleSelect.addEventListener('change', syncRuleField);
   let feeStructures = [];
   let editingFeeStructureId = null;
   let searchText = "";
@@ -95,7 +111,7 @@
         form.reset();
         form.elements.namedItem("fee_name").value = fee.fee_name ?? "";
         form.elements.namedItem("amount").value = fee.amount ?? "";
-        form.elements.namedItem("rule").value = fee.rule ?? "";
+        setRule(fee.rule ?? "");
         form.elements.namedItem("is_active").checked = Boolean(fee.is_active);
         dialog.querySelector("[data-module-dialog-title]").textContent =
           "Edit fee structure";
@@ -110,7 +126,7 @@
         copy.disabled = true;
         try {
           await copyStructure(fee);
-          showMessage(`Copied â€œ${fee.fee_name}â€.`);
+          showMessage(`Copied “${fee.fee_name}”.`);
           await loadFeeStructures();
         } catch (error) {
           showMessage(error.message, true);
@@ -123,7 +139,7 @@
       remove.className = "secondary-button danger";
       remove.textContent = "Delete";
       remove.addEventListener("click", async () => {
-        if (!window.confirm(`Delete fee structure â€œ${fee.fee_name}â€?`)) return;
+        if (!window.confirm(`Delete fee structure “${fee.fee_name}”?`)) return;
         remove.disabled = true;
         try {
           await responseData(
@@ -164,7 +180,7 @@
       pagination.hidden = visibleFees.length === 0;
       const start = visibleFees.length ? firstIndex + 1 : 0;
       const end = Math.min(firstIndex + pageSize, visibleFees.length);
-      if (pageSummary) pageSummary.textContent = `Showing ${start}â€“${end} of ${visibleFees.length} fee structures`;
+      if (pageSummary) pageSummary.textContent = `Showing ${start}–${end} of ${visibleFees.length} fee structures`;
       if (pageLabel) pageLabel.textContent = `Page ${currentPage} of ${totalPages}`;
       if (previousButton) previousButton.disabled = currentPage <= 1;
       if (nextButton) nextButton.disabled = currentPage >= totalPages;
@@ -193,10 +209,13 @@
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (!form.reportValidity()) return;
     const save = form.querySelector("[data-module-dialog-save]");
     save.disabled = true;
     try {
       const payload = Object.fromEntries(new FormData(form).entries());
+      payload.rule = ruleSelect.value === '__custom__' ? customRule.value.trim() : ruleSelect.value;
+      delete payload.rule_custom;
       payload.amount = Number(payload.amount);
       payload.is_active = form.elements.namedItem("is_active").checked;
       const editing = editingFeeStructureId != null;
@@ -236,6 +255,7 @@
   add.addEventListener("click", () => {
     editingFeeStructureId = null;
     form.reset();
+    setRule();
     dialog.querySelector("[data-module-dialog-title]").textContent =
       "Add fee structure";
     dialog.showModal();

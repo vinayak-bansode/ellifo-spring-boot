@@ -64,10 +64,7 @@
                 <select data-lesson-plan-subject aria-label="Filter by subject"><option value="">All subjects</option></select>
                 <select data-lesson-plan-teacher aria-label="Filter by teacher"><option value="">All teachers</option></select>
                 <select data-lesson-plan-status aria-label="Filter by status"><option value="">All statuses</option><option>DRAFT</option><option>PUBLISHED</option><option>COMPLETED</option></select>
-                <div class="lesson-plan-view-switch lesson-plan-view-switch-top" role="group" aria-label="Lesson plan display">
-                  <button type="button" class="active" data-module-calendar-view="calendar" aria-pressed="true"><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i><span>Calendar</span></button>
-                  <button type="button" data-module-calendar-view="list" aria-pressed="false"><i class="iconsax icon-category-copy" aria-hidden="true"></i><span>List</span></button>
-                </div>
+
 
                 <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add lesson plan</button>
               </div>
@@ -106,6 +103,7 @@
   </div>
   <dialog class="lesson-plan-form-dialog" data-lesson-plan-form-dialog aria-label="Lesson plan form">
     <button type="button" class="lesson-plan-dialog-close" data-lesson-plan-form-close aria-label="Close lesson plan form">×</button>
+    <p class="lesson-plan-frame-status" data-lesson-plan-frame-status role="status" hidden></p>
     <iframe title="Lesson plan form" data-lesson-plan-form-frame></iframe>
   </dialog>
   <dialog class="module-dialog" data-module-details-dialog>

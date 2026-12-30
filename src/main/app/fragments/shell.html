@@ -289,21 +289,21 @@
               th:attr="aria-current=${active == 'fee-collection'} ? 'page' : null">Fee collection</a>
           </div>
         </div>
-        <div class="nav-group">
-          <button type="button" class="nav-group-toggle" aria-expanded="false">
+        <div class="nav-group" th:classappend="${#strings.startsWith(currentPath, '/transport/')} ? ' expanded'">
+          <button type="button" class="nav-group-toggle" aria-expanded="false" th:attr="aria-expanded=${#strings.startsWith(currentPath, '/transport/')}">
             <i class="iconsax icon-bus-copy nav-icon" aria-hidden="true"></i
             ><span class="nav-label">Transport</span><i class="nav-chevron"></i>
           </button>
           <div class="nav-children">
-            <a th:href="@{/transport/live}">Live Tracking</a
-            ><a th:href="@{/transport/routes}">Routes</a
-            ><a th:href="@{/transport/vehicles}">Vehicles</a
-            ><a th:href="@{/transport/trips}">Trips</a
-            ><a th:href="@{/transport/students}">Student Transport</a>
+            <a th:href="@{/transport/live}" th:classappend="${currentPath == '/transport/live'} ? ' active'" th:attr="aria-current=${currentPath == '/transport/live'} ? 'page' : null">Live Tracking</a
+            ><a th:href="@{/transport/routes}" th:classappend="${#strings.startsWith(currentPath, '/transport/routes')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/transport/routes')} ? 'page' : null">Routes</a
+            ><a th:href="@{/transport/vehicles}" th:classappend="${currentPath == '/transport/vehicles'} ? ' active'" th:attr="aria-current=${currentPath == '/transport/vehicles'} ? 'page' : null">Vehicles</a
+            ><a th:href="@{/transport/trips}" th:classappend="${#strings.startsWith(currentPath, '/transport/trips')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/transport/trips')} ? 'page' : null">Trips</a
+            ><a th:href="@{/transport/students}" th:classappend="${currentPath == '/transport/students'} ? ' active'" th:attr="aria-current=${currentPath == '/transport/students'} ? 'page' : null">Student Transport</a>
           </div>
         </div>
-        <div class="nav-group">
-          <button type="button" class="nav-group-toggle" aria-expanded="false">
+        <div class="nav-group" th:classappend="${#strings.startsWith(currentPath, '/templates/') or currentPath == '/reports'} ? ' expanded'">
+          <button type="button" class="nav-group-toggle" aria-expanded="false" th:attr="aria-expanded=${#strings.startsWith(currentPath, '/templates/') or currentPath == '/reports'}">
             <i
               class="iconsax icon-document-copy-copy nav-icon"
               aria-hidden="true"
@@ -311,15 +311,15 @@
             ><span class="nav-label">Documents</span><i class="nav-chevron"></i>
           </button>
           <div class="nav-children">
-            <a th:href="@{/templates/report-cards}"
+            <a th:href="@{/templates/report-cards}" th:classappend="${#strings.startsWith(currentPath, '/templates/report-cards')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/templates/report-cards')} ? 'page' : null"
               >Progress Cards / Marksheets</a
-            ><a th:href="@{/templates/id-cards}">ID Cards</a
-            ><a th:href="@{/templates/leaving-certificates}"
+            ><a th:href="@{/templates/id-cards}" th:classappend="${#strings.startsWith(currentPath, '/templates/id-cards')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/templates/id-cards')} ? 'page' : null">ID Cards</a
+            ><a th:href="@{/templates/leaving-certificates}" th:classappend="${#strings.startsWith(currentPath, '/templates/leaving-certificates')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/templates/leaving-certificates')} ? 'page' : null"
               >Leaving Certificates</a
-            ><a th:href="@{/templates/bonafide}">Bonafide</a
-            ><a th:href="@{/templates/certificates}">Certificates</a
-            ><a th:href="@{/templates/generated}">Generated Documents</a
-            ><a th:href="@{/reports}">Excel Reports</a>
+            ><a th:href="@{/templates/bonafide}" th:classappend="${#strings.startsWith(currentPath, '/templates/bonafide')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/templates/bonafide')} ? 'page' : null">Bonafide</a
+            ><a th:href="@{/templates/certificates}" th:classappend="${#strings.startsWith(currentPath, '/templates/certificates')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/templates/certificates')} ? 'page' : null">Certificates</a
+            ><a th:href="@{/templates/generated}" th:classappend="${currentPath == '/templates/generated'} ? ' active'" th:attr="aria-current=${currentPath == '/templates/generated'} ? 'page' : null">Generated Documents</a
+            ><a th:href="@{/reports}" th:classappend="${currentPath == '/reports'} ? ' active'" th:attr="aria-current=${currentPath == '/reports'} ? 'page' : null">Excel Reports</a>
           </div>
         </div>
       </nav>
@@ -366,6 +366,7 @@
           </p>
         </div>
       </div>
+      <div class="topbar-page-controls" th:if="${title == 'Homework' or title == 'Assessments and exams' or title == 'Lesson plans' or title == 'Timetable'}">
       <nav
         class="topbar-module-tabs topbar-homework-view"
         aria-label="Homework views"
@@ -404,6 +405,19 @@
           ><span>List</span>
         </button>
       </nav>
+        <nav class="topbar-module-tabs" aria-label="Lesson plan views" th:if="${title == 'Lesson plans'}">
+          <button type="button" class="active" data-module-calendar-view="calendar" aria-pressed="true"><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i><span>Calendar</span></button>
+          <button type="button" data-module-calendar-view="list" aria-pressed="false"><i class="iconsax icon-category-2-copy" aria-hidden="true"></i><span>List</span></button>
+        </nav>
+        <nav class="topbar-module-tabs" aria-label="Timetable type" th:if="${title == 'Timetable'}">
+          <a th:href="@{/timetable/class}" data-timetable-tab="class">Classes</a>
+          <a th:href="@{/lecture-timetable}" data-timetable-tab="lecture">Lectures</a>
+        </nav>
+        <nav class="topbar-module-tabs" aria-label="Timetable views" th:if="${title == 'Timetable'}">
+          <button type="button" class="active" data-view="calendar" aria-pressed="true"><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i><span>Calendar</span></button>
+          <button type="button" data-view="list" aria-pressed="false"><i class="iconsax icon-category-2-copy" aria-hidden="true"></i><span>List</span></button>
+        </nav>
+      </div>
       <div class="topbar-actions">
         <button
           type="button"
@@ -437,22 +451,22 @@
               </div>
             </div>
             <nav class="settings-nav">
-              <a th:href="@{/configs}" class="settings-item"
+              <a th:href="@{/organization/organization-page}" class="settings-item"
                 ><i class="iconsax icon-building-copy" aria-hidden="true"></i
                 ><span>Organization</span></a
               >
-              <a th:href="@{/academic-years}" class="settings-item"
+              <a th:href="@{/organization/academic-year}" class="settings-item"
                 ><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i
                 ><span>Academic Year</span></a
               >
-              <a th:href="@{/migration}" class="settings-item"
+              <a th:href="@{/organization/migration}" class="settings-item"
                 ><i
                   class="iconsax icon-arrow-swap-horizontal-copy"
                   aria-hidden="true"
                 ></i
                 ><span>Migration</span></a
               >
-              <a th:href="@{/configs}" class="settings-item"
+              <a th:href="@{/organization/configs}" class="settings-item"
                 ><i class="iconsax icon-slider-copy" aria-hidden="true"></i
                 ><span>Configs</span></a
               >

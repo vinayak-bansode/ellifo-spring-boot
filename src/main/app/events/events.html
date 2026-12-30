@@ -67,16 +67,10 @@
                     <option value="all">All types</option><option value="Event">Events</option><option value="Announcement">Announcements</option>
                   </select></label>
               </div>
-              <label class="module-page-size"><span>Rows</span><select data-module-page-size>
-                  <option>10</option>
-                  <option>20</option>
-                  <option>25</option>
-                  <option>50</option>
-                  <option>100</option>
-                </select></label>
+
               <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export
                 CSV</button>
-              <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
+              <button type="button" class="btn btn-primary primary-button" data-module-add><i class="iconsax icon-add-copy" aria-hidden="true"></i>Add event / announcement</button>
             </div>
 
             <div class="module-table-wrap" data-module-table-wrap>
@@ -85,7 +79,13 @@
                 <tbody data-module-body></tbody>
               </table>
             </div>
-            <div class="module-pagination" data-module-pagination><span data-module-page-summary></span>
+            <div class="module-pagination" data-module-pagination><label class="module-page-size"><span>Rows</span><select data-module-page-size>
+                  <option>10</option>
+                  <option>20</option>
+                  <option>25</option>
+                  <option>50</option>
+                  <option>100</option>
+                </select></label><span data-module-page-summary></span>
               <div><button type="button" class="btn btn-outline-secondary secondary-button"
                   data-module-previous>Previous</button><span data-module-page-label></span><button type="button"
                   class="btn btn-outline-secondary secondary-button" data-module-next>Next</button></div>

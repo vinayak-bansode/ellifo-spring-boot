@@ -131,7 +131,7 @@
       const strong = document.createElement('strong'); strong.textContent = skill.name || 'Untitled skill';
       const description = document.createElement('small'); description.textContent = skill.is_published ? 'Published to students' : 'Draft';
       const titleCopy = document.createElement('span'); titleCopy.className = 'skill-title-copy'; titleCopy.append(strong, description);
-      title.append(initials, titleCopy); tr.append(title);
+      const titleRow = document.createElement('div'); titleRow.className = 'skill-title-row'; titleRow.append(initials, titleCopy); title.append(titleRow); tr.append(title);
       const subject = subjects.find((item) => String(item.id) === String(skill.subject_id));
       const levelCell = document.createElement('td'); const level = document.createElement('span'); level.className = 'skill-scope-badge'; level.textContent = skill.level || 'School'; levelCell.append(level); tr.append(levelCell);
       const typeCell = document.createElement('td'); const type = document.createElement('span'); type.className = 'skill-type-badge'; type.textContent = skill.type || 'Numeric'; typeCell.append(type); tr.append(typeCell);
@@ -139,8 +139,8 @@
       const subjectCell = document.createElement('td'); subjectCell.textContent = skill.level === 'Subject' ? (subject?.name || '—') : '—'; tr.append(subjectCell);
       const actions = document.createElement('td'); actions.className = 'assessment-actions';
       const results = document.createElement('button'); results.type = 'button'; results.className = 'skill-results-button'; results.setAttribute('aria-label', `View or enter results for ${skill.name || 'skill'}`); results.innerHTML = '<i class="iconsax icon-task-square-copy" aria-hidden="true"></i>';
-      results.addEventListener('click', () => window.location.assign(`/skills/${encodeURIComponent(skill.id)}/results`)); actions.append(results);
-      actions.append(actionMenu([
+      results.addEventListener('click', () => window.location.assign(`/skills/${encodeURIComponent(skill.id)}/results`)); const actionRow = document.createElement('div'); actionRow.className = 'module-row-actions'; actions.append(actionRow); actionRow.append(results);
+      actionRow.append(actionMenu([
         ['View / enter results', () => window.location.assign(`/skills/${encodeURIComponent(skill.id)}/results`)],
         ['Edit skill', async () => { try { openSkill(await request(`/api/skills/${encodeURIComponent(skill.id)}`)); } catch (error) { notify(error.message, true); } }],
         [skill.is_published ? 'Unpublish' : 'Publish', () => publishSkill(skill)],
