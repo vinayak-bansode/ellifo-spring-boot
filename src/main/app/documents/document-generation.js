@@ -5,12 +5,25 @@
   const path = root.dataset.documentPath || "/templates";
   const generatedMode = path === "/templates/generated";
   const reportWorkspaceMode = path === "/templates/report-cards/lms-generation";
+  const generatePageMode = /\/generate\/?$/.test(path);
   const typeByPath = {
     "/templates/report-cards": "REPORT_CARD",
     "/templates/id-cards": "ID_CARD",
     "/templates/leaving-certificates": "LC",
     "/templates/bonafide": "BF",
     "/templates/certificates": "CERTIFICATE",
+  };
+  const generationPathByType = {
+    ID_CARD: "/templates/id-cards/generate",
+    LC: "/templates/leaving-certificates/generate",
+    BF: "/templates/bonafide/generate",
+    CERTIFICATE: "/templates/certificates/generate",
+  };
+  const templatePathByType = {
+    ID_CARD: "/templates/id-cards",
+    LC: "/templates/leaving-certificates",
+    BF: "/templates/bonafide",
+    CERTIFICATE: "/templates/certificates",
   };
   const typeFromPath =
     Object.entries(typeByPath).find(([route]) => path.startsWith(route))?.[1] ||
@@ -24,15 +37,13 @@
   const statusBox = $("[data-document-status]");
   const generateDialog = document.querySelector("[data-generate-dialog]");
   const previewDialog = document.querySelector("[data-preview-dialog]");
-  const generatorSteps = $("[data-generator-steps]");
   const generatorSummary = $("[data-generator-summary]");
-  const generatorStepButtons = [...document.querySelectorAll("[data-generator-step-button]")];
-  const generatorStepViews = [...document.querySelectorAll("[data-generator-step-view]")];
-  const generatorBack = $("[data-generator-back]");
-  const generatorNext = $("[data-generator-next]");
-  const generatorActions = $("[data-generator-actions]");
+  const generatorStepButtons = [...document.querySelectorAll("[data-document-generation-step]")];
+  const generatorStepViews = [...document.querySelectorAll("[data-document-generation-view]")];
+  const generatorBack = $("[data-document-generation-back]");
+  const generatorNext = $("[data-document-generation-next]");
   const classSelect = $("[data-generate-class]");
-  const studentList = generateDialog.querySelector("[data-student-list]");
+  const studentList = $("[data-generator-student-list]");
   const reportStudentList = root.querySelector("[data-report-workspace] [data-student-list]");
   let templates = [];
   let generated = [];
@@ -398,87 +409,95 @@
 
   function setGeneratorStep(step) {
     generatorStep = step;
-    if (selectedTemplate?.type === "REPORT_CARD") {
-      generatorSteps.hidden = true;
-      generatorStepViews.forEach((view) => {
-        view.hidden = view.dataset.generatorStepView === "summary";
-      });
-      generatorBack.hidden = true;
-      generatorNext.hidden = true;
-      generatorActions.hidden = false;
-      return;
-    }
-    generatorSteps.hidden = false;
     generatorStepViews.forEach((view) => {
-      view.hidden = view.dataset.generatorStepView !== step;
+      view.hidden = view.dataset.documentGenerationView !== step;
     });
     generatorStepButtons.forEach((button) => {
-      const active = button.dataset.generatorStepButton === step;
+      const active = button.dataset.documentGenerationStep === step;
       button.classList.toggle("active", active);
       button.setAttribute("aria-current", active ? "step" : "false");
     });
     generatorBack.hidden = step === "summary";
     generatorNext.hidden = step === "students";
-    generatorActions.hidden = step !== "students";
     generatorNext.textContent = step === "summary" ? "Next: Configuration" : "Next: Students";
-    const error = $("[data-generate-error]");
+    const error = $("[data-generator-page-error]");
     error.hidden = true;
     error.textContent = "";
   }
 
   function renderGeneratorSummary(template) {
     const image = template.image_url || template.imageUrl;
+    $("[data-generator-summary-type]").textContent = typeNames[template.type] || "Document";
     generatorSummary.innerHTML = `<article class="document-generation-summary-card"><span class="document-generation-summary-art">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(titleFor(template))} preview">` : `<i class="iconsax ${iconFor(template.type)}" aria-hidden="true"></i>`}</span><span class="document-generation-summary-copy"><span class="document-generation-summary-type">${escapeHtml(typeNames[template.type] || "Document")}</span><h3>${escapeHtml(titleFor(template))}</h3><p>${escapeHtml(template.description || "This document will be generated for the students you select.")}</p></span></article>`;
   }
 
-  async function openGenerator(template) {
-    selectedTemplate = template;
-    selectedStudentIds = new Set();
-    students = [];
-    studentReports = [];
-    reportConfig = {
-      exams: {},
-      skills: {},
-      staff: {},
-      startDate: "",
-      endDate: "",
-    };
-    reportConfigSaved = false;
-    $(`[data-report-config]`).hidden = template.type !== "REPORT_CARD";
-    $("[data-generate-title]").textContent = `Generate ${titleFor(template)}`;
-    $("[data-generate-description]").textContent =
-      "Choose a class and one or more students. You can generate individual PDFs or combine the selected documents.";
-    $("[data-generate-error]").hidden = true;
-    $("[data-generate-search]").value = "";
-    $("[data-document-config]").hidden = !["LC", "BF"].includes(template.type);
-    $("[data-report-excel-tools]").hidden = template.type !== "REPORT_CARD";
-    $("[data-generate-class-all]").hidden =
-      template.type === "REPORT_CARD" && isExcelReportTemplate();
-    $("[data-marks-file]").value = "";
-    $("[data-upload-marks]").disabled = true;
-    $("[data-config-purpose]").hidden = template.type !== "BF";
-    for (const selector of [
-      "[data-config-reason]",
-      "[data-config-conduct]",
-      "[data-config-remarks]",
-    ])
-      $(selector).hidden = template.type !== "LC";
-    classSelect.value = "";
-    studentList.innerHTML =
-      '<div class="student-list-empty">Choose a class to load students.</div>';
-    renderGeneratorSummary(template);
-    setGeneratorStep("summary");
-    generateDialog.showModal();
+  function openGenerator(template) {
+    const target = generationPathByType[template.type];
+    if (!target) {
+      toast(`No generation page is available for ${typeNames[template.type] || "this document"}.`, true);
+      return;
+    }
+    window.location.assign(`${target}?templateId=${encodeURIComponent(template.id)}`);
+  }
+
+  async function loadGeneratorPage() {
+    const workspace = $("[data-document-generation-workspace]");
+    workspace.hidden = false;
+    const fallbackReturnPath = templatePathByType[typeFromPath] || "/templates";
+    document.querySelectorAll("[data-generator-return]").forEach((link) => { link.href = fallbackReturnPath; });
+    $("[data-generator-page-loading]").hidden = false;
+    $("[data-document-generation-steps]").hidden = true;
+    generatorStepViews.forEach((view) => { view.hidden = true; });
+    $("[data-generator-page-navigation]").hidden = true;
+    $("[data-generator-page-error]").hidden = true;
     try {
-      await loadStandards();
-    } catch (error) {
-      setDialogError(error.message);
+      await Promise.all([loadTemplates(), loadStandards()]);
+      const templateId = new URLSearchParams(window.location.search).get("templateId");
+      const template = templateId
+        ? templates.find((item) =>
+            Number(item.id) === Number(templateId) && item.type === typeFromPath)
+        : null;
+      if (!template) throw new Error("The selected document template could not be found. Return to the template list and choose it again.");
+
+      selectedTemplate = template;
+      selectedStudentIds = new Set();
+      students = [];
+      studentReports = [];
+      reportConfig = { exams: {}, skills: {}, staff: {}, startDate: "", endDate: "" };
+      reportConfigSaved = false;
+      $("[data-generator-page-title]").textContent = `Generate ${titleFor(template)}`;
+      $("[data-generator-page-description]").textContent = template.description || `Prepare ${titleFor(template)} for the students you select.`;
+      $("[data-generator-page-error]").hidden = true;
+      $("[data-generate-search]").value = "";
+      $("[data-document-config]").hidden = !["LC", "BF"].includes(template.type);
+      $("[data-config-purpose]").hidden = template.type !== "BF";
+      for (const selector of ["[data-config-reason]", "[data-config-conduct]", "[data-config-remarks]"])
+        $(selector).hidden = template.type !== "LC";
+      classSelect.value = "";
+      studentList.innerHTML = '<div class="student-list-empty">Choose a class to load students.</div>';
+      $("[data-generator-progress]").hidden = true;
+      $("[data-generator-current-target]").textContent = "Select class";
+      const returnPath = templatePathByType[template.type] || "/templates";
+      document.querySelectorAll("[data-generator-return]").forEach((link) => { link.href = returnPath; });
+      renderGeneratorSummary(template);
+      $("[data-generator-page-loading]").hidden = true;
+      $("[data-document-generation-steps]").hidden = false;
+      $("[data-generator-page-navigation]").hidden = false;
+      setGeneratorStep("summary");
+    } catch (cause) {
+      $("[data-generator-page-loading]").hidden = true;
+      const error = $("[data-generator-page-error]");
+      error.textContent = cause.message || "The document generator could not be loaded.";
+      error.hidden = false;
     }
   }
 
   async function loadStudents() {
     const standardId = Number(classSelect.value);
     selectedStudentIds.clear();
+    $("[data-generator-current-target]").textContent = standardId
+      ? classNameFor(standardId)
+      : "Select class";
     if (!standardId) {
       students = [];
       renderStudents();
@@ -528,6 +547,8 @@
       renderReportDispatch(rows);
       return;
     }
+    const stepCount = $("[data-generator-student-count]");
+    if (stepCount) stepCount.textContent = String(students.length);
     $("[data-student-count]").textContent =
       `${selectedStudentIds.size} selected · ${rows.length} shown`;
     studentList.replaceChildren();
@@ -627,7 +648,7 @@
       box.hidden = false;
       return;
     }
-    const box = $("[data-generate-error]");
+    const box = $(generatePageMode ? "[data-generator-page-error]" : "[data-generate-error]");
     box.textContent = message;
     box.hidden = false;
   }
@@ -1227,7 +1248,7 @@
             document.filename || `${titleFor(selectedTemplate)}.pdf`,
           );
       }
-      if (!reportWorkspaceMode) generateDialog.close();
+      if (!reportWorkspaceMode && !generatePageMode) generateDialog.close();
       toast(
         `${generatedCount} ${generatedCount === 1 ? "document" : "documents"} generated successfully.`,
       );
@@ -1302,7 +1323,7 @@
         toast(
           `${ids.length} ID card PDF${ids.length === 1 ? "" : "s"} downloaded.`,
         );
-        generateDialog.close();
+        if (!generatePageMode) generateDialog.close();
         return;
       }
       // The server combines completed records. Generate missing documents first.
@@ -1344,7 +1365,7 @@
       anchor.click();
       URL.revokeObjectURL(url);
       toast("Combined PDF downloaded.");
-      generateDialog.close();
+      if (!generatePageMode) generateDialog.close();
     } catch (error) {
       setDialogError(error.message);
       toast(error.message, true);
@@ -1370,12 +1391,12 @@
         "/api/pdf-generation/bulk/generate-by-provider",
         { method: "POST", body: JSON.stringify(payload) },
       );
-      if (!reportWorkspaceMode) generateDialog.close();
+      if (!reportWorkspaceMode && !generatePageMode) generateDialog.close();
       toast(
         `Started document generation for ${started.totalStudents || "the"} students.`,
       );
       if (started.bulkRequestId) {
-        const progressBox = $(`[data-report-progress]`);
+        const progressBox = $(generatePageMode ? "[data-generator-progress]" : "[data-report-progress]");
         progressBox.hidden = false;
         progressBox.textContent = `Generation started for ${started.totalStudents || "the class"} students…`;
         for (let attempt = 0; attempt < 30; attempt++) {
@@ -1788,7 +1809,7 @@
   $("[data-doc-subtitle]").textContent = generatedMode
     ? "Download, lock, or remove previously generated files."
     : "Browse templates, choose students, and generate ready to download PDFs.";
-  if (!reportWorkspaceMode && !generatedMode && typeFromPath) {
+  if (!reportWorkspaceMode && !generatePageMode && !generatedMode && typeFromPath) {
     root.classList.add("template-list-mode");
     document.querySelector(".documents-heading").hidden = true;
     statsHost.hidden = true;
@@ -1798,7 +1819,16 @@
     category.textContent = `CATEGORY: ${categoryName.toUpperCase()}`;
     $("[data-document-search]").placeholder = `Search ${typeNames[typeFromPath]?.toLowerCase() || "document"} templates…`;
   }
-  if (reportWorkspaceMode) {
+  if (generatePageMode) {
+    root.classList.add("document-generator-page-mode");
+    document.querySelector(".documents-heading").hidden = true;
+    statsHost.hidden = true;
+    toolbar.hidden = true;
+    grid.hidden = true;
+    generatedSection.hidden = true;
+    $("[data-document-generation-workspace]").hidden = false;
+    loadGeneratorPage();
+  } else if (reportWorkspaceMode) {
     root.classList.add("report-workspace-mode");
     $("[data-doc-heading]")?.setAttribute("hidden", "");
     document.querySelector(".documents-heading").hidden = true;
@@ -1823,10 +1853,10 @@
     generatedMode ? loadGenerated : loadTemplates,
   );
   classSelect.addEventListener("change", loadStudents);
-  generatorSteps.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-generator-step-button]");
+  $("[data-document-generation-steps]").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-document-generation-step]");
     if (!button) return;
-    const step = button.dataset.generatorStepButton;
+    const step = button.dataset.documentGenerationStep;
     if (step === "students" && !classSelect.value) {
       setDialogError("Choose a class before continuing to students.");
       return;

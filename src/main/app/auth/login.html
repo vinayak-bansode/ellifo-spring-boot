@@ -20,7 +20,7 @@
   <script th:src="@{/product/assets/shared/theme.js}" defer></script>
 
 </head>
-  <body class="auth-page">
+  <body class="auth-page login-page">
     <main class="auth-layout flutter-auth-layout login-layout">
       <section class="auth-story">
         <a class="brand brand-light" th:href="@{/}"
@@ -54,7 +54,7 @@
             Official Portal for your school
           </h1>
           <h1 th:unless="${tenantOrganizationName != null}">
-            Everything your school needs. In one place.
+            Your school day,<br />all in one place.
           </h1>
           <p
             th:if="${tenantOrganizationName != null}"
@@ -63,9 +63,29 @@
             Welcome to your institutional portal.
           </p>
           <p th:unless="${tenantOrganizationName != null}">
-            A clear view of your school, from the first class to the final bell. Manage academics, administration and communication in one workspace.
+            A little less to manage. A little more time for what matters. Bring your school community together in one workspace.
           </p>
-          <div class="auth-overview"><span>YOUR SCHOOL, CONNECTED</span><div><b>Academics</b><p>Classes, attendance and learning progress.</p></div><div><b>Administration</b><p>Admissions, fees and everyday operations.</p></div><div><b>Communication</b><p>Keep your school community informed.</p></div></div></div><div class="story-foot">
+          <div class="login-campus-visual" aria-hidden="true">
+            <div class="login-visual-caption"><span class="login-status-dot"></span> A CONNECTED SCHOOL DAY</div>
+          <svg viewBox="0 0 420 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="316" cy="64" r="35" fill="#F2CB79"/>
+            <path d="M32 235C75 208 115 217 154 228C204 242 263 201 313 213C349 222 373 221 394 208V262H32V235Z" fill="#27645A"/>
+            <path d="M58 244H372" stroke="#8EC3AA" stroke-width="2" stroke-linecap="round"/>
+            <rect x="87" y="131" width="246" height="111" rx="6" fill="#EAF3E9"/>
+            <path d="M75 134L210 72L345 134H75Z" fill="#A9D4C2"/>
+            <path d="M144 242V119L210 88L276 119V242H144Z" fill="#FFF9E9"/>
+            <path d="M175 242V201C175 182 191 167 210 167C229 167 245 182 245 201V242" fill="#285C55"/>
+            <path d="M210 188V242" stroke="#91B9A5" stroke-width="2"/>
+            <circle cx="210" cy="128" r="18" fill="#D5E9DB"/>
+            <path d="M210 117V128L218 132" stroke="#286358" stroke-width="3" stroke-linecap="round"/>
+            <path d="M103 157H125V180H103V157ZM103 195H125V218H103V195ZM295 157H317V180H295V157ZM295 195H317V218H295V195Z" fill="#75A99C"/>
+            <path d="M56 242V180M361 242V166" stroke="#B1CBA7" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="56" cy="175" rx="20" ry="32" fill="#77AA88"/><ellipse cx="361" cy="164" rx="24" ry="37" fill="#8FB58A"/>
+            <path d="M210 71V40" stroke="#D5E9DB" stroke-width="3"/><path d="M212 40H246L236 49L246 57H212V40Z" fill="#F2CB79"/>
+            <path d="M74 56H108M91 39V73M336 107H352M344 99V115" stroke="#8EBBA7" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+            <div class="login-visual-topics"><span>Learning</span><span>Your people</span><span>Everyday operations</span></div>
+          </div></div><div class="story-foot">
           <span>Built for the work behind every great classroom.</span
           ><span>&copy; Ellifo</span>
         </div>
@@ -79,6 +99,7 @@
               alt=""
             /><span>ellifo</span></a
           >
+          <div class="login-welcome-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M8 8h8M8 12h5M8 17h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
           <span
             class="auth-form-kicker"
             th:classappend="${tenantOrganizationId != null} ? ' tenant-kicker' : ''"
@@ -102,12 +123,12 @@
             >
             <h2 th:text="${tenantOrganizationName}">Your school</h2>
           </div>
-          <h2 th:unless="${tenantOrganizationId != null}">Sign in to Ellifo</h2>
+          <h2 th:unless="${tenantOrganizationId != null}">Welcome back.</h2>
           <p class="auth-intro" th:if="${tenantOrganizationId != null}">
             Sign in to your school portal.
           </p>
           <p class="auth-intro" th:unless="${tenantOrganizationId != null}">
-            Sign in to access your school workspace.
+            Pick up where your school day left off.
           </p>
           <div
             class="form-alert"
@@ -148,6 +169,15 @@
               name="organizationId"
               th:value="${tenantOrganizationId}"
             />
+            <label
+              class="optional-org"
+              th:unless="${tenantOrganizationId != null}"
+              ><span class="input-label">School <span>(optional)</span></span>
+              <select name="organizationId" data-native-dropdown="true" aria-label="School">
+                <option value="">Select your school</option>
+                <option th:each="school : ${loginSchools}" th:value="${school.id}" th:text="${school.name}">School name</option>
+              </select>
+            </label>
             <label
               ><span class="input-label">Email address</span
               ><span class="icon-input"
@@ -190,15 +220,7 @@
                       aria-hidden="true"
                     ></i></button></span></span
             ></label>
-            <label
-              class="optional-org"
-              th:unless="${tenantOrganizationId != null}"
-              ><span class="input-label">School <span>(optional)</span></span>
-              <select name="organizationId" data-native-dropdown="true" aria-label="School">
-                <option value="">Select your school</option>
-                <option th:each="school : ${loginSchools}" th:value="${school.id}" th:text="${school.name}">School name</option>
-              </select>
-            </label>
+
             <div class="login-options">
               <label class="check-label"
                 ><input type="checkbox" name="rememberMe" />Remember me</label
@@ -208,7 +230,7 @@
               class="btn btn-primary primary-button full-button"
               type="submit"
             >
-              <span>Sign in</span>
+              <span>Sign in to your workspace</span><svg class="login-submit-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
             </button>
           </form>
           <section
@@ -218,7 +240,7 @@
             aria-live="polite"
           >
             <h3>Reset your password</h3>
-            <p>We'll send a 4-digit code to your email to verify it's you.</p>
+            <p>We'll send a verification code to your email to confirm it's you.</p>
             <label
               >Email address<input
                 type="email"

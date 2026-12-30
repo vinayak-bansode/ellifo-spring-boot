@@ -35,6 +35,54 @@
         </div>
         <div class="document-status" data-document-status role="status" hidden></div>
         <div class="document-grid" data-document-grid></div>
+        <section class="document-generation-workspace" data-document-generation-workspace hidden>
+          <header class="document-generation-page-heading">
+            <a class="document-generation-return" data-generator-return href="/templates"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i> Back to templates</a>
+            <div><span class="documents-kicker">DOCUMENT GENERATION</span><h2 data-generator-page-title>Generate document</h2><p data-generator-page-description>Complete each step to generate this document.</p></div>
+            <div class="document-generation-current-target"><small>Current target:</small><strong data-generator-current-target>Select class</strong></div>
+          </header>
+          <div class="document-generation-page-loading" data-generator-page-loading role="status">Loading document generator…</div>
+          <div class="report-stepbar" data-document-generation-steps hidden>
+            <div class="report-step-items">
+              <button type="button" class="active" data-document-generation-step="summary" aria-current="step"><i class="iconsax icon-document-text-copy" aria-hidden="true"></i>1. Document summary</button>
+              <button type="button" data-document-generation-step="configuration"><i class="iconsax icon-setting-copy" aria-hidden="true"></i>2. Configuration</button>
+              <button type="button" data-document-generation-step="students"><i class="iconsax icon-people-copy" aria-hidden="true"></i>3. Students &amp; dispatch <b data-generator-student-count>0</b></button>
+            </div>
+          </div>
+          <section class="report-step-panel document-generation-step-panel" data-document-generation-view="summary">
+            <header class="report-panel-heading"><h2>Document summary</h2><span data-generator-summary-type>Document</span></header>
+            <div data-generator-summary></div>
+          </section>
+          <section class="report-step-panel document-generation-step-panel" data-document-generation-view="configuration" hidden>
+            <div class="document-generator-setup-card">
+              <header><div><h3>Document configuration</h3><p>Choose the class and complete any document-specific details.</p></div></header>
+              <label class="document-field"><span>Class</span><select required data-generate-class><option value="">Choose a class</option></select></label>
+              <div class="document-config" data-document-config hidden>
+                <label class="document-field" data-config-purpose><span>Certificate purpose</span><input name="purpose" value="General Purpose" /></label>
+                <label class="document-field" data-config-reason><span>Reason for leaving</span><input name="leavingReason" value="Completed study here" /></label>
+                <label class="document-field" data-config-conduct><span>Conduct</span><input name="conduct" value="Good" /></label>
+                <label class="document-field" data-config-remarks><span>Remarks</span><input name="remarks" value="Good" /></label>
+              </div>
+            </div>
+          </section>
+          <section class="report-step-panel document-generation-step-panel" data-document-generation-view="students" hidden>
+            <div class="report-dispatch-toolbar">
+              <label class="document-search"><i class="iconsax icon-search-normal-1-copy" aria-hidden="true"></i><input type="search" placeholder="Search students by name or roll number" data-generate-search /></label>
+              <div class="report-dispatch-actions"><button type="button" class="btn btn-primary primary-button" data-generate-submit>Generate selected</button><button type="button" class="btn btn-outline-secondary secondary-button" data-generate-class-all>Generate whole class</button><button type="button" class="btn btn-outline-secondary secondary-button" data-download-combined>Download selected PDF</button></div>
+            </div>
+            <div class="student-selection-tools"><span data-student-count>Select students below</span><button type="button" class="text-button" data-student-select-all>Select all</button></div>
+            <div class="document-student-list" data-generator-student-list><div class="student-list-empty">Choose a class to load students.</div></div>
+          </section>
+          <div class="document-generation-page-error" data-generator-page-error role="alert" hidden></div>
+          <div class="report-progress" data-generator-progress role="status" hidden></div>
+          <footer class="document-generation-page-footer">
+            <a class="btn btn-outline-secondary secondary-button" data-generator-return href="/templates">Cancel</a>
+            <div class="document-generation-page-navigation" data-generator-page-navigation hidden>
+              <button type="button" class="btn btn-outline-secondary secondary-button" data-document-generation-back hidden>Back</button>
+              <button type="button" class="btn btn-primary primary-button" data-document-generation-next>Next: Configuration</button>
+            </div>
+          </footer>
+        </section>
         <section class="report-workspace" data-report-workspace hidden>
           <div class="report-stepbar">
             <div class="report-step-items">
@@ -98,45 +146,19 @@
     <form method="dialog" class="document-dialog-card" data-generate-form>
       <header><div><span class="documents-kicker">DOCUMENT GENERATOR</span><h2 data-generate-title>Generate document</h2><p data-generate-description>Select a class and students.</p></div><button type="button" class="icon-button" aria-label="Close" data-dialog-close>×</button></header>
       <div class="document-dialog-content">
-        <nav class="document-generation-steps" data-generator-steps aria-label="Document generation steps">
-          <button type="button" data-generator-step-button="summary" aria-current="step"><i class="iconsax icon-document-text-copy" aria-hidden="true"></i>1. Document summary</button>
-          <button type="button" data-generator-step-button="configuration"><i class="iconsax icon-setting-copy" aria-hidden="true"></i>2. Configuration</button>
-          <button type="button" data-generator-step-button="students"><i class="iconsax icon-people-copy" aria-hidden="true"></i>3. Students &amp; dispatch</button>
-        </nav>
-        <section class="document-generation-step-view" data-generator-step-view="summary">
-          <div data-generator-summary></div>
-        </section>
-        <section class="document-generation-step-view" data-generator-step-view="configuration" hidden>
-          <div class="document-generator-setup-card">
-            <header><div><h3>Document configuration</h3><p>Choose the class and complete any document-specific details.</p></div></header>
-            <label class="document-field"><span>Class</span><select required data-generate-class><option value="">Choose a class</option></select></label>
-            <div class="document-config" data-document-config hidden>
-              <label class="document-field" data-config-purpose><span>Certificate purpose</span><input name="purpose" value="General Purpose" /></label>
-              <label class="document-field" data-config-reason><span>Reason for leaving</span><input name="leavingReason" value="Completed study here" /></label>
-              <label class="document-field" data-config-conduct><span>Conduct</span><input name="conduct" value="Good" /></label>
-              <label class="document-field" data-config-remarks><span>Remarks</span><input name="remarks" value="Good" /></label>
-            </div>
-          </div>
-        </section>
-        <section class="document-generation-step-view" data-generator-step-view="students" hidden>
-          <label class="document-field"><span>Search students</span><input type="search" placeholder="Name or roll number" data-generate-search /></label>
-          <div class="student-selection-tools"><span data-student-count>Select students below</span><button type="button" class="text-button" data-student-select-all>Select all</button></div>
-          <div class="document-student-list" data-student-list><div class="student-list-empty">Choose a class to load students.</div></div>
-        </section>
+        <label class="document-field"><span>Class</span><select required data-generate-class><option value="">Choose a class</option></select></label>
+        <label class="document-field"><span>Search students</span><input type="search" placeholder="Name or roll number" data-generate-search /></label>
+        <div class="student-selection-tools"><span data-student-count>Select students below</span><button type="button" class="text-button" data-student-select-all>Select all</button></div>
+        <div class="document-student-list" data-student-list><div class="student-list-empty">Choose a class to load students.</div></div>
+        <div class="document-config" data-document-config hidden>
+          <label class="document-field" data-config-purpose><span>Certificate purpose</span><input name="purpose" value="General Purpose" /></label>
+          <label class="document-field" data-config-reason><span>Reason for leaving</span><input name="leavingReason" value="Completed study here" /></label>
+          <label class="document-field" data-config-conduct><span>Conduct</span><input name="conduct" value="Good" /></label>
+          <label class="document-field" data-config-remarks><span>Remarks</span><input name="remarks" value="Good" /></label>
+        </div>
         <div class="document-dialog-error" data-generate-error role="alert" hidden></div>
       </div>
-      <footer class="document-generation-footer">
-        <button type="button" class="btn btn-outline-secondary secondary-button" data-dialog-cancel>Cancel</button>
-        <div class="document-generation-footer-actions">
-          <button type="button" class="btn btn-outline-secondary secondary-button" data-generator-back hidden>Back</button>
-          <button type="button" class="btn btn-primary primary-button" data-generator-next>Next</button>
-          <div class="document-generation-dispatch-actions" data-generator-actions hidden>
-            <button type="button" class="btn btn-outline-secondary secondary-button" data-download-combined>Download selected PDF</button>
-            <button type="button" class="btn btn-outline-secondary secondary-button" data-generate-class-all>Generate whole class</button>
-            <button type="button" class="btn btn-primary primary-button" data-generate-submit>Generate selected</button>
-          </div>
-        </div>
-      </footer>
+      <footer><button type="button" class="btn btn-outline-secondary secondary-button" data-dialog-cancel>Cancel</button><button type="button" class="btn btn-outline-secondary secondary-button" data-download-combined>Download selected PDF</button><button type="button" class="btn btn-outline-secondary secondary-button" data-generate-class-all>Generate whole class</button><button type="button" class="btn btn-primary primary-button" data-generate-submit>Generate selected</button></footer>
     </form>
   </dialog>
   <dialog class="document-dialog preview-dialog" data-preview-dialog><div class="document-dialog-card"><header><div><span class="documents-kicker">TEMPLATE PREVIEW</span><h2 data-preview-title>Template preview</h2></div><button type="button" class="icon-button" aria-label="Close" data-preview-close>×</button></header><div class="preview-content" data-preview-content></div><footer><button class="btn btn-outline-secondary secondary-button" type="button" data-preview-close>Close</button><button class="btn btn-primary primary-button" type="button" data-preview-generate>Generate document</button></footer></div></dialog>
