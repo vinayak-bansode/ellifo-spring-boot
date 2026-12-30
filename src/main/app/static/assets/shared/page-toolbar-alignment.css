@@ -274,22 +274,34 @@ html body .module-page[data-page-path="/online-tests"] .online-test-toolbar [dat
 }
 .app-page .timetable-page .calendar-search {
   order: 0;
-  flex: 0 1 360px;
-  width: min(360px, 32vw);
-  min-width: 220px;
-  margin-right: auto;
+  flex: 0 1 190px;
+  width: min(190px, 20vw);
+  min-width: 150px;
+  margin-right: 0;
 }
 .app-page .timetable-page .filter-mode { order: 1; margin-left: auto; }
 .app-page .timetable-page [data-class-filter] { order: 2; }
 .app-page .timetable-page [data-teacher-filter] { order: 3; }
 .app-page .timetable-page .calendar-toolbar-actions { order: 4; }
+@media (min-width: 1121px) {
+  .app-page .timetable-page .calendar-toolbar { flex-wrap: nowrap; }
+  .app-page .timetable-page .calendar-filters { flex: 0 1 auto; }
+  .app-page .timetable-page .filter-mode { margin-left: 0; }
+  .app-page .timetable-page .filter-mode button { padding-inline: 8px; }
+  .app-page .timetable-page .calendar-toolbar .multi-filter {
+    flex: 0 1 128px !important;
+    width: 128px !important;
+    min-width: 120px !important;
+  }
+  .app-page .timetable-page .calendar-tool-button,
+  .app-page .timetable-page .calendar-new-button { padding-inline: 8px; }
+}
 @media (max-width: 1120px) {
   .app-page .timetable-page .calendar-toolbar { align-items: center; }
   .app-page .timetable-page .calendar-filters { width: 100%; flex-wrap: wrap; }
-  .app-page .timetable-page .calendar-search { width: auto; flex: 1 1 260px; margin-right: auto; }
+  .app-page .timetable-page .calendar-search { width: 100%; flex: 1 1 100%; margin-right: 0; }
 }
-@media (max-width: 760px) {
-  .app-page .timetable-page .calendar-search { flex-basis: 100%; width: 100%; margin-right: 0; }
+@media (max-width: 1120px) {
   .app-page .timetable-page .filter-mode { margin-left: 0; }
 }
 /* Final order: search left, filters next, primary actions at the far right. */

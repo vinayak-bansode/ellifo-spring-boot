@@ -46,6 +46,13 @@ public class PdfComponent {
       Page page = browserContext.newPage();
       page.setDefaultTimeout(15000);
       page.setContent(html);
+      // Remote resources remain blocked. Hide unavailable images rather than
+      // printing broken-image icons and alt text over the report layout.
+      page.evaluate("""
+          () => document.querySelectorAll('img').forEach(image => {
+            if (!image.complete || image.naturalWidth === 0) image.style.visibility = 'hidden';
+          })
+          """);
       return page.pdf(
           new Page.PdfOptions()
               .setFormat("A4")

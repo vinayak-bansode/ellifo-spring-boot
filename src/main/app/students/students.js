@@ -32,6 +32,9 @@
           "'": "&#39;",
         })[c],
     );
+  $$("[data-student-photo]").forEach((image) => {
+    image.addEventListener("error", () => image.remove(), { once: true });
+  });
   const api = async (url, options = {}) => {
     const r = await fetch(url, options);
     if (!r.ok) {

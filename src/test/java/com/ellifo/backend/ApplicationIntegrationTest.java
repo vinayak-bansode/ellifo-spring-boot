@@ -108,6 +108,7 @@ import org.springframework.security.oauth2.jwt.*;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -3782,6 +3783,56 @@ class ApplicationIntegrationTest {
             if (orgDir != null) java.nio.file.Files.deleteIfExists(orgDir);
             if (materialDir != null) java.nio.file.Files.deleteIfExists(materialDir);
         }
+    }
+
+    @Test
+    void regeneratingReportUsesTheExamProviderAndPersistsTheUpdatedDocument() throws Exception {
+        TimetableFixture fixture = createTimetableFixture();
+        Student student = createStudent("Report Marks", "report-marks@example.com");
+        addStudentToStandard(student, fixture);
+        Subject subject = new Subject();
+        subject.setOrganization(organization); subject.setAcademicYear(fixture.academicYear());
+        subject.setStandard(fixture.standard()); subject.setName("English"); subject.setCode("ENG");
+        subject.setActive(true); subject = subjects.saveAndFlush(subject);
+        Exam exam = new Exam();
+        exam.setOrganizationId(organization.getId()); exam.setAcademicYearId(fixture.academicYear().getId());
+        exam.setStandardId(fixture.standard().getId()); exam.setSubjectId(subject.getId());
+        exam.setTitle("PT-1"); exam.setExamType(ExamType.UNIT_TEST);
+        exam.setMaxMarks(new BigDecimal("20")); exam.setStartDate(LocalDate.now()); exam.setEndDate(LocalDate.now());
+        exam = exams.saveAndFlush(exam);
+        jdbc.update("INSERT INTO exam_results (exam_id, student_id, marks, max_marks, is_absent) VALUES (?, ?, ?, ?, false)",
+                exam.getId(), student.getId(), new BigDecimal("18"), new BigDecimal("20"));
+        var template = new com.ellifo.backend.entity.DocTemplate();
+        template.setTitle("report-cards/class-xi"); template.setType("REPORT_CARD");
+        template.setCategory("REPORT_CARD"); template.setOrganizationId(organization.getId());
+        template = docTemplates.saveAndFlush(template);
+        var configuration = new com.ellifo.backend.entity.ReportCardConfiguration();
+        configuration.setOrganizationId(organization.getId()); configuration.setAcademicYearId(fixture.academicYear().getId());
+        configuration.setTemplateId(template.getId()); configuration.setStandardId(fixture.standard().getId());
+        configuration.setConfigData(Map.of("exams", Map.of("pt1", List.of(exam.getId()))));
+        reportCardConfigurations.saveAndFlush(configuration);
+        var existing = new com.ellifo.backend.entity.GeneratedDocument();
+        existing.setOrganizationId(organization.getId()); existing.setAcademicYearId(fixture.academicYear().getId());
+        existing.setTemplateId(template.getId()); existing.setTemplateType("REPORT_CARD");
+        existing.setReferenceId(student.getId()); existing.setFilename("old-empty-report.pdf");
+        existing.setFilePath("/uploads/old-empty-report.pdf"); existing.setLocked(false); existing.setPublished(false);
+        existing.setRequestPayload(Map.of("standardId", fixture.standard().getId()));
+        existing = generatedDocuments.saveAndFlush(existing);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        ResponseEntity<Map> response = http.exchange("/pdf-generation/generate-single-server", HttpMethod.POST,
+                new HttpEntity<>(Map.of("templateId", template.getId(), "templateType", "REPORT_CARD",
+                        "standardId", fixture.standard().getId(), "studentId", student.getId()), headers), Map.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        var persisted = generatedDocuments.findById(existing.getId()).orElseThrow();
+        assertThat(persisted.getFilePath()).isNotEqualTo("/uploads/old-empty-report.pdf");
+        assertThat(persisted.getDataJson().at("/subjects/0/name").asText()).isEqualTo("English");
+        assertThat(persisted.getDataJson().at("/subjects/0/pt1Obt").asDouble()).isEqualTo(18d);
+        assertThat(persisted.getLocked()).isTrue();
+        var file = java.nio.file.Path.of("target", "test-uploads", "pdf", persisted.getFilePath().substring("/uploads/".length()));
+        try (var pdf = org.apache.pdfbox.Loader.loadPDF(java.nio.file.Files.readAllBytes(file))) {
+            assertThat(new org.apache.pdfbox.text.PDFTextStripper().getText(pdf)).contains("English", "18.0");
+        } finally { java.nio.file.Files.deleteIfExists(file); }
     }
 
     @Test

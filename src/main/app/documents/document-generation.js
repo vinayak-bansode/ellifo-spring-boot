@@ -699,7 +699,7 @@
           Number(classSelect.value),
       ), ids, "exam");
       parts.push(
-        `<div class="report-config-group"><strong>${escapeHtml(group.label)}${group.required ? " · Required" : ""}</strong><div class="report-config-options">${rows.length ? rows.map((exam) => `<label><input type="checkbox" data-report-kind="exams" data-report-group="${escapeHtml(group.key)}" value="${exam.id}" ${ids.includes(Number(exam.id)) ? "checked" : ""}><span>${escapeHtml(exam.title || exam.name || `Exam ${exam.id}`)}</span></label>`).join("") : "<small>No exams are available for this class.</small>"}</div></div>`,
+        `<div class="report-config-group"><strong>${escapeHtml(group.label)}${group.required ? " · Required" : ""}</strong><div class="report-config-options">${rows.length ? rows.map((exam) => `<label><input type="checkbox" data-report-kind="exams" data-report-group="${escapeHtml(group.key)}" value="${exam.id}" ${ids.includes(Number(exam.id)) ? "checked" : ""}><span>${escapeHtml([exam.title || exam.name || `Exam ${exam.id}`, exam.subject_name || exam.subjectName].filter(Boolean).join(" · "))}</span></label>`).join("") : "<small>No exams are available for this class.</small>"}</div></div>`,
       );
     }
     for (const group of groups.skills) {
@@ -907,6 +907,13 @@
       return setDialogError("Choose a class and template first.");
     if (studentReports.some(row => row.isPublished)) return setDialogError("Unpublish reports before changing configuration.");
     const groups = reportGroups();
+    if (!isExcelReportTemplate() && groups.exams.length &&
+        !Object.values(reportConfig.exams || {}).some(values => selectionIds(values).length))
+      return setDialogError("Choose at least one exam before saving the report card configuration.");
+    const missingExamIds = selectionIds(Object.values(reportConfig.exams || {}).flat())
+      .filter(id => !availableExams.some(exam => Number(exam.id) === id));
+    if (missingExamIds.length)
+      return setDialogError(`Remove the ${missingExamIds.length} unavailable saved exam selection(s) before saving. Their exams have been deleted or are outside this class/year.`);
     for (const group of groups.exams)
       if (group.required && !(reportConfig.exams[group.key] || []).length)
         return setDialogError(`Choose at least one exam for ${group.label}.`);

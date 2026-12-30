@@ -150,13 +150,13 @@
     });
   }
 
-  function editExam(item) {
+  async function editExam(item) {
     if (!form || !dialog) return;
     editingId = item?.id ?? null;
     form.reset();
     if (item) {
       for (const key of [
-        'academic_year_id', 'standard_id', 'subject_id', 'title', 'exam_code',
+        'standard_id', 'subject_id', 'title', 'exam_code',
         'exam_type', 'description', 'max_marks', 'start_date', 'end_date',
         'result_publish_date', 'status',
       ]) {
@@ -167,6 +167,18 @@
     form.querySelector('[data-module-dialog-error]').hidden = true;
     dialog.querySelector('[data-module-dialog-title]').textContent = item ? 'Edit exam' : 'Add exam';
     dialog.showModal();
+    const save = form.querySelector('[data-module-dialog-save]');
+    save.textContent = item ? 'Save changes' : 'Create exam';
+    const selectionError = dialog.querySelector('[data-module-dialog-error]');
+    selectionError.hidden = true;
+    save.disabled = true;
+    try {
+      await window.EllifoAcademicSelections.prepare(form, item || {});
+      save.disabled = false;
+    } catch (error) {
+      selectionError.textContent = error.message;
+      selectionError.hidden = false;
+    }
   }
 
   async function publishExam(item, button) {
@@ -401,7 +413,6 @@
             await request(`/api/exams/${encodeURIComponent(exam.id)}`, {
               method: 'PUT',
               body: JSON.stringify({
-                academic_year_id: exam.academic_year_id,
                 standard_id: exam.standard_id,
                 subject_id: exam.subject_id,
                 title: exam.title,
@@ -493,13 +504,14 @@
 
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (form.querySelector('[data-module-dialog-save]').disabled || !form.reportValidity()) return;
     const save = form.querySelector('[data-module-dialog-save]');
     const errorBox = form.querySelector('[data-module-dialog-error]');
     save.disabled = true;
     errorBox.hidden = true;
     try {
       const values = Object.fromEntries(new FormData(form).entries());
-      for (const key of ['academic_year_id', 'standard_id', 'subject_id']) {
+      for (const key of ['standard_id', 'subject_id']) {
         values[key] = values[key] ? Number(values[key]) : null;
       }
       values.max_marks = values.max_marks ? Number(values.max_marks) : null;

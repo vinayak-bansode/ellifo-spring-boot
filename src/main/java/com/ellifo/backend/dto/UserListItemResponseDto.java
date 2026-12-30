@@ -14,4 +14,5 @@ public record UserListItemResponseDto(
     Object permissions,
     @JsonProperty("organization_id") Integer organizationId,
     @JsonProperty("is_active") boolean active,
+    @JsonProperty("digital_signature") String digitalSignature,
     Instant createdAt) {}

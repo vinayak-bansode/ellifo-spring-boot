@@ -1,14 +1,252 @@
-/* No page-specific component styles. */
-.organization-profile-page .admin-content { max-width:1150px; }
-.organization-profile-page .admin-content>.admin-form { margin-bottom:16px; padding:20px; border:1px solid var(--color-slate-200); border-radius:12px; background:#fff; box-shadow:0 4px 16px rgba(15,35,74,.035); }
-.organization-profile-page .admin-content>.admin-form .admin-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 16px; }
-.organization-profile-page .admin-content>.admin-form .admin-field { margin:0; }
-.organization-profile-page .admin-content>.admin-form .admin-field>label { margin-bottom:5px; color:var(--color-slate-600); font-size:11px; font-weight:650; }
-.organization-profile-page .admin-content>.admin-form .admin-field input,.organization-profile-page .admin-content>.admin-form .admin-field textarea { min-height:39px; border-radius:7px; font-size:12px; }
-.organization-profile-page .admin-content>.admin-form .admin-field textarea { min-height:72px; padding:10px; }
-.organization-profile-page .admin-content>.admin-form>button { min-height:40px; margin-top:14px; padding:0 17px; border-radius:8px; }
-.organization-profile-page .admin-content>section.admin-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-.organization-profile-page .admin-content>section.admin-grid>.admin-form { min-width:0; padding:16px; border:1px solid var(--color-slate-200); border-radius:11px; background:#fff; }
-.organization-profile-page .admin-content>section.admin-grid h3 { margin:0 0 11px; color:var(--color-slate-800); font-size:14px; }
-.organization-profile-page .admin-content>section.admin-grid img { display:block; width:auto; max-width:180px; max-height:100px; object-fit:contain; margin-bottom:10px; padding:8px; border:1px solid var(--color-slate-200); border-radius:8px; background:#fff; }
-@media(max-width:680px) { .organization-profile-page .admin-content>.admin-form .admin-grid,.organization-profile-page .admin-content>section.admin-grid { grid-template-columns:1fr; } }
+.organization-profile-page .organization-profile-hero {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+  padding: 22px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--card-radius, 16px);
+  background: linear-gradient(115deg, var(--color-primary-50, #eff6ff), var(--color-surface, #fff) 68%);
+}
+
+.organization-profile-page .organization-profile-hero-logo {
+  display: grid;
+  width: 88px;
+  height: 88px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 18px;
+  background: var(--color-surface, #fff);
+}
+
+.organization-profile-page .organization-profile-hero-logo img {
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  object-fit: contain;
+}
+
+.organization-profile-page .organization-profile-hero-initial {
+  color: var(--color-primary-700, #1d4ed8);
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.organization-profile-page .organization-profile-hero-summary h2 {
+  margin: 3px 0 5px;
+  color: var(--color-heading, #0f172a);
+  font-size: 24px;
+}
+
+.organization-profile-page .organization-profile-hero-summary p {
+  margin: 0;
+}
+
+.organization-profile-page .organization-profile-eyebrow {
+  color: var(--color-primary-700, #1d4ed8);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+.organization-profile-page .organization-profile-muted {
+  color: var(--color-muted, #64748b);
+  font-size: 13px;
+}
+
+.organization-profile-page .organization-profile-status {
+  padding: 6px 11px;
+  border: 1px solid var(--color-success-border, #bbf7d0);
+  border-radius: 999px;
+  background: var(--color-success-soft, #f0fdf4);
+  color: var(--color-success, #15803d);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.organization-profile-page .organization-profile-status.is-inactive {
+  border-color: var(--color-danger-border, #fecaca);
+  background: var(--color-danger-soft, #fef2f2);
+  color: var(--color-danger, #b91c1c);
+}
+
+.organization-profile-page .organization-profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(290px, .9fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.organization-profile-page .organization-profile-main,
+.organization-profile-page .organization-profile-side {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+}
+
+.organization-profile-page .organization-profile-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--card-radius, 16px);
+  background: var(--color-surface, #fff);
+}
+
+.organization-profile-page .organization-profile-card-header {
+  margin-bottom: 15px;
+}
+
+.organization-profile-page .organization-profile-card-header h3 {
+  margin: 0;
+  color: var(--color-heading, #0f172a);
+  font-size: 16px;
+}
+
+.organization-profile-page .organization-profile-card-header p {
+  margin: 5px 0 0;
+}
+
+.organization-profile-page .organization-profile-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 22px;
+  margin: 0;
+}
+
+.organization-profile-page .organization-profile-detail {
+  min-width: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border, #e2e8f0);
+}
+
+.organization-profile-page .organization-profile-detail dt {
+  margin-bottom: 5px;
+  color: var(--color-muted, #64748b);
+  font-size: 12px;
+}
+
+.organization-profile-page .organization-profile-detail dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text, #334155);
+  font-size: 14px;
+  font-weight: 550;
+  white-space: pre-wrap;
+}
+
+.organization-profile-page .organization-profile-description .organization-profile-detail {
+  grid-column: 1 / -1;
+}
+
+.organization-profile-page .organization-profile-assets {
+  display: grid;
+  gap: 12px;
+}
+
+.organization-profile-page .organization-profile-asset {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 12px;
+  background: var(--color-surface, #fff);
+}
+
+.organization-profile-page .organization-profile-asset-preview {
+  display: grid;
+  width: 86px;
+  height: 86px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px dashed var(--color-border-strong, #cbd5e1);
+  border-radius: 10px;
+  background: var(--color-surface-muted, #f1f5f9);
+}
+
+.organization-profile-page .organization-profile-asset-preview img {
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  object-fit: contain;
+}
+
+.organization-profile-page .organization-profile-asset-placeholder {
+  color: var(--color-muted, #64748b);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.organization-profile-page .organization-profile-asset-content h4 {
+  margin: 0 0 3px;
+  color: var(--color-heading, #0f172a);
+  font-size: 14px;
+}
+
+.organization-profile-page .organization-profile-asset-content p {
+  margin: 0 0 8px;
+}
+
+.organization-profile-page .organization-profile-asset-content label {
+  display: block;
+  font-size: 12px;
+}
+
+.organization-profile-page .organization-profile-asset-content input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  padding: 5px;
+  font-size: 12px;
+}
+
+.organization-profile-page .organization-profile-year-link {
+  display: inline-flex;
+  width: fit-content;
+  margin-top: 14px;
+  text-decoration: none;
+}
+
+@media (max-width: 900px) {
+  .organization-profile-page .organization-profile-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .organization-profile-page .organization-profile-hero {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .organization-profile-page .organization-profile-hero-logo {
+    width: 64px;
+    height: 64px;
+  }
+
+  .organization-profile-page .organization-profile-hero-summary h2 {
+    font-size: 19px;
+  }
+
+  .organization-profile-page .organization-profile-status {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .organization-profile-page .organization-profile-edit {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .organization-profile-page .organization-profile-card {
+    padding: 16px;
+  }
+
+  .organization-profile-page .organization-profile-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

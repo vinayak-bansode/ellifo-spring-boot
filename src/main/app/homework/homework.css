@@ -897,8 +897,8 @@
   .fc
   .fc-daygrid-day-frame {
   box-sizing: border-box;
-  height: 270px !important;
-  min-height: 270px !important;
+  height: auto !important;
+  min-height: clamp(92px, 12vh, 128px) !important;
 }
 
 .module-page[data-page-path="/homework"]
@@ -924,7 +924,7 @@
     .homework-calendar-grid
     .fc
     .fc-daygrid-day-frame {
-    height: 270px !important;
-    min-height: 270px !important;
+    height: auto !important;
+    min-height: 92px !important;
   }
 }

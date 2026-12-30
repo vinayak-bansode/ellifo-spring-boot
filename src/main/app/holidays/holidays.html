@@ -163,22 +163,53 @@
   <dialog class="holidays-dialog" data-holidays-dialog>
     <form data-holidays-form>
       <header>
-        <div><span class="module-eyebrow">SCHOOL CALENDAR</span>
-          <h2 data-holidays-dialog-title>Add holiday</h2>
-        </div><button type="button" class="holidays-close" data-holidays-close aria-label="Close">×</button>
+        <div class="holidays-dialog-mark" aria-hidden="true"><i class="iconsax icon-calendar-1-copy"></i></div>
+        <div class="holidays-dialog-heading">
+          <h2 data-holidays-dialog-title>Add Holiday</h2>
+          <p>Define holiday schedule and cohort applicability</p>
+        </div>
+        <button type="button" class="holidays-close" data-holidays-close aria-label="Close">×</button>
       </header>
-      <label><span>Holiday name *</span><input name="title" required maxlength="180"
-          placeholder="e.g. Diwali break" /></label>
-      <label><span>Details</span><textarea name="body" rows="3"
-          placeholder="Optional note for staff and families"></textarea></label>
-      <div class="holidays-form-grid"><label><span>Start date *</span><input name="start_date" type="date"
-            required /></label><label><span>End date</span><input name="end_date" type="date" /></label></div>
-      <label><span>Applies to</span><select name="target_audience" data-holidays-classes multiple
-          size="4"></select><small>Leave unselected to apply to the whole school. Use Ctrl/⌘ to select multiple
-          classes.</small></label>
+      <label class="holidays-name-field"><span>Holiday Name <b>*</b></span><input name="title" required maxlength="180"
+          placeholder="e.g. Diwali Vacation &amp; Break" /></label>
+      <details class="holidays-optional-details" data-holidays-details>
+        <summary>Optional details</summary>
+        <label><span>Details</span><textarea name="body" rows="3"
+            placeholder="Optional note for staff and families"></textarea></label>
+      </details>
+      <div class="holidays-form-grid">
+        <label><span>From <b>*</b></span><input name="start_date" type="date" required /></label>
+        <label><span>To <b>*</b></span><input name="end_date" type="date" required /></label>
+      </div>
+      <div class="holidays-duration" aria-live="polite">
+        <span>Calculated duration:</span><strong data-holidays-duration>1 day</strong>
+      </div>
+      <div class="holidays-audience-field">
+        <span class="holidays-field-label" id="holidays-audience-label">Participants / Target Audience</span>
+        <select name="target_audience" data-holidays-classes multiple hidden aria-hidden="true" tabindex="-1"></select>
+        <details class="holidays-audience-dropdown" data-holidays-audience-dropdown>
+          <summary aria-labelledby="holidays-audience-label holidays-audience-summary">
+            <span class="holidays-audience-icon" aria-hidden="true"><i class="iconsax icon-people-copy"></i></span>
+            <span class="holidays-audience-summary" data-holidays-audience-summary>Whole School</span>
+            <span class="holidays-audience-chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="holidays-audience-panel">
+            <label class="holidays-audience-search">
+              <span class="sr-only">Search participants</span>
+              <input type="search" placeholder="Search classes or sections…" data-holidays-audience-search />
+            </label>
+            <div class="holidays-audience-options" data-holidays-audience-options></div>
+            <div class="holidays-audience-actions">
+              <button type="button" class="holidays-button" data-holidays-audience-reset>Whole School</button>
+              <button type="button" class="holidays-button holidays-button-primary" data-holidays-audience-done>Done</button>
+            </div>
+          </div>
+        </details>
+        <small>Select one or more classes, or keep Whole School to include everyone.</small>
+      </div>
       <div class="holidays-form-error" data-holidays-form-error role="alert" hidden></div>
       <footer><button type="button" class="holidays-button" data-holidays-cancel>Cancel</button><button data-permission="ADD_EVENT|EDIT_EVENT" type="submit"
-          class="holidays-button holidays-button-primary" data-holidays-save>Save holiday</button></footer>
+          class="holidays-button holidays-button-primary" data-holidays-save>Save Holiday</button></footer>
     </form>
   </dialog>
   <div th:replace="~{product/fragments/toast :: toast}"></div>

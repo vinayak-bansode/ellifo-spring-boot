@@ -51,7 +51,7 @@
                   <small class="portal-preview"><i class="iconsax icon-link-copy" aria-hidden="true"></i> Portal URL: <b data-tenant-preview>your-subdomain.localhost</b></small>
                 </label>
                 <label class="registration-field">Institution type <b>*</b>
-                  <select class="form-select ui-select registration-select" name="organizationType" required>
+                  <select class="form-select ui-select registration-select" name="organizationType" data-native-dropdown="true" required>
                     <option value="SCHOOL" selected>K-12 School / Academy</option>
                     <option value="COLLEGE">College &amp; University</option>
                     <option value="VOCATIONAL">Coaching &amp; Academy</option>
@@ -62,12 +62,12 @@
               <h3 class="registration-subheading">Location</h3>
               <div class="registration-field-pair">
                 <label class="registration-field">Country <b>*</b>
-                  <select class="form-select ui-select registration-select" name="country" data-country-select required>
+                  <select class="form-select ui-select registration-select" name="country" data-country-select data-native-dropdown="true" required>
                     <option value="">Loading countries...</option>
                   </select>
                 </label>
                 <label class="registration-field">State / Province <b>*</b>
-                  <select class="form-select ui-select registration-select" name="state" data-state-select required disabled>
+                  <select class="form-select ui-select registration-select" name="state" data-state-select data-native-dropdown="true" required disabled>
                     <option value="">Choose a country first</option>
                   </select>
                 </label>
@@ -113,7 +113,7 @@
               </div>
               <label class="registration-field">Mobile number <b>*</b>
                 <span class="mobile-number-row">
-                  <select class="form-select ui-select registration-select phone-code-select" name="phoneCountryCode" data-phone-code-select aria-label="Phone country code"><option value="+91" selected>+91</option></select>
+                  <select class="form-select ui-select registration-select phone-code-select" name="phoneCountryCode" data-phone-code-select data-native-dropdown="true" aria-label="Phone country code"><option value="+91" selected>+91</option></select>
                   <span class="registration-input-wrap"><i class="iconsax icon-call-copy" aria-hidden="true"></i><input type="tel" name="phone" autocomplete="tel-national" inputmode="tel" required maxlength="20" placeholder="98765 43210" /></span>
                 </span>
               </label>

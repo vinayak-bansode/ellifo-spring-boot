@@ -43,6 +43,7 @@ public class TeacherWebController {
           row.put("phone", user.phone());
           row.put("role", user.role());
           row.put("active", user.active());
+          row.put("digital_signature_url", user.digitalSignature());
           return row;
         })
         .toList();

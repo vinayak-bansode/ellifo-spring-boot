@@ -76,8 +76,9 @@ public abstract class AbstractReportDataProvider {
     Map<String, Object> studentData = new LinkedHashMap<>(student);
     studentData.put("name", joinReportFields(student.get("first_name"), student.get("middle_name"), student.get("last_name")));
     studentData.put("rollNo", student.get("roll_number"));
-    studentData.put("classDiv", joinReportFields(student.get("class_name"), student.get("section_name")));
-    studentData.put("classSection", joinReportFields(student.get("class_name"), student.get("section_name")));
+    studentData.put("classDiv", joinReportFields(student.get("class_name"), firstConfiguredValue(student, "section_name", "section")));
+    studentData.put("classSection", joinReportFields(student.get("class_name"), firstConfiguredValue(student, "section_name", "section")));
+    studentData.put("class", student.get("class_name"));
     studentData.put("registration_number", firstConfiguredValue(student, "registration_number", "admission_number"));
 
     LocalDate from = parseDate(firstConfiguredValue(config, "fromDate", "startDate"));

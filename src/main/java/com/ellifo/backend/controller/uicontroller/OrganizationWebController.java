@@ -20,7 +20,7 @@ public class OrganizationWebController {
 
   @GetMapping(value = { "/organization", "/organization/organization-page" }, produces = MediaType.TEXT_HTML_VALUE)
   public String organizationPage(HttpServletRequest request, Model model) {
-    populateOrgModel("Organization", "View and manage your school profile and organization details.", "/organizations", "organization", request, model);
+    populateOrgModel("School Profile", "View and manage your school information.", "/organizations", "organization", request, model);
     return "product/organization-organization-page/organization-organization-page";
   }
 

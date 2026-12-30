@@ -55,9 +55,11 @@ public class Standard2026ReportDataProvider extends AbstractReportDataProvider i
   public Map<String, Object> prepareTemplateData(String name, Map<String, Object> config,
       Integer studentId, Integer organizationId, Integer yearId) {
     Map<String,Object> out=prepareCommon(config,studentId,organizationId,yearId);
-    List<Integer> ids=extractExamIds(config);
+    List<Integer> ids=ReportExamSelection.ids(config);
     List<Exam> examRows=ids.isEmpty()?List.of():exams.findAllByOrganizationIdAndAcademicYearIdAndIdIn(organizationId,yearId,ids);
     List<ExamResult> resultRows=ids.isEmpty()?List.of():results.findAllForStudent(ids,organizationId,yearId,studentId);
+    Integer standardId = parseInteger(firstConfiguredValue(config, "standardId", "standard_id", "classId", "class_id"));
+    ReportExamSelection.validate(ids, examRows, standardId, resultRows);
     Map<Integer,ExamResult> byExam=new HashMap<>();resultRows.forEach(r->byExam.put(r.getExamId(),r));
     Map<Integer, com.ellifo.backend.entity.Subject> subjectById=subjects.findAllByOrganization_IdAndIdIn(organizationId,examRows.stream().map(Exam::getSubjectId).filter(java.util.Objects::nonNull).distinct().toList()).stream().collect(java.util.stream.Collectors.toMap(com.ellifo.backend.entity.Subject::getId,s->s));
     Map<Integer,Map<String,Object>> bySubject=new LinkedHashMap<>();
@@ -84,9 +86,7 @@ public class Standard2026ReportDataProvider extends AbstractReportDataProvider i
     return out;
   }
 
-  private List<Integer> extractExamIds(Map<String,Object> config){return extractIds(firstConfiguredValue(config,"examIds","exams"));}
   private Integer parseInteger(Object value){try{return value==null?null:Integer.valueOf(value.toString());}catch(NumberFormatException e){return null;}}
-  private List<Integer> extractIds(Object raw){List<Integer> found=new ArrayList<>();if(raw instanceof Map<?,?> map){if(map.get("id")!=null)found.addAll(extractIds(map.get("id")));else map.values().forEach(v->found.addAll(extractIds(v)));}else if(raw instanceof Iterable<?> values)values.forEach(v->found.addAll(extractIds(v)));else{Integer id=parseInteger(raw);if(id!=null)found.add(id);}return found.stream().distinct().toList();}
   private Object firstConfiguredValue(Map<String,Object> map,String... keys){for(String key:keys)if(map.get(key)!=null)return map.get(key);return null;}
   private double parseNumber(Object value){try{return value instanceof BigDecimal d?d.doubleValue():Double.parseDouble(String.valueOf(value));}catch(Exception e){return 0;}}
   private double roundToTwoDecimals(double value){return Math.round(value*100.0)/100.0;}

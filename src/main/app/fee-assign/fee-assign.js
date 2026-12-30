@@ -63,7 +63,7 @@
       ...options,
     });
     const result = await response.json().catch(() => null);
-    if (!response.ok || result?.success === false)
+    if (!response.ok || result == null || result?.success === false)
       throw new Error(
         result?.message || `Request failed (${response.status}).`,
       );
@@ -141,7 +141,7 @@
       request("/api/fee/structure"),
       request("/api/academic-years/list"),
       request("/api/academic-years/current/me"),
-      request("/standards/list"),
+      request("/api/standards/list"),
     ]);
     if (structuresResult.status === "rejected") throw structuresResult.reason;
     feeStructures = Array.isArray(structuresResult.value) ? structuresResult.value : [];
@@ -162,9 +162,19 @@
       }
     }
     if (standardsResult.status === "fulfilled") {
-      standards = Array.isArray(standardsResult.value) ? standardsResult.value : [];
-      classFilter.replaceChildren(new Option("Select standard", ""));
-      standards.forEach((standard) => classFilter.add(new Option(standard.display_name || standard.displayName || standard.class_name || standard.className || standard.name || `Class ${standard.id}`, standard.id)));
+      const result = standardsResult.value;
+      standards = Array.isArray(result) ? result : result?.items || result?.content || result?.records || [];
+      classFilter.replaceChildren(new Option(standards.length ? "Select standard" : "No standards available", ""));
+      standards.forEach((standard) => classFilter.add(new Option(
+        standard.display_name || standard.displayName || [standard.class_name || standard.className || standard.name, standard.section, standard.stream].filter(Boolean).join(" · ") || `Class ${standard.id}`,
+        standard.id,
+      )));
+      classFilter.disabled = !standards.length;
+    } else {
+      standards = [];
+      classFilter.replaceChildren(new Option("Unable to load standards", ""));
+      classFilter.disabled = true;
+      notify(standardsResult.reason?.message || "Unable to load standards. Please refresh and try again.", true);
     }
     const dateInput = (value) => `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
     const today = new Date();

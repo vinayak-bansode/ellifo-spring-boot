@@ -570,7 +570,7 @@
     URL.revokeObjectURL(url);
   }
 
-  function openHomeworkForm(row = null) {
+  async function openHomeworkForm(row = null) {
     editingHomeworkId = row?.id ?? null;
     form.reset();
     if (row) {
@@ -583,10 +583,23 @@
       ? "Edit homework"
       : "Create homework";
     dialog.showModal();
+    const save = form.querySelector('[data-module-dialog-save]');
+    save.textContent = row ? 'Save changes' : 'Create homework';
+    const selectionError = dialog.querySelector('[data-module-dialog-error]');
+    selectionError.hidden = true;
+    save.disabled = true;
+    try {
+      await window.EllifoAcademicSelections.prepare(form, row || {});
+      save.disabled = false;
+    } catch (error) {
+      selectionError.textContent = error.message;
+      selectionError.hidden = false;
+    }
   }
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (form.querySelector('[data-module-dialog-save]').disabled || !form.reportValidity()) return;
     const saveButton = form.querySelector("[data-module-dialog-save]");
     saveButton.disabled = true;
     try {

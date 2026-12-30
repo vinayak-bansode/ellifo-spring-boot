@@ -20,23 +20,67 @@
       <div class="sidebar-scrim" data-sidebar-close></div>
       <aside th:replace="~{product/fragments/shell :: sidebar('overview')}"></aside>
       <main class="app-main">
-        <header th:replace="~{product/fragments/shell :: topbar('Dashboard', 'Your school at a glance')}"></header>
+        <header th:replace="~{product/fragments/shell :: topbar('Dashboard', 'A snapshot of your school activity and updates')}"></header>
         <div class="dashboard-content live-dashboard" id="dashboard-view" aria-live="polite">
-          <div class="welcome-row">
-            <div><span class="eyebrow">OVERVIEW</span><h2>Dashboard</h2><p id="dashboard-date">Loading your latest school data…</p></div>
-            <button class="btn btn-outline-secondary secondary-button" type="button" data-dashboard-refresh>Refresh data</button>
+          <div class="dashboard-context-row">
+            <p id="dashboard-date">Loading your latest school data…</p>
+            <button class="dashboard-refresh" type="button" data-dashboard-refresh aria-label="Refresh dashboard">
+              <i class="iconsax icon-refresh-2" aria-hidden="true"></i><span>Refresh</span>
+            </button>
           </div>
           <div class="dashboard-loading" data-dashboard-state>Loading dashboard data…</div>
           <div class="dashboard-error" data-dashboard-error hidden></div>
           <section class="metric-grid" data-dashboard-metrics aria-label="Dashboard summary"></section>
-          <section class="chart-grid" data-dashboard-charts></section>
-          <section class="dashboard-lower" data-dashboard-activity></section>
-          <section class="panel-card assignment-panel" data-dashboard-assignments hidden></section>
+          <div class="dashboard-focus-grid">
+            <section class="panel-card dashboard-schedule-panel" aria-label="My schedule">
+              <header class="dashboard-schedule-heading">
+                <div class="dashboard-schedule-title">
+                  <span class="eyebrow">MY SCHEDULE</span>
+                  <h2 data-dashboard-calendar-title>Next 2 weeks</h2>
+                  <p data-dashboard-calendar-range></p>
+                </div>
+                <nav class="dashboard-quick-links" aria-label="Quick links">
+                  <a th:if="${uiAccess.route('/enquiries')}" th:href="@{/enquiries}"><i class="iconsax icon-message-2-copy" aria-hidden="true"></i><span>Enquiry CRM</span></a>
+                  <a th:if="${uiAccess.route('/admissions')}" th:href="@{/admissions}"><i class="iconsax icon-user-add-copy" aria-hidden="true"></i><span>Admission</span></a>
+                  <a th:if="${uiAccess.route('/attendance/class')}" th:href="@{/attendance/class}"><i class="iconsax icon-calendar-tick-copy" aria-hidden="true"></i><span>Attendance</span></a>
+                  <a th:if="${uiAccess.restricted() and uiAccess.route('/attendance')}" th:href="@{/attendance}"><i class="iconsax icon-calendar-tick-copy" aria-hidden="true"></i><span>Attendance</span></a>
+                </nav>
+              </header>
+              <div class="dashboard-calendar-toolbar">
+                <nav class="dashboard-calendar-tabs" role="group" aria-label="Schedule category">
+                  <button type="button" class="event" data-dashboard-calendar-tab="events" aria-pressed="false">Event</button>
+                  <button type="button" class="timetable active" data-dashboard-calendar-tab="timetable" aria-pressed="true">Timetable</button>
+                  <button type="button" class="assignment" data-dashboard-calendar-tab="assignments" aria-pressed="false">Assignment</button>
+                  <button type="button" class="exam" data-dashboard-calendar-tab="exams" aria-pressed="false">Exam</button>
+                </nav>
+                <div class="dashboard-calendar-navigation">
+                  <button type="button" data-dashboard-calendar-prev aria-label="Previous two weeks"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i></button>
+                  <button type="button" data-dashboard-calendar-next aria-label="Next two weeks"><i class="iconsax icon-arrow-right-copy" aria-hidden="true"></i></button>
+                </div>
+              </div>
+              <p class="dashboard-calendar-status" data-dashboard-calendar-status role="status" hidden></p>
+              <div class="dashboard-calendar-grid" data-dashboard-calendar role="grid" aria-label="Two-week school schedule"></div>
+            </section>
+            <section class="panel-card assignment-panel" data-dashboard-assignments hidden></section>
+          </div>
+          <section class="chart-grid" data-dashboard-charts hidden></section>
           <section class="panel-card child-grid" data-dashboard-children hidden></section>
-          <section class="panel-card finance-panel" data-dashboard-fees hidden></section>
         </div>
       </main>
     </div>
+    <dialog class="dashboard-day-dialog" data-dashboard-day-dialog aria-labelledby="dashboard-day-dialog-title">
+      <header class="dashboard-day-dialog-header">
+        <div>
+          <span class="eyebrow">FULL DAY SCHEDULE</span>
+          <h2 id="dashboard-day-dialog-title" data-dashboard-day-dialog-title></h2>
+          <p>All classes, events, assignments, and exams for this day</p>
+        </div>
+        <button type="button" class="dashboard-day-dialog-close" data-dashboard-day-dialog-close aria-label="Close schedule">
+          <i class="iconsax icon-close-circle-copy" aria-hidden="true"></i>
+        </button>
+      </header>
+      <div class="dashboard-day-dialog-content" data-dashboard-day-dialog-content></div>
+    </dialog>
     <div th:replace="~{product/fragments/toast :: toast}"></div>
     <script th:src="@{/product/assets/shared/product.js}" defer></script>
     <script th:src="@{/product/page-assets/dashboard/dashboard.js}" defer></script>

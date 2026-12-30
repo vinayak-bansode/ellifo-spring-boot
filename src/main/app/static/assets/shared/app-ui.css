@@ -120,6 +120,8 @@ html body.app-page .module-toolbar :is(input, select, button, .ellifo-dropdown-t
   min-height: var(--control-height) !important;
 }
 html body.app-page .module-toolbar .module-search input { width: 100%; }
+html body.app-page input[type="date"] { color-scheme: light; }
+html body.app-page input[type="date"]:not(:disabled) { cursor: pointer; }
 html body.app-page .module-toolbar input[type="date"] { width: 155px; }
 html body.app-page :is(.subject-filter-group, .subject-toolbar-actions,
   .flutter-role-pills, .role-filter-pills, .student-gender-filter, .stream-filters) {
@@ -809,3 +811,140 @@ html body.app-page .transport-route-map-summary { color: var(--color-muted); fon
 html body.app-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),html body.app-page select,html body.app-page textarea,html body.app-page .ui-search-field { border-radius:var(--control-radius)!important; }
 
 .workspace-theme-select{max-width:110px;font:inherit;font-size:12px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-border);padding:7px;border-radius:var(--control-radius)}
+
+/* Shared calendar: keep date values and native form validation on the input. */
+html body.app-page input[type="date"]::-webkit-calendar-picker-indicator {
+  display: none;
+}
+html body.app-page input[type="date"] {
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%2364758b' stroke-width='1.6' viewBox='0 0 24 24'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 11h18'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+html body.app-page .ellifo-date-calendar {
+  position: fixed; z-index: 10000; box-sizing: border-box;
+  width: min(340px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow: auto;
+  padding: 14px; border: 1px solid var(--color-slate-200); border-radius: 14px;
+  background: var(--color-white); color: var(--color-slate-700);
+  box-shadow: 0 12px 36px #0f172a26; font: 500 14px Inter, Arial, sans-serif;
+}
+html body.app-page .ellifo-date-calendar[hidden] { display: none !important; }
+html body.app-page .ellifo-date-header { display: grid; grid-template-columns: 30px minmax(0, 1fr) 76px 30px; align-items: center; gap: 5px; margin-bottom: 12px; }
+html body.app-page .ellifo-date-calendar button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 0; min-height: 34px; margin: 0; padding: 4px;
+  border: 0; border-radius: 7px; background: transparent; color: inherit;
+  font: inherit; cursor: pointer; box-shadow: none;
+}
+html body.app-page .ellifo-date-header :is(input, select) {
+  box-sizing: border-box; width: 100%; min-width: 0; height: 34px; min-height: 0;
+  padding: 4px; border: 1px solid var(--color-slate-200); background: var(--color-white);
+  color: inherit; font: inherit;
+}
+html body.app-page .ellifo-date-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+html body.app-page .ellifo-date-weekday { padding: 7px 0; text-align: center; color: var(--color-slate-500); font-size: 12px; }
+html body.app-page .ellifo-date-calendar button:hover { background: var(--color-primary-50); color: var(--color-primary-700); }
+html body.app-page .ellifo-date-calendar button.outside-month { color: var(--color-slate-400); }
+html body.app-page .ellifo-date-calendar button[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--color-primary-600); }
+html body.app-page .ellifo-date-calendar button.selected { background: var(--color-primary-600); color: var(--color-white); }
+html body.app-page .ellifo-date-calendar button:disabled { opacity: .35; cursor: default; background: transparent; }
+html body.app-page .ellifo-date-calendar :is(button, input, select):focus-visible { outline: 2px solid var(--color-primary-600); outline-offset: 1px; }
+html body.app-page .ellifo-date-footer { display: flex; justify-content: space-between; gap: 8px; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--color-slate-200); color: var(--color-primary-700); }
+
+/* Shared dialog appearance, matching the school form reference. */
+html body.app-page dialog {
+  border: 1px solid #dfe7ed !important;
+  border-radius: 20px !important;
+  background: #fff !important;
+  color: #34445b;
+  box-shadow: 0 24px 80px #0f172a30;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 32px);
+}
+html body.app-page dialog::backdrop { background: #15212f80; backdrop-filter: blur(2px); }
+html body.app-page dialog :is(form,.module-details) > header,
+html body.app-page dialog > header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 24px !important;
+  border-bottom: 1px solid #d1e7e4 !important;
+  background: #f0f8f7 !important;
+}
+html body.app-page dialog :is(form,.module-details) > header > div { flex: 1; min-width: 0; }
+html body.app-page dialog header h2 { margin: 0; color: #102254; font-size: 20px; font-weight: 750; line-height: 1.35; }
+html body.app-page dialog header .module-eyebrow { display: none; }
+html body.app-page dialog .dialog-subtitle { margin: 5px 0 0; color: #8b9db5; font-size: 13px; line-height: 1.5; }
+html body.app-page dialog.module-dialog :is(form,.module-details) > header::before {
+  content: ''; flex: 0 0 40px; height: 40px; border-radius: 10px;
+  background: #d6eeea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%23088980' stroke-width='1.7' viewBox='0 0 24 24'%3E%3Crect x='5' y='3' width='14' height='18' rx='3'/%3E%3Cpath d='M9 8h6M9 12h6M9 16h3'/%3E%3C/svg%3E") center no-repeat;
+}
+html body.app-page dialog header :is(.icon-button,[aria-label^="Close"]) {
+  flex: none; margin-left: auto; width: 32px; height: 32px; padding: 0;
+  border: 0 !important; background: transparent !important; color: #91a2b7 !important;
+  box-shadow: none; font-size: 25px;
+}
+html body.app-page dialog .module-dialog-fields {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 20px 16px; padding: 24px !important;
+}
+html body.app-page dialog .module-form-field { min-width: 0; gap: 8px; color: #41516a; font-size: 13px; font-weight: 650; }
+html body.app-page dialog .dialog-field-full { grid-column: 1 / -1; }
+html body.app-page dialog :where(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not([type="file"]),select,textarea,.ellifo-dropdown-trigger) {
+  box-sizing: border-box; min-width: 0; min-height: 44px;
+  border: 1px solid #dce5ef !important; border-radius: 10px !important;
+  background-color: #f7f9fc !important; color: #182b50;
+  box-shadow: none; font-size: 14px;
+}
+html body.app-page dialog :is(input,textarea)::placeholder { color: #93a4bd; opacity: 1; }
+html body.app-page dialog :is(input,select,textarea,.ellifo-dropdown-trigger):focus-visible {
+  outline: 2px solid #0b8c8170; outline-offset: 1px;
+}
+html body.app-page dialog :is(footer,.dialog-actions,.modal-footer,.leave-dialog-footer,.footer-btn-row) {
+  padding: 18px 24px !important; gap: 12px;
+  border-top: 1px solid #e0e7ef !important; background: #fff !important;
+}
+html body.app-page dialog :is(footer,.dialog-actions,.modal-footer,.leave-dialog-footer,.footer-btn-row) :is(.primary-button,.btn-primary,button[type="submit"]) {
+  min-height: 42px; padding: 10px 20px; border: 1px solid #0c837a !important;
+  border-radius: 10px !important; background: #0c837a !important; color: #fff !important; font-weight: 700;
+}
+html body.app-page dialog :is(footer,.dialog-actions,.modal-footer,.leave-dialog-footer,.footer-btn-row) :is(.secondary-button,.btn-outline-secondary) {
+  min-height: 42px; padding: 10px 20px; border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important; background: #fff !important; color: #475569 !important; font-weight: 650;
+}
+@media(max-width:600px) {
+  html body.app-page dialog .module-dialog-fields { grid-template-columns: minmax(0,1fr); padding: 18px !important; gap: 16px; }
+  html body.app-page dialog :is(form,.module-details) > header,html body.app-page dialog > header { padding: 18px !important; }
+  html body.app-page dialog .dialog-field-full { grid-column: auto; }
+}
+/* Keep the compact custom calendar controls independent of form field sizing. */
+html body.app-page dialog .ellifo-date-header :is(input,select) { min-height: 0; height: 34px; font-size: 14px; }
+html body.app-page dialog .module-form-field:has(:is(input,select,textarea)[required]) > span::after { content: ' *'; color: #ef4444; }
+html body.app-page dialog :is(.modal-header,.flutter-modal-header,.dialog-header) { background: #f0f8f7 !important; border-bottom-color: #d1e7e4 !important; }
+
+/* Icon fields own one surface; their inner controls must not draw a second box. */
+html body.app-page dialog .input-wrap {
+  box-sizing: border-box; display: flex; align-items: center; gap: 10px;
+  width: 100%; min-width: 0; height: 44px; min-height: 44px;
+  padding: 0 12px; border: 1px solid #dce5ef !important;
+  border-radius: 10px !important; background: #f7f9fc !important;
+}
+html body.app-page dialog .input-wrap > :is(i,svg) { flex: 0 0 18px; width: 18px; margin: 0; }
+html body.app-page dialog .input-wrap > :is(input,select:not(.ellifo-dropdown-native)),
+html body.app-page dialog .input-wrap > .ellifo-dropdown > .ellifo-dropdown-trigger,
+html body.app-page dialog .ui-search-field input {
+  box-sizing: border-box; width: 100%; min-width: 0;
+  height: 100% !important; min-height: 0 !important; margin: 0 !important;
+  border: 0 !important; border-radius: 0 !important; background: transparent !important;
+  outline: none !important; box-shadow: none !important;
+}
+html body.app-page dialog .input-wrap > :is(input,select:not(.ellifo-dropdown-native)) { flex: 1 1 0; padding: 0 !important; }
+html body.app-page dialog .input-wrap > .ellifo-dropdown { flex: 1 1 0; width: 0; min-width: 0; height: 100%; }
+html body.app-page dialog .input-wrap > .ellifo-dropdown > .ellifo-dropdown-trigger { padding: 0 24px 0 0 !important; }
+html body.app-page dialog :is(.input-wrap,.ui-search-field):focus-within { outline: 2px solid #0b8c8170; outline-offset: 1px; }
+html body.app-page dialog .input-wrap:has(.ellifo-dropdown-trigger:disabled) { opacity: .6; }
+/* Enhanced native selects remain validation targets without affecting layout. */
+html body.app-page dialog select.ellifo-dropdown-native {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  min-width: 0 !important; min-height: 0 !important; padding: 0 !important;
+  border: 0 !important; margin: -1px !important;
+}

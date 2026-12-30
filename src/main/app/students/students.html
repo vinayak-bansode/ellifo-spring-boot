@@ -86,8 +86,16 @@
                   <tr th:each="student : ${students}"
                     th:attr="data-id=${student.id},data-class-id=${student.standardId},data-gender=${student.gender},data-stream=${student.stream},data-name=${student.firstName + ' ' + (student.lastName != null ? student.lastName : '')},data-roll=${student.rollNumber != null ? student.rollNumber : ''},data-status=${student.status != null ? student.status : (student.active == false ? 'LEFT' : 'ACTIVE')},data-active=${student.active == false ? 'false' : 'true'}">
                     <td><button class="student-person" type="button" data-student-detail
-                        th:attr="data-id=${student.id}"><span class="student-avatar"
-                          th:text="${student.firstName != null and !#strings.isEmpty(student.firstName) ? #strings.substring(student.firstName, 0, 1).toUpperCase() : 'S'}">S</span><span><b
+                        th:attr="data-id=${student.id}">
+                        <span class="student-avatar">
+                          <span class="student-avatar-fallback"
+                            th:text="${student.firstName != null and !#strings.isEmpty(student.firstName) ? #strings.substring(student.firstName, 0, 1).toUpperCase() : 'S'}">S</span>
+                          <img th:if="${(student.photoUrl != null and !#strings.isEmpty(student.photoUrl)) or (student.profileImage != null and !#strings.isEmpty(student.profileImage))}"
+                            th:src="${student.photoUrl != null and !#strings.isEmpty(student.photoUrl) ? student.photoUrl : student.profileImage}"
+                            th:alt="${(student.firstName + ' ' + (student.lastName != null ? student.lastName : '')).trim() + ' photo'}"
+                            data-student-photo />
+                        </span>
+                        <span><b
                             th:text="${student.firstName + ' ' + (student.lastName != null ? student.lastName : '')}">Student</b><small
                             th:text="${student.rollNumber != null ? student.rollNumber : 'No roll number'}">roll number</small></span></button>
                     </td>

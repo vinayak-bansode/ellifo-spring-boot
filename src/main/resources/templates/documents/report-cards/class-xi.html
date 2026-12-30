@@ -185,13 +185,11 @@
     <div class="container">
 
         <header>
-            <div class="logo-left">
-                <img src="https://www.thegaudium.com/wp-content/uploads/2021/05/The_Gaudium_CBSE_Logo_2021_05.png"
-                    width="80">
-            </div>
+            {{#if school.logo}}
             <div class="logo-right">
-                <img src="{{school.logo}}" width="80">
+                <img src="{{school.logo}}" width="80" alt="School logo">
             </div>
+            {{/if}}
 
             <p style="font-size:12px;margin:0;">Affiliation No. {{school.affiliationNo}}</p>
 
@@ -224,7 +222,7 @@
                 <td>:</td>
                 <td>{{student.rollNo}}</td>
                 <td rowspan="5" class="photo-box">
-                    <img src="{{student.photo_url}}" width="100" height="120">
+                    {{#if student.photo_url}}<img src="{{student.photo_url}}" width="100" height="120" alt="Student photo">{{/if}}
                 </td>
             </tr>
 
@@ -350,18 +348,17 @@
 
         <div class="signature-section">
             <div class="signature-box">
-                <img src="{{signatures.classTeacherUrl}}" alt="Class Teacher Signature"
-                    onerror="this.style.display='none'">
+                {{#if signatures.classTeacherUrl}}<img src="{{signatures.classTeacherUrl}}" alt="Class Teacher Signature">{{/if}}
                 <br>
                 CLASS TEACHER
             </div>
             <div class="signature-box">
-                <img src="{{signatures.principalUrl}}" alt="Exam I/C Signature" onerror="this.style.display='none'">
+                {{#if signatures.principalUrl}}<img src="{{signatures.principalUrl}}" alt="Exam I/C Signature">{{/if}}
                 <br>
                 EXAMINATION I/C
             </div>
             <div class="signature-box">
-                <img src="{{signatures.principalUrl}}" alt="Principal Signature" onerror="this.style.display='none'">
+                {{#if signatures.principalUrl}}<img src="{{signatures.principalUrl}}" alt="Principal Signature">{{/if}}
                 <br>
                 PRINCIPAL
             </div>
@@ -491,7 +488,7 @@
       "type": "attendance",
       "label": "Attendance",
       "required": true
-    }
+    },
     "skills":{
       "activities" : {
        "type":"skill",

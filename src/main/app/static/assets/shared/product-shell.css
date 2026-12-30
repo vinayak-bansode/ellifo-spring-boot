@@ -849,7 +849,7 @@ body.auth-page {
 }
 .side-nav {
   display: block;
-  padding: 4px 15px 14px;
+  padding: 4px 3px 14px;
   scrollbar-width: thin;
   scrollbar-color: var(--color-slate-300) transparent;
 }
@@ -879,22 +879,22 @@ body.auth-page {
   font-size: 18px;
 }
 .side-nav .nav-link.active {
-  color: var(--color-slate-900);
-  background: var(--color-primary-50);
+  color: var(--color-primary-700);
+  background: var(--color-primary-100);
   font-weight: 700;
 }
 .side-nav .nav-link.active .nav-icon {
   background: transparent;
-  color: var(--color-slate-900);
+  color: var(--color-primary-700);
 }
 .side-nav .nav-group.active > .nav-group-toggle {
-  color: var(--color-slate-900);
-  background: var(--color-primary-50);
+  color: var(--color-primary-700);
+  background: var(--color-primary-100);
   font-weight: 700;
 }
 .side-nav .nav-group.active > .nav-group-toggle .nav-icon {
   background: transparent;
-  color: var(--color-slate-900);
+  color: var(--color-primary-700);
 }
 .side-nav .nav-chevron {
   width: 8px;
@@ -925,8 +925,8 @@ body.auth-page {
   background: var(--color-primary-50);
 }
 .side-nav .nav-children a.active {
-  color: var(--color-slate-900);
-  background: var(--color-primary-50);
+  color: var(--color-primary-700);
+  background: var(--color-primary-100);
   font-weight: 700;
 }
 .side-nav .nav-children a[aria-disabled="true"] {

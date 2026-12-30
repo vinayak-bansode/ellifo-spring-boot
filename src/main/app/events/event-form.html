@@ -33,20 +33,7 @@
               <div class="event-form-section-heading"><span class="event-form-step">01</span><div><h2>Message</h2><p>Choose a type and write your announcement.</p></div></div>
               <div class="event-form-grid">
                 <label class="event-field"><span>Type <b>*</b></span><select name="type" required><option value="Announcement">Announcement</option><option value="Event">Event</option></select></label>
-                <label class="event-field"><span>Title <b>*</b></span><input name="title" required maxlength="250" placeholder="Add a clear title" /></label>
-                <label class="event-field event-field-full"><span>Description</span><textarea id="event-message" name="body"></textarea></label>
-              </div>
-            </section>
-            <section class="event-form-section">
-              <div class="event-form-section-heading"><span class="event-form-step">02</span><div><h2>Schedule and audience</h2><p>Dates and audience are optional for announcements.</p></div></div>
-              <div class="event-form-grid">
-                <label class="event-field"><span>Start date</span><input name="start_date" type="date" /></label>
-                <label class="event-field"><span>End date</span><input name="end_date" type="date" /></label>
-                <label class="event-field"><span>Location</span><input name="location" placeholder="Optional" /></label>
-                <label class="event-field"><span>Priority</span><select name="priority"><option value="">Normal</option><option>Low</option><option>Medium</option><option>High</option><option>Urgent</option></select></label>
-                <label class="event-field"><span>Status</span><select name="status"><option value="Published">Published</option><option value="Draft">Draft</option><option value="Archived">Archived</option><option value="Cancelled">Cancelled</option></select></label>
-                <label class="event-field"><span>Color</span><input name="color_code" type="color" /></label>
-                <div class="event-field event-field-full">
+                <div class="event-field">
                   <span id="event-audience-label">Audience</span>
                   <select name="target_audience" data-event-audience multiple hidden aria-hidden="true" tabindex="-1"></select>
                   <details class="event-audience-dropdown" data-audience-dropdown>
@@ -59,6 +46,20 @@
                   </details>
                   <small>Choose the whole school, a class, or specific sections and streams.</small>
                 </div>
+                <label class="event-field event-field-full"><span>Title <b>*</b></span><input name="title" required maxlength="250" placeholder="Add a clear title" /></label>
+                <label class="event-field event-field-full"><span>Description</span><textarea id="event-message" name="body"></textarea></label>
+              </div>
+            </section>
+            <section class="event-form-section">
+              <div class="event-form-section-heading"><span class="event-form-step">02</span><div><h2>Schedule</h2><p>Dates are optional for announcements.</p></div></div>
+              <div class="event-form-grid">
+                <label class="event-field"><span>Start date</span><input name="start_date" type="date" /></label>
+                <label class="event-field"><span>End date</span><input name="end_date" type="date" /></label>
+                <label class="event-field"><span>Location</span><input name="location" placeholder="Optional" /></label>
+                <label class="event-field"><span>Priority</span><select name="priority"><option value="">Normal</option><option>Low</option><option>Medium</option><option>High</option><option>Urgent</option></select></label>
+                <label class="event-field"><span>Status</span><select name="status"><option value="Published">Published</option><option value="Draft">Draft</option><option value="Archived">Archived</option><option value="Cancelled">Cancelled</option></select></label>
+                <label class="event-field"><span>Color</span><input name="color_code" type="color" /></label>
+
               </div>
             </section>
             <section class="event-form-section">
@@ -67,7 +68,6 @@
               <div class="event-attachment-list" data-event-attachments></div>
             </section>
           </div>
-          <div class="event-form-error" data-event-form-error role="alert" hidden></div>
           <footer class="event-form-actions"><a class="event-cancel-button" th:href="@{/events}">Cancel</a><button data-permission="ADD_EVENT|EDIT_EVENT" type="submit" class="event-save-button" data-event-save>Save</button></footer>
         </form>
         <footer class="app-footer"><span>Ellifo | Events and announcements</span></footer>

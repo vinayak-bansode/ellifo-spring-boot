@@ -550,7 +550,7 @@ public class UserService {
             .map(user -> new UserListItemResponseDto(
                 user.getId(), user.getFirstName(), user.getLastName(), user.getEmail(),
                 user.getPhone(), user.getRole(), user.getPermissions(), organizationId,
-                user.isActive(), user.getCreatedAt()))
+                user.isActive(), user.getDigitalSignature(), user.getCreatedAt()))
             .toList();
     return ApiResponseDto.success("Users retrieved successfully", data).withExtra("users", data);
   }

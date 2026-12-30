@@ -7,13 +7,13 @@
   form.elements.namedItem('color_code').value = window.EllifoTheme.color('primary-600');
   const filesInput = root.querySelector('[data-event-files]');
   const attachmentList = root.querySelector('[data-event-attachments]');
-  const error = root.querySelector('[data-event-form-error]');
   const save = root.querySelector('[data-event-save]');
   const editorField = form.querySelector('#event-message');
   let attachments = [];
   let pendingFiles = [];
   save.textContent = id ? 'Save changes' : 'Publish';
   save.disabled = true;
+  const notifyError = message => window.showToast(message, 'error');
 
   async function request(path, options = {}) {
     const headers = new Headers(options.headers || {});
@@ -213,8 +213,7 @@
     promotion: false,
     content_style: '@import url("/product/assets/shared/theme-colors.css"); body { font-family: Inter, Arial, sans-serif; font-size: 14px; line-height: 1.6; color: var(--color-text); } img { max-width: 100%; height: auto; }',
   }).then((editors) => editors[0]).catch((editorError) => {
-    error.textContent = `The rich text editor could not load: ${editorError.message || 'check its local assets.'}`;
-    error.hidden = false;
+    notifyError(`The rich text editor could not load: ${editorError.message || 'check its local assets.'}`);
     return null;
   }) : Promise.resolve(null);
 
@@ -241,8 +240,7 @@
       save.textContent = 'Save changes';
       save.disabled = false;
     } catch (loadError) {
-      error.textContent = loadError.message || 'Could not load this event or announcement.';
-      error.hidden = false;
+      notifyError(loadError.message || 'Could not load this event or announcement.');
     }
   }
 
@@ -258,18 +256,15 @@
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    error.hidden = true;
     const title = form.elements.namedItem('title').value.trim();
     const start = form.elements.namedItem('start_date').value;
     const end = form.elements.namedItem('end_date').value;
     if (!title) {
-      error.textContent = 'Enter a title for this event or announcement.';
-      error.hidden = false;
+      notifyError('Enter a title for this event or announcement.');
       return;
     }
     if (start && end && end < start) {
-      error.textContent = 'End date must be on or after the start date.';
-      error.hidden = false;
+      notifyError('End date must be on or after the start date.');
       return;
     }
     save.disabled = true;
@@ -303,8 +298,7 @@
       if (typeof window.showToast === 'function') window.showToast(id ? 'Changes saved.' : 'Event or announcement created.', 'success');
       window.location.assign(`/events/${encodeURIComponent(saved.id || id)}`);
     } catch (saveError) {
-      error.textContent = saveError.message || 'Could not save this event or announcement.';
-      error.hidden = false;
+      notifyError(saveError.message || 'Could not save this event or announcement.');
       save.disabled = false;
       save.textContent = id ? 'Save changes' : 'Publish';
     }
@@ -313,12 +307,10 @@
   filesInput.addEventListener('change', () => {
     const files = [...filesInput.files];
     if (files.length + attachments.length > 10) {
-      error.textContent = 'You can attach up to 10 files.';
-      error.hidden = false;
+      notifyError('You can attach up to 10 files.');
       filesInput.value = '';
       return;
     }
-    error.hidden = true;
     pendingFiles = files;
     renderAttachments();
   });
@@ -326,7 +318,7 @@
   renderAttachments();
   if (id) loadRecord();
   else Promise.all([editorReady, loadAudience()]).then(() => { save.disabled = false; }).catch(loadError => {
-    error.textContent = loadError.message || 'Could not load the audience. Reload this page before saving.';
-    error.hidden = false; save.disabled = true;
+    notifyError(loadError.message || 'Could not load the audience. Reload this page before saving.');
+    save.disabled = true;
   });
 })();

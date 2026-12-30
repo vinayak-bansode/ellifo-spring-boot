@@ -1,28 +1,422 @@
-.configuration-page>.admin-heading{display:none}.settings-layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:34px;min-height:calc(100vh - 225px)}
-.settings-sidebar>h2{margin:0 0 8px;color:#102355;font-size:26px}.settings-sidebar>p{margin:0 0 30px;color:#283c66;font-size:15px}
-.settings-sidebar{border-right:1px solid #e8edf3;padding:0 18px 20px 0}.settings-sidebar .admin-field{min-width:0;margin-bottom:24px}.settings-sidebar .admin-field>input{min-height:60px;border-radius:16px;padding-left:18px;background:#f7f9fc}
-.settings-nav{display:flex;flex-direction:column;gap:4px}.settings-nav h4{font-size:13px;color:#9aa3ad;margin:16px 10px 8px;font-weight:800}.settings-nav>button{border:0;background:transparent;text-align:left;border-radius:16px;min-height:60px;padding:0 18px;color:#59636e;font-size:16px}.settings-nav>button:hover{background:#f5f8f8}.settings-nav>button.active{background:#eaf4f2;color:#07877c;font-weight:700}
-.settings-editor{min-width:0;padding:0 6px 30px}.settings-page-heading{margin:0 0 34px}.settings-page-heading h2{font-size:32px;line-height:1.2;margin:0 0 12px;color:#102355}.settings-page-heading p{font-size:17px;color:#172b55;margin:0;max-width:900px}.settings-card{background:white;border:1px solid #e6ebf0;border-radius:28px;padding:38px 40px;box-shadow:0 8px 32px rgba(21,41,73,.025)}.settings-form{display:flex;flex-direction:column;gap:25px}.settings-integration{display:flex;align-items:center;gap:20px;padding-bottom:28px;border-bottom:1px solid #dce4ed}.settings-icon{width:60px;height:60px;display:grid;place-items:center;border-radius:17px;background:#e8f4ff;color:#1685ed;font-size:30px}.settings-integration h3{margin:0 0 5px;color:#637684;font-size:20px}.settings-integration p{margin:0;color:#718096;font-size:16px}.settings-help{margin:8px 0 4px;color:#52657f;line-height:1.6;font-size:16px}.settings-auth-code{max-width:520px}.settings-connect{max-width:375px;min-height:62px;border-radius:16px!important;font-size:17px;font-weight:700!important;background:#07877c!important;color:#fff!important}.settings-state{margin:0;color:#66768a}.settings-state.connected{color:#07877c;font-weight:700}
-.signature-field{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}.signature-field>span{font-size:17px;font-weight:700;color:#627483}.signature-field small{font-size:14px;color:#9099a4}.signature-field select{min-height:51px;padding:0 16px;border:1px solid #cbd7e5;border-radius:11px;color:#102355;background:#fff;font-size:16px}.settings-save{align-self:flex-end;min-width:205px;min-height:51px;border-radius:14px!important;background:#ffbd14!important;color:white!important;font-weight:800!important}
-.weekday-section{border:0;padding:0;margin:0 0 28px;min-width:0}.weekday-section legend{color:#637684;font-size:17px;font-weight:700;margin:0 0 8px}.weekday-section>p{color:#969da6;margin:0 0 15px}.weekday-choices{display:flex;flex-wrap:wrap;gap:10px}.weekday-choice{position:relative;cursor:pointer}.weekday-choice input{position:absolute;opacity:0;pointer-events:none}.weekday-choice span{display:block;padding:10px 20px;border-radius:25px;background:#f0f4f8;color:#102355;font-size:15px;text-align:center;min-width:72px}.weekday-choice input:checked+span{background:#07877c;color:white;font-weight:700}.weekday-choice input:focus-visible+span{outline:3px solid #8ccbc5;outline-offset:2px}
-.settings-entries{display:grid;gap:14px}.settings-entry{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:12px}
-@media(max-width:980px){.settings-layout{grid-template-columns:1fr;gap:24px}.settings-sidebar{border-right:0;border-bottom:1px solid #e8edf3;padding:0 0 16px}.settings-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.settings-nav h4{grid-column:1/-1}.settings-card{padding:25px 20px}.settings-page-heading h2{font-size:26px}}
-@media(max-width:600px){.settings-nav{grid-template-columns:1fr}.settings-entry{grid-template-columns:1fr}.settings-connect{max-width:100%}.weekday-choices{gap:7px}.weekday-choice span{padding:9px 13px;min-width:62px}}
-/* Configuration dashboard uses a compact category rail and a readable editor panel. */
-.settings-layout { grid-template-columns:265px minmax(0,1fr); gap:22px; }
-.settings-sidebar { padding-right:13px; }
-.settings-sidebar>h2 { font-size:19px; }.settings-sidebar>p { margin-bottom:18px; font-size:12px; line-height:1.5; }
-.settings-sidebar .admin-field { margin-bottom:13px; }.settings-sidebar .admin-field>input { min-height:39px; border-radius:8px; }
-.settings-nav { gap:3px; }.settings-nav h4 { margin:12px 8px 5px; font-size:10px; }
-.settings-nav>button { min-height:40px; padding:0 11px; border-radius:7px; font-size:12px; }
-.settings-editor { padding:0 2px 20px; }.settings-page-heading { margin-bottom:18px; }
-.settings-page-heading h2 { margin-bottom:6px; font-size:22px; }.settings-page-heading p { font-size:13px; line-height:1.5; }
-.settings-card { padding:22px 24px; border-radius:13px; }.settings-form { gap:17px; }
-.settings-integration { gap:12px; padding-bottom:16px; }.settings-icon { width:42px; height:42px; border-radius:10px; font-size:20px; }
-.settings-integration h3 { font-size:15px; }.settings-integration p,.settings-help { font-size:12px; }
-.settings-connect { min-height:42px; max-width:260px; border-radius:8px!important; font-size:13px; }
-.signature-field { margin-bottom:12px; }.signature-field>span { font-size:13px; }.signature-field select { min-height:40px; font-size:12px; }
-.settings-save { min-width:145px; min-height:40px; border-radius:8px!important; font-size:12px; }
-.weekday-section { margin-bottom:16px; }.weekday-section legend { font-size:13px; }.weekday-section>p { margin-bottom:9px; font-size:11px; }
-.weekday-choice span { min-width:58px; padding:8px 12px; border-radius:8px; font-size:11px; }
-@media(max-width:980px) { .settings-layout { grid-template-columns:1fr; gap:15px; }.settings-nav { grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); }.settings-card { padding:18px; } }
+html body.app-page .module-panel.configuration-page.admin-workspace {
+  width: 100%;
+  min-height: calc(100vh - 150px);
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.configuration-page > .admin-heading {
+  display: none;
+}
+
+.configuration-page > .admin-content {
+  width: 100%;
+  max-width: none;
+}
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(235px, 285px) minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+  width: 100%;
+  min-width: 0;
+}
+
+.settings-sidebar {
+  position: sticky;
+  top: 82px;
+  min-width: 0;
+  max-height: calc(100vh - 110px);
+  overflow: auto;
+  padding: 18px 14px 14px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 15px;
+  background: var(--color-surface, #fff);
+  box-shadow: 0 3px 14px color-mix(in srgb, var(--color-slate-900, #0f172a) 5%, transparent);
+  scrollbar-width: thin;
+}
+
+.settings-sidebar > h2 {
+  margin: 0 4px 4px;
+  color: var(--color-heading, #0f172a);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.settings-sidebar > p {
+  margin: 0 4px 14px;
+  color: var(--color-muted, #64748b);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.settings-sidebar .admin-field {
+  min-width: 0;
+  margin: 0 0 12px;
+}
+
+.settings-sidebar .admin-field > input {
+  min-height: 40px;
+  border-radius: 9px;
+  background: var(--color-surface-muted, #f8fafc);
+}
+
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-nav h4 {
+  margin: 14px 8px 4px;
+  color: var(--color-muted, #64748b);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.settings-nav > button {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text, #475569);
+  font-size: 12px;
+  font-weight: 550;
+  text-align: left;
+}
+
+.settings-nav > button:hover {
+  background: var(--color-surface-muted, #f8fafc);
+  color: var(--color-primary-700, #1d4ed8);
+}
+
+.settings-nav > button.active {
+  border-color: var(--color-primary-200, #bfdbfe);
+  background: var(--color-primary-50, #eff6ff);
+  color: var(--color-primary-800, #1e40af);
+  font-weight: 700;
+}
+
+.settings-editor {
+  min-width: 0;
+  padding: 0 0 24px;
+}
+
+.settings-page-heading {
+  margin: 0 0 16px;
+}
+
+.settings-page-heading h2 {
+  margin: 0 0 5px;
+  color: var(--color-heading, #0f172a);
+  font-size: clamp(20px, 2vw, 25px);
+  font-weight: 750;
+  letter-spacing: -.025em;
+}
+
+.settings-page-heading p {
+  max-width: 780px;
+  margin: 0;
+  color: var(--color-muted, #64748b);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.settings-card {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 15px;
+  background: var(--color-surface, #fff);
+  box-shadow: 0 3px 14px color-mix(in srgb, var(--color-slate-900, #0f172a) 5%, transparent);
+}
+
+.settings-form {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.settings-integration {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border, #e2e8f0);
+}
+
+.settings-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  place-items: center;
+  border: 1px solid var(--color-info-border, #bfdbfe);
+  border-radius: 12px;
+  background: var(--color-info-soft, #eff6ff);
+  color: var(--color-info, #1d4ed8);
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.settings-integration h3 {
+  margin: 0 0 3px;
+  color: var(--color-heading, #0f172a);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.settings-integration p {
+  margin: 0;
+  color: var(--color-muted, #64748b);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.settings-help {
+  max-width: 800px;
+  margin: 0;
+  color: var(--color-text, #475569);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.settings-auth-code {
+  width: min(100%, 520px);
+}
+
+.settings-connect {
+  width: fit-content;
+  min-height: 42px;
+  padding-inline: 15px;
+  border-radius: 9px;
+}
+
+.settings-state {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 9px;
+  background: var(--color-surface-muted, #f8fafc);
+  color: var(--color-muted, #64748b);
+  font-size: 12px;
+}
+
+.settings-state.connected {
+  border-color: var(--color-success-border, #bbf7d0);
+  background: var(--color-success-soft, #f0fdf4);
+  color: var(--color-success, #15803d);
+  font-weight: 650;
+}
+
+.signature-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.signature-field > span {
+  color: var(--color-heading, #0f172a);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.signature-field small {
+  color: var(--color-muted, #64748b);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.signature-field select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong, #cbd5e1);
+  border-radius: 9px;
+  background: var(--color-surface, #fff);
+  color: var(--color-text, #334155);
+  font-size: 13px;
+}
+
+.settings-save {
+  align-self: flex-end;
+  min-width: 140px;
+  min-height: 42px;
+  border-radius: 9px;
+}
+
+.weekday-section {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.weekday-section legend {
+  margin-bottom: 5px;
+  color: var(--color-heading, #0f172a);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.weekday-section > p {
+  margin: 0 0 11px;
+  color: var(--color-muted, #64748b);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.weekday-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.weekday-choice {
+  position: relative;
+  cursor: pointer;
+}
+
+.weekday-choice input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.weekday-choice span {
+  display: block;
+  min-width: 68px;
+  padding: 9px 13px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 9px;
+  background: var(--color-surface-muted, #f8fafc);
+  color: var(--color-text, #475569);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.weekday-choice input:checked + span {
+  border-color: var(--color-primary-200, #bfdbfe);
+  background: var(--color-primary-100, #dbeafe);
+  color: var(--color-primary-800, #1e40af);
+}
+
+.weekday-choice input:focus-visible + span {
+  outline: 3px solid var(--color-focus, rgba(59, 130, 246, .18));
+  outline-offset: 2px;
+}
+
+.settings-entries {
+  display: grid;
+  gap: 12px;
+}
+
+.settings-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 10px;
+  background: var(--color-surface-muted, #f8fafc);
+}
+
+.settings-entry > .admin-field {
+  min-width: 0;
+}
+
+.settings-entry > button {
+  min-height: 40px;
+}
+
+@media (max-width: 980px) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .settings-sidebar {
+    position: static;
+    max-height: none;
+  }
+
+  .settings-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 4px;
+  }
+
+  .settings-nav h4 {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 620px) {
+  .settings-sidebar,
+  .settings-card {
+    padding: 15px;
+  }
+
+  .settings-nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-integration {
+    align-items: flex-start;
+  }
+
+  .settings-entry {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .settings-entry > button {
+    justify-self: start;
+  }
+
+  .settings-save {
+    align-self: stretch;
+  }
+
+  .weekday-choice span {
+    min-width: 58px;
+    padding-inline: 10px;
+  }
+}
+
+html body.app-page .configuration-page .settings-nav > button {
+  display: flex;
+  min-height: 40px;
+  justify-content: flex-start;
+  padding: 0 11px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+html body.app-page .configuration-page .settings-connect,
+html body.app-page .configuration-page .settings-save,
+html body.app-page .configuration-page .settings-entry > button {
+  min-height: 42px;
+  padding: 0 15px;
+  border-radius: 9px;
+}

@@ -643,7 +643,33 @@
 .student-person { gap: 8px; }
 .student-person b { color: var(--color-slate-800); font-size: var(--font-caption); font-weight: 650; }
 .student-person small { font-size: var(--font-caption); }
-.student-avatar { width: 28px; height: 28px; border-radius: 50%; color: var(--color-white); background: var(--color-primary-600); font-size: var(--font-caption); }
+.student-avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--color-white);
+  background: var(--color-primary-600);
+  font-size: var(--font-caption);
+}
+.student-avatar-fallback {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+}
+.student-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  background: var(--color-white);
+}
 .student-table tbody tr:nth-child(4n+2) .student-avatar { background: var(--color-blue-500); }
 .student-table tbody tr:nth-child(4n+3) .student-avatar { background: var(--color-violet-500); }
 .student-table tbody tr:nth-child(4n+4) .student-avatar { background: var(--color-amber-400); }

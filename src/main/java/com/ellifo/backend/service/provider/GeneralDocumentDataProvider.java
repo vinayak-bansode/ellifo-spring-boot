@@ -30,7 +30,14 @@ public class GeneralDocumentDataProvider extends AbstractReportDataProvider impl
 
   @Override
   public boolean supportsTemplate(String key) {
-    return true;
+    if (key == null) return false;
+    String normalized = key.toLowerCase(Locale.ROOT).replace('\\', '/');
+    return normalized.startsWith("id_card/")
+        || normalized.startsWith("lc/")
+        || normalized.startsWith("bf/")
+        || normalized.startsWith("certificate/")
+        || normalized.startsWith("certificates/")
+        || normalized.startsWith("student");
   }
 
   @Override

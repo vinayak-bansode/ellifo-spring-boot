@@ -496,14 +496,14 @@ public class DashboardService {
       if (!schoolWide && !Objects.equals(assignment.getUser().getId(), currentUser.getId())) {
         continue;
       }
-      result.add(assignmentDashboardRow(assignment, organizationId, schoolWide));
+      result.add(assignmentDashboardRow(assignment, organizationId));
     }
     return result;
   }
 
-  /** Shapes one assignment and its optional class, subject, and school-wide teacher details. */
+  /** Shapes one visible assignment with its class, subject, and teacher contact details. */
   private Map<String, Object> assignmentDashboardRow(
-      TeacherStandardSubject assignment, Integer organizationId, boolean schoolWide) {
+      TeacherStandardSubject assignment, Integer organizationId) {
     Map<String, Object> data = new LinkedHashMap<>();
     data.put("id", assignment.getId());
     data.put("user_id", assignment.getUser().getId());
@@ -518,7 +518,7 @@ public class DashboardService {
     data.put("class_teacher", assignment.isClassTeacher());
     addAssignmentStandard(data, assignment.getStandard());
     addAssignmentSubject(data, assignment.getSubject());
-    if (schoolWide) addAssignmentTeacher(data, assignment.getUser());
+    addAssignmentTeacher(data, assignment.getUser());
     return data;
   }
 
@@ -545,6 +545,8 @@ public class DashboardService {
     teacherData.put("id", teacher.getId());
     teacherData.put("first_name", teacher.getFirstName());
     teacherData.put("last_name", teacher.getLastName());
+    teacherData.put("email", teacher.getEmail());
+    teacherData.put("phone", teacher.getPhone());
     data.put("User", teacherData);
   }
 

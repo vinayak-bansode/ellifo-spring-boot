@@ -126,7 +126,7 @@ public class PdfGenerationService {
     return pdfResponse(pdf, batch.students().size());
   }
 
-  @Transactional(readOnly = true)
+  @Transactional
   public ApiResponseDto<?> generateSingleIdCard(
       Integer userId, PdfTemplateRequestDto requestDto) {
     Integer organizationId = currentUserService.organizationId();

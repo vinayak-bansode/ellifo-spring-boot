@@ -11,10 +11,16 @@
   const form = $('[data-holidays-form]', dialog);
   const errorBox = $('[data-holidays-form-error]', dialog);
   const classSelect = $('[data-holidays-classes]', dialog);
+  const audienceDropdown = $('[data-holidays-audience-dropdown]', dialog);
+  const audienceSummary = $('[data-holidays-audience-summary]', dialog);
+  const audienceOptions = $('[data-holidays-audience-options]', dialog);
+  const audienceSearch = $('[data-holidays-audience-search]', dialog);
+  const durationOutput = $('[data-holidays-duration]', dialog);
   const today = new Date(); today.setHours(0, 0, 0, 0);
   let holidays = [];
   let classes = [];
   let editId = null;
+  let editAudienceIds = [];
   let toastTimer;
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
   const rowsFrom = (value) => {
@@ -58,7 +64,84 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { feedback.hidden = true; }, 4200);
   };
-  const classLabel = (row) => [row.class_name ?? row.className ?? row.name ?? `Class ${row.id}`, row.section].filter(Boolean).join(' - ');
+  const classLabel = (row) => [
+    row.class_name ?? row.className ?? row.name ?? `Class ${row.id}`,
+    [row.section, row.stream].filter(Boolean).join(' · '),
+  ].filter(Boolean).join(' - ');
+  function syncAudience() {
+    const selected = new Set([...classSelect.selectedOptions].map((option) => option.value));
+    const labels = [...classSelect.selectedOptions].map((option) => option.textContent);
+    audienceSummary.textContent = !labels.length ? 'Whole School' : labels.length <= 2 ? labels.join(', ') : `${labels.length} classes selected`;
+    audienceSummary.title = !labels.length ? 'Whole School' : labels.join(', ');
+    audienceOptions.querySelectorAll('[data-holidays-audience-id]').forEach((input) => {
+      input.checked = selected.has(input.dataset.holidaysAudienceId);
+    });
+    const whole = audienceOptions.querySelector('[data-holidays-audience-whole]');
+    if (whole) whole.checked = !selected.size;
+  }
+  function renderAudience() {
+    audienceOptions.replaceChildren();
+    const wholeRow = document.createElement('label');
+    wholeRow.className = 'holidays-audience-option';
+    const whole = document.createElement('input');
+    whole.type = 'radio';
+    whole.name = 'holidays-audience-mode';
+    whole.dataset.holidaysAudienceWhole = '';
+    whole.addEventListener('change', () => {
+      if (!whole.checked) return;
+      [...classSelect.options].forEach((option) => { option.selected = false; });
+      syncAudience();
+    });
+    const wholeLabel = document.createElement('span');
+    wholeLabel.textContent = 'Whole School';
+    wholeRow.append(whole, wholeLabel);
+    audienceOptions.append(wholeRow);
+
+    const query = audienceSearch.value.trim().toLocaleLowerCase();
+    const filteredClasses = [...classes].sort((a, b) => classLabel(a).localeCompare(classLabel(b), undefined, { numeric: true }))
+      .filter((row) => !query || classLabel(row).toLocaleLowerCase().includes(query));
+    filteredClasses.forEach((row) => {
+      const option = [...classSelect.options].find((item) => item.value === String(row.id));
+      if (!option) return;
+      const item = document.createElement('label');
+      item.className = 'holidays-audience-option';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.dataset.holidaysAudienceId = option.value;
+      checkbox.checked = option.selected;
+      checkbox.addEventListener('change', () => {
+        option.selected = checkbox.checked;
+        syncAudience();
+      });
+      const text = document.createElement('span');
+      text.textContent = classLabel(row);
+      item.append(checkbox, text);
+      audienceOptions.append(item);
+    });
+    if (!filteredClasses.length) {
+      const empty = document.createElement('p');
+      empty.className = 'holidays-audience-empty';
+      empty.textContent = query ? 'No matching classes or sections.' : 'No classes are available.';
+      audienceOptions.append(empty);
+    }
+    syncAudience();
+  }
+  function updateDuration() {
+    const start = form.elements.start_date.value;
+    const end = form.elements.end_date.value;
+    if (!start || !end || end < start) {
+      durationOutput.textContent = start && end ? 'Check date range' : 'Select dates';
+      durationOutput.classList.toggle('invalid', Boolean(start && end));
+      return;
+    }
+    const toDayNumber = (value) => {
+      const [year, month, day] = value.split('-').map(Number);
+      return Date.UTC(year, month - 1, day);
+    };
+    const days = Math.round((toDayNumber(end) - toDayNumber(start)) / 86400000) + 1;
+    durationOutput.textContent = `${days} day${days === 1 ? '' : 's'}`;
+    durationOutput.classList.remove('invalid');
+  }
   const rowTitle = (row) => row.title ?? row.name ?? 'Holiday';
   const audienceText = (row) => { const ids = row.target_audience ?? row.targetAudience ?? []; if (!Array.isArray(ids) || !ids.length) return 'Whole school'; return `${ids.length} ${ids.length === 1 ? 'class' : 'classes'}`; };
   function render() {
@@ -85,14 +168,43 @@
     finally { loading.hidden = true; }
   }
   async function loadClasses() {
-    try { const result = await request('/standards/list'); classes = rowsFrom(result); classSelect.innerHTML = classes.map((row) => `<option value="${escapeHtml(row.id)}">${escapeHtml(classLabel(row))}</option>`).join(''); }
-    catch (_) { classSelect.innerHTML = ''; }
+    try {
+      const result = await request('/standards/list');
+      classes = rowsFrom(result);
+      classSelect.replaceChildren(...classes.map((row) => {
+        const option = document.createElement('option');
+        option.value = String(row.id);
+        option.textContent = classLabel(row);
+        option.selected = editId != null && editAudienceIds.includes(option.value);
+        return option;
+      }));
+      renderAudience();
+    } catch (error) {
+      classes = [];
+      classSelect.replaceChildren();
+      renderAudience();
+      showMessage(`Could not load classes: ${error.message}`, true);
+    }
   }
   function openForm(row = null) {
-    editId = row?.id ?? null; form.reset(); errorBox.hidden = true; $('[data-holidays-dialog-title]',dialog).textContent = editId ? 'Edit holiday' : 'Add holiday';
-    $('[data-holidays-save]',dialog).textContent = editId ? 'Save changes' : 'Save holiday';
-    if (row) { form.elements.title.value = row.title ?? ''; form.elements.body.value = row.body ?? ''; form.elements.start_date.value = dateKey(row.start_date ?? row.startDate); form.elements.end_date.value = dateKey(row.end_date ?? row.endDate); const ids = row.target_audience ?? row.targetAudience ?? []; [...classSelect.options].forEach((option) => { option.selected = ids.map(String).includes(option.value); }); }
-    else [...classSelect.options].forEach((option) => option.selected = false);
+    editId = row?.id ?? null; form.reset(); errorBox.hidden = true; $('[data-holidays-dialog-title]',dialog).textContent = editId ? 'Edit Holiday' : 'Add Holiday';
+    $('[data-holidays-save]',dialog).textContent = editId ? 'Save Changes' : 'Save Holiday';
+    editAudienceIds = row?.target_audience ?? row?.targetAudience ?? [];
+    editAudienceIds = Array.isArray(editAudienceIds) ? editAudienceIds.map(String) : [];
+    const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    if (row) {
+      form.elements.title.value = row.title ?? '';
+      form.elements.body.value = row.body ?? '';
+      form.elements.start_date.value = dateKey(row.start_date ?? row.startDate);
+      form.elements.end_date.value = dateKey(row.end_date ?? row.endDate) || form.elements.start_date.value;
+    } else {
+      form.elements.start_date.value = todayKey;
+      form.elements.end_date.value = todayKey;
+    }
+    $('[data-holidays-details]', dialog).open = Boolean(row?.body);
+    [...classSelect.options].forEach((option) => { option.selected = editAudienceIds.includes(option.value); });
+    renderAudience();
+    updateDuration();
     dialog.showModal();
   }
   async function removeHoliday(id) {
@@ -110,6 +222,33 @@
     try { await request(editId ? `/academic-planner/${editId}` : '/academic-planner/create', { method:editId ? 'PUT' : 'POST', body:JSON.stringify(payload) }); dialog.close(); showMessage(editId ? 'Holiday updated.' : 'Holiday added.'); await load(); }
     catch (error) { errorBox.textContent = error.message; errorBox.hidden = false; }
     finally { button.disabled = false; }
+  });
+  form.elements.start_date.addEventListener('change', () => {
+    if (form.elements.end_date.value && form.elements.end_date.value < form.elements.start_date.value) {
+      form.elements.end_date.value = form.elements.start_date.value;
+    }
+    updateDuration();
+  });
+  form.elements.end_date.addEventListener('change', updateDuration);
+  audienceSearch.addEventListener('input', renderAudience);
+  $('[data-holidays-audience-reset]', dialog).addEventListener('click', () => {
+    [...classSelect.options].forEach((option) => { option.selected = false; });
+    syncAudience();
+  });
+  $('[data-holidays-audience-done]', dialog).addEventListener('click', () => {
+    audienceDropdown.open = false;
+    audienceDropdown.querySelector('summary').focus();
+  });
+  audienceDropdown.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      audienceDropdown.open = false;
+      audienceDropdown.querySelector('summary').focus();
+    }
+    if (event.key === 'Enter' && event.target === audienceSearch) event.preventDefault();
+  });
+  document.addEventListener('click', (event) => {
+    if (!audienceDropdown.contains(event.target)) audienceDropdown.open = false;
   });
   function csvCell(value) { return `"${String(value ?? '').replace(/"/g,'""')}"`; }
   $('[data-holidays-export]')?.addEventListener('click', () => { const lines = [['title','start_date','end_date','body','status'], ...holidays.map((row) => [row.title, dateKey(row.start_date ?? row.startDate), dateKey(row.end_date ?? row.endDate), row.body, row.status])]; const blob = new Blob([lines.map((line) => line.map(csvCell).join(',')).join('\r\n')], { type:'text/csv;charset=utf-8' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'school-holidays.csv'; link.click(); URL.revokeObjectURL(link.href); });

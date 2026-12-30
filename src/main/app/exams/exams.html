@@ -119,11 +119,21 @@
     <form method="dialog" data-module-form novalidate>
       <header>
         <div><span class="module-eyebrow" data-module-dialog-eyebrow>RECORD</span>
-          <h2 data-module-dialog-title>Add record</h2>
+          <h2 data-module-dialog-title>Create exam</h2><p class="dialog-subtitle">Fill in the details to schedule an exam.</p>
         </div><button type="button" class="icon-button" data-module-dialog-close aria-label="Close">×</button>
       </header>
       <div class="module-dialog-fields" data-module-dialog-fields>
-        <label class="module-form-field"><span>Academic year ID</span><input name="academic_year_id" type="number" /></label><label class="module-form-field"><span>Class ID</span><input name="standard_id" type="number" min="1" required /></label><label class="module-form-field"><span>Subject ID</span><input name="subject_id" type="number" min="1" required /></label><label class="module-form-field"><span>Title</span><input name="title" required /></label><label class="module-form-field"><span>Exam code</span><input name="exam_code" /></label><label class="module-form-field"><span>Exam type</span><select name="exam_type"><option>UNIT_TEST</option><option>MONTHLY</option><option>QUARTERLY</option><option>HALF_YEARLY</option><option>ANNUAL</option><option>CUSTOM</option></select></label><label class="module-form-field"><span>Description</span><textarea name="description"></textarea></label><label class="module-form-field"><span>Maximum marks</span><input name="max_marks" type="number" min="0" step="0.01" required /></label><label class="module-form-field"><span>Start date</span><input name="start_date" type="date" required /></label><label class="module-form-field"><span>End date</span><input name="end_date" type="date" required /></label><label class="module-form-field"><span>Result publish date</span><input name="result_publish_date" type="date" /></label><label class="module-form-field"><span>Status</span><select name="status"><option>DRAFT</option><option>ACTIVE</option><option>COMPLETED</option><option>PUBLISHED</option></select></label>
+        <label class="module-form-field"><span>Title</span><input name="title" placeholder="e.g. Unit Test 1 – Term 1" required /></label>
+        <label class="module-form-field"><span>Exam code</span><input name="exam_code" placeholder="e.g. UT1-2026" /></label>
+        <label class="module-form-field"><span>Class</span><select name="standard_id" data-academic-class required><option value="">Select class</option></select></label>
+        <label class="module-form-field"><span>Subject</span><select name="subject_id" data-academic-subject required><option value="">Select subject</option></select></label>
+        <label class="module-form-field"><span>Exam type</span><select name="exam_type"><option value="UNIT_TEST">Unit test</option><option value="MONTHLY">Monthly</option><option value="QUARTERLY">Quarterly</option><option value="HALF_YEARLY">Half yearly</option><option value="ANNUAL">Annual</option><option value="CUSTOM">Custom</option></select></label>
+        <label class="module-form-field"><span>Maximum marks</span><input name="max_marks" type="number" min="0" step="0.01" required /></label>
+        <label class="module-form-field"><span>Start date</span><input name="start_date" type="date" required /></label>
+        <label class="module-form-field"><span>End date</span><input name="end_date" type="date" required /></label>
+        <label class="module-form-field"><span>Result publish date</span><input name="result_publish_date" type="date" /></label>
+        <label class="module-form-field"><span>Status</span><select name="status"><option value="DRAFT">Draft</option><option value="ACTIVE">Active</option><option value="COMPLETED">Completed</option><option value="PUBLISHED">Published</option></select></label>
+        <label class="module-form-field dialog-field-full"><span>Description</span><textarea name="description" placeholder="Optional notes about this exam…" rows="3"></textarea></label>
       </div>
       <div class="module-dialog-error" data-module-dialog-error role="alert" hidden></div>
       <footer><button type="button" class="btn btn-outline-secondary secondary-button"

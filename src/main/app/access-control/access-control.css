@@ -1,36 +1,362 @@
-.permission-layout{display:grid;grid-template-columns:minmax(250px,324px) minmax(0,1fr);gap:24px;align-items:start}
-.access-control-page>.admin-heading{display:none}
-.permission-sidebar,.permission-main{background:#fff;border:1px solid #dce5ef;border-radius:20px;box-shadow:0 4px 14px rgba(15,35,74,.045);overflow:visible}
-.permission-sidebar{display:flex;flex-direction:column;align-self:start;padding:14px 10px;height:max-content}
-.permission-sidebar>h3{font-size:20px;margin:8px 10px 16px;color:#102355}
-.permission-sidebar .admin-field{min-width:0;margin:0 4px 14px;padding:0 8px}
-.permission-sidebar .admin-field>input{min-height:50px;background:#f7f9fc;border-color:#dce5ef;border-radius:13px}
-.permission-entities{overflow:visible;border-top:1px solid #e4eaf1;padding:12px 0;display:flex;flex-direction:column;gap:3px}
-.permission-entities>button{min-height:48px;text-align:left;border:0;background:transparent;color:#142957;border-radius:12px;padding:0 16px;font-weight:500}
-.permission-entities>button:hover{background:#f2f6f9}.permission-entities>button.active{background:#09877e;color:white;font-weight:700}
-.permission-main{align-self:start;min-width:0;width:100%;padding:0 30px 34px;text-align:left}.permission-toolbar{padding:22px 0;border-bottom:1px solid #e1e8f0;display:flex;flex-direction:column;gap:14px}
-.permission-roles{display:flex;flex-wrap:wrap;gap:8px}.permission-roles>button{border:1px solid #cbd7e5;border-radius:22px;background:#f3f6fa;color:#40516f;font-weight:600;padding:8px 15px;min-height:37px}.permission-roles>button.active{background:#07877c;border-color:#07877c;color:white}
-.permission-controls{display:flex;gap:14px;align-items:center}.permission-controls>.admin-field{flex:1;min-width:240px}.permission-controls>.admin-field>select{min-height:49px;border-radius:12px;font-weight:600}.permission-actions{display:flex;gap:10px}.permission-actions>button{min-height:48px;border-radius:12px;padding:0 18px;font-weight:600}.permission-actions>button:disabled{opacity:.6}
-.permission-section-heading{display:flex;align-items:center;justify-content:space-between;padding:28px 0 20px}.permission-section-heading h3{margin:0;color:#102355;font-size:20px}.permission-section-heading button{border:0;background:none;color:#07877c;font-weight:700}
-.permission-table{width:100%;margin:0;border:1px solid #dce5ef;border-radius:14px;overflow:hidden;text-align:left}.permission-table-label{display:flex;align-items:center;height:46px;padding:0 20px;background:#f0f4f8;color:#62748c;font-weight:700;font-size:13px;letter-spacing:.035em;text-align:left}.permission-row{display:flex;justify-content:flex-start;align-items:center;gap:20px;min-height:55px;padding:0 24px;color:#132657;text-align:left;text-transform:uppercase;font-size:14px;font-weight:500;cursor:pointer}.permission-row:nth-child(odd){background:#f7f9fb}.permission-row input{width:22px;height:22px;margin:0;accent-color:#07877c;cursor:pointer}.permission-row:hover{background:#eaf4f2}
-@media(max-width:900px){.permission-layout{grid-template-columns:1fr}.permission-sidebar{height:max-content}.permission-entities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.permission-main{padding:0 16px 24px}.permission-controls{align-items:stretch;flex-direction:column}.permission-actions{justify-content:flex-end}}
-.permission-toolbar{position:sticky;top:60px;z-index:15;margin:0 -30px;padding:16px 30px;background:#fff;box-shadow:0 8px 12px -12px rgba(15,35,74,.3)}
-.permission-section-heading{text-align:left}.permission-section-heading h3{margin-right:auto;text-align:left}
-@media(max-width:900px){.permission-toolbar{margin-inline:-16px;padding-inline:16px}}
-/* Permissions page aligns category navigation with the action panel and keeps controls compact. */
-.permission-layout { grid-template-columns:minmax(220px,270px) minmax(0,1fr); gap:16px; }
-.permission-sidebar,.permission-main { border-radius:12px; }
-.permission-sidebar { padding:12px 9px; }.permission-sidebar>h3 { margin:5px 9px 11px; font-size:16px; }
-.permission-sidebar .admin-field { margin-bottom:10px; }.permission-sidebar .admin-field>input { min-height:39px; border-radius:7px; }
-.permission-entities { max-height:min(68vh,680px); overflow:auto; padding:8px 0; }
-.permission-entities>button { min-height:37px; padding:0 11px; border-radius:7px; font-size:12px; }
-.permission-main { padding:0 20px 22px; }.permission-toolbar { top:58px; margin:0 -20px; padding:12px 20px; gap:10px; }
-.permission-roles { gap:6px; }.permission-roles>button { min-height:32px; padding:0 11px; border-radius:7px; font-size:11px; }
-.permission-controls { gap:10px; }.permission-controls>.admin-field>select { min-height:39px; border-radius:7px; font-size:12px; }
-.permission-actions { gap:7px; }.permission-actions>button { min-height:38px; padding:0 12px; border-radius:7px; font-size:11px; }
-.permission-section-heading { padding:20px 0 12px; }.permission-section-heading h3 { font-size:16px; }
-.permission-section-heading button { min-height:34px; padding:0 10px; border:1px solid #dce5ef; border-radius:7px; }
-.permission-table { border-radius:9px; }.permission-table-label { height:36px; padding:0 14px; font-size:10px; }
-.permission-row { min-height:42px; gap:12px; padding:0 14px; font-size:11px; }.permission-row input { width:17px; height:17px; }
-.permission-hint { margin:10px 0; padding:10px 12px; border:1px solid #dce5ef; border-radius:8px; background:#f8fafc; font-size:12px; }
-@media(max-width:900px) { .permission-layout { grid-template-columns:1fr; }.permission-main { padding:0 13px 18px; }.permission-toolbar { margin-inline:-13px; padding-inline:13px; } }
+html body.app-page .module-panel.access-control-page.admin-workspace {
+  width: 100%;
+  min-height: calc(100vh - 150px);
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.access-control-page > .admin-heading {
+  display: none;
+}
+
+.access-control-page > .admin-content {
+  width: 100%;
+  max-width: none;
+}
+
+.permission-layout {
+  display: grid;
+  grid-template-columns: minmax(245px, 285px) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+}
+
+.permission-sidebar,
+.permission-main {
+  min-width: 0;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 15px;
+  background: var(--color-surface, #fff);
+  box-shadow: 0 3px 14px color-mix(in srgb, var(--color-slate-900, #0f172a) 5%, transparent);
+}
+
+.permission-sidebar {
+  position: sticky;
+  top: 82px;
+  display: flex;
+  max-height: calc(100vh - 110px);
+  flex-direction: column;
+  padding: 18px 14px 12px;
+}
+
+.permission-sidebar > h3 {
+  margin: 0 4px 14px;
+  color: var(--color-heading, #0f172a);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.permission-sidebar .admin-field {
+  min-width: 0;
+  margin: 0 0 13px;
+}
+
+.permission-sidebar .admin-field > input {
+  min-height: 42px;
+  border-radius: 9px;
+  background: var(--color-surface-muted, #f8fafc);
+}
+
+.permission-entities {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 4px;
+  overflow: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border, #e2e8f0);
+  scrollbar-width: thin;
+}
+
+.permission-entities > button {
+  display: flex;
+  min-height: 39px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text, #334155);
+  font-size: 12px;
+  font-weight: 550;
+  text-align: left;
+  text-transform: capitalize;
+}
+
+.permission-entities > button:hover {
+  background: var(--color-surface-muted, #f8fafc);
+  color: var(--color-primary-700, #1d4ed8);
+}
+
+.permission-entities > button.active {
+  border-color: var(--color-primary-200, #bfdbfe);
+  background: var(--color-primary-50, #eff6ff);
+  color: var(--color-primary-800, #1e40af);
+  font-weight: 700;
+}
+
+.permission-main {
+  padding: 20px;
+}
+
+.permission-toolbar {
+  display: grid;
+  gap: 14px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid var(--color-border, #e2e8f0);
+}
+
+.permission-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.permission-roles > button {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 999px;
+  background: var(--color-surface, #fff);
+  color: var(--color-text, #475569);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.permission-roles > button:hover {
+  border-color: var(--color-primary-300, #93c5fd);
+  background: var(--color-primary-50, #eff6ff);
+  color: var(--color-primary-700, #1d4ed8);
+}
+
+.permission-roles > button.active {
+  border-color: var(--color-primary-200, #bfdbfe);
+  background: var(--color-primary-100, #dbeafe);
+  color: var(--color-primary-800, #1e40af);
+}
+
+.permission-controls {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  min-width: 0;
+}
+
+.permission-controls > .admin-field {
+  min-width: min(250px, 100%);
+  flex: 1 1 280px;
+  margin: 0;
+}
+
+.permission-controls > .admin-field > select {
+  min-height: 42px;
+  border-radius: 9px;
+}
+
+.permission-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.permission-actions > button {
+  min-height: 42px;
+  padding: 0 13px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.permission-actions > button:disabled {
+  opacity: .55;
+}
+
+.permission-dirty-indicator {
+  padding: 5px 9px;
+  border: 1px solid var(--color-warning-border, #fde68a);
+  border-radius: 999px;
+  background: var(--color-warning-soft, #fffbeb);
+  color: var(--color-warning, #92400e);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.permission-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 22px 0 14px;
+}
+
+.permission-section-heading h3 {
+  margin: 0;
+  color: var(--color-heading, #0f172a);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.permission-section-heading button {
+  min-height: 35px;
+  padding: 0 11px;
+  border: 1px solid var(--color-primary-200, #bfdbfe);
+  border-radius: 8px;
+  background: var(--color-primary-50, #eff6ff);
+  color: var(--color-primary-700, #1d4ed8);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.permission-section-heading button:hover {
+  background: var(--color-primary-100, #dbeafe);
+}
+
+.permission-table {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 12px;
+  background: var(--color-surface-muted, #f8fafc);
+}
+
+.permission-table-label {
+  grid-column: 1 / -1;
+  padding: 2px 3px 7px;
+  color: var(--color-muted, #64748b);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .08em;
+}
+
+.permission-row {
+  display: flex;
+  min-width: 0;
+  min-height: 47px;
+  align-items: center;
+  gap: 11px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 9px;
+  background: var(--color-surface, #fff);
+  color: var(--color-text, #334155);
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+
+.permission-row:hover {
+  border-color: var(--color-primary-200, #bfdbfe);
+  background: var(--color-primary-50, #eff6ff);
+}
+
+.permission-row input {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--color-primary-600, #2563eb);
+  cursor: pointer;
+}
+
+.permission-hint {
+  margin: 14px 0 0;
+  padding: 11px 13px;
+  border: 1px solid var(--color-info-border, #bfdbfe);
+  border-radius: 9px;
+  background: var(--color-info-soft, #eff6ff);
+  color: var(--color-info, #1d4ed8);
+  font-size: 12px;
+}
+
+@media (max-width: 1000px) {
+  .permission-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .permission-sidebar {
+    position: static;
+    max-height: none;
+  }
+
+  .permission-entities {
+    display: grid;
+    max-height: 230px;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .permission-main {
+    padding: 14px;
+  }
+
+  .permission-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .permission-controls > .admin-field {
+    min-width: 0;
+    flex-basis: auto;
+  }
+
+  .permission-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .permission-table {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 9px;
+  }
+
+  .permission-row {
+    min-height: 44px;
+  }
+}
+
+html body.app-page .access-control-page .permission-entities > button {
+  display: flex;
+  min-height: 39px;
+  justify-content: flex-start;
+  padding: 0 11px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+html body.app-page .access-control-page .permission-roles > button {
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+html body.app-page .access-control-page .permission-actions > button,
+html body.app-page .access-control-page .permission-section-heading > button {
+  min-height: 42px;
+  padding: 0 13px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+html body.app-page .access-control-page .permission-actions > button {
+  height: 42px;
+  box-sizing: border-box;
+  line-height: 1;
+  white-space: nowrap;
+}

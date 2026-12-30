@@ -64,8 +64,10 @@ public class ClassXiReportDataProvider extends AbstractReportDataProvider implem
       Integer studentId, Integer organizationId, Integer yearId) {
     Map<String, Object> out = prepareCommon(config, studentId, organizationId, yearId);
     Integer standardId = configuredStandardId(config);
-    List<Integer> ids = examIds(config);
+    List<Integer> ids = ReportExamSelection.ids(config);
     ClassXiExamData examData = classXiExamData(ids, organizationId, yearId, studentId);
+    ReportExamSelection.validate(ids, examData.exams(), standardId,
+        new ArrayList<>(examData.resultsByExam().values()));
     List<Map<String, Object>> subjectRows =
         classXiSubjectRows(config, examData.exams(), examData.resultsByExam(), examData.subjectsById());
     ClassXiTotals totals = classXiTotals(subjectRows);
@@ -202,10 +204,6 @@ public class ClassXiReportDataProvider extends AbstractReportDataProvider implem
     } catch (NumberFormatException e) {
       return null;
     }
-  }
-
-  private List<Integer> examIds(Map<String, Object> config) {
-    return extractIds(firstConfiguredValue(config, "examIds", "exams"));
   }
 
   private List<Integer> extractIds(Object raw) {
