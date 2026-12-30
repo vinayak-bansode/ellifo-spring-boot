@@ -55,7 +55,7 @@
         <label class="module-form-field"><span>Feedback</span><textarea name="feedback" rows="3"></textarea></label>
         <div class="module-dialog-error" data-homework-grade-error role="alert" hidden></div>
       </div>
-      <footer><button type="button" class="btn btn-outline-secondary secondary-button" data-homework-grade-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button" data-homework-grade-save>Save grade</button></footer>
+      <footer><button type="button" class="btn btn-outline-secondary secondary-button" data-homework-grade-cancel>Cancel</button><button data-permission="GRADE_HOMEWORK" type="submit" class="btn btn-primary primary-button" data-homework-grade-save>Save grade</button></footer>
     </form>
   </dialog>
   <div th:replace="~{product/fragments/toast :: toast}"></div>

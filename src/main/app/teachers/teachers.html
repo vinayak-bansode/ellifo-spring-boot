@@ -91,7 +91,7 @@
               <section class="profile-section">
                 <div class="section-title-bar">
                   <h4 class="section-eyebrow">TEACHER PROFILE</h4>
-                  <button type="button" class="link-btn-edit" data-edit-selected-teacher th:if="${canEditTeacher}">
+                  <button data-permission="EDIT_USER|EDIT_TEACHER" type="button" class="link-btn-edit" data-edit-selected-teacher th:if="${canEditTeacher}">
                     <i class="iconsax icon-edit-copy" aria-hidden="true"></i> Edit
                   </button>
                 </div>
@@ -125,7 +125,7 @@
               <section class="profile-section" data-teaching-section>
                 <div class="section-title-bar">
                   <h4 class="section-eyebrow">TEACHING ASSIGNMENTS</h4>
-                  <button type="button" class="link-btn-ct" data-open-assign-class-teacher th:if="${canAssignTeacher}">+
+                  <button data-permission="ADD_TEACHER_ASSIGNMENT" type="button" class="link-btn-ct" data-open-assign-class-teacher th:if="${canAssignTeacher}">+
                     Assign CT</button>
                 </div>
 
@@ -133,7 +133,7 @@
 
                 <div class="section-title-bar sub-header">
                   <h5 class="sub-section-eyebrow" data-assigned-subjects-heading>Assigned Subjects (0)</h5>
-                  <button type="button" class="link-btn-subject" data-open-assign-subject th:if="${canAssignTeacher}">+
+                  <button data-permission="ADD_TEACHER_ASSIGNMENT" type="button" class="link-btn-subject" data-open-assign-subject th:if="${canAssignTeacher}">+
                     Assign</button>
                 </div>
 
@@ -166,7 +166,7 @@
 
               <!-- Actions Footer (Matches Flutter Image 3 & 4!) -->
               <div class="profile-actions-footer">
-                <button type="button" class="outlined-profile-btn" data-edit-selected-teacher th:if="${canEditTeacher}">
+                <button data-permission="EDIT_USER|EDIT_TEACHER" type="button" class="outlined-profile-btn" data-edit-selected-teacher th:if="${canEditTeacher}">
                   <i class="iconsax icon-edit-copy" aria-hidden="true"></i> Edit Details
                 </button>
                 <button type="button" class="icon-exit-btn" data-exit-selected-teacher th:if="${canDeleteTeacher}"
@@ -191,7 +191,7 @@
                   <button class="outlined-action-btn" type="button" data-open-import-export>
                     <i class="iconsax icon-document-upload-copy" aria-hidden="true"></i> Import / Export
                   </button>
-                  <button class="filled-primary-btn" type="button" data-open-add-teacher th:if="${canAddTeacher}">
+                  <button data-permission="ADD_USER|ADD_TEACHER" class="filled-primary-btn" type="button" data-open-add-teacher th:if="${canAddTeacher}">
                     <i class="iconsax icon-user-add-copy" aria-hidden="true"></i> Add Member
                   </button>
                 </div>
@@ -246,7 +246,7 @@
                   <i class="iconsax icon-profile-circle-copy" aria-hidden="true"></i>
                   <h3>No Team Members Found</h3>
                   <p>Add faculty members or administrators to populate the directory.</p>
-                  <button class="filled-primary-btn" type="button" data-open-add-teacher th:if="${canAddTeacher}">Add
+                  <button data-permission="ADD_USER|ADD_TEACHER" class="filled-primary-btn" type="button" data-open-add-teacher th:if="${canAddTeacher}">Add
                     First Member</button>
                 </div>
 
@@ -419,7 +419,7 @@
 
   <!-- Modal: Assign Class Teacher Dialog (Matches Screenshot 1!) -->
   <dialog class="edit-dialog class-action-dialog" data-assign-class-teacher-dialog>
-    <form class="edit-form class-action-form" data-assign-class-teacher-form>
+    <form data-permission="ADD_TEACHER_ASSIGNMENT" class="edit-form class-action-form" data-assign-class-teacher-form>
       <input type="hidden" name="userId" data-assign-class-user-id />
       <div class="class-form-heading"><span class="class-form-icon class-teacher-icon"><i class="iconsax icon-people-copy" aria-hidden="true"></i></span><span><h2>Assign class teacher</h2><small>Choose a class for this teacher</small></span></div>
       <label class="class-dialog-field">Select class<span class="class-dialog-control"><i class="iconsax icon-building-copy" aria-hidden="true"></i><select name="standardId" required>

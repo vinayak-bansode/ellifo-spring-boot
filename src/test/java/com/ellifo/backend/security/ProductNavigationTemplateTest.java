@@ -1,0 +1,50 @@
+package com.ellifo.backend.security;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.thymeleaf.context.WebContext;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.templateresolver.FileTemplateResolver;
+import org.thymeleaf.web.servlet.JakartaServletWebApplication;
+
+class ProductNavigationTemplateTest {
+  @Test
+  void studentSidebarRendersPersonalLinksWithoutManagementLinks() {
+    var servlet = new MockServletContext();
+    var request = new MockHttpServletRequest(servlet);
+    request.setRequestURI("/homework");
+    var exchange = JakartaServletWebApplication.buildApplication(servlet)
+        .buildExchange(request, new MockHttpServletResponse());
+    var context = new WebContext(exchange);
+    var jwt = Jwt.withTokenValue("test").header("alg", "none").subject("1")
+        .claim("role", "STUDENT").claim("permissions", List.of("VIEW_STUDENT", "VIEW_ATTENDANCE",
+            "VIEW_HOMEWORK", "SUBMIT_HOMEWORK", "VIEW_FEE", "VIEW_ONLINE_TEST", "VIEW_EXAM",
+            "VIEW_STUDY_MATERIAL", "VIEW_LESSON_PLAN", "VIEW_EVENT", "VIEW_SUBJECT")).build();
+    context.setVariable("uiAccess", new ProductUiAccess(new PermissionEvaluator(), new JwtAuthenticationToken(jwt, List.of())));
+    context.setVariable("roleLabel", "Student");
+    context.setVariable("active", "homework");
+    context.setVariable("currentPath", "/homework");
+    context.setVariable("organizationName", "School");
+    var resolver = new FileTemplateResolver();
+    resolver.setPrefix("src/main/app/");
+    resolver.setSuffix(".html");
+    var engine = new SpringTemplateEngine();
+    engine.setTemplateResolver(resolver);
+    String html = engine.process("fragments/shell", Set.of("sidebar"), context);
+    assertThat(html).contains("href=\"/subjects/manage\"", "href=\"/homework\"", "href=\"/study-materials\"", "href=\"/lesson-plans\"",
+        "href=\"/events\"", "href=\"/holidays\"", "href=\"/attendance\"", "href=\"/fee/collection\"",
+        "href=\"/transport/my-bus\"", "href=\"/my-syllabus\"", ">Syllabus</span>", ">Fee</span>",
+        "SUBMIT_HOMEWORK", "permissions.js")
+        .doesNotContain("href=\"/teachers\"", "href=\"/students/import-export\"", "href=\"/fee/assign\"",
+            "href=\"/attendance/class\"", "href=\"/access-control\"", "href=\"/transport/routes\"",
+            ">Syllabus Library</span>", ">Fee Management</span>");
+  }
+}

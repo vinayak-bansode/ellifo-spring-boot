@@ -13,11 +13,11 @@
     templates.forEach((item) => {
       const tr = document.createElement('tr'); [item.title, item.type, item.category, item.status, item.is_favorite ? 'Yes' : 'No'].forEach((value) => { const td = document.createElement('td'); td.textContent = value == null ? '—' : String(value); tr.append(td); });
       const actions = document.createElement('td');
-      const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'secondary-button'; edit.textContent = 'Edit';
+      const edit = document.createElement('button'); window.EllifoPermissions.guard(edit, 'EDIT_DOC_TEMPLATE'); edit.type = 'button'; edit.className = 'secondary-button'; edit.textContent = 'Edit';
       edit.addEventListener('click', () => { editingTemplateId = item.id; form.reset(); for (const [key, value] of Object.entries({ ...item, tags: JSON.stringify(item.tags ?? []), schema_data: JSON.stringify(item.schema_data ?? {}) })) { const input = form.elements.namedItem(key); if (input) { if (input.type === 'checkbox') input.checked = Boolean(value); else input.value = value ?? ''; } } page.querySelector('[data-module-dialog-title]').textContent = 'Edit document template'; dialog.showModal(); });
       const favorite = document.createElement('button'); favorite.type = 'button'; favorite.className = 'secondary-button'; favorite.textContent = item.is_favorite ? 'Unfavorite' : 'Favorite';
       favorite.addEventListener('click', async () => { favorite.disabled = true; try { await request(`/api/templates/${encodeURIComponent(item.id)}/favorite`, { method: 'PATCH' }); message('Favorite updated.'); await loadTemplates(); } catch (error) { message(error.message, true); } finally { favorite.disabled = false; } });
-      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'secondary-button danger'; remove.textContent = 'Delete';
+      const remove = document.createElement('button'); window.EllifoPermissions.guard(remove, 'DELETE_DOC_TEMPLATE'); remove.type = 'button'; remove.className = 'secondary-button danger'; remove.textContent = 'Delete';
       remove.addEventListener('click', async () => { if (!window.confirm(`Delete template “${item.title}”?`)) return; remove.disabled = true; try { await request(`/api/templates/${encodeURIComponent(item.id)}`, { method: 'DELETE' }); message('Template deleted.'); await loadTemplates(); } catch (error) { message(error.message, true); } finally { remove.disabled = false; } });
       actions.append(edit, favorite, remove); tr.append(actions); body.append(tr);
     });

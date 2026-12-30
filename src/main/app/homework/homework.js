@@ -168,7 +168,7 @@
       count.title = `${submittedCount} students submitted`;
       top.append(count);
     }
-    const edit = document.createElement("button");
+    const edit = document.createElement("button"); window.EllifoPermissions.guard(edit, 'EDIT_HOMEWORK');
     edit.type = "button";
     edit.className = "homework-pill-action";
     edit.title = "Edit homework";
@@ -179,7 +179,7 @@
       openHomeworkForm(row);
     });
     top.append(edit);
-    const remove = document.createElement("button");
+    const remove = document.createElement("button"); window.EllifoPermissions.guard(remove, 'DELETE_HOMEWORK');
     remove.type = "button";
     remove.className = "homework-pill-action";
     remove.title = "Delete homework";
@@ -228,8 +228,8 @@
         headerToolbar: false,
         height: "auto",
         dayMaxEvents: true,
-        editable: true,
-        eventStartEditable: true,
+        editable: window.EllifoPermissions.can("EDIT_HOMEWORK"),
+        eventStartEditable: window.EllifoPermissions.can("EDIT_HOMEWORK"),
         eventDurationEditable: false,
         eventDragMinDistance: 8,
         events,
@@ -378,7 +378,7 @@
       const actionCell = document.createElement("td");
       const actions = document.createElement("div");
       actions.className = "module-row-actions homework-row-actions";
-      const editButton = document.createElement("button");
+      const editButton = document.createElement("button"); window.EllifoPermissions.guard(editButton, 'EDIT_HOMEWORK');
       editButton.type = "button";
       editButton.className = "homework-icon-action";
       editButton.title = "Edit homework";
@@ -394,7 +394,7 @@
       submissionsButton.addEventListener("click", () => {
         window.location.assign(homeworkDetailUrl(row));
       });
-      const dueDateButton = document.createElement("button");
+      const dueDateButton = document.createElement("button"); window.EllifoPermissions.guard(dueDateButton, 'EDIT_HOMEWORK');
       dueDateButton.type = "button";
       dueDateButton.className = "homework-icon-action";
       dueDateButton.title = "Change due date";
@@ -430,7 +430,7 @@
           dueDateButton.disabled = false;
         }
       });
-      const reminderButton = document.createElement("button");
+      const reminderButton = document.createElement("button"); window.EllifoPermissions.guard(reminderButton, 'SEND_NOTIFICATION');
       reminderButton.type = "button";
       reminderButton.className = "homework-icon-action";
       reminderButton.title = "Send reminder";
@@ -457,7 +457,7 @@
           reminderButton.disabled = false;
         }
       });
-      const deleteButton = document.createElement("button");
+      const deleteButton = document.createElement("button"); window.EllifoPermissions.guard(deleteButton, 'DELETE_HOMEWORK');
       deleteButton.type = "button";
       deleteButton.className = "homework-icon-action danger";
       deleteButton.title = "Delete homework";

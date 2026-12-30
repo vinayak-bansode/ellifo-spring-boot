@@ -345,12 +345,12 @@
       actionGroup.className = 'study-material-actions';
       actionCell.append(actionGroup);
       const play = document.createElement('button'); play.type = 'button'; play.className = 'study-material-play'; play.setAttribute('aria-label', `Open ${item.title || 'study material'}`); play.innerHTML = '<i class="iconsax icon-play" aria-hidden="true"></i>'; play.addEventListener('click', () => openPreview(item));
-      const edit = document.createElement('button');
+      const edit = document.createElement('button'); window.EllifoPermissions.guard(edit, 'EDIT_STUDY_MATERIAL');
       edit.type = 'button';
       edit.className = 'secondary-button study-material-edit';
       edit.setAttribute('aria-label', `Edit ${item.title || 'study material'}`); edit.innerHTML = '<i class="iconsax icon-edit-2" aria-hidden="true"></i>';
       edit.addEventListener('click', () => editMaterial(item));
-      const remove = document.createElement('button');
+      const remove = document.createElement('button'); window.EllifoPermissions.guard(remove, 'DELETE_STUDY_MATERIAL');
       remove.type = 'button';
       remove.className = 'secondary-button danger study-material-delete';
       remove.setAttribute('aria-label', `Delete ${item.title || 'study material'}`); remove.innerHTML = '<i class="iconsax icon-trash" aria-hidden="true"></i>';

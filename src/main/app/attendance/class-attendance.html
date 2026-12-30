@@ -47,7 +47,7 @@
                       <span class="flutter-field-label">TIMETABLE LECTURE</span>
                       <select id="attendance-period" class="form-select ui-select" aria-label="Timetable lecture" data-attendance-period></select>
                     </div>
-                    <button type="button" class="btn btn-outline-secondary secondary-button attendance-extra-roll-call" data-add-extra-period>Add extra roll call</button>
+                    <button data-permission="ADD_ATTENDANCE" type="button" class="btn btn-outline-secondary secondary-button attendance-extra-roll-call" data-add-extra-period>Add extra roll call</button>
                     <span data-period-meta></span>
                   </div>
                   <input id="attendance-date" type="hidden" data-attendance-date />
@@ -77,9 +77,9 @@
                     <button type="button" data-roster-filter="Absent">Absent</button>
                   </div>
                   <div class="attendance-btn-row attendance-roster-actions" data-daily-actions>
-                    <button type="button" class="btn btn-outline-secondary secondary-button" data-mark-all-present>Mark All Present</button>
-                    <button type="button" class="btn btn-outline-secondary secondary-button" data-mark-all-absent>Mark All Absent</button>
-                    <button type="button" class="btn btn-primary primary-button" data-save-attendance>Save Attendance</button>
+                    <button data-permission="ADD_ATTENDANCE|EDIT_ATTENDANCE" type="button" class="btn btn-outline-secondary secondary-button" data-mark-all-present>Mark All Present</button>
+                    <button data-permission="ADD_ATTENDANCE|EDIT_ATTENDANCE" type="button" class="btn btn-outline-secondary secondary-button" data-mark-all-absent>Mark All Absent</button>
+                    <button data-permission="ADD_ATTENDANCE|EDIT_ATTENDANCE" type="button" class="btn btn-primary primary-button" data-save-attendance>Save Attendance</button>
                   </div>
                 </div>
                 <div class="attendance-kpis" data-attendance-kpis></div>

@@ -26,6 +26,7 @@ public class GlobalUiModelAdvice {
   public void addGlobalUiAttributes(
       Model model, Authentication authentication, HttpServletRequest request) {
     model.addAttribute("currentPath", request.getRequestURI());
+    model.addAttribute("uiAccess", new com.ellifo.backend.security.ProductUiAccess(permissionEvaluator, authentication));
     addBreadcrumb(model, request.getRequestURI());
     if (request.getRequestURI().startsWith("/transport/") && authentication != null && authentication.isAuthenticated()) {
       model.addAttribute("transportCanAdd", permissionEvaluator.allows(authentication, "ADD_TRANSPORT", false));

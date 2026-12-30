@@ -596,15 +596,20 @@
   }
   function reportGroups() {
     const schema = reportSchema();
+    const preschool = /preschool/i.test([
+      selectedTemplate?.title, selectedTemplate?.display_name, selectedTemplate?.displayName,
+    ].filter(Boolean).join(" "));
     let skills =
       schema.skills && typeof schema.skills === "object" ? schema.skills : {};
     if (skills.config?.skills && typeof skills.config.skills === "object")
       skills = skills.config.skills;
+    if (preschool && !Object.values(skills).some(value => !value?.type || value.type === "skill"))
+      skills = { StandardSkills: { type: "skill", label: "Activities", level: "class", required: true } };
     return {
       exams: Object.entries(
         schema.exams && typeof schema.exams === "object"
           ? schema.exams
-          : Object.keys(schema).length
+          : Object.keys(schema).length || preschool
             ? {}
             : { default: { required: true } },
       ).map(([key, value]) => ({
@@ -617,8 +622,8 @@
         .map(([key, value]) => ({
           key,
           label: value?.label || key,
-          required: value?.required === true,
-          level: String(value?.level || "school").toLowerCase(),
+          required: value?.required === true || (preschool && Object.keys(skills).length === 1),
+          level: String(value?.level || (key === "StandardSkills" ? "class" : "school")).toLowerCase(),
         })),
       staff: Object.entries(schema)
         .filter(([, value]) => value?.type === "teacher")

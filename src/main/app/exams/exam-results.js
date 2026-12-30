@@ -228,6 +228,9 @@
         if (absent.checked) marks.value = '';
         setDirty();
       });
+      if (!window.EllifoPermissions.can('ADD_EXAM_RESULT') && !window.EllifoPermissions.can('EDIT_EXAM_RESULT')) {
+        [marks, absent, comment].forEach(input => { input.disabled = true; });
+      }
       row.append(number, nameCell, roll, marksCell, absentCell, gradeCell, commentCell);
       rowsRoot.append(row);
     });

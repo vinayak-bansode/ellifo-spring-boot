@@ -55,9 +55,9 @@
       [vehicle.vehicle_number, vehicle.name, vehicle.vehicle_type, vehicle.capacity, vehicle.driver_name || (() => { const driver = drivers.find(row => Number(row.id) === Number(vehicle.driver_id)); return driver ? driver.name || [driver.first_name, driver.last_name].filter(Boolean).join(' ') : 'Not assigned'; })(), vehicle.is_active ? 'Yes' : 'No']
         .forEach((value) => { const td = document.createElement('td'); td.textContent = value == null ? '—' : String(value); tr.append(td); });
       const actions = document.createElement('td'); const actionGroup = document.createElement('div'); actionGroup.className = 'module-row-actions'; actions.append(actionGroup);
-      const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'secondary-button'; edit.textContent = 'Edit';
+      const edit = document.createElement('button'); window.EllifoPermissions.guard(edit, 'EDIT_TRANSPORT'); edit.type = 'button'; edit.className = 'secondary-button'; edit.textContent = 'Edit';
       edit.addEventListener('click', () => openVehicleForm(vehicle));
-      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'secondary-button danger'; remove.textContent = 'Delete';
+      const remove = document.createElement('button'); window.EllifoPermissions.guard(remove, 'DELETE_TRANSPORT'); remove.type = 'button'; remove.className = 'secondary-button danger'; remove.textContent = 'Delete';
       remove.addEventListener('click', async () => {
         if (!window.confirm(`Delete vehicle ${vehicle.vehicle_number ?? ''}?`)) return;
         remove.disabled = true;

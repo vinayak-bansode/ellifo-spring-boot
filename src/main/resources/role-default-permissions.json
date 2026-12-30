@@ -279,6 +279,7 @@
     "STUDENT":  [
                     "VIEW_STUDENT",
                     "VIEW_STANDARD_STANDARD_LEVEL",
+                    "VIEW_SUBJECT",
                     "VIEW_ATTENDANCE",
                     "VIEW_FEES",
                     "VIEW_OWN_DOCUMENTS",

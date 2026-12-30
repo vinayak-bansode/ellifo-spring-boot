@@ -66,7 +66,7 @@
                 <select data-lesson-plan-status aria-label="Filter by status"><option value="">All statuses</option><option>DRAFT</option><option>PUBLISHED</option><option>COMPLETED</option></select>
 
 
-                <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add lesson plan</button>
+                <button data-permission="ADD_LESSON_PLAN" type="button" class="btn btn-primary primary-button" data-module-add hidden>Add lesson plan</button>
               </div>
               <div class="syllabus-plan-calendar-navigation" data-lesson-plan-calendar-navigation
                 aria-label="Calendar navigation">
@@ -139,7 +139,7 @@
         <div class="module-dialog-error" data-module-coverage-error role="alert" hidden></div>
       </div>
       <footer><button type="button" class="btn btn-outline-secondary secondary-button"
-          data-module-coverage-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button"
+          data-module-coverage-cancel>Cancel</button><button data-permission="RECORD_LESSON_PLAN_COVERAGE" type="submit" class="btn btn-primary primary-button"
           data-module-coverage-save>Save coverage</button></footer>
     </form>
   </dialog>

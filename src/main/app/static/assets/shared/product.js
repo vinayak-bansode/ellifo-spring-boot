@@ -493,8 +493,8 @@
 
   // Keep the native select as the submitted form value while presenting the
   // same searchable, anchored option panel on auth and product screens.
-  const dropdowns = [...document.querySelectorAll(".app-page select, .auth-page select")];
   const enhancedDropdowns = [];
+  let dropdownIndex = 0;
   const closeDropdown = (dropdown) => {
     dropdown.panel.classList.remove("open");
     dropdown.trigger.setAttribute("aria-expanded", "false");
@@ -507,8 +507,10 @@
     });
   };
 
-  dropdowns.forEach((select, index) => {
-    if (select.multiple || select.dataset.nativeDropdown === "true") return;
+  function enhanceDropdown(select) {
+    if (select.multiple || select.dataset.nativeDropdown === "true" || select.dataset.ellifoDropdownEnhanced === "true") return;
+    select.dataset.ellifoDropdownEnhanced = "true";
+    const index = dropdownIndex++;
     const fieldLabel = select.getAttribute("aria-label") || [...(select.closest("label")?.childNodes || [])]
       .filter((node) => node !== select)
       .map((node) => node.textContent || "")
@@ -696,7 +698,18 @@
     syncValue();
     window.addEventListener("resize", positionPanel, { passive: true });
     window.addEventListener("scroll", positionPanel, { passive: true, capture: true });
+  }
+
+  document.querySelectorAll(".app-page select, .auth-page select").forEach(enhanceDropdown);
+  const dropdownObserver = new MutationObserver((records) => {
+    records.forEach((record) => record.addedNodes.forEach((node) => {
+      if (!(node instanceof Element)) return;
+      if (node.matches(".app-page select, .auth-page select")) enhanceDropdown(node);
+      node.querySelectorAll?.(".app-page select, .auth-page select").forEach(enhanceDropdown);
+    }));
   });
+  dropdownObserver.observe(document.body, { childList: true, subtree: true });
+  window.EllifoDropdowns = { enhance: enhanceDropdown };
 
   document.addEventListener("click", (event) => {
     document.querySelectorAll("details[open]").forEach((details) => {

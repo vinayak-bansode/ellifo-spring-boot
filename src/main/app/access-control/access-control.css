@@ -1,1 +1,19 @@
-/* No page-specific component styles. */
+.permission-layout{display:grid;grid-template-columns:minmax(250px,324px) minmax(0,1fr);gap:24px;align-items:start}
+.access-control-page>.admin-heading{display:none}
+.permission-sidebar,.permission-main{background:#fff;border:1px solid #dce5ef;border-radius:20px;box-shadow:0 4px 14px rgba(15,35,74,.045);overflow:visible}
+.permission-sidebar{display:flex;flex-direction:column;align-self:start;padding:14px 10px;height:max-content}
+.permission-sidebar>h3{font-size:20px;margin:8px 10px 16px;color:#102355}
+.permission-sidebar .admin-field{min-width:0;margin:0 4px 14px;padding:0 8px}
+.permission-sidebar .admin-field>input{min-height:50px;background:#f7f9fc;border-color:#dce5ef;border-radius:13px}
+.permission-entities{overflow:visible;border-top:1px solid #e4eaf1;padding:12px 0;display:flex;flex-direction:column;gap:3px}
+.permission-entities>button{min-height:48px;text-align:left;border:0;background:transparent;color:#142957;border-radius:12px;padding:0 16px;font-weight:500}
+.permission-entities>button:hover{background:#f2f6f9}.permission-entities>button.active{background:#09877e;color:white;font-weight:700}
+.permission-main{align-self:start;min-width:0;width:100%;padding:0 30px 34px;text-align:left}.permission-toolbar{padding:22px 0;border-bottom:1px solid #e1e8f0;display:flex;flex-direction:column;gap:14px}
+.permission-roles{display:flex;flex-wrap:wrap;gap:8px}.permission-roles>button{border:1px solid #cbd7e5;border-radius:22px;background:#f3f6fa;color:#40516f;font-weight:600;padding:8px 15px;min-height:37px}.permission-roles>button.active{background:#07877c;border-color:#07877c;color:white}
+.permission-controls{display:flex;gap:14px;align-items:center}.permission-controls>.admin-field{flex:1;min-width:240px}.permission-controls>.admin-field>select{min-height:49px;border-radius:12px;font-weight:600}.permission-actions{display:flex;gap:10px}.permission-actions>button{min-height:48px;border-radius:12px;padding:0 18px;font-weight:600}.permission-actions>button:disabled{opacity:.6}
+.permission-section-heading{display:flex;align-items:center;justify-content:space-between;padding:28px 0 20px}.permission-section-heading h3{margin:0;color:#102355;font-size:20px}.permission-section-heading button{border:0;background:none;color:#07877c;font-weight:700}
+.permission-table{width:100%;margin:0;border:1px solid #dce5ef;border-radius:14px;overflow:hidden;text-align:left}.permission-table-label{display:flex;align-items:center;height:46px;padding:0 20px;background:#f0f4f8;color:#62748c;font-weight:700;font-size:13px;letter-spacing:.035em;text-align:left}.permission-row{display:flex;justify-content:flex-start;align-items:center;gap:20px;min-height:55px;padding:0 24px;color:#132657;text-align:left;text-transform:uppercase;font-size:14px;font-weight:500;cursor:pointer}.permission-row:nth-child(odd){background:#f7f9fb}.permission-row input{width:22px;height:22px;margin:0;accent-color:#07877c;cursor:pointer}.permission-row:hover{background:#eaf4f2}
+@media(max-width:900px){.permission-layout{grid-template-columns:1fr}.permission-sidebar{height:max-content}.permission-entities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.permission-main{padding:0 16px 24px}.permission-controls{align-items:stretch;flex-direction:column}.permission-actions{justify-content:flex-end}}
+.permission-toolbar{position:sticky;top:60px;z-index:15;margin:0 -30px;padding:16px 30px;background:#fff;box-shadow:0 8px 12px -12px rgba(15,35,74,.3)}
+.permission-section-heading{text-align:left}.permission-section-heading h3{margin-right:auto;text-align:left}
+@media(max-width:900px){.permission-toolbar{margin-inline:-16px;padding-inline:16px}}

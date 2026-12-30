@@ -24,49 +24,6 @@ public class TeacherController {
   private final CurrentUserService currentUserService;
   private final UserService userService;
 
-  public String teachersPage(Authentication authentication, Model model) {
-    if (!(authentication instanceof JwtAuthenticationToken jwtAuthentication)) return "redirect:/login";
-    Integer userId = Integer.valueOf(authentication.getName());
-    Integer organizationId = currentUserService.organizationId();
-
-    // The Flutter team directory includes every staff role. TeacherManagementService.list()
-    // intentionally only returns TEACHER profiles, so use the organization staff list here.
-    List<Map<String, Object>> rawList = userService.listByOrganization(organizationId).data().stream()
-        .map(user -> {
-          Map<String, Object> row = new LinkedHashMap<>();
-          row.put("id", user.id());
-          row.put("first_name", user.firstName());
-          row.put("last_name", user.lastName());
-          row.put("email", user.email());
-          row.put("phone", user.phone());
-          row.put("role", user.role());
-          row.put("active", user.active());
-          return row;
-        })
-        .toList();
-    model.addAttribute("teachers", rawList);
-
-    long activeCount = rawList.stream().filter(t -> Boolean.TRUE.equals(t.get("active"))).count();
-    long adminCount = rawList.stream().filter(t -> "ADMIN".equalsIgnoreCase(String.valueOf(t.get("role")))).count();
-    long facultyCount = rawList.stream().filter(t -> "TEACHER".equalsIgnoreCase(String.valueOf(t.get("role")))).count();
-
-    model.addAttribute("totalCount", rawList.size());
-    model.addAttribute("activeCount", activeCount);
-    model.addAttribute("adminCount", adminCount);
-    model.addAttribute("facultyCount", facultyCount);
-
-    model.addAttribute("classes", standardService.listForUser(userId).data());
-    model.addAttribute("subjects", subjectService.listByOrganization(organizationId).data());
-    model.addAttribute("teacherAssignments", assignmentService.listForCurrentOrganization().data());
-
-    model.addAttribute("canAddTeacher", hasExactPermission(authentication, "ADD_USER") || hasExactPermission(authentication, "ADD_TEACHER"));
-    model.addAttribute("canEditTeacher", hasExactPermission(authentication, "EDIT_USER") || hasExactPermission(authentication, "EDIT_TEACHER"));
-    model.addAttribute("canDeleteTeacher", hasExactPermission(authentication, "DELETE_USER") || hasExactPermission(authentication, "DELETE_TEACHER"));
-    model.addAttribute("canAssignTeacher", hasExactPermission(authentication, "ADD_TEACHER_ASSIGNMENT"));
-
-    return "product/teachers/teachers";
-  }
-
   @GetMapping(value = "/list", produces = MediaType.APPLICATION_JSON_VALUE)
   @ResponseBody
   @RequiresPermission("VIEW_TEACHER")

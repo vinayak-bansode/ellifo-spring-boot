@@ -21,15 +21,6 @@ public class TeacherLeaveController {
   private final TeacherLeaveService teacherLeaveService;
   private final CurrentUserService currentUserService;
 
-  public String page(Authentication authentication, Model model) {
-    if (authentication == null || !authentication.isAuthenticated()) return "redirect:/login";
-    model.addAttribute("pageTitle", "Teacher Leaves");
-    model.addAttribute("pageSubtitle", "Apply and approve teacher leave requests");
-    model.addAttribute("leaves", teacherLeaveService.list(new TeacherLeaveFilterDto(null, null, null, null, null, null, null, null, null, null), currentUserService.academicYearId(), false).data());
-    model.addAttribute("summary", teacherLeaveService.summary(null, currentUserService.academicYearId(), false).data());
-    return "product/teacher-leaves/teacher-leaves";
-  }
-
   @GetMapping(
       value = {"/teacher-leaves", "/teacher-leaves/list"},
       produces = MediaType.APPLICATION_JSON_VALUE)

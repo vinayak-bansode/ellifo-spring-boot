@@ -49,9 +49,9 @@
               <summary aria-label="More timetable options" title="More options"><svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><circle cx="10" cy="4" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="10" cy="16" r="1.6"/></svg></summary>
               <div class="calendar-more-popover" role="menu" aria-label="Timetable options">
                 <button type="button" class="calendar-menu-item" data-print-calendar role="menuitem"><i class="iconsax icon-printer-copy" aria-hidden="true"></i><span>Print timetable</span></button>
-                <button type="button" class="calendar-menu-item" data-copy-day role="menuitem" title="Copy selected day (Ctrl+C)"><i class="iconsax icon-copy-copy" aria-hidden="true"></i><span>Copy day</span></button>
-                <button type="button" class="calendar-menu-item" data-paste-day role="menuitem" title="Paste copied day (Ctrl+V)" disabled><i class="iconsax icon-copy-copy" aria-hidden="true"></i><span>Paste day</span></button>
-                <button type="button" class="calendar-menu-item" data-copy-week role="menuitem"><i class="iconsax icon-copy-copy" aria-hidden="true"></i><span>Copy week to next</span></button>
+                <button data-permission="ADD_TIMETABLE" type="button" class="calendar-menu-item" data-copy-day role="menuitem" title="Copy selected day (Ctrl+C)"><i class="iconsax icon-copy-copy" aria-hidden="true"></i><span>Copy day</span></button>
+                <button data-permission="ADD_TIMETABLE" type="button" class="calendar-menu-item" data-paste-day role="menuitem" title="Paste copied day (Ctrl+V)" disabled><i class="iconsax icon-copy-copy" aria-hidden="true"></i><span>Paste day</span></button>
+                <button data-permission="ADD_TIMETABLE" type="button" class="calendar-menu-item" data-copy-week role="menuitem"><i class="iconsax icon-copy-copy" aria-hidden="true"></i><span>Copy week to next</span></button>
               </div>
             </details>
           </div>
@@ -59,11 +59,11 @@
 
         <section class="calendar-navigation" aria-label="Calendar controls">
           <div class="calendar-range-heading"><span class="calendar-heading-icon"><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i></span><h2 data-calendar-title>Loading calendar…</h2><button type="button" class="today-button" data-today>Today</button></div>
-          <div class="calendar-range-actions"><div class="view-switch" role="group" aria-label="Calendar view"><button type="button" data-view="day">Day</button><button type="button" class="active" data-view="week" aria-pressed="true">Week</button><button type="button" data-view="month">Month</button></div><div class="date-arrows"><button type="button" data-previous aria-label="Previous range"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i></button><button type="button" data-next aria-label="Next range"><i class="iconsax icon-arrow-right-copy" aria-hidden="true"></i></button></div><button type="button" class="bulk-mode-button" data-bulk-start hidden>Bulk select</button><div class="bulk-controls" data-bulk-controls hidden><span data-bulk-count>0 selected</span><button type="button" data-bulk-all>Select all</button><button type="button" class="danger-button" data-bulk-delete disabled>Delete selected</button><button type="button" data-bulk-cancel>Cancel</button></div></div>
+          <div class="calendar-range-actions"><div class="view-switch" role="group" aria-label="Calendar view"><button type="button" data-view="day">Day</button><button type="button" class="active" data-view="week" aria-pressed="true">Week</button><button type="button" data-view="month">Month</button></div><div class="date-arrows"><button type="button" data-previous aria-label="Previous range"><i class="iconsax icon-arrow-left-copy" aria-hidden="true"></i></button><button type="button" data-next aria-label="Next range"><i class="iconsax icon-arrow-right-copy" aria-hidden="true"></i></button></div><button type="button" class="bulk-mode-button" data-bulk-start hidden>Bulk select</button><div class="bulk-controls" data-bulk-controls hidden><span data-bulk-count>0 selected</span><button type="button" data-bulk-all>Select all</button><button data-permission="DELETE_TIMETABLE" type="button" class="danger-button" data-bulk-delete disabled>Delete selected</button><button data-permission="EDIT_TIMETABLE" type="button" data-bulk-cancel>Cancel</button></div></div>
         </section>
 
         <div class="calendar-loading" data-calendar-loading><span class="loading-spinner"></span>Loading timetable…</div>
-        <div class="calendar-empty" data-calendar-empty hidden><span class="calendar-empty-icon"><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i></span><h3>No timetable entries found</h3><p data-empty-message>Select a class or teacher, or create an entry to get started.</p><button type="button" class="btn btn-primary primary-button" data-empty-add>Add timetable entry</button></div>
+        <div class="calendar-empty" data-calendar-empty hidden><span class="calendar-empty-icon"><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i></span><h3>No timetable entries found</h3><p data-empty-message>Select a class or teacher, or create an entry to get started.</p><button data-permission="ADD_TIMETABLE" type="button" class="btn btn-primary primary-button" data-empty-add>Add timetable entry</button></div>
         <div class="calendar-content" data-calendar-content></div>
       </section>
       <footer class="app-footer"><span>Ellifo · Academic timetable</span></footer>
@@ -99,7 +99,7 @@
       <fieldset class="day-picker span-two" data-week-days><legend>Repeat on</legend><div><label><input type="checkbox" value="MONDAY"/><span>Mon</span></label><label><input type="checkbox" value="TUESDAY"/><span>Tue</span></label><label><input type="checkbox" value="WEDNESDAY"/><span>Wed</span></label><label><input type="checkbox" value="THURSDAY"/><span>Thu</span></label><label><input type="checkbox" value="FRIDAY"/><span>Fri</span></label><label><input type="checkbox" value="SATURDAY"/><span>Sat</span></label><label><input type="checkbox" value="SUNDAY"/><span>Sun</span></label></div><small>Choose one or more days. The period repeats each week.</small></fieldset>
     </div>
     <p class="form-error" data-form-error hidden></p>
-    <footer class="dialog-actions"><button type="button" class="btn btn-outline-secondary secondary-button" data-close-entry>Cancel</button><button type="submit" class="btn btn-primary primary-button" data-save-entry>Save entry</button></footer>
+    <footer class="dialog-actions"><button type="button" class="btn btn-outline-secondary secondary-button" data-close-entry>Cancel</button><button data-permission="ADD_TIMETABLE|EDIT_TIMETABLE" type="submit" class="btn btn-primary primary-button" data-save-entry>Save entry</button></footer>
   </form>
 </dialog>
 

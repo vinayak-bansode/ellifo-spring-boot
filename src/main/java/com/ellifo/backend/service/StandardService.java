@@ -56,22 +56,35 @@ public class StandardService {
     User user = currentUserService.requireUser(userId);
     Integer yearId = currentUserService.academicYearId();
     Integer organizationId = user.getOrganization().getId();
+
+    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
     String role = Objects.toString(currentUserService.role(), "");
+    String scope = permissionEvaluator.standardViewScope(authentication);
+
+    boolean fullAccess = "ADMIN".equalsIgnoreCase(role)
+        || "ALL".equals(scope)
+        || permissionEvaluator.allows(authentication, "VIEW_STANDARD", false);
+
+    if (fullAccess) {
+      List<StandardResponseDto> allStandards = list(organizationId, yearId).data();
+      if ((allStandards == null || allStandards.isEmpty()) && yearId != null) {
+        allStandards = list(organizationId, null).data();
+      }
+      return ApiResponseDto.success(allStandards == null ? List.of() : allStandards);
+    }
+
     if ("STUDENT".equalsIgnoreCase(role) || "PARENT".equalsIgnoreCase(role)) {
       return list(organizationId, yearId,
           Set.copyOf(currentUserService.accessibleStandardIds()));
     }
 
-    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-    String scope = permissionEvaluator.standardViewScope(authentication);
-    if ("ALL".equals(scope)) return list(organizationId, yearId);
-    if (scope == null || yearId == null) return ApiResponseDto.success(List.of());
+    if (scope == null) return ApiResponseDto.success(List.of());
 
     boolean subjectScope = "SUBJECT".equals(scope);
     Set<Integer> allowedStandardIds = assignmentRepository
         .findForUser(currentUserService.userId(), organizationId).stream()
-        .filter(assignment -> assignment.getAcademicYear() != null
-            && yearId.equals(assignment.getAcademicYear().getId()))
+        .filter(assignment -> yearId == null || assignment.getAcademicYear() == null
+            || yearId.equals(assignment.getAcademicYear().getId()))
         .filter(assignment -> !subjectScope
             || "SUBJECT_TEACHER".equalsIgnoreCase(assignment.getType()))
         .map(assignment -> assignment.getStandard() == null

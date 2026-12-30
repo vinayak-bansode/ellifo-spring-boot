@@ -72,11 +72,13 @@ public class HomeworkController {
   }
 
   @PostMapping("/hand-in")
+  @RequiresPermission("SUBMIT_HOMEWORK")
   public ApiResponseDto<?> handIn(@jakarta.validation.Valid @RequestBody HomeworkHandInRequestDto b) {
     return service.handIn(b.getHomeworkId());
   }
 
   @PostMapping(value = "/submit", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  @RequiresPermission("SUBMIT_HOMEWORK")
   public ApiResponseDto<?> submit(
       @RequestParam("homework_id") Integer id,
       @RequestParam(value = "files", required = false) List<MultipartFile> files) {

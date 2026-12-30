@@ -93,7 +93,7 @@
       const tr = document.createElement('tr');
       [a.student_name || a.student_id, a.route_name || a.route?.name || a.route_id, a.stop_name || a.stop?.name || a.stop_id, a.trip_type].forEach((value) => { const td = document.createElement('td'); td.textContent = value ?? '—'; tr.append(td); });
       const action = document.createElement('td');
-      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'secondary-button danger'; remove.textContent = 'Remove';
+      const remove = document.createElement('button'); window.EllifoPermissions.guard(remove, 'DELETE_TRANSPORT'); remove.type = 'button'; remove.className = 'secondary-button danger'; remove.textContent = 'Remove';
       remove.addEventListener('click', async () => { if (!window.confirm(`Remove ${a.student_name || 'this student'} from the bus?`)) return; remove.disabled = true; try { await request(`/api/transport/assignments/${encodeURIComponent(a.id)}`, { method: 'DELETE' }); notify('Transport assignment removed.'); await loadAssignments(); } catch (error) { notify(error.message, true); } finally { remove.disabled = false; } });
       if (page.dataset.transportEdit !== 'false' || page.dataset.transportDelete !== 'false') action.append(remove); tr.append(action); body.append(tr);
     });

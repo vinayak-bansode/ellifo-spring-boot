@@ -57,10 +57,10 @@
             <section class="syllabus-library-view" data-syllabus-library hidden aria-label="Syllabus library">
               <aside class="syllabus-library-sidebar">
                 <div class="syllabus-library-actions"><label class="syllabus-course-field"><span>Course</span><select
-                      data-syllabus-course></select></label><button type="button" class="secondary-button"
+                      data-syllabus-course></select></label><button data-permission="ADD_SYLLABUS" type="button" class="secondary-button"
                     data-syllabus-add-course>+ Course</button></div>
                 <div class="syllabus-subject-heading">
-                  <h3>Subjects</h3><button type="button" class="secondary-button" data-syllabus-add-subject>+
+                  <h3>Subjects</h3><button data-permission="ADD_SYLLABUS" type="button" class="secondary-button" data-syllabus-add-subject>+
                     Subject</button>
                 </div>
                 <div class="syllabus-subject-list" data-syllabus-subject-list></div>
@@ -87,7 +87,7 @@
 
               <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export
                 Excel</button>
-              <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
+              <button data-permission="ADD_SYLLABUS" type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
             </div>
 
             <div class="module-table-wrap" data-module-table-wrap>
@@ -123,7 +123,7 @@
       <div class="module-dialog-fields" data-module-dialog-fields></div>
       <div class="module-dialog-error" data-module-dialog-error role="alert" hidden></div>
       <footer><button type="button" class="btn btn-outline-secondary secondary-button"
-          data-module-dialog-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button"
+          data-module-dialog-cancel>Cancel</button><button data-permission="ADD_SYLLABUS|EDIT_SYLLABUS" type="submit" class="btn btn-primary primary-button"
           data-module-dialog-save>Save</button></footer>
     </form>
   </dialog>

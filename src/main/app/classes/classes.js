@@ -46,6 +46,46 @@
   document.querySelectorAll('[data-close-dialog]').forEach((button) => {
     button.addEventListener('click', () => classDialog?.close());
   });
+
+  // Handle Class Creation and Edit Form via AJAX
+  classDialog?.querySelector('[data-save-class-form]')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Saving…';
+    const id = form.elements.id.value;
+    const isEdit = Boolean(id);
+    const body = {
+      class_name: form.elements.className.value.trim(),
+      section: form.elements.section.value.trim(),
+      stream: form.elements.stream.value.trim() || null,
+      room_name: form.elements.roomName.value.trim() || null,
+    };
+    try {
+      const url = isEdit ? `/standards/${encodeURIComponent(id)}` : '/standards/create';
+      const method = isEdit ? 'PUT' : 'POST';
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success === false) {
+        throw new Error(result.message || `Could not ${isEdit ? 'update' : 'create'} class.`);
+      }
+      classDialog.close();
+      showToast(result.message || `Class ${isEdit ? 'updated' : 'created'} successfully.`);
+      window.setTimeout(() => window.location.reload(), 500);
+    } catch (error) {
+      showToast(error.message || 'Error saving class.', 'error');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+    }
+  });
+
   const classTeacherDialog = document.querySelector('[data-class-teacher-dialog]');
   const classImportDialog = document.querySelector('[data-class-import-dialog]');
   document.querySelectorAll('[data-open-class-teacher]').forEach((button) => {
@@ -92,7 +132,7 @@
       if (response.ok && result.success !== false) {
         classTeacherDialog?.close();
         showToast('Class teacher assigned successfully.');
-        window.location.reload();
+        window.setTimeout(() => window.location.reload(), 450);
       } else {
         showToast(result.message || 'Class teacher assignment failed.', 'error');
       }
@@ -303,7 +343,7 @@
       const menu = button.nextElementSibling;
       const opening = !menu?.classList.contains('open');
       document.querySelectorAll('.class-subject-menu.open').forEach((item) => item.classList.remove('open'));
-      document.querySelectorAll('[data-class-subject-menu][aria-expanded="true"]').forEach((item) => item.setAttribute('aria-expanded', 'false'));
+      document.querySelectorAll('[data-class-subject-menu][aria-expanded="true"]').forEach((button) => button.setAttribute('aria-expanded', 'false'));
       if (opening) {
         menu?.classList.add('open');
         button.setAttribute('aria-expanded', 'true');

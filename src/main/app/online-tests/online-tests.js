@@ -122,7 +122,7 @@
     heading.className = "test-question-card-heading";
     const label = document.createElement("strong");
     label.textContent = `Question ${questionList.children.length + 1}`;
-    const remove = document.createElement("button");
+    const remove = document.createElement("button"); window.EllifoPermissions.guard(remove, 'DELETE_ONLINE_TEST');
     remove.type = "button";
     remove.className = "test-question-remove";
     remove.textContent = "Remove";
@@ -277,6 +277,8 @@
     button.type = "button";
     button.className = `assessment-action ${extra}`.trim();
     button.textContent = text;
+    const permissions = { Share: 'EDIT_ONLINE_TEST', Results: 'VIEW_ONLINE_TEST', Edit: 'EDIT_ONLINE_TEST', 'Change status': 'EDIT_ONLINE_TEST', Delete: 'DELETE_ONLINE_TEST' };
+    if (permissions[text]) window.EllifoPermissions.guard(button, permissions[text]);
     button.addEventListener("click", handler);
     return button;
   }
@@ -369,10 +371,19 @@
       const progress = document.createElement("span"); progress.className = "online-test-progress"; progress.setAttribute("aria-label", `${submitted} of ${totalStudents} responses`);
       const fill = document.createElement("span"); fill.style.width = `${totalStudents ? Math.min(100, submitted / totalStudents * 100) : 0}%`; progress.append(fill);
       const responseText = document.createElement("strong"); responseText.textContent = totalStudents ? `${submitted}/${totalStudents}` : String(submitted);
-      responses.append(progress, responseText); tr.append(responses);
+      if (window.EllifoPermissions.restricted) {
+        responses.textContent = test.my_attempt ? [test.my_attempt.status, test.my_attempt.marks_obtained != null ? 'Marks: ' + test.my_attempt.marks_obtained : ''].filter(Boolean).join(' ? ') : 'Not attempted';
+      } else responses.append(progress, responseText);
+      tr.append(responses);
       const actions = document.createElement("td");
       actions.className = "assessment-actions";
-      actions.append(actionMenu([
+      if (window.EllifoPermissions.restricted) {
+        if (window.EllifoPermissions.student && String(test.status).toUpperCase() === 'ACTIVE' && test.public_token && test.my_attempt?.status !== 'SUBMITTED') {
+          const take = document.createElement('a'); take.className = 'btn primary-button'; take.textContent = test.my_attempt ? 'Resume test' : 'Take test';
+          take.href = '/public/online-test/' + encodeURIComponent(test.public_token) + '/take'; actions.append(take);
+        }
+        if (test.my_attempt) actions.append(actionButton('My result', () => showResults(test)));
+      } else actions.append(actionMenu([
         ["Share", async () => {
           const link = `${location.origin}/public/online-test/${encodeURIComponent(test.public_token)}/take`;
           try {
@@ -610,17 +621,20 @@
     }
   });
 
-  $("[data-module-add]").textContent = "Create test";
-  $("[data-module-add]").addEventListener("click", () => openForm());
+  const addBtn = $("[data-module-add]");
+  if (addBtn) {
+    addBtn.textContent = "Create test";
+    addBtn.addEventListener("click", () => openForm());
+  }
   $("[data-module-refresh]")?.addEventListener("click", loadTests);
-  $("[data-module-export]").addEventListener("click", exportTests);
-  $("[data-test-add-question]", dialog).addEventListener("click", () =>
-    addQuestion(),
-  );
-  classInput.addEventListener("change", () =>
+  $("[data-module-export]")?.addEventListener("click", exportTests);
+  if (dialog) {
+    $("[data-test-add-question]", dialog)?.addEventListener("click", () => addQuestion());
+  }
+  classInput?.addEventListener("change", () =>
     refillSubjects(subjectInput, classInput.value, "Select class first"),
   );
-  classFilter.addEventListener("change", () => {
+  classFilter?.addEventListener("change", () => {
     refillSubjects(subjectFilter, classFilter.value, "All subjects");
     currentPage = 1;
     renderTests();

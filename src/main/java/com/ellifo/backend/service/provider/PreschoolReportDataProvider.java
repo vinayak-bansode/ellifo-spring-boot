@@ -1,6 +1,7 @@
 package com.ellifo.backend.service.provider;
 
 import com.ellifo.backend.service.TemplateDataProvider;
+import com.ellifo.backend.constants.SkillLevel;
 import com.ellifo.backend.entity.Skill;
 import com.ellifo.backend.entity.SkillResult;
 import com.ellifo.backend.repository.SkillRepository;
@@ -14,6 +15,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.stereotype.Component;
 
 /**
@@ -39,7 +42,7 @@ public class PreschoolReportDataProvider extends AbstractReportDataProvider impl
 
   @Override
   public boolean supportsTemplate(String key) {
-    return key.contains("report-cards/preschool");
+    return key != null && (key.contains("report-cards/preschool") || key.contains("report_card/preschool"));
   }
 
   @Override
@@ -51,6 +54,9 @@ public class PreschoolReportDataProvider extends AbstractReportDataProvider impl
         config.getOrDefault("standard_id", config.getOrDefault("classId", config.get("class_id")))));
     Map<String, Object> skillData = buildPreschoolSkillData(config, studentId, organizationId, yearId);
     List<Map<String, Object>> selected = buildClassSkillRows(skillData, standardId);
+    if (selected.isEmpty())
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+          "The selected preschool assessments do not belong to this class. Review the report card configuration.");
     data.put("skills", skillData);
     data.put("skillResults", skillData);
     data.put("standardSkills", selected);
@@ -83,7 +89,8 @@ public class PreschoolReportDataProvider extends AbstractReportDataProvider impl
     if (value == null && !key.startsWith("field_")) {
       value = map.get(key.replaceAll("[^A-Za-z0-9]", ""));
     }
-    return value == null ? fallback : value;
+    if (value == null || value.toString().isBlank()) value = fallback;
+    return value == null || value.toString().isBlank() ? "-" : value;
   }
 
   private String optionKey(List<?> options, int index, String fallback) {
@@ -93,10 +100,14 @@ public class PreschoolReportDataProvider extends AbstractReportDataProvider impl
   }
 
   private Map<String, Object> buildPreschoolSkillData(Map<String, Object> config, Integer student, Integer org, Integer year) {
-    List<Integer> ids = extractIds(firstConfiguredValue(config, "skillIds", "skillIdsList", "skills"));
+    List<Integer> ids = selectedSkillIds(config);
     if (ids.isEmpty())
-      return Map.of("school", List.of(), "class", Map.of(), "subject", Map.of());
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+          "Select at least one preschool assessment skill in the report card configuration before generating the PDF.");
     List<Skill> rows = skillRepository.findAllByIdInAndOrganizationIdAndActiveTrueOrderByNameAsc(ids, org);
+    if (!rows.stream().map(Skill::getId).toList().containsAll(ids))
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+          "One or more selected preschool assessments are no longer available. Update and save the report card configuration.");
     List<SkillResult> results = skillResultRepository
         .findAllByOrganizationIdAndAcademicYearIdAndStudentIdAndSkillIdInOrderByCreatedAtDesc(org, year, student, ids);
     Map<Integer, List<SkillResult>> grouped = new HashMap<>();
@@ -118,9 +129,9 @@ public class PreschoolReportDataProvider extends AbstractReportDataProvider impl
           : latest.getData() != null ? latest.getData().getOrDefault("grade", latest.getValue()) : latest.getValue());
       row.put("resultTerm", latest == null ? null : latest.getTerm());
       row.put("comment", latest == null ? "-" : latest.getComment());
-      if ("Subject".equals(skill.getLevel()) && skill.getSubjectId() != null)
+      if (SkillLevel.Subject == skill.getLevel() && skill.getSubjectId() != null)
         subjects.computeIfAbsent(skill.getSubjectId().toString(), k -> new ArrayList<>()).add(row);
-      else if ("Class".equals(skill.getLevel()) && skill.getStandardId() != null)
+      else if (SkillLevel.Class == skill.getLevel() && skill.getStandardId() != null)
         classes.computeIfAbsent(skill.getStandardId().toString(), k -> new ArrayList<>()).add(row);
       else
         school.add(row);
@@ -149,11 +160,14 @@ public class PreschoolReportDataProvider extends AbstractReportDataProvider impl
     return found.stream().distinct().toList();
   }
 
-  private Object firstConfiguredValue(Map<String, Object> map, String... keys) {
-    for (String key : keys)
-      if (map.get(key) != null)
-        return map.get(key);
-    return null;
+  private List<Integer> selectedSkillIds(Map<String, Object> config) {
+    // Single-student requests can include an empty flat list alongside the saved
+    // grouped selections. An empty override must not erase those assessments.
+    for (String key : List.of("skillIds", "skillIdsList", "skills")) {
+      List<Integer> ids = extractIds(config.get(key));
+      if (!ids.isEmpty()) return ids;
+    }
+    return List.of();
   }
 
   private List<Map<String, Object>> buildClassSkillRows(Map<String, Object> skills, Integer standard) {

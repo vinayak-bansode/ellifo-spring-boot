@@ -3,6 +3,65 @@
   if (!root) return;
 
   const homeworkId = root.dataset.homeworkDetailId;
+  if (window.EllifoPermissions.student) {
+    showStudentHomework();
+    return;
+  }
+
+  async function showStudentHomework() {
+    const panel = root.querySelector('.module-panel');
+    const create = (tag, text) => {
+      const node = document.createElement(tag);
+      if (text != null) node.textContent = text;
+      return node;
+    };
+    const message = create('p', 'Loading your assignment...');
+    message.setAttribute('role', 'status');
+    panel.replaceChildren(message);
+    async function fetchData(path, options = {}) {
+      const response = await fetch('/api/homework' + path, { credentials: 'same-origin', ...options });
+      const result = await response.json();
+      if (!response.ok || result.success === false) throw new Error(result.message || 'Could not load homework.');
+      return result.data;
+    }
+    try {
+      const [assignments, submission] = await Promise.all([
+        fetchData('/class'), fetchData(`/${encodeURIComponent(homeworkId)}/my-submission`),
+      ]);
+      const homework = (Array.isArray(assignments) ? assignments : []).find(item => String(item.id) === homeworkId);
+      if (!homework) throw new Error('This assignment is not available for your account.');
+      const status = create('p', `Status: ${submission?.status || 'Not submitted'}`);
+      panel.replaceChildren(create('h2', homework.title), create('p', homework.description),
+        create('p', `Due: ${homework.due_date || 'No due date'}`), status);
+      if (submission?.marks_obtained != null) panel.append(create('p', `Marks: ${submission.marks_obtained}`));
+      if (submission?.feedback) panel.append(create('p', submission.feedback));
+      for (const file of submission?.file_details || []) {
+        const link = create('a', file.fileName || 'Submitted file');
+        link.href = `/api/homework/files/${encodeURIComponent(file.fileId)}`;
+        panel.append(link);
+      }
+      const form = create('form');
+      window.EllifoPermissions.guard(form, 'SUBMIT_HOMEWORK');
+      const label = create('label', 'Attach your work ');
+      const files = create('input'); files.type = 'file'; files.multiple = true;
+      label.append(files);
+      const submit = create('button', 'Submit homework'); submit.type = 'submit'; submit.className = 'btn primary-button';
+      form.append(label, submit);
+      panel.append(form, message); message.textContent = '';
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!window.EllifoPermissions.can('SUBMIT_HOMEWORK')) return;
+        submit.disabled = true;
+        try {
+          const body = new FormData(); body.append('homework_id', homeworkId);
+          for (const file of files.files) body.append('files', file);
+          await fetchData('/submit', { method: 'POST', body });
+          await showStudentHomework();
+        } catch (error) { message.textContent = error.message; }
+        finally { submit.disabled = false; }
+      });
+    } catch (error) { message.textContent = error.message; }
+  }
   const $ = (selector) => root.querySelector(selector);
   const title = $("[data-homework-title]");
   const description = $("[data-homework-description]");
@@ -201,7 +260,7 @@
       feedbackCell.textContent = student.feedback || "—";
       const action = document.createElement("td");
       if (student.id != null && student.submitted) {
-        const grade = document.createElement("button");
+        const grade = document.createElement("button"); window.EllifoPermissions.guard(grade, 'GRADE_HOMEWORK');
         grade.type = "button";
         grade.className = "btn btn-outline-secondary secondary-button";
         grade.textContent =

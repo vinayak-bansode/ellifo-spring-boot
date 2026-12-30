@@ -145,6 +145,7 @@
       tr.append(resultCell);
       const commentCell = document.createElement('td'); commentCell.className = 'skill-entry-comment-cell'; const comment = document.createElement('textarea'); comment.rows = 2; comment.placeholder = 'Remarks & feedback'; comment.value = String(data.comment || ''); comment.dataset.studentId = String(studentId); comment.dataset.skillComment = ''; comment.addEventListener('input', () => { updateProgress(); }); commentCell.append(comment); tr.append(commentCell);
       const statusCell = document.createElement('td'); statusCell.className = 'skill-entry-status-cell'; updateStatusCell(studentId, statusCell); tr.append(statusCell);
+      if (!window.EllifoPermissions.can('EDIT_SKILL')) tr.querySelectorAll('input,select,textarea').forEach(input => { input.disabled = true; });
       rows.append(tr);
       updateStatusCell(studentId, statusCell);
     });

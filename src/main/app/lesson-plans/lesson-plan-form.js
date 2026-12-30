@@ -83,7 +83,7 @@
     if (!selectedSyllabusItems.length && !selectedCustomTopics.length) { const empty = document.createElement('span'); empty.className = 'lesson-topic-empty'; empty.textContent = 'No topics added yet. Type a topic above or pick from the Syllabus Library.'; selectedTopicsEl.append(empty); return; }
     [...selectedSyllabusItems.map((item) => ({ item, source: 'syllabus' })), ...selectedCustomTopics.map((item) => ({ item, source: 'custom' }))].forEach(({item, source}) => {
       const itemName=source==='custom'?item:topicLabel(item);const chip = document.createElement('span'); chip.className = 'lesson-topic-chip'; chip.textContent = itemName;
-      const remove = document.createElement('button'); remove.type = 'button'; remove.setAttribute('aria-label', `Remove ${itemName}`); remove.textContent = '×';
+      const remove = document.createElement('button'); window.EllifoPermissions.guard(remove, 'ADD_LESSON_PLAN|EDIT_LESSON_PLAN'); remove.type = 'button'; remove.setAttribute('aria-label', `Remove ${itemName}`); remove.textContent = '×';
       remove.addEventListener('click', () => { if(source==='custom') selectedCustomTopics=selectedCustomTopics.filter((current)=>current!==item); else selectedSyllabusItems = selectedSyllabusItems.filter((current) => current !== item); renderSelectedTopics(); });
       chip.append(remove); selectedTopicsEl.append(chip);
     });

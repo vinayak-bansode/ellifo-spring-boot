@@ -30,12 +30,12 @@
           <div class="skill-progress-detail"><div><strong data-skill-progress-count>0 of 0 students evaluated</strong><b data-skill-progress-percent>0%</b></div><div class="skill-progress-track"><span data-skill-progress-bar></span></div><div class="skill-progress-pills"><span data-skill-evaluated-pill>0 Evaluated</span><span data-skill-pending-pill>0 Pending</span></div></div>
         </section>
         <section class="skill-evaluation-tools">
-          <div class="skill-evaluation-tools-heading"><h2>Filter &amp; evaluation tools</h2><div class="skill-quick-fill" data-skill-quick-fill hidden><label>Quick fill<select data-skill-quick-value></select></label><button type="button" data-skill-quick-apply>Apply to empty</button></div></div>
+          <div class="skill-evaluation-tools-heading"><h2>Filter &amp; evaluation tools</h2><div class="skill-quick-fill" data-skill-quick-fill hidden><label>Quick fill<select data-skill-quick-value></select></label><button data-permission="EDIT_SKILL" type="button" data-skill-quick-apply>Apply to empty</button></div></div>
           <div class="skill-evaluation-controls"><label class="skill-eval-class" data-skill-class-filter-wrap><span>Class</span><select data-skill-class-filter><option value="">All classes</option></select></label><label class="skill-eval-search"><span>Search students</span><input type="search" placeholder="Name, roll number, or admission ID…" data-skill-result-search /></label></div>
           <div class="skill-status-filters" role="group" aria-label="Filter students by evaluation status"><button type="button" class="active" data-skill-status="all">All enrolled <b data-skill-all-count>0</b></button><button type="button" data-skill-status="entered">Evaluated <b data-skill-evaluated-count>0</b></button><button type="button" data-skill-status="pending">Pending <b data-skill-pending-count>0</b></button></div>
         </section>
         <section class="skill-inline-entry-card">
-          <div class="skill-inline-entry-heading"><div><h2>Student evaluation</h2><p>Enter results and remarks for each student. Save all entered rows together.</p></div><button type="button" class="skill-inline-save" data-skill-bulk-save>Save &amp; commit results</button></div>
+          <div class="skill-inline-entry-heading"><div><h2>Student evaluation</h2><p>Enter results and remarks for each student. Save all entered rows together.</p></div><button data-permission="EDIT_SKILL" type="button" class="skill-inline-save" data-skill-bulk-save>Save &amp; commit results</button></div>
           <div class="skill-results-table-wrap"><table class="skill-results-table skill-entry-table"><thead data-skill-entry-head></thead><tbody data-skill-results-rows></tbody></table></div>
           <div class="skill-results-empty" data-skill-results-empty hidden><span>◎</span><h3>No students match these filters</h3><p>Change the class, search, or evaluation status filter.</p></div>
           <div class="skill-results-error" data-skill-results-error hidden></div>
@@ -46,7 +46,7 @@
           <form data-skill-entry-form novalidate>
             <div class="skill-entry-grid"><label><span>Student <b>*</b></span><select name="student_id" data-skill-student required><option value="">Choose student</option></select></label><label><span>Term</span><input name="term" placeholder="e.g. Term 1" /></label><label class="skill-entry-value"><span>Result <b>*</b></span><input name="value" data-skill-value required /></label><label class="skill-entry-comment"><span>Comment</span><textarea name="comment" rows="3"></textarea></label></div>
             <div class="skill-entry-error" data-skill-entry-error role="alert" hidden></div>
-            <footer><button type="button" class="skill-entry-cancel" data-skill-entry-cancel>Cancel</button><button type="submit" class="skill-entry-save" data-skill-entry-save>Save result</button></footer>
+            <footer><button type="button" class="skill-entry-cancel" data-skill-entry-cancel>Cancel</button><button data-permission="EDIT_SKILL" type="submit" class="skill-entry-save" data-skill-entry-save>Save result</button></footer>
           </form>
         </section>
         <footer class="app-footer"><span>Ellifo | Skill assessment</span></footer>

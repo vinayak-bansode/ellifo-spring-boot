@@ -93,7 +93,7 @@
         name.target = '_blank';
         name.rel = 'noopener noreferrer';
       }
-      const remove = document.createElement('button');
+      const remove = document.createElement('button'); window.EllifoPermissions.guard(remove, 'ADD_EVENT|EDIT_EVENT');
       remove.type = 'button';
       remove.textContent = 'Remove';
       remove.addEventListener('click', () => {

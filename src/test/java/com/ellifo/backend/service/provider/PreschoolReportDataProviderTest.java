@@ -1,6 +1,7 @@
 package com.ellifo.backend.service.provider;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
 import com.ellifo.backend.entity.Organization;
@@ -17,8 +18,10 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.server.ResponseStatusException;
 
 @ExtendWith(MockitoExtension.class)
 class PreschoolReportDataProviderTest {
@@ -28,6 +31,114 @@ class PreschoolReportDataProviderTest {
   @Mock AttendanceRepository attendance;
   @Mock SkillRepository skills;
   @Mock SkillResultRepository results;
+
+  @Test
+  @EnabledIfSystemProperty(named = "pdf.render.test", matches = "true")
+  void generatedPdfContainsTheSelectedAssessmentAndRecordedResult() throws Exception {
+    stubStudent();
+    Skill selected = skill(2, "Language", "Class", 15, null, List.of());
+    when(skills.findAllByIdInAndOrganizationIdAndActiveTrueOrderByNameAsc(List.of(2), 7))
+        .thenReturn(List.of(selected));
+    SkillResult result = new SkillResult(); result.setSkillId(2); result.setValue("Very good");
+    result.setData(Map.of("field_1", "Very good", "field_2", "Practice sharing", "field_3", "Great progress"));
+    when(results.findAllByOrganizationIdAndAcademicYearIdAndStudentIdAndSkillIdInOrderByCreatedAtDesc(
+        7, 11, 21, List.of(2))).thenReturn(List.of(result));
+    var report = provider().prepareTemplateData("report-cards/preschool",
+        Map.of("standardId", 15, "skillIds", List.of(), "skills", Map.of("StandardSkills", List.of(2))), 21, 7, 11);
+    String source = new com.ellifo.backend.service.DocumentTemplateResourceService().readHtml("report-cards/preschool");
+    String html = new com.github.jknack.handlebars.Handlebars().compileInline(source).apply(report);
+    var renderer = new com.ellifo.backend.component.PdfComponent();
+    byte[] pdf;
+    try { pdf = renderer.generate(html, Map.of()); }
+    finally { renderer.close(); }
+    var directory = java.nio.file.Path.of("target", "pdf-verification");
+    java.nio.file.Files.createDirectories(directory);
+    java.nio.file.Files.write(directory.resolve("preschool-report.pdf"), pdf);
+    try (var document = org.apache.pdfbox.Loader.loadPDF(pdf)) {
+      assertThat(document.getNumberOfPages()).isEqualTo(1);
+      assertThat(new org.apache.pdfbox.text.PDFTextStripper().getText(document))
+          .contains("Fixture School", "Test Student", "Language", "Very good", "Practice sharing", "Great progress");
+      javax.imageio.ImageIO.write(new org.apache.pdfbox.rendering.PDFRenderer(document).renderImageWithDPI(0, 120),
+          "png", directory.resolve("preschool-report.png").toFile());
+    }
+  }
+
+  @Test
+  void embeddedPreschoolSchemaIsValidAndRequiresClassAssessments() throws Exception {
+    String source = new com.ellifo.backend.service.DocumentTemplateResourceService().readHtml("report-cards/preschool");
+    var schema = new com.fasterxml.jackson.databind.ObjectMapper().readTree(
+        source.substring(source.lastIndexOf("<!--") + 4, source.lastIndexOf("-->")));
+    assertThat(schema.at("/config/skills/StandardSkills/level").asText()).isEqualTo("class");
+    assertThat(schema.at("/config/skills/StandardSkills/required").asBoolean()).isTrue();
+  }
+
+  @Test
+  void emptyFlatSkillIdsDoNotDiscardSavedGroupedSelections() {
+    stubStudent();
+    Skill selected = skill(2, "Language", "Class", 15, null, List.of());
+    when(skills.findAllByIdInAndOrganizationIdAndActiveTrueOrderByNameAsc(List.of(2), 7))
+        .thenReturn(List.of(selected));
+    Map<String, Object> report = provider().prepareTemplateData("report-cards/preschool",
+        Map.of("standardId", 15, "skillIds", List.of(), "skills", Map.of("StandardSkills", List.of(2))), 21, 7, 11);
+    assertThat((List<?>) report.get("subjects")).hasSize(1);
+    assertThat(((Map<?, ?>) ((Map<?, ?>) report.get("skills")).get("class")).containsKey("15")).isTrue();
+  }
+
+  @Test
+  void missingSkillSelectionIsReportedInsteadOfGeneratingEmptyAssessmentTable() {
+    stubStudent();
+    assertThatThrownBy(() -> provider().prepareTemplateData("report-cards/preschool",
+        Map.of("standardId", 15, "skills", Map.of()), 21, 7, 11))
+        .isInstanceOf(ResponseStatusException.class).hasMessageContaining("Select at least one preschool assessment");
+  }
+
+  @Test
+  void unavailableSelectedSkillsAreReportedInsteadOfSilentlyDisappearing() {
+    stubStudent();
+    assertThatThrownBy(() -> provider().prepareTemplateData("report-cards/preschool",
+        Map.of("standardId", 15, "skillIds", List.of(999)), 21, 7, 11))
+        .isInstanceOf(ResponseStatusException.class).hasMessageContaining("no longer available");
+  }
+
+  @Test
+  void supportsTheLegacyProviderNameUsedInTemplateMetadata() {
+    assertThat(provider().supportsTemplate("report_card/preschool")).isTrue();
+  }
+
+  @Test
+  void classBulkGenerationUsesSavedGroupedAssessments() {
+    stubStudent();
+    when(skills.findAllByIdInAndOrganizationIdAndActiveTrueOrderByNameAsc(List.of(2), 7))
+        .thenReturn(List.of(skill(2, "Language", "Class", 15, null, List.of())));
+    var service = new com.ellifo.backend.service.ReportDataProviderService(List.of(provider()));
+    var reports = service.generateBatch("report-cards/preschool",
+        Map.of("standardId", 15, "skills", Map.of("StandardSkills", List.of(2))), List.of(21), 7, 11);
+    assertThat(reports).hasSize(1);
+    assertThat((List<?>) reports.get(0).get("subjects")).hasSize(1);
+    assertThat(reports.get(0)).doesNotContainKey("__providerError");
+  }
+
+  @Test
+  void bulkJobMarksMissingAssessmentsAsFailureInsteadOfRenderingBlankReport() {
+    stubStudent();
+    var service = new com.ellifo.backend.service.ReportDataProviderService(List.of(provider()));
+    var reports = service.generateBatch("report-cards/preschool",
+        Map.of("standardId", 15), List.of(21), 7, 11);
+    assertThat(reports.get(0).get("__providerError").toString()).contains("Select at least one preschool assessment");
+    assertThat(reports.get(0)).doesNotContainKey("subjects");
+  }
+
+  private PreschoolReportDataProvider provider() {
+    return new PreschoolReportDataProvider(students, organizations, users, attendance, skills, results);
+  }
+
+  private void stubStudent() {
+    Organization school = new Organization(); school.setId(7); school.setName("Fixture School");
+    when(organizations.findById(7)).thenReturn(Optional.of(school));
+    when(students.studentsByStandard(7, 15, 11)).thenReturn(List.of(Map.of(
+        "id", 21, "first_name", "Test", "last_name", "Student", "class_name", "Preschool",
+        "section_name", "A", "academic_year_name", "2026-2027")));
+  }
 
   @Test
   void keepsSelectedSchoolClassAndSubjectSkillsAndMapsConfiguredResultFields() {

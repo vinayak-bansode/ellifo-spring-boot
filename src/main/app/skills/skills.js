@@ -82,6 +82,8 @@
 
   function button(text, handler, extra = '') {
     const control = document.createElement('button'); control.type = 'button'; control.className = `assessment-action ${extra}`.trim();
+    const permissions = { 'Edit skill': 'EDIT_SKILL', Publish: 'EDIT_SKILL', Unpublish: 'EDIT_SKILL', Delete: 'DELETE_SKILL' };
+    if (permissions[text]) window.EllifoPermissions.guard(control, permissions[text]);
     const icon = text === 'View / enter results' ? 'task-square' : text === 'Edit skill' ? 'edit' : text === 'Delete' ? 'trash' : text === 'Publish' ? 'send' : 'close-circle';
     control.innerHTML = `<i class="iconsax icon-${icon}-copy" aria-hidden="true"></i><span>${text}</span>`; control.addEventListener('click', handler); return control;
   }
@@ -168,7 +170,7 @@
     const row = document.createElement('div'); row.className = 'skill-option-row';
     const key = document.createElement('input'); key.className = 'skill-option-key'; key.placeholder = 'Key (e.g. A)'; key.value = option.key || ''; key.maxLength = 24;
     const label = document.createElement('input'); label.className = 'skill-option-label'; label.placeholder = 'Rating label'; label.value = option.label || ''; label.maxLength = 120;
-    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'skill-option-remove'; remove.textContent = 'Remove'; remove.addEventListener('click', () => row.remove());
+    const remove = document.createElement('button'); window.EllifoPermissions.guard(remove, 'DELETE_SKILL'); remove.type = 'button'; remove.className = 'skill-option-remove'; remove.textContent = 'Remove'; remove.addEventListener('click', () => row.remove());
     row.append(key, label, remove); optionEditor.append(row);
   }
 
@@ -235,17 +237,20 @@
     finally { save.disabled = false; }
   });
 
-  $('[data-module-add]').textContent = 'Add skill';
-  $('[data-module-add]').addEventListener('click', () => openSkill());
-  $('[data-module-export]').addEventListener('click', exportSkills);
-  form.querySelector('[data-skill-add-option]').addEventListener('click', () => addOption());
-  classInput.addEventListener('change', () => refillSubjects(subjectInput, classInput.value, 'Select class first'));
-  levelInput.addEventListener('change', syncScopeFields);
-  classFilter.addEventListener('change', () => { refillSubjects(subjectFilter, classFilter.value, 'All subjects'); currentPage = 1; renderSkills(); });
-  [search, subjectFilter, levelFilter, typeFilter, pageSize].forEach((control) => control.addEventListener('input', () => { currentPage = 1; renderSkills(); }));
-  previous.addEventListener('click', () => { currentPage = Math.max(1, currentPage - 1); renderSkills(); });
-  next.addEventListener('click', () => { currentPage += 1; renderSkills(); });
-  dialog.querySelector('[data-module-dialog-close]').addEventListener('click', () => dialog.close());
-  dialog.querySelector('[data-module-dialog-cancel]').addEventListener('click', () => dialog.close());
+  const addBtn = $('[data-module-add]');
+  if (addBtn) {
+    addBtn.textContent = 'Add skill';
+    addBtn.addEventListener('click', () => openSkill());
+  }
+  $('[data-module-export]')?.addEventListener('click', exportSkills);
+  form?.querySelector('[data-skill-add-option]')?.addEventListener('click', () => addOption());
+  classInput?.addEventListener('change', () => refillSubjects(subjectInput, classInput.value, 'Select class first'));
+  levelInput?.addEventListener('change', syncScopeFields);
+  classFilter?.addEventListener('change', () => { refillSubjects(subjectFilter, classFilter.value, 'All subjects'); currentPage = 1; renderSkills(); });
+  [search, subjectFilter, levelFilter, typeFilter, pageSize].forEach((control) => control?.addEventListener('input', () => { currentPage = 1; renderSkills(); }));
+  previous?.addEventListener('click', () => { currentPage = Math.max(1, currentPage - 1); renderSkills(); });
+  next?.addEventListener('click', () => { currentPage += 1; renderSkills(); });
+  dialog?.querySelector('[data-module-dialog-close]')?.addEventListener('click', () => dialog?.close());
+  dialog?.querySelector('[data-module-dialog-cancel]')?.addEventListener('click', () => dialog?.close());
   loadOptions().then(loadSkills).catch((error) => notify(error.message, true));
 })();

@@ -100,7 +100,7 @@
                   </div>
                 </details>
                 <input type="file" data-fee-import accept=".xlsx,.xls" hidden />
-                <button
+                <button data-permission="CREATE_FEE"
                   type="button"
                   class="btn btn-primary primary-button"
                   data-module-add
@@ -198,7 +198,7 @@
             data-module-dialog-cancel
           >
             Cancel</button
-          ><button
+          ><button data-permission="CREATE_FEE|EDIT_FEE"
             type="submit"
             class="btn btn-primary primary-button"
             data-module-dialog-save

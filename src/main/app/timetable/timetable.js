@@ -41,12 +41,7 @@
     }
   }
   const lectureMode = window.location.pathname === '/lecture-timetable';
-  const permissions = Array.isArray(profile?.permissions) ? profile.permissions : [];
-  const hasPermission = (name) => String(profile.role || '').toUpperCase() === 'ADMIN'
-    || permissions.some((item) => {
-      const grant = String(typeof item === 'string' ? item : item?.permission || item?.name || item?.key || '').toUpperCase();
-      return grant === name || ['_CLASS_SCOPE', '_SUBJECT_SCOPE', '_OWN_SCOPE'].some((suffix) => grant === `${name}${suffix}`);
-    });
+  const hasPermission = name => window.EllifoPermissions.can(name);
   const canAdd = hasPermission('ADD_TIMETABLE');
   const canEdit = hasPermission('EDIT_TIMETABLE');
   const canDelete = hasPermission('DELETE_TIMETABLE');

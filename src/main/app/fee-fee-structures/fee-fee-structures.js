@@ -102,7 +102,7 @@
       actions.className = "fee-row-action-cell";
       const actionGroup = document.createElement("div");
       actionGroup.className = "fee-row-actions";
-      const edit = document.createElement("button");
+      const edit = document.createElement("button"); window.EllifoPermissions.guard(edit, 'EDIT_FEE');
       edit.type = "button";
       edit.className = "secondary-button";
       edit.textContent = "Edit";
@@ -117,7 +117,7 @@
           "Edit fee structure";
         dialog.showModal();
       });
-      const copy = document.createElement("button");
+      const copy = document.createElement("button"); window.EllifoPermissions.guard(copy, "CREATE_FEE");
       copy.type = "button";
       copy.className = "secondary-button";
       copy.textContent = "Copy";
@@ -134,7 +134,7 @@
           copy.disabled = false;
         }
       });
-      const remove = document.createElement("button");
+      const remove = document.createElement("button"); window.EllifoPermissions.guard(remove, 'DELETE_FEE');
       remove.type = "button";
       remove.className = "secondary-button danger";
       remove.textContent = "Delete";

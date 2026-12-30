@@ -85,7 +85,7 @@
                 <div class="tool-message" data-import-checks></div>
                 <div class="tool-section-title">
                   <h3>Preview import</h3>
-                  <button type="button" class="btn btn-primary primary-button" data-import-submit>Import mapped students</button>
+                  <button data-permission="ADD_STUDENT" type="button" class="btn btn-primary primary-button" data-import-submit>Import mapped students</button>
                 </div>
                 <div class="tool-table-wrap">
                   <table class="tool-table">
@@ -113,7 +113,7 @@
           </div>
           <div class="tool-section-title"><label class="tool-select-all"><input type="checkbox" data-move-all /> Select visible students</label><span data-move-count>Choose a source class.</span></div>
           <div class="move-student-grid" data-move-rows><div class="tool-message">Choose a source class to load students.</div></div>
-          <div class="tool-actions"><button type="button" class="btn btn-primary primary-button" data-move-submit disabled>Move selected students</button></div>
+          <div class="tool-actions"><button data-permission="EDIT_STUDENT" type="button" class="btn btn-primary primary-button" data-move-submit disabled>Move selected students</button></div>
           <div class="tool-message" data-move-result hidden></div>
         </section>
 
@@ -125,7 +125,7 @@
             </div>
             <div class="elective-actions">
               <button type="button" class="btn btn-outline-secondary secondary-button" data-elective-discard disabled>Discard changes</button>
-              <button type="button" class="btn btn-primary primary-button" data-elective-save disabled>Save electives</button>
+              <button data-permission="EDIT_SUBJECT" type="button" class="btn btn-primary primary-button" data-elective-save disabled>Save electives</button>
             </div>
           </div>
           <label class="tool-field elective-class"><span>Class</span><select class="form-select" data-elective-class><option value="">Select class</option></select></label>

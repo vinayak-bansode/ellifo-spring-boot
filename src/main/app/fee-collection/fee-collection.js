@@ -150,7 +150,7 @@
       card.innerHTML = `<header class="fee-balance-heading"><div><h3>${escapeHtml(fee.fee_name || "Fee")}</h3><p>${escapeHtml(fee.academic_year || fee.session || "Fee record")}${fee.installment_name ? ` · ${escapeHtml(fee.installment_name)}` : ""}</p></div><span class="fee-status-pill ${escapeHtml(String(fee.status || "pending").toLowerCase())}">${escapeHtml(status)}</span></header><div class="fee-balance-metrics"><div class="total"><span>Total</span><strong>${money(totalValue)}</strong></div><div class="paid"><span>Paid</span><strong>${money(fee.paid_amount)}</strong></div><div class="balance"><span>Balance</span><strong>${money(balanceValue)}</strong></div></div><div class="fee-balance-due">Due: ${escapeHtml(fee.due_date || "Not set")}</div><div class="fee-balance-actions"></div>`;
       const actions = card.querySelector(".fee-balance-actions");
       if (balanceValue > 0) {
-        const collect = document.createElement("button");
+        const collect = document.createElement("button"); window.EllifoPermissions.guard(collect, "COLLECT_FEE");
         collect.type = "button";
         collect.className = "fee-row-action primary";
         collect.textContent = "Collect remaining";
@@ -284,7 +284,7 @@
           '<p class="fee-history-loading">No payments have been recorded for this fee.</p>';
         return;
       }
-      content.innerHTML = `<div class="fee-history-summary"><span>Fee total <b>${money(fee.total_amount)}</b></span><span>Paid so far <b>${money(fee.paid_amount)}</b></span><span>Remaining <b>${money(fee.balance_amount)}</b></span></div><div class="fee-payment-history">${payments.map((payment) => `<article class="fee-payment-item"><span class="fee-payment-icon">₹</span><div class="fee-payment-copy"><b>${money(payment.amount)}</b><small>${escapeHtml(payment.payment_date)} · ${escapeHtml(String(payment.payment_mode || "").replaceAll("_", " "))}</small><small>${escapeHtml(payment.receipt_number || payment.transaction_reference || "Receipt pending")}</small></div>${payment.receipt_pdf_url ? receiptPdfLink(payment) : ""}<button class="fee-row-action" type="button" data-payment-edit="${escapeHtml(payment.id)}">Edit</button><button class="fee-row-action danger" type="button" data-payment-delete="${escapeHtml(payment.id)}">Delete</button></article>`).join("")}</div>`;
+      content.innerHTML = `<div class="fee-history-summary"><span>Fee total <b>${money(fee.total_amount)}</b></span><span>Paid so far <b>${money(fee.paid_amount)}</b></span><span>Remaining <b>${money(fee.balance_amount)}</b></span></div><div class="fee-payment-history">${payments.map((payment) => `<article class="fee-payment-item"><span class="fee-payment-icon">₹</span><div class="fee-payment-copy"><b>${money(payment.amount)}</b><small>${escapeHtml(payment.payment_date)} · ${escapeHtml(String(payment.payment_mode || "").replaceAll("_", " "))}</small><small>${escapeHtml(payment.receipt_number || payment.transaction_reference || "Receipt pending")}</small></div>${payment.receipt_pdf_url ? receiptPdfLink(payment) : ""}<button data-permission="EDIT_FEE" class="fee-row-action" type="button" data-payment-edit="${escapeHtml(payment.id)}">Edit</button><button data-permission="DELETE_FEE" class="fee-row-action danger" type="button" data-payment-delete="${escapeHtml(payment.id)}">Delete</button></article>`).join("")}</div>`;
       content.querySelectorAll("[data-payment-edit]").forEach((button) =>
         button.addEventListener("click", async () => {
           const payment = payments.find(

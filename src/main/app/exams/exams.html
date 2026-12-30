@@ -70,7 +70,7 @@
 
               <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export
                 Excel</button>
-              <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
+              <button data-permission="ADD_EXAM" type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
             </div>
             <section class="exam-calendar" data-module-calendar hidden aria-label="Module calendar">
               <header class="exam-calendar-toolbar">
@@ -127,7 +127,7 @@
       </div>
       <div class="module-dialog-error" data-module-dialog-error role="alert" hidden></div>
       <footer><button type="button" class="btn btn-outline-secondary secondary-button"
-          data-module-dialog-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button"
+          data-module-dialog-cancel>Cancel</button><button data-permission="ADD_EXAM|EDIT_EXAM" type="submit" class="btn btn-primary primary-button"
           data-module-dialog-save>Save</button></footer>
     </form>
   </dialog>

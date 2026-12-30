@@ -53,7 +53,7 @@
                 <label class="holidays-button" for="holiday-csv-file">Import CSV</label>
                 <input id="holiday-csv-file" type="file" accept=".csv,text/csv" data-holidays-import hidden />
                 <button type="button" class="holidays-button" data-holidays-export>Export CSV</button>
-                <button type="button" class="holidays-button holidays-button-primary" data-holidays-add>+ Add
+                <button data-permission="ADD_EVENT" type="button" class="holidays-button holidays-button-primary" data-holidays-add>+ Add
                   holiday</button>
               </div>
             </header>
@@ -106,7 +106,7 @@
 
               <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export
                 Excel</button>
-              <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
+              <button data-permission="ADD_EVENT" type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
             </div>
 
             <div class="module-table-wrap" data-module-table-wrap>
@@ -142,7 +142,7 @@
       <div class="module-dialog-fields" data-module-dialog-fields></div>
       <div class="module-dialog-error" data-module-dialog-error role="alert" hidden></div>
       <footer><button type="button" class="btn btn-outline-secondary secondary-button"
-          data-module-dialog-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button"
+          data-module-dialog-cancel>Cancel</button><button data-permission="ADD_EVENT|EDIT_EVENT" type="submit" class="btn btn-primary primary-button"
           data-module-dialog-save>Save</button></footer>
     </form>
   </dialog>
@@ -177,7 +177,7 @@
           size="4"></select><small>Leave unselected to apply to the whole school. Use Ctrl/⌘ to select multiple
           classes.</small></label>
       <div class="holidays-form-error" data-holidays-form-error role="alert" hidden></div>
-      <footer><button type="button" class="holidays-button" data-holidays-cancel>Cancel</button><button type="submit"
+      <footer><button type="button" class="holidays-button" data-holidays-cancel>Cancel</button><button data-permission="ADD_EVENT|EDIT_EVENT" type="submit"
           class="holidays-button holidays-button-primary" data-holidays-save>Save holiday</button></footer>
     </form>
   </dialog>

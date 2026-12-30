@@ -281,7 +281,7 @@
         .find((item) => item.value === option.dataset.standardId);
       const label = document.createElement('span');
       label.textContent = `${option.dataset.subjectName || 'Subject'} · ${classOption?.textContent.trim() || 'Class'}`;
-      const remove = document.createElement('button');
+      const remove = document.createElement('button'); window.EllifoPermissions.guard(remove, 'DELETE_USER|DELETE_TEACHER');
       remove.type = 'button';
       remove.setAttribute('aria-label', `Remove ${option.dataset.subjectName || 'subject'}`);
       remove.textContent = '×';

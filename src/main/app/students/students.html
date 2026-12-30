@@ -65,7 +65,7 @@
 
                 <select class="form-select ui-select student-class-filter" data-class-filter aria-label="Filter students by class"><option value="">All classes</option><option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' · ' + schoolClass.section : '')}">Class</option></select>
 
-                <button th:if="${canAddStudent}" class="btn btn-primary primary-button student-add-button" type="button" data-open-add-student><i class="iconsax icon-user-add-copy" aria-hidden="true"></i><span>Add student</span></button>
+                <button data-permission="ADD_STUDENT" th:if="${canAddStudent}" class="btn btn-primary primary-button student-add-button" type="button" data-open-add-student><i class="iconsax icon-user-add-copy" aria-hidden="true"></i><span>Add student</span></button>
               </div>
             </div>
             <div class="responsive-table">
@@ -101,7 +101,7 @@
                     <td><span class="status-badge" th:classappend="${student.active == false ? ' exited' : ''}"
                         th:text="${student.status != null ? #strings.capitalize(student.status.toLowerCase()) : (student.active == false ? 'Left' : 'Active')}">Active</span>
                     </td>
-                    <td><button th:if="${canDeleteStudent}" type="button" class="row-menu" aria-label="Delete student" title="Delete student" data-delete-student
+                    <td><button data-permission="DELETE_STUDENT" th:if="${canDeleteStudent}" type="button" class="row-menu" aria-label="Delete student" title="Delete student" data-delete-student
                         th:attr="data-id=${student.id},data-name=${student.firstName}">Delete</button></td>
                   </tr>
                 </tbody>
@@ -191,7 +191,7 @@
                   <option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}"
                     th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' · ' + schoolClass.section : '')}">
                     Class</option>
-                </select></label><button class="btn btn-primary primary-button" data-move-submit disabled>Move
+                </select></label><button data-permission="EDIT_STUDENT" class="btn btn-primary primary-button" data-move-submit disabled>Move
                 selected</button></div>
             <div class="move-toolbar"><label><input type="checkbox" data-move-all /> Select all</label><span
                 data-move-count>Choose a class to load its students</span><input class="form-control ui-input"
@@ -216,7 +216,7 @@
                     Class</option>
                 </select></label><button class="btn btn-outline-secondary secondary-button" data-elective-discard
                 hidden>Discard
-                changes</button><button class="btn btn-primary primary-button" data-elective-save disabled>Save
+                changes</button><button data-permission="EDIT_SUBJECT" class="btn btn-primary primary-button" data-elective-save disabled>Save
                 electives</button></div>
             <div class="elective-matrix" data-elective-matrix>
               <div class="student-empty-state"><span><i class="iconsax icon-book-copy" aria-hidden="true"></i></span>

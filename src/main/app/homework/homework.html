@@ -73,7 +73,7 @@
 
               <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export
                 Excel</button>
-              <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
+              <button data-permission="ADD_HOMEWORK" type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
             </div>
             <section class="homework-calendar" data-module-calendar hidden aria-label="Module calendar">
               <header class="homework-calendar-toolbar">
@@ -137,7 +137,7 @@
       </div>
       <div class="module-dialog-error" data-module-dialog-error role="alert" hidden></div>
       <footer><button type="button" class="btn btn-outline-secondary secondary-button"
-          data-module-dialog-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button"
+          data-module-dialog-cancel>Cancel</button><button data-permission="ADD_HOMEWORK|EDIT_HOMEWORK" type="submit" class="btn btn-primary primary-button"
           data-module-dialog-save>Save</button></footer>
     </form>
   </dialog>
@@ -173,7 +173,7 @@
         <div class="module-dialog-error" data-module-grade-error role="alert" hidden></div>
       </div>
       <footer><button type="button" class="btn btn-outline-secondary secondary-button"
-          data-module-grade-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button"
+          data-module-grade-cancel>Cancel</button><button data-permission="GRADE_HOMEWORK" type="submit" class="btn btn-primary primary-button"
           data-module-grade-save>Save grade</button></footer>
     </form>
   </dialog>

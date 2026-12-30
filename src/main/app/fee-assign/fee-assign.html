@@ -54,7 +54,7 @@
               <div class="module-filters" data-module-filters></div>
 
               <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export CSV</button>
-              <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
+              <button data-permission="ASSIGN_FEE" type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
             </div>
 
             <div class="module-table-wrap" data-module-table-wrap>
@@ -115,7 +115,7 @@
       </div>
       <div class="module-dialog-error" data-module-dialog-error role="alert" hidden></div>
       <footer class="fee-assignment-footer"><button type="button" class="btn btn-outline-secondary secondary-button"
-          data-module-dialog-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button"
+          data-module-dialog-cancel>Cancel</button><button data-permission="ASSIGN_FEE" type="submit" class="btn btn-primary primary-button"
           data-module-dialog-save>Save</button></footer>
     </form>
   </dialog>

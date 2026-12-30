@@ -60,7 +60,7 @@
               <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export
                 Excel</button>
 
-              <button type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
+              <button data-permission="ADD_STUDY_MATERIAL" type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
             </div>
 
             <div class="module-table-wrap" data-module-table-wrap>
@@ -112,7 +112,7 @@
       </div>
       <div class="module-dialog-error" data-module-dialog-error role="alert" hidden></div>
       <footer><button type="button" class="btn btn-outline-secondary secondary-button"
-          data-module-dialog-cancel>Cancel</button><button type="submit" class="btn btn-primary primary-button"
+          data-module-dialog-cancel>Cancel</button><button data-permission="ADD_STUDY_MATERIAL|EDIT_STUDY_MATERIAL" type="submit" class="btn btn-primary primary-button"
           data-module-dialog-save>Save</button></footer>
     </form>
   </dialog>

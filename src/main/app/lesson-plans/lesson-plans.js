@@ -101,7 +101,7 @@
     const end = plan.end_time
       ? `${String(plan.planned_date).slice(0, 10)}T${String(plan.end_time).slice(0, 8)}`
       : new Date(startDate.getTime() + (Number(plan.planned_duration_minutes) || 30) * 60000);
-    return { id: String(plan.id), title: plan.title || 'Lesson plan', start, end, allDay: false, editable: String(plan.status || '').toUpperCase() === 'DRAFT' && !plan.timetable_id, durationEditable: String(plan.status || '').toUpperCase() === 'DRAFT' && !plan.timetable_id, classNames: [statusClass(plan.status)], extendedProps: { plan } };
+    return { id: String(plan.id), title: plan.title || 'Lesson plan', start, end, allDay: false, editable: window.EllifoPermissions.can('EDIT_LESSON_PLAN') && String(plan.status || '').toUpperCase() === 'DRAFT' && !plan.timetable_id, durationEditable: window.EllifoPermissions.can('EDIT_LESSON_PLAN') && String(plan.status || '').toUpperCase() === 'DRAFT' && !plan.timetable_id, classNames: [statusClass(plan.status)], extendedProps: { plan } };
   }
   function lessonPlanDayHeader(info) {
     if (info.view.type === 'dayGridMonth') return { text: new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(info.date) };
@@ -157,7 +157,7 @@
     if (!items.length && !slotRows) { listEl.innerHTML = '<div class="syllabus-plan-empty">No lesson plans or timetable periods match these filters.</div>'; return; }
     listEl.innerHTML = `<div class="syllabus-plan-list-wrap"><table class="syllabus-plan-list"><thead><tr><th>Date and time</th><th>Lesson plan / period</th><th>Class</th><th>Subject</th><th>Teacher</th><th>Status</th><th>Actions</th></tr></thead><tbody>${items.map((plan) => {
       const draft = String(plan.status || '').toUpperCase() === 'DRAFT';
-      return `<tr><td>${escapeHtml(plan.planned_date)}${plan.start_time ? `<small>${escapeHtml(String(plan.start_time).slice(0, 5))}${plan.end_time ? ` – ${escapeHtml(String(plan.end_time).slice(0, 5))}` : ''}</small>` : ''}</td><td><button class="lesson-plan-title-link" type="button" data-plan-open="${escapeHtml(plan.id)}">${escapeHtml(plan.title)}</button><small>${escapeHtml(plan.description || '')}</small></td><td>${escapeHtml(className(plan))}</td><td>${escapeHtml(subjectName(plan) || '—')}</td><td>${escapeHtml(teacherName(plan) || '—')}</td><td><span class="lesson-plan-status ${statusClass(plan.status)}">${escapeHtml(label(plan.status))}</span></td><td><button class="lesson-plan-row-action" type="button" data-plan-open="${escapeHtml(plan.id)}">View</button>${draft ? `<button class="lesson-plan-row-action" type="button" data-plan-edit="${escapeHtml(plan.id)}">Edit</button><button class="lesson-plan-row-action danger" type="button" data-plan-delete="${escapeHtml(plan.id)}">Delete</button>` : ''}</td></tr>`;
+      return `<tr><td>${escapeHtml(plan.planned_date)}${plan.start_time ? `<small>${escapeHtml(String(plan.start_time).slice(0, 5))}${plan.end_time ? ` – ${escapeHtml(String(plan.end_time).slice(0, 5))}` : ''}</small>` : ''}</td><td><button class="lesson-plan-title-link" type="button" data-plan-open="${escapeHtml(plan.id)}">${escapeHtml(plan.title)}</button><small>${escapeHtml(plan.description || '')}</small></td><td>${escapeHtml(className(plan))}</td><td>${escapeHtml(subjectName(plan) || '—')}</td><td>${escapeHtml(teacherName(plan) || '—')}</td><td><span class="lesson-plan-status ${statusClass(plan.status)}">${escapeHtml(label(plan.status))}</span></td><td><button class="lesson-plan-row-action" type="button" data-plan-open="${escapeHtml(plan.id)}">View</button>${draft ? `<button data-permission="EDIT_LESSON_PLAN" class="lesson-plan-row-action" type="button" data-plan-edit="${escapeHtml(plan.id)}">Edit</button><button data-permission="DELETE_LESSON_PLAN" class="lesson-plan-row-action danger" type="button" data-plan-delete="${escapeHtml(plan.id)}">Delete</button>` : ''}</td></tr>`;
     }).join('')}${slotRows}</tbody></table></div>`;
   }
   function render() {
@@ -200,7 +200,7 @@
       slotLabelFormat: { hour: 'numeric', minute: '2-digit', hour12: true },
       views: { dayGridMonth: { fixedWeekCount: true, showNonCurrentDates: true } },
       dayHeaderContent: lessonPlanDayHeader,
-      selectable: true,
+      selectable: window.EllifoPermissions.can('ADD_LESSON_PLAN'),
       selectMirror: true,
       select(info) {
         const selectedEnd = new Date(info.end.getTime() - 1);
@@ -291,6 +291,7 @@
     } catch (error) { info.revert(); notify(error.message, true); }
   }
   function openPlan(plan, prefilledDate = null, timetableEntry = null, selectionEnd = null) {
+    if (!window.EllifoPermissions.can(plan?.id ? 'EDIT_LESSON_PLAN' : 'ADD_LESSON_PLAN')) return;
     const query = new URLSearchParams();
     if (plan?.id) query.set('id', plan.id);
     else {
@@ -337,16 +338,16 @@
     const items = Array.isArray(plan.items) ? plan.items : [];
     const resources = [...(Array.isArray(plan.attachments) ? plan.attachments : []), ...(Array.isArray(plan.references) ? plan.references : [])];
     const notes = Array.isArray(plan.notes) ? plan.notes : [];
-    const topicsMarkup = items.length ? `<section class="lesson-plan-detail-section"><h3>Topics and coverage</h3>${items.map((item) => `<article class="lesson-plan-topic"><div><b>${escapeHtml(item.title)}</b>${item.description ? `<p>${escapeHtml(item.description)}</p>` : ''}</div><span class="lesson-plan-status">${escapeHtml(label(item.coverage_status || 'NOT_STARTED'))}</span><button type="button" class="lesson-plan-row-action" data-coverage-item="${escapeHtml(item.id)}">Record coverage</button></article>`).join('')}</section>` : '';
+    const topicsMarkup = items.length ? `<section class="lesson-plan-detail-section"><h3>Topics and coverage</h3>${items.map((item) => `<article class="lesson-plan-topic"><div><b>${escapeHtml(item.title)}</b>${item.description ? `<p>${escapeHtml(item.description)}</p>` : ''}</div><span class="lesson-plan-status">${escapeHtml(label(item.coverage_status || 'NOT_STARTED'))}</span><button data-permission="RECORD_LESSON_PLAN_COVERAGE" type="button" class="lesson-plan-row-action" data-coverage-item="${escapeHtml(item.id)}">Record coverage</button></article>`).join('')}</section>` : '';
     const resourcesMarkup = resources.length ? `<section class="lesson-plan-detail-section"><h3>Study references and attachments</h3>${resources.map((item) => `<div class="lesson-plan-resource">${item.url ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.title || item.file_name || item.url)}</a>` : `<span>${escapeHtml(item.title || item.file_name || 'Attachment')}</span>`}${item.description ? `<small>${escapeHtml(item.description)}</small>` : ''}</div>`).join('')}</section>` : '';
     const notesMarkup = notes.length ? `<section class="lesson-plan-detail-section"><h3>Notes</h3>${notes.map((item) => `<p class="lesson-plan-note">${escapeHtml(item.content)}</p>`).join('')}</section>` : '';
     body.innerHTML = `<span class="lesson-plan-status ${statusClass(plan.status)}">${escapeHtml(label(plan.status))}</span><dl class="lesson-plan-details-grid">${detailsRow('Date', escapeHtml(plan.planned_date))}${detailsRow('Time', escapeHtml([plan.start_time, plan.end_time].filter(Boolean).map((value) => String(value).slice(0, 5)).join(' – ')))}${detailsRow('Class', escapeHtml(className(plan)))}${detailsRow('Subject', escapeHtml(subjectName(plan)))}${detailsRow('Teacher', escapeHtml(teacherName(plan)))}${detailsRow('Description', escapeHtml(plan.description))}${detailsRow('Learning objectives', escapeHtml(plan.learning_objectives))}${detailsRow('Learning outcomes', escapeHtml(plan.learning_outcomes))}</dl>${topicsMarkup}${resourcesMarkup}${notesMarkup}`;
     const footer = detailDialog.querySelector('.module-details footer');
     const draft = String(plan.status || '').toUpperCase() === 'DRAFT';
     const published = String(plan.status || '').toUpperCase() === 'PUBLISHED';
-    footer.innerHTML = `<button type="button" class="btn btn-outline-secondary secondary-button" data-detail-close>Close</button>${draft ? '<button type="button" class="btn btn-outline-secondary secondary-button" data-detail-edit>Edit</button><button type="button" class="btn btn-primary primary-button" data-detail-publish>Publish</button><button type="button" class="btn btn-outline-secondary secondary-button danger" data-detail-delete>Delete</button>' : ''}${published ? '<button type="button" class="btn btn-primary primary-button" data-detail-complete>Mark complete</button>' : ''}`;
+    footer.innerHTML = `<button type="button" class="btn btn-outline-secondary secondary-button" data-detail-close>Close</button>${draft ? '<button type="button" class="btn btn-outline-secondary secondary-button" data-permission="EDIT_LESSON_PLAN" data-detail-edit>Edit</button><button type="button" class="btn btn-primary primary-button" data-permission="PUBLISH_LESSON_PLAN" data-detail-publish>Publish</button><button type="button" class="btn btn-outline-secondary secondary-button danger" data-permission="DELETE_LESSON_PLAN" data-detail-delete>Delete</button>' : ''}${published ? '<button type="button" class="btn btn-primary primary-button" data-permission="EDIT_LESSON_PLAN" data-detail-complete>Mark complete</button>' : ''}`;
     footer.querySelector('[data-detail-close]').addEventListener('click', () => detailDialog.close());
-    footer.querySelector('[data-detail-edit]').addEventListener('click', () => { detailDialog.close(); openPlan(plan); });
+    footer.querySelector('[data-detail-edit]')?.addEventListener('click', () => { detailDialog.close(); openPlan(plan); });
     footer.querySelector('[data-detail-publish]')?.addEventListener('click', () => changeStatus(plan, 'publish'));
     footer.querySelector('[data-detail-complete]')?.addEventListener('click', () => changeStatus(plan, 'complete'));
     footer.querySelector('[data-detail-delete]')?.addEventListener('click', () => deletePlan(plan));
