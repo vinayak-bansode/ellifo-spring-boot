@@ -34,10 +34,17 @@ public class StandardController {
     model.addAttribute("pageSubtitle", "Class and subject setup");
     List<StandardResponseDto> classes = standardService.listForUser(userId).data();
     List<SubjectListItemResponseDto> subjects = subjectService.listByOrganization(organizationId).data();
-    List<TeacherStandardSubjectResponseDto> teacherAssignments = "ADMIN".equalsIgnoreCase(
-            jwtAuthentication.getToken().getClaimAsString("role"))
-            ? assignmentService.listForCurrentOrganization().data()
-            : assignmentService.listForUser().data();
+    String role = jwtAuthentication.getToken().getClaimAsString("role");
+    List<TeacherStandardSubjectResponseDto> teacherAssignments;
+    if ("ADMIN".equalsIgnoreCase(role)) {
+      teacherAssignments = assignmentService.listForCurrentOrganization().data();
+    } else if ("STUDENT".equalsIgnoreCase(role) || "PARENT".equalsIgnoreCase(role)) {
+      Set<Integer> visibleClassIds = classes.stream()
+              .map(StandardResponseDto::id).collect(java.util.stream.Collectors.toSet());
+      teacherAssignments = assignmentService.listForStandards(visibleClassIds).data();
+    } else {
+      teacherAssignments = assignmentService.listForUser().data();
+    }
     Map<Integer, List<SubjectListItemResponseDto>> subjectsByClass = new HashMap<>();
     classes.forEach(schoolClass -> subjectsByClass.put(schoolClass.id(), new java.util.ArrayList<>()));
     subjects.stream()

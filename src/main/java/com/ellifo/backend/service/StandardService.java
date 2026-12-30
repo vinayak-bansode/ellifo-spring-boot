@@ -18,6 +18,7 @@ import com.ellifo.backend.repository.AttendanceRepository;
 import com.ellifo.backend.repository.SubjectAttendanceRepository;
 import com.ellifo.backend.repository.TimetableRepository;
 import com.ellifo.backend.security.RequiresPermission;
+import com.ellifo.backend.security.PermissionEvaluator;
 import java.time.Instant;
 import java.util.List;
 import java.util.ArrayList;
@@ -31,6 +32,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import jakarta.persistence.EntityManager;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @Service
 @RequiredArgsConstructor
@@ -38,6 +41,7 @@ public class StandardService {
   private final StandardRepository standardRepository;
   private final EntityManager entityManager;
   private final CurrentUserService currentUserService;
+  private final PermissionEvaluator permissionEvaluator;
   private final TeacherStandardSubjectRepository assignmentRepository;
   private final SubjectRepository subjectRepository;
   private final StudentSubjectRepository studentSubjectRepository;
@@ -51,7 +55,30 @@ public class StandardService {
   public ApiResponseDto<List<StandardResponseDto>> listForUser(Integer userId) {
     User user = currentUserService.requireUser(userId);
     Integer yearId = currentUserService.academicYearId();
-    return list(user.getOrganization().getId(), yearId);
+    Integer organizationId = user.getOrganization().getId();
+    String role = Objects.toString(currentUserService.role(), "");
+    if ("STUDENT".equalsIgnoreCase(role) || "PARENT".equalsIgnoreCase(role)) {
+      return list(organizationId, yearId,
+          Set.copyOf(currentUserService.accessibleStandardIds()));
+    }
+
+    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    String scope = permissionEvaluator.standardViewScope(authentication);
+    if ("ALL".equals(scope)) return list(organizationId, yearId);
+    if (scope == null || yearId == null) return ApiResponseDto.success(List.of());
+
+    boolean subjectScope = "SUBJECT".equals(scope);
+    Set<Integer> allowedStandardIds = assignmentRepository
+        .findForUser(currentUserService.userId(), organizationId).stream()
+        .filter(assignment -> assignment.getAcademicYear() != null
+            && yearId.equals(assignment.getAcademicYear().getId()))
+        .filter(assignment -> !subjectScope
+            || "SUBJECT_TEACHER".equalsIgnoreCase(assignment.getType()))
+        .map(assignment -> assignment.getStandard() == null
+            ? null : assignment.getStandard().getId())
+        .filter(Objects::nonNull)
+        .collect(java.util.stream.Collectors.toSet());
+    return list(organizationId, yearId, allowedStandardIds);
   }
 
   @RequiresPermission("ADD_STANDARD")

@@ -30,13 +30,28 @@
         th:replace="~{product/fragments/shell :: topbar('Students', 'Student dashboard, records and class tools')}">
       </header>
       <div class="academic-page student-workspace">
-        <nav class="student-tabs" aria-label="Student features"><a class="active" href="/students" aria-current="page"><i
-              class="iconsax icon-category-2-copy" aria-hidden="true"></i><span>Dashboard</span></a><a
-            href="/students/import-export"><i class="iconsax icon-document-upload-copy" aria-hidden="true"></i><span>Import /
-              export</span></a><a href="/students/move-shift"><i
-              class="iconsax icon-arrow-swap-horizontal-copy" aria-hidden="true"></i><span>Move /
-              shift</span></a><a href="/students/electives"><i
-              class="iconsax icon-book-copy" aria-hidden="true"></i><span>Elective subjects</span></a></nav>
+        <nav
+          class="student-tabs"
+          aria-label="Student features"
+          th:unless="${#strings.toUpperCase(roleLabel) == 'STUDENT'}"
+        >
+          <a class="active" href="/students" aria-current="page"
+            ><i class="iconsax icon-category-2-copy" aria-hidden="true"></i
+            ><span>Dashboard</span></a
+          ><a
+            href="/students/import-export"
+            ><i class="iconsax icon-document-upload-copy" aria-hidden="true"></i
+            ><span>Import / export</span></a
+          ><a
+            href="/students/move-shift"
+            ><i class="iconsax icon-arrow-swap-horizontal-copy" aria-hidden="true"></i
+            ><span>Move / shift</span></a
+          ><a
+            href="/students/electives"
+            ><i class="iconsax icon-book-copy" aria-hidden="true"></i
+            ><span>Elective subjects</span></a
+          >
+        </nav>
         <section class="student-pane active" data-pane="dashboard">
           <article class="student-panel roster-panel">
             <div class="roster-heading">

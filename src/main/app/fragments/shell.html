@@ -51,6 +51,7 @@
         ></a>
         <a
           class="nav-link"
+          th:if="${#strings.toUpperCase(roleLabel) != 'STUDENT' and #strings.toUpperCase(roleLabel) != 'PARENT'}"
           th:classappend="${active == 'teacher-leaves'} ? ' active'"
           th:href="@{/teacher-leaves}"
           ><i
@@ -60,7 +61,17 @@
           ><span class="nav-label">Teacher Leave</span
           ><b class="active-rail"></b
         ></a>
+        <a
+          class="nav-link"
+          th:if="${#strings.toUpperCase(roleLabel) == 'STUDENT'}"
+          th:classappend="${active == 'students' or active == 'students-directory'} ? ' active'"
+          th:href="@{/students}"
+          th:attr="aria-current=${active == 'students' or active == 'students-directory'} ? 'page' : null"
+          ><i class="iconsax icon-people-copy nav-icon" aria-hidden="true"></i
+          ><span class="nav-label">Students</span><b class="active-rail"></b
+        ></a>
         <div
+          th:unless="${#strings.toUpperCase(roleLabel) == 'STUDENT'}"
           class="nav-group"
           th:classappend="${active == 'students' or #strings.startsWith(active, 'students-')} ? ' active expanded'"
         >
@@ -97,7 +108,17 @@
             >
           </div>
         </div>
+        <a
+          class="nav-link"
+          th:if="${#strings.toUpperCase(roleLabel) == 'STUDENT'}"
+          th:classappend="${#strings.startsWith(active, 'attendance-')} ? ' active'"
+          th:href="@{/attendance}"
+          th:attr="aria-current=${#strings.startsWith(active, 'attendance-')} ? 'page' : null"
+          ><i class="iconsax icon-calendar-tick-copy nav-icon" aria-hidden="true"></i
+          ><span class="nav-label">Attendance</span><b class="active-rail"></b
+        ></a>
         <div
+          th:unless="${#strings.toUpperCase(roleLabel) == 'STUDENT'}"
           class="nav-group"
           th:classappend="${#strings.startsWith(active, 'attendance-')} ? ' active expanded'"
         >

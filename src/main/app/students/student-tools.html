@@ -21,7 +21,7 @@
     <main class="app-main">
       <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
       <div class="academic-page student-tools" th:attr="data-tool-mode=${toolMode}">
-        <nav class="student-tabs" aria-label="Student features">
+        <nav class="student-tabs" aria-label="Student features" th:unless="${#strings.toUpperCase(roleLabel) == 'STUDENT'}">
           <a href="/students"><i class="iconsax icon-category-2-copy" aria-hidden="true"></i><span>Dashboard</span></a>
           <a href="/students/import-export" th:classappend="${toolMode == 'import-export'} ? ' active'" th:attr="aria-current=${toolMode == 'import-export'} ? 'page' : null"><i class="iconsax icon-document-upload-copy" aria-hidden="true"></i><span>Import / export</span></a>
           <a href="/students/move-shift" th:classappend="${toolMode == 'move-shift'} ? ' active'" th:attr="aria-current=${toolMode == 'move-shift'} ? 'page' : null"><i class="iconsax icon-arrow-swap-horizontal-copy" aria-hidden="true"></i><span>Move / shift</span></a>

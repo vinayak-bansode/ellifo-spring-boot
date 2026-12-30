@@ -54,9 +54,18 @@ public class SubjectController extends OrganizationScopedController {
       List<SubjectListItemResponseDto> subjects = subjectService.listByOrganization(organizationId).data();
       model.addAttribute("subjects", subjects);
       String role = jwtAuthentication.getToken().getClaimAsString("role");
-      List<TeacherStandardSubjectResponseDto> teacherAssignments = "ADMIN".equalsIgnoreCase(role)
-              ? assignmentService.listForCurrentOrganization().data()
-              : assignmentService.listForUser().data();
+      boolean familyRole = "STUDENT".equalsIgnoreCase(role) || "PARENT".equalsIgnoreCase(role);
+      model.addAttribute("canExportSubjects", !familyRole);
+      List<TeacherStandardSubjectResponseDto> teacherAssignments;
+      if ("ADMIN".equalsIgnoreCase(role)) {
+          teacherAssignments = assignmentService.listForCurrentOrganization().data();
+      } else if (familyRole) {
+          Set<Integer> visibleClassIds = classes.stream()
+                  .map(StandardResponseDto::id).collect(java.util.stream.Collectors.toSet());
+          teacherAssignments = assignmentService.listForStandards(visibleClassIds).data();
+      } else {
+          teacherAssignments = assignmentService.listForUser().data();
+      }
       model.addAttribute("teacherAssignments", teacherAssignments);
       Map<Integer, List<TeacherStandardSubjectResponseDto>> assignmentsBySubject = new HashMap<>();
       teacherAssignments.forEach(assignment -> {
@@ -109,10 +118,13 @@ public class SubjectController extends OrganizationScopedController {
       if (!(authentication instanceof JwtAuthenticationToken jwtAuthentication)) {
           throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required");
       }
+      String role = jwtAuthentication.getToken().getClaimAsString("role");
+      if ("STUDENT".equalsIgnoreCase(role) || "PARENT".equalsIgnoreCase(role))
+          throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Subject export is not available to this role");
       byte[] workbook = subjectExportService.export(
               Integer.valueOf(authentication.getName()),
               organizationId(authentication),
-              jwtAuthentication.getToken().getClaimAsString("role"),
+              role,
               classId,
               teacherId,
               search);

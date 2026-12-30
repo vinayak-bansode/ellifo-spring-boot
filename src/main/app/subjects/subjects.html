@@ -51,7 +51,7 @@
             <div class="subject-toolbar-actions">
               <button type="button" class="btn btn-outline-secondary secondary-button subject-refresh" data-refresh-subjects aria-label="Refresh subjects" title="Refresh"><i class="iconsax icon-refresh-2" aria-hidden="true"></i></button>
               <button type="button" class="btn btn-outline-secondary secondary-button" data-open-copy-dialog th:if="${canAddSubject}" title="Import subjects from another class"><i class="iconsax icon-copy-copy" aria-hidden="true"></i><span>Import from class</span></button>
-              <button type="button" class="btn btn-outline-secondary secondary-button" data-export-subjects><i class="iconsax icon-document-download-copy" aria-hidden="true"></i><span>Export Excel</span></button>
+              <button type="button" class="btn btn-outline-secondary secondary-button" data-export-subjects th:if="${canExportSubjects}"><i class="iconsax icon-document-download-copy" aria-hidden="true"></i><span>Export Excel</span></button>
               <button type="button" class="btn btn-primary primary-button add-subject-button" data-open-subject-form th:if="${canAddSubject}"><i class="iconsax icon-add-copy" aria-hidden="true"></i>Add Subject</button>
             </div>
           </div>

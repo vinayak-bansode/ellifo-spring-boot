@@ -13,6 +13,7 @@ import com.ellifo.backend.security.RequiresPermission;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,12 +34,22 @@ public class TeacherStandardSubjectService {
     @Transactional(readOnly = true)
     public ApiResponseDto<List<TeacherStandardSubjectResponseDto>> listForCurrentOrganization() {
         Integer organizationId = currentUserService.organizationId();
-        Integer academicYearId = currentUserService.academicYearId();
-        List<TeacherStandardSubject> assignments = academicYearId == null
-                ? assignmentRepository.findAllByOrganization_Id(organizationId)
-                : assignmentRepository.findAllByOrganization_IdAndAcademicYear_Id(organizationId, academicYearId);
-        List<TeacherStandardSubjectResponseDto> data = assignmentResponses(assignments, true);
-        return ApiResponseDto.success(data);
+        return ApiResponseDto.success(assignmentResponses(
+                assignmentsForCurrentOrganization(organizationId), true));
+    }
+
+    @Transactional(readOnly = true)
+    public ApiResponseDto<List<TeacherStandardSubjectResponseDto>> listForStandards(
+            Set<Integer> standardIds) {
+        if (standardIds == null || standardIds.isEmpty())
+            return ApiResponseDto.success(List.of());
+        Integer organizationId = currentUserService.organizationId();
+        List<TeacherStandardSubject> assignments = assignmentsForCurrentOrganization(organizationId)
+                .stream()
+                .filter(assignment -> assignment.getStandard() != null
+                        && standardIds.contains(assignment.getStandard().getId()))
+                .toList();
+        return ApiResponseDto.success(assignmentResponses(assignments, true));
     }
 
     @Transactional(readOnly = true)
@@ -46,6 +57,14 @@ public class TeacherStandardSubjectService {
         Integer org = currentUserService.organizationId(), userId = currentUserService.userId();
         return ApiResponseDto.success(assignmentResponses(
                 assignmentRepository.findForUser(userId, org), false));
+    }
+
+    private List<TeacherStandardSubject> assignmentsForCurrentOrganization(Integer organizationId) {
+        Integer academicYearId = currentUserService.academicYearId();
+        return academicYearId == null
+                ? assignmentRepository.findAllByOrganization_Id(organizationId)
+                : assignmentRepository.findAllByOrganization_IdAndAcademicYear_Id(
+                        organizationId, academicYearId);
     }
 
     @Transactional(readOnly = true)
