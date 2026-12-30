@@ -149,6 +149,14 @@ public class FeeController {
     return service.studentFees(studentId, academic_year_id);
   }
 
+  @GetMapping("/collection/students")
+  @RequiresPermission("VIEW_FEE")
+  public ApiResponseDto<?> collectionStudents(
+      @RequestParam(required = false, name = "academic_year_id") Integer academicYearId,
+      @RequestParam(required = false, name = "class_name") String className) {
+    return service.collectionStudents(academicYearId, className);
+  }
+
   @GetMapping("/student-fee/{id}")
   public ApiResponseDto<?> studentFee(Authentication a, @PathVariable Integer id) {
     service.assertStudentFeeAccess(a, id);

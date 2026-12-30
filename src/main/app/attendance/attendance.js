@@ -1066,9 +1066,9 @@
 
   async function initializePage() {
     try {
-      const [profile, schoolClasses, academicYear] = await Promise.all([
-        request('/users/me'), request('/standards/list'), request('/academic-years/current/me').catch(() => null),
-      ]);
+      const profile = await request('/users/me');
+      const personalAccount = ['STUDENT', 'PARENT'].includes(String(profile?.role || '').toUpperCase());
+      const [schoolClasses, academicYear] = await Promise.all([personalAccount ? Promise.resolve([]) : request('/standards/list'), request('/academic-years/current/me').catch(() => null)]);
       const role = String(profile?.role || '').toUpperCase();
       if (role === 'STUDENT' || role === 'PARENT') mode = 'personal';
       if (academicYear?.id) app.dataset.academicYearId = academicYear.id;
@@ -1083,7 +1083,7 @@
         }
       }
       setModeVisibility();
-      await loadCalendarMeta(state.month.getFullYear(), state.month.getMonth() + 1);
+      await loadCalendarMeta(state.month.getFullYear(), state.month.getMonth() + 1).catch(() => {});
       if (mode === 'personal') {
         initPersonalControls();
         initPersonalView();

@@ -89,6 +89,7 @@
       "[data-elective-class]",
     ]) {
       fillClasses($(selector));
+      if (selector === "[data-export-class]") $(selector)?.add(new Option("All classes (current academic year)", "0"), 1);
     }
   }
 
@@ -423,7 +424,7 @@
     }
     try {
       await download(
-        `/student-import-export/${kind}/${classId}`,
+        `/student-import-export/${kind}/${classId}${kind === "export" ? "?format=" + encodeURIComponent($("[data-export-format]")?.value || "all") : ""}`,
         `students-${kind}-${classId}.xlsx`,
       );
     } catch (error) {
@@ -822,6 +823,17 @@
           renderMoveStudents();
         });
         $("[data-move-submit]")?.addEventListener("click", moveStudents);
+        const params = new URLSearchParams(window.location.search);
+        const sourceClass = params.get("classId");
+        const requestedStudent = Number(params.get("studentId"));
+        if (sourceClass && $("[data-move-from]")) {
+          $("[data-move-from]").value = sourceClass;
+          await loadMoveStudents();
+          if (requestedStudent && state.moveStudents.some((student) => Number(student.id) === requestedStudent)) {
+            state.selected.add(requestedStudent);
+            renderMoveStudents();
+          }
+        }
       } else {
         await loadElectiveClassChoices();
         $("[data-elective-class]")?.addEventListener("change", loadElectives);

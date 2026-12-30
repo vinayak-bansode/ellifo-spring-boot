@@ -120,9 +120,13 @@ public class StudentWebController {
       return "redirect:/login";
     model.addAttribute("editing", editing);
     model.addAttribute("studentId", studentId);
-    model.addAttribute("student", null);
-    model.addAttribute("classes", List.of());
-    model.addAttribute("extraFields", Map.of());
+    model.addAttribute("student", editing && studentId != null
+        ? studentService.getById(currentUserService.organizationId(), studentId, authentication).data()
+        : null);
+    model.addAttribute("classes", standardService.listForUser(Integer.valueOf(authentication.getName())).data());
+    model.addAttribute("extraFields", editing && studentId != null
+        ? java.util.Optional.ofNullable(studentService.getById(currentUserService.organizationId(), studentId, authentication).data().extraData()).orElse(Map.of())
+        : Map.of());
     model.addAttribute("today", LocalDate.now());
     model.addAttribute("defaultDob", "");
     model.addAttribute("sessionStartYear", LocalDate.now().getYear());

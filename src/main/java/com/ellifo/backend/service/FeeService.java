@@ -356,6 +356,31 @@ public class FeeService {
   }
 
   @Transactional(readOnly = true)
+  public ApiResponseDto<?> collectionStudents(Integer academicYearId, String className) {
+    List<StudentFee> rows = academicYearId == null
+        ? fees.findAllByOrganization_Id(currentOrganizationId())
+        : fees.findAllByOrganization_IdAndAcademicYear_Id(currentOrganizationId(), academicYearId);
+    Map<Integer, Map<String, Object>> distinct = new LinkedHashMap<>();
+    for (StudentFee fee : rows) {
+      Student student = fee.getStudent();
+      if (Boolean.FALSE.equals(student.getActive())) continue;
+      if (className != null && !className.isBlank()
+          && !className.equalsIgnoreCase(Objects.toString(student.getClassName(), ""))) continue;
+      Map<String, Object> row = new LinkedHashMap<>();
+      row.put("id", student.getId());
+      row.put("first_name", student.getFirstName());
+      row.put("middle_name", student.getMiddleName());
+      row.put("last_name", student.getLastName());
+      row.put("class_name", student.getClassName());
+      row.put("section", student.getSection());
+      row.put("roll_number", student.getRollNumber());
+      row.put("academic_year_id", fee.getAcademicYear().getId());
+      distinct.putIfAbsent(student.getId(), row);
+    }
+    return successResponse(new ArrayList<>(distinct.values()));
+  }
+
+  @Transactional(readOnly = true)
   public ApiResponseDto<?> summary() {
     List<StudentFee> fs = fees.findAllByOrganization_Id(currentOrganizationId());
     BigDecimal

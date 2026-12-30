@@ -108,8 +108,8 @@ public class LessonPlanManagementService {
   @Transactional(readOnly = true)
   public ApiResponseDto<?> get(Integer id) {
     LessonPlan plan = requireLessonPlan(id);
-    if (isStudentOrParent() && plan.getStatus() == LessonPlanStatus.DRAFT)
-      throw new org.springframework.security.access.AccessDeniedException("Draft lesson plans are not accessible");
+    if (isStudentOrParent() && plan.getStatus() != LessonPlanStatus.PUBLISHED)
+      throw new org.springframework.security.access.AccessDeniedException("Only published lesson plans are accessible");
     return ApiResponseDto.success(sanitizeForStudentOrParent(toLessonPlanResponse(plan, true)));
   }
 
@@ -349,9 +349,13 @@ public class LessonPlanManagementService {
   }
 
   private LessonPlan requireLessonPlan(Integer id) {
-    return plans
-        .findByIdAndOrganizationId(id, current.organizationId())
+    LessonPlan plan = plans.findByIdAndOrganizationId(id, current.organizationId())
         .orElseThrow(() -> new IllegalArgumentException("Lesson plan not found"));
+    if (isStudentOrParent() && (plan.getStatus() != LessonPlanStatus.PUBLISHED
+        || !current.accessibleStandardIds().contains(plan.getStandardId()))) {
+      throw new org.springframework.security.access.AccessDeniedException("Only published lesson plans for your class are accessible");
+    }
+    return plan;
   }
 
   private void checkOwner(LessonPlan p) {

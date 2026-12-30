@@ -10,6 +10,7 @@
 
   async function showStudentHomework() {
     const panel = root.querySelector('.module-panel');
+    panel.classList.add('student-homework-panel');
     const create = (tag, text) => {
       const node = document.createElement(tag);
       if (text != null) node.textContent = text;
@@ -31,6 +32,7 @@
       const homework = (Array.isArray(assignments) ? assignments : []).find(item => String(item.id) === homeworkId);
       if (!homework) throw new Error('This assignment is not available for your account.');
       const status = create('p', `Status: ${submission?.status || 'Not submitted'}`);
+      status.className = 'student-homework-status';
       panel.replaceChildren(create('h2', homework.title), create('p', homework.description),
         create('p', `Due: ${homework.due_date || 'No due date'}`), status);
       if (submission?.marks_obtained != null) panel.append(create('p', `Marks: ${submission.marks_obtained}`));
@@ -40,11 +42,14 @@
         link.href = `/api/homework/files/${encodeURIComponent(file.fileId)}`;
         panel.append(link);
       }
-      const form = create('form');
+      const form = create('form'); form.className = 'student-homework-submit';
       window.EllifoPermissions.guard(form, 'SUBMIT_HOMEWORK');
       const label = create('label', 'Attach your work ');
       const files = create('input'); files.type = 'file'; files.multiple = true;
+      files.required = true;
       label.append(files);
+      const hint = create('small', 'Select one or more files to attach to your submission.');
+      label.append(hint);
       const submit = create('button', 'Submit homework'); submit.type = 'submit'; submit.className = 'btn primary-button';
       form.append(label, submit);
       panel.append(form, message); message.textContent = '';

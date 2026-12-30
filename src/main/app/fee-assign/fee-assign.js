@@ -141,7 +141,7 @@
       request("/api/fee/structure"),
       request("/api/academic-years/list"),
       request("/api/academic-years/current/me"),
-      request("/api/standards/list"),
+      request("/standards/list"),
     ]);
     if (structuresResult.status === "rejected") throw structuresResult.reason;
     feeStructures = Array.isArray(structuresResult.value) ? structuresResult.value : [];
@@ -164,7 +164,7 @@
     if (standardsResult.status === "fulfilled") {
       standards = Array.isArray(standardsResult.value) ? standardsResult.value : [];
       classFilter.replaceChildren(new Option("Select standard", ""));
-      standards.forEach((standard) => classFilter.add(new Option(standard.display_name || standard.displayName || standard.class_name || standard.name || `Class ${standard.id}`, standard.id)));
+      standards.forEach((standard) => classFilter.add(new Option(standard.display_name || standard.displayName || standard.class_name || standard.className || standard.name || `Class ${standard.id}`, standard.id)));
     }
     const dateInput = (value) => `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
     const today = new Date();

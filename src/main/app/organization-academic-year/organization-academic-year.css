@@ -4,3 +4,16 @@
 @media(max-width:900px){.academic-years-toolbar{flex-wrap:wrap}.academic-year-search{flex:1 1 220px;max-width:none}.academic-years-filter{margin-left:0;flex:1 1 140px}.academic-years-toolbar>button{flex:1}.academic-current-banner{margin-bottom:18px}}
 @media(max-width:600px){.academic-years-toolbar{gap:9px}.academic-years-chip{font-size:14px}.academic-year-card{gap:10px;padding:12px}.academic-year-icon{flex-basis:40px;height:40px}.academic-year-title strong{font-size:15px}.academic-year-actions{gap:0}.academic-year-actions>button{min-width:29px;padding:0 2px}.academic-year-actions>button:first-child{font-size:18px}.academic-year-actions>button:nth-last-child(2){font-size:18px}}
 .academic-year-actions>button[title^="Set"]{color:#f1a800}.academic-year-actions>button[title^="Edit"]{color:#07877c}.academic-year-actions>button[title^="Delete"]{color:#e74a54}.academic-year-actions>button[title^="View"]{color:#aab3bc;font-size:26px}.academic-years-page>.admin-heading{display:none}
+/* Compact academic year typography and keep toolbar actions on one baseline. */
+.academic-years-toolbar { align-items:center; gap:10px; padding-bottom:13px; margin-bottom:17px; }
+.academic-years-chip { min-height:38px; padding:0 12px; border-radius:8px; font-size:13px; }
+.academic-year-search>input,.academic-years-filter select,.academic-years-toolbar>button { min-height:39px!important; border-radius:8px!important; font-size:12px!important; }
+.academic-years-toolbar>button { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:0 12px!important; }
+.academic-current-banner { min-height:66px; margin-bottom:18px; padding:11px 16px; border-radius:10px; }
+.academic-current-icon { width:37px; height:37px; border-radius:9px; font-size:19px; }
+.academic-current-copy strong { font-size:15px; }.academic-current-copy small { font-size:12px; }
+.academic-year-card { min-height:70px; gap:12px; padding:11px 14px; border-radius:10px; }
+.academic-year-icon { flex-basis:38px; height:38px; border-radius:9px; font-size:18px; }
+.academic-year-copy { gap:4px; }.academic-year-title strong { font-size:14px; }.academic-year-copy small { font-size:11px; }
+.academic-year-actions { flex:none; gap:4px; }.academic-year-actions>button { min-width:32px; min-height:32px; font-size:17px; }
+.academic-years-toolbar>button:last-child { background:#07877c!important; color:#fff!important; }

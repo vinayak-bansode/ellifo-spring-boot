@@ -113,8 +113,54 @@ public class StudentImportExportService {
             "ACTIVE"));
   }
 
+  public byte[] exportForCurrentOrganization(Integer standardId, String format) {
+    byte[] full = exportForCurrentOrganization(standardId);
+    if ("all".equals(format)) return full;
+    Set<String> columns = switch (format) {
+      case "basic" -> Set.of("first_name", "middle_name", "last_name", "date_of_birth", "gender", "phone", "email", "class_name", "section");
+      case "parents" -> Set.of("first_name", "last_name", "roll_number", "parent_name", "parent_phone", "parent_email", "parent_occupation", "class_name", "section");
+      case "academic" -> Set.of("first_name", "last_name", "roll_number", "registration_number", "admission_date", "admission_number", "enrollment_id", "status", "class_name", "section", "stream");
+      default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown student export format");
+    };
+    try (var workbook = WorkbookFactory.create(new ByteArrayInputStream(full))) {
+      var sheet = workbook.getSheetAt(0);
+      List<Integer> indexes = new ArrayList<>();
+      List<String> headers = new ArrayList<>();
+      DataFormatter formatter = new DataFormatter(Locale.ROOT);
+      for (Cell cell : sheet.getRow(0)) if (columns.contains(formatter.formatCellValue(cell))) { indexes.add(cell.getColumnIndex()); headers.add(formatter.formatCellValue(cell)); }
+      List<List<String>> rows = new ArrayList<>();
+      for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+        Row row = sheet.getRow(i); if (row == null) continue;
+        rows.add(indexes.stream().map(index -> formatter.formatCellValue(row.getCell(index))).toList());
+      }
+      try (var output = new XSSFWorkbook(); var bytes = new ByteArrayOutputStream()) {
+        var target = output.createSheet("Students");
+        Row header = target.createRow(0);
+        for (int c = 0; c < headers.size(); c++) header.createCell(c).setCellValue(headers.get(c));
+        for (int r = 0; r < rows.size(); r++) {
+          Row targetRow = target.createRow(r + 1);
+          for (int c = 0; c < headers.size(); c++) targetRow.createCell(c).setCellValue(rows.get(r).get(c));
+        }
+        for (int c = 0; c < headers.size(); c++) target.autoSizeColumn(c);
+        output.write(bytes); return bytes.toByteArray();
+      }
+    } catch (IOException ex) { throw new IllegalStateException("Could not prepare student export", ex); }
+  }
+
   public byte[] exportForCurrentOrganization(Integer standardId) {
-    return export(currentUserService.organizationId(), standardId);
+    if (standardId != 0) return export(currentUserService.organizationId(), standardId);
+    List<String> headers = new ArrayList<>(COLUMNS);
+    headers.addAll(List.of("class_name", "section", "stream"));
+    List<List<String>> rows = studentStandardRepository.findAllByOrganization_IdAndAcademicYear_Id(
+        currentUserService.organizationId(), currentUserService.academicYearId()).stream().map(mapping -> {
+          List<String> row = new ArrayList<>(studentRow(mapping.getStudent()));
+          Standard standard = mapping.getStandard();
+          row.add(standard.getClassName());
+          row.add(standard.getSection() == null ? "" : standard.getSection());
+          row.add(standard.getStream() == null ? "" : standard.getStream());
+          return row;
+        }).toList();
+    return workbookBytes("Students", headers, rows);
   }
 
   public Map<String, Object> importForCurrentOrganization(Integer standardId, MultipartFile file) {

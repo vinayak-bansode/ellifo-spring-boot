@@ -12,16 +12,13 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
-    <link
-      rel="stylesheet"
-      th:href="@{/product/assets/shared/product-controls.css}"
-    />
+
+
     <link rel="stylesheet" th:href="@{/product/page-assets/auth/auth.css}" />
-    <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
-  <link rel="stylesheet" th:href="@{/product/assets/shared/app-ui.css}" />
+
+
   <script th:src="@{/product/assets/shared/theme.js}" defer></script>
-  <script th:src="@{/product/assets/shared/ui-layout.js}" defer></script>
+
 </head>
   <body class="auth-page">
     <main class="auth-layout flutter-auth-layout login-layout">
@@ -47,7 +44,7 @@
               th:text="${tenantOrganizationName}"
               >YOUR SCHOOL</span
             ><span th:unless="${tenantOrganizationName != null}"
-              >NEXT-GENERATION INSTITUTIONAL INTELLIGENCE</span
+              >SCHOOL MANAGEMENT, SIMPLIFIED</span
             ></span
           >
           <h1
@@ -57,8 +54,7 @@
             Official Portal for your school
           </h1>
           <h1 th:unless="${tenantOrganizationName != null}">
-            All campus operations, academic delivery, and student lifecycles in
-            one unified platform.
+            Everything your school needs. In one place.
           </h1>
           <p
             th:if="${tenantOrganizationName != null}"
@@ -67,73 +63,9 @@
             Welcome to your institutional portal.
           </p>
           <p th:unless="${tenantOrganizationName != null}">
-            Eliminate fragmented software silos. Ellifo unifies dynamic
-            timetables, AI assessment proctoring, student information systems,
-            and automated tuition reconciliations into a single, compliant cloud
-            suite.
+            A clear view of your school, from the first class to the final bell. Manage academics, administration and communication in one workspace.
           </p>
-          <div class="auth-pulse-card">
-            <div class="pulse-title">
-              <span class="pulse-icon"
-                ><svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 12h4l2-7 4 14 2-7h6" /></svg></span
-              ><span
-                ><b>Real-Time Campus Pulse</b
-                ><small
-                  >Institutional Gateway Synchronized &middot; AY 2025-26</small
-                ></span
-              ><i class="pulse-live"><span></span>Live Telemetry</i>
-            </div>
-            <div class="pulse-metrics">
-              <span
-                ><small>Attendance Sync</small><b>98.4% <em>â†‘ 1.2%</em></b
-                ><small>12,480 active RFID</small></span
-              ><span
-                ><small>Live Classrooms</small><b>42 <em>LMS active</em></b
-                ><small>AI Proctoring online</small></span
-              ><span
-                ><small>Tuition Ledger</small><b>$4.8M <em>0 Variance</em></b
-                ><small>Auto-reconciled</small></span
-              >
-            </div>
-            <div class="pulse-engine">
-              <span class="engine-icon"
-                ><svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 12h4l2-7 4 14 2-7h6" /></svg></span
-              ><span
-                ><b>AI Evaluation &amp; Grading Engine</b
-                ><small
-                  >Processed 1,840 mid-term rubrics today with zero
-                  latency</small
-                ></span
-              ><i>ACTIVE</i>
-            </div>
-          </div>
-          <div class="story-trust">
-            <strong
-              >POWERING PREMIER K-12, COLLEGES &amp; UNIVERSITIES
-              WORLDWIDE</strong
-            >
-            <div>
-              <span
-                ><i
-                  class="iconsax icon-security-safe-copy"
-                  aria-hidden="true"
-                ></i
-                >SOC-2 Type II Certified</span
-              ><span class="trust-dot">â€¢</span
-              ><span
-                ><i class="iconsax icon-shield-tick-copy" aria-hidden="true"></i
-                >FERPA Compliant</span
-              ><span class="trust-dot">â€¢</span
-              ><span
-                ><i class="iconsax icon-verify-copy" aria-hidden="true"></i>ISO
-                27001 Certified</span
-              >
-            </div>
-          </div>
-        </div>
-        <div class="story-foot">
+          <div class="auth-overview"><span>YOUR SCHOOL, CONNECTED</span><div><b>Academics</b><p>Classes, attendance and learning progress.</p></div><div><b>Administration</b><p>Admissions, fees and everyday operations.</p></div><div><b>Communication</b><p>Keep your school community informed.</p></div></div></div><div class="story-foot">
           <span>Built for the work behind every great classroom.</span
           ><span>&copy; Ellifo</span>
         </div>
@@ -153,7 +85,7 @@
             ><span th:if="${tenantOrganizationId != null}"
               >INSTITUTIONAL PORTAL</span
             ><span th:unless="${tenantOrganizationId != null}"
-              >ACADEMIC GATEWAY</span
+              >WELCOME BACK</span
             ></span
           >
           <div class="tenant-brand" th:if="${tenantOrganizationId != null}">
@@ -175,8 +107,7 @@
             Sign in to your school portal.
           </p>
           <p class="auth-intro" th:unless="${tenantOrganizationId != null}">
-            Enter your institutional credentials or continue with Google
-            Workspace.
+            Sign in to access your school workspace.
           </p>
           <div
             class="form-alert"
@@ -190,10 +121,10 @@
               class="google-logo"
               th:src="@{/product/assets/auth/google.png}"
               alt=""
-            />Continue with Google Workspace
+            />Continue with Google
           </button>
           <div class="form-divider">
-            <span>OR CONTINUE WITH INSTITUTIONAL EMAIL</span>
+            <span>or sign in with email</span>
           </div>
           <form
             th:action="@{/login}"
@@ -218,20 +149,20 @@
               th:value="${tenantOrganizationId}"
             />
             <label
-              ><span class="input-label">WORK / INSTITUTIONAL EMAIL</span
+              ><span class="input-label">Email address</span
               ><span class="icon-input"
                 ><i class="iconsax icon-sms-copy" aria-hidden="true"></i
                 ><input
                   type="email"
                   name="email"
                   autocomplete="username"
-                  placeholder="faculty.id@institution.edu"
+                  placeholder="you@school.edu"
                   required
                   maxlength="255" /></span
             ></label>
             <label
               ><span class="input-label"
-                >PASSWORD
+                >Password
                 <button type="button" class="text-button" data-forgot-open>
                   Forgot password?
                 </button></span
@@ -339,13 +270,10 @@
             </p></noscript
           >
           <p class="auth-switch" th:unless="${tenantOrganizationId != null}">
-            New institution?
-            <a th:href="@{/register}">Register your campus &rarr;</a>
+            New to Ellifo?
+            <a th:href="@{/register}">Create your school account &rarr;</a>
           </p>
-          <p class="auth-security">
-            <i class="iconsax icon-security-safe-copy" aria-hidden="true"></i
-            >Encrypted with 256-bit TLS &middot; FERPA &amp; SOC-2 Compliant
-          </p>
+          <p class="auth-security">Your school workspace. One secure account.</p>
         </div>
       </section>
     </main>

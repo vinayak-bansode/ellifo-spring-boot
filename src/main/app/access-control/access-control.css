@@ -17,3 +17,20 @@
 .permission-toolbar{position:sticky;top:60px;z-index:15;margin:0 -30px;padding:16px 30px;background:#fff;box-shadow:0 8px 12px -12px rgba(15,35,74,.3)}
 .permission-section-heading{text-align:left}.permission-section-heading h3{margin-right:auto;text-align:left}
 @media(max-width:900px){.permission-toolbar{margin-inline:-16px;padding-inline:16px}}
+/* Permissions page aligns category navigation with the action panel and keeps controls compact. */
+.permission-layout { grid-template-columns:minmax(220px,270px) minmax(0,1fr); gap:16px; }
+.permission-sidebar,.permission-main { border-radius:12px; }
+.permission-sidebar { padding:12px 9px; }.permission-sidebar>h3 { margin:5px 9px 11px; font-size:16px; }
+.permission-sidebar .admin-field { margin-bottom:10px; }.permission-sidebar .admin-field>input { min-height:39px; border-radius:7px; }
+.permission-entities { max-height:min(68vh,680px); overflow:auto; padding:8px 0; }
+.permission-entities>button { min-height:37px; padding:0 11px; border-radius:7px; font-size:12px; }
+.permission-main { padding:0 20px 22px; }.permission-toolbar { top:58px; margin:0 -20px; padding:12px 20px; gap:10px; }
+.permission-roles { gap:6px; }.permission-roles>button { min-height:32px; padding:0 11px; border-radius:7px; font-size:11px; }
+.permission-controls { gap:10px; }.permission-controls>.admin-field>select { min-height:39px; border-radius:7px; font-size:12px; }
+.permission-actions { gap:7px; }.permission-actions>button { min-height:38px; padding:0 12px; border-radius:7px; font-size:11px; }
+.permission-section-heading { padding:20px 0 12px; }.permission-section-heading h3 { font-size:16px; }
+.permission-section-heading button { min-height:34px; padding:0 10px; border:1px solid #dce5ef; border-radius:7px; }
+.permission-table { border-radius:9px; }.permission-table-label { height:36px; padding:0 14px; font-size:10px; }
+.permission-row { min-height:42px; gap:12px; padding:0 14px; font-size:11px; }.permission-row input { width:17px; height:17px; }
+.permission-hint { margin:10px 0; padding:10px 12px; border:1px solid #dce5ef; border-radius:8px; background:#f8fafc; font-size:12px; }
+@media(max-width:900px) { .permission-layout { grid-template-columns:1fr; }.permission-main { padding:0 13px 18px; }.permission-toolbar { margin-inline:-13px; padding-inline:13px; } }

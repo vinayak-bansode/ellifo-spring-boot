@@ -378,6 +378,8 @@ public class UserService {
                   created.setConfigData(new LinkedHashMap<>());
                   created.setActive(true);
                   created.setCreatedBy(currentUserService.userId());
+                  created.setCreatedAt(java.time.Instant.now());
+                  created.setUpdatedAt(java.time.Instant.now());
                   return created;
                 });
     Map<String, Object> configData =
@@ -387,6 +389,7 @@ public class UserService {
     configData.put(normalizeRole(role), permissions);
     configuration.setConfigData(configData);
     configuration.setUpdatedBy(currentUserService.userId());
+    configuration.setUpdatedAt(java.time.Instant.now());
     configurationRepository.save(configuration);
   }
 

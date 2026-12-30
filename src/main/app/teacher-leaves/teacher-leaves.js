@@ -58,9 +58,12 @@
       applyDialog?.showModal();
     });
   });
-  document
-    .querySelector("[data-close-apply-leave]")
-    ?.addEventListener("click", () => applyDialog?.close());
+  document.querySelectorAll("[data-close-apply-leave]").forEach((button) =>
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      applyDialog?.close();
+    }),
+  );
 
   const startDateInput = applyForm?.elements.startDate;
   const endDateInput = applyForm?.elements.endDate;

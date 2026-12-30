@@ -20,7 +20,7 @@ public interface LessonPlanRepository extends JpaRepository<LessonPlan, Integer>
         and (:status is null or p.status = :status)
         and (:standardId is null or p.standardId = :standardId)
         and (:scopeEnabled = false or p.standardId in :accessibleStandards)
-        and (:publishedOnly = false or p.status <> com.ellifo.backend.constants.LessonPlanStatus.DRAFT)
+        and (:publishedOnly = false or p.status = com.ellifo.backend.constants.LessonPlanStatus.PUBLISHED)
         and (:subjectId is null or p.subjectId = :subjectId)
         and (:teacherId is null or p.teacherId = :teacherId)
         and (:timetableId is null or p.timetableId = :timetableId)

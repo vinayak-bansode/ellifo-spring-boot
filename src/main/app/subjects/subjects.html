@@ -83,13 +83,7 @@
     <input type="hidden" name="id" data-form-id/>
     <div class="subject-form-heading"><i class="iconsax icon-book-copy" aria-hidden="true"></i><h2 data-dialog-title>New Subject</h2></div>
     <label class="subject-dialog-field">Class<span class="subject-dialog-control"><i class="iconsax icon-building-copy" aria-hidden="true"></i><select name="standardId" required><option value="">Select class</option><option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">Class</option></select></span></label>
-    <label class="subject-dialog-field">Subject Name<span class="subject-dialog-control"><i class="iconsax icon-book-copy" aria-hidden="true"></i><input name="name" required maxlength="150" placeholder="e.g., Mathematics"/></span></label>
-    <label class="subject-dialog-field">Subject Code (Optional)<span class="subject-dialog-control"><span class="subject-field-symbol" aria-hidden="true">#</span><input name="code" maxlength="80" placeholder="e.g., MATH101"/></span></label>
-    <label class="subject-dialog-field">Description (Optional)<span class="subject-dialog-control subject-description-control"><svg class="subject-description-icon" aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="M5 2.75h6l4 4v10.5H5zM11 2.75v4h4M7.5 10h5M7.5 12.75h5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg><textarea name="description" rows="3" maxlength="1000" placeholder="Brief description of the subject"></textarea></span></label>
-    <input type="hidden" name="elective" value="false" data-elective-value/>
-    <section class="subject-elective-card"><label class="subject-elective-label"><span><strong>Elective (optional) subject</strong><small>Only students you assign will take this subject</small></span><input type="checkbox" value="true" data-elective-toggle/><span class="subject-switch" aria-hidden="true"></span></label></section>
-    <input type="hidden" name="active" value="true" data-active-value/>
-    <label class="subject-active-setting" data-active-setting hidden><input type="checkbox" value="true" data-active-toggle/> Active</label>
+    <th:block th:replace="~{product/fragments/subject-fields :: fields}"></th:block>
     <div class="dialog-actions"><button type="button" class="btn btn-outline-secondary secondary-button" data-close-dialog>Cancel</button><button type="submit" class="btn btn-primary primary-button" data-submit-label>Create Subject</button></div>
   </form>
 </dialog>

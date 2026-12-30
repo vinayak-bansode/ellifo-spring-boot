@@ -255,7 +255,7 @@
   }
   async function loadOptions() {
     const [classResult, subjectResult, teacherResult] = await Promise.allSettled([
-      request('/api/standards/list'), request('/api/subjects/list'), request('/api/teachers/list'),
+      request('/api/standards/list'), request('/api/subjects/list'), window.EllifoPermissions.can('VIEW_TEACHER') ? request('/api/teachers/list') : Promise.resolve([]),
     ]);
     standards = classResult.status === 'fulfilled' ? rowsFrom(classResult.value) : [];
     subjectOptions = subjectResult.status === 'fulfilled' ? rowsFrom(subjectResult.value) : [];

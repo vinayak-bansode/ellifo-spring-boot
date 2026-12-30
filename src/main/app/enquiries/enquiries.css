@@ -53,3 +53,4 @@
 .module-dialog[data-module-details-dialog] .enrollment-config-list { gap: 8px; max-height: 58vh; padding: 2px; }
 .module-dialog[data-module-details-dialog] .enrollment-config-row { padding: 12px; }
 @media(max-width:640px) { .module-dialog[data-module-details-dialog] .module-details-body { padding: 18px; }.module-dialog[data-module-details-dialog] .module-details > header,.module-dialog[data-module-details-dialog] .module-details > footer { padding-inline: 18px; } }
+.enrollment-configure-icon span { display: inline-grid; width: 20px; height: 20px; place-items: center; color: var(--color-primary-600); font-size: 19px; line-height: 1; }

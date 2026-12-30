@@ -41,12 +41,12 @@
               </article>
               <article class="student-panel">
                 <span class="panel-icon"><i class="iconsax icon-document-download-copy" aria-hidden="true"></i></span>
-                <h2>Export class roster</h2>
-                <p>Download student records for a class as an Excel workbook.</p>
+                <h2>Export student records</h2>
+                <p>Choose a class or all classes, then select the details to include.</p>
                 <select class="form-select ui-select" data-export-class>
                   <option value="">Select class</option>
                 </select>
-                <button type="button" class="btn btn-outline-secondary secondary-button" data-export-students>Export Excel</button>
+                <select class="form-select ui-select" data-export-format aria-label="Student export format"><option value="all">All student details</option><option value="basic">Basic details</option><option value="parents">Parent details</option><option value="academic">Academic details</option></select><button type="button" class="btn btn-outline-secondary secondary-button" data-export-students>Export Excel</button>
               </article>
             </div>
             <article class="student-panel import-panel">

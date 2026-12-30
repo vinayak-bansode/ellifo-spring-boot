@@ -34,9 +34,9 @@ public class StudentImportExportController {
 
   @GetMapping("/export/{standard_id}")
   @RequiresPermission("VIEW_STUDENT")
-  public ResponseEntity<byte[]> export(@PathVariable Integer standard_id) {
+  public ResponseEntity<byte[]> export(@PathVariable Integer standard_id, @RequestParam(defaultValue = "all") String format) {
     return download(
-        service.exportForCurrentOrganization(standard_id),
+        service.exportForCurrentOrganization(standard_id, format),
         "students_export_" + standard_id + ".xlsx");
   }
 

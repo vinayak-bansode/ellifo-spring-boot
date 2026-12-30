@@ -157,6 +157,30 @@
         }
       }),
   );
+  $$('[data-exit-student]').forEach((button) => button.addEventListener('click', async () => {
+    if (!confirm(`Mark ${button.dataset.name || 'this student'} as exited?`)) return;
+    try {
+      const date = new Date().toISOString().slice(0, 10);
+      await api(`/students/${button.dataset.id}/mark-left`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ leaving_date: date, reason: 'Exited student' }) });
+      toast('Student marked as exited'); location.reload();
+    } catch (error) { toast(error.message, 'error'); }
+  }));
+  $$('[data-upload-student-photo]').forEach((button) => button.addEventListener('click', () => {
+    const input = button.closest('td')?.querySelector('[data-student-photo-file]');
+    if (!input) return;
+    input.onchange = async () => {
+      const file = input.files?.[0]; if (!file) return;
+      const body = new FormData(); body.append('file', file);
+      try {
+        const response = await fetch(`/students/${button.dataset.id}/photo`, { method: 'POST', body, credentials: 'same-origin' });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || result.success === false) throw new Error(result.message || 'Could not upload photo.');
+        toast('Student photo uploaded'); location.reload();
+      } catch (error) { toast(error.message, 'error'); }
+      finally { input.value = ''; }
+    };
+    input.click();
+  }));
   // Import: preview, map source headers, validate and submit
   const fields = [
     "first_name",

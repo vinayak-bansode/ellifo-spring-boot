@@ -801,3 +801,11 @@ html body.app-page .transport-place-results > button { padding: 10px 12px; borde
 html body.app-page .transport-route-map-section { grid-column: 1 / -1; min-width: 0; }
 html body.app-page .transport-route-map-summary { color: var(--color-muted); font-size: var(--font-detail); }
 @media(max-width:680px) { html body.app-page .transport-map { height: 300px; } }
+/* Keep form control corners compact and consistent across the app. */
+.app-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.app-page select,
+.app-page textarea { border-radius: 7px; }
+
+html body.app-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),html body.app-page select,html body.app-page textarea,html body.app-page .ui-search-field { border-radius:var(--control-radius)!important; }
+
+.workspace-theme-select{max-width:110px;font:inherit;font-size:12px;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-border);padding:7px;border-radius:var(--control-radius)}

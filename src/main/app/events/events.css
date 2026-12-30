@@ -191,3 +191,7 @@
   .module-page[data-page-path="/events"] .module-page-size { flex: 1 1 auto; }
   .module-page[data-page-path="/events"] .module-pagination { padding-inline: 13px; }
 }
+.events-actions-cell { display: flex; align-items: center; justify-content: flex-end; gap: 9px; }
+.events-actions-cell .action-btn { width: 34px; height: 34px; display: inline-grid; place-items: center; padding: 0; border-radius: 7px; }
+.events-actions-cell .action-btn:not(.danger-action-btn) { color: var(--color-blue-600); }
+.events-actions-cell .danger-action-btn { color: var(--color-red-700); }

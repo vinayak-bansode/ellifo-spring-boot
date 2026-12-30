@@ -8,3 +8,21 @@
 .settings-entries{display:grid;gap:14px}.settings-entry{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:12px}
 @media(max-width:980px){.settings-layout{grid-template-columns:1fr;gap:24px}.settings-sidebar{border-right:0;border-bottom:1px solid #e8edf3;padding:0 0 16px}.settings-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.settings-nav h4{grid-column:1/-1}.settings-card{padding:25px 20px}.settings-page-heading h2{font-size:26px}}
 @media(max-width:600px){.settings-nav{grid-template-columns:1fr}.settings-entry{grid-template-columns:1fr}.settings-connect{max-width:100%}.weekday-choices{gap:7px}.weekday-choice span{padding:9px 13px;min-width:62px}}
+/* Configuration dashboard uses a compact category rail and a readable editor panel. */
+.settings-layout { grid-template-columns:265px minmax(0,1fr); gap:22px; }
+.settings-sidebar { padding-right:13px; }
+.settings-sidebar>h2 { font-size:19px; }.settings-sidebar>p { margin-bottom:18px; font-size:12px; line-height:1.5; }
+.settings-sidebar .admin-field { margin-bottom:13px; }.settings-sidebar .admin-field>input { min-height:39px; border-radius:8px; }
+.settings-nav { gap:3px; }.settings-nav h4 { margin:12px 8px 5px; font-size:10px; }
+.settings-nav>button { min-height:40px; padding:0 11px; border-radius:7px; font-size:12px; }
+.settings-editor { padding:0 2px 20px; }.settings-page-heading { margin-bottom:18px; }
+.settings-page-heading h2 { margin-bottom:6px; font-size:22px; }.settings-page-heading p { font-size:13px; line-height:1.5; }
+.settings-card { padding:22px 24px; border-radius:13px; }.settings-form { gap:17px; }
+.settings-integration { gap:12px; padding-bottom:16px; }.settings-icon { width:42px; height:42px; border-radius:10px; font-size:20px; }
+.settings-integration h3 { font-size:15px; }.settings-integration p,.settings-help { font-size:12px; }
+.settings-connect { min-height:42px; max-width:260px; border-radius:8px!important; font-size:13px; }
+.signature-field { margin-bottom:12px; }.signature-field>span { font-size:13px; }.signature-field select { min-height:40px; font-size:12px; }
+.settings-save { min-width:145px; min-height:40px; border-radius:8px!important; font-size:12px; }
+.weekday-section { margin-bottom:16px; }.weekday-section legend { font-size:13px; }.weekday-section>p { margin-bottom:9px; font-size:11px; }
+.weekday-choice span { min-width:58px; padding:8px 12px; border-radius:8px; font-size:11px; }
+@media(max-width:980px) { .settings-layout { grid-template-columns:1fr; gap:15px; }.settings-nav { grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); }.settings-card { padding:18px; } }

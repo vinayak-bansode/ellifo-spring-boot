@@ -443,8 +443,8 @@
       classSubjectEditForm.elements.name.value = button.dataset.name || '';
       classSubjectEditForm.elements.code.value = button.dataset.code || '';
       classSubjectEditForm.elements.description.value = button.dataset.description || '';
-      classSubjectEditForm.elements.elective.checked = button.dataset.elective === 'true';
-      classSubjectEditForm.elements.active.checked = button.dataset.active !== 'false';
+      classSubjectEditForm.querySelector('[data-elective-toggle]').checked = button.dataset.elective === 'true';
+      classSubjectEditForm.elements.active.value = 'true';
       classSubjectEditDialog.showModal();
     });
   });
@@ -464,8 +464,8 @@
       name: form.elements.name.value.trim(),
       code: form.elements.code.value.trim() || null,
       description: form.elements.description.value.trim() || null,
-      elective: form.elements.elective.checked,
-      active: form.elements.active.checked,
+      elective: form.querySelector('[data-elective-toggle]').checked,
+      active: true,
     };
     try {
       const response = await fetch(`/subjects/${encodeURIComponent(id)}`, {

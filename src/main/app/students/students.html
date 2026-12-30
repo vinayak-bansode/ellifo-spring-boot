@@ -101,8 +101,7 @@
                     <td><span class="status-badge" th:classappend="${student.active == false ? ' exited' : ''}"
                         th:text="${student.status != null ? #strings.capitalize(student.status.toLowerCase()) : (student.active == false ? 'Left' : 'Active')}">Active</span>
                     </td>
-                    <td><button data-permission="DELETE_STUDENT" th:if="${canDeleteStudent}" type="button" class="row-menu" aria-label="Delete student" title="Delete student" data-delete-student
-                        th:attr="data-id=${student.id},data-name=${student.firstName}">Delete</button></td>
+                    <td><details class="student-row-actions"><summary class="row-menu" aria-label="Student actions" title="Student actions">•••</summary><div class="student-row-popover"><a data-permission="EDIT_STUDENT" th:if="${canEditStudent}" th:href="@{|/students/${student.id}/edit|}">Edit student</a><button data-permission="EDIT_STUDENT" type="button" data-exit-student th:if="${canEditStudent}" th:attr="data-id=${student.id},data-name=${student.firstName}">Exit student</button><a data-permission="EDIT_STUDENT" th:if="${canEditStudent}" th:href="@{/students/move-shift(classId=${student.standardId},studentId=${student.id})}">Move student</a><button data-permission="EDIT_STUDENT" type="button" data-upload-student-photo th:if="${canEditStudent}" th:attr="data-id=${student.id}">Upload photo</button><button data-permission="DELETE_STUDENT" type="button" class="danger" data-delete-student th:if="${canDeleteStudent}" th:attr="data-id=${student.id},data-name=${student.firstName}">Delete student</button></div></details><input type="file" accept="image/jpeg,image/png" data-student-photo-file hidden /></td>
                   </tr>
                 </tbody>
               </table>

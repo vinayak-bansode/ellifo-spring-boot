@@ -417,3 +417,13 @@
 .fee-structure-page .module-pagination button {
   border-radius: 0;
 }
+/* Fee structure grid sits inside its parent card as one continuous surface. */
+.fee-structure-page .module-table-wrap { margin: 0; border: 0; border-top: 1px solid var(--color-slate-200); border-bottom: 1px solid var(--color-slate-200); border-radius: 0; background: var(--color-white); }
+.fee-structure-page .module-table { width: 100%; }
+.fee-structure-page .module-panel,.fee-structure-page .module-table-wrap,.fee-structure-page .module-search input,.fee-structure-page .module-page-size select,.fee-structure-page .fee-structure-more > summary,.fee-structure-page .fee-structure-menu,.fee-structure-page .fee-structure-menu button,.fee-structure-page .fee-row-actions button,.fee-structure-page .module-pagination button { border-radius: 8px; }
+.fee-structure-page .fee-structure-menu button > i { display: none; }
+.fee-structure-page .fee-structure-menu button[data-fee-template]::before { content: "?"; }
+.fee-structure-page .fee-structure-menu button[data-fee-import-button]::before { content: "?"; }
+.fee-structure-page .fee-structure-menu button::before { width: 20px; color: var(--color-primary-600); font-size: 16px; text-align: center; }
+.fee-structure-page .fee-structure-menu button[data-fee-template]::before { content: "\2193"; }
+.fee-structure-page .fee-structure-menu button[data-fee-import-button]::before { content: "\2191"; }

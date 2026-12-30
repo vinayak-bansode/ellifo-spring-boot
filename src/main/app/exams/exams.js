@@ -361,18 +361,18 @@
   function syncCalendar(items) {
     const showCalendar = currentView === 'calendar';
     const hasItems = items.length > 0;
-    calendar.hidden = !showCalendar || !hasItems;
+    calendar.hidden = !showCalendar;
     tableWrap.hidden = showCalendar || !hasItems;
     pagination.hidden = showCalendar || !hasItems;
     pageSizeControl.hidden = showCalendar;
     exportButton.hidden = showCalendar;
-    empty.hidden = hasItems;
+    empty.hidden = showCalendar || hasItems;
     calendarButtons.forEach((button) => {
       const active = button.dataset.assessmentView === currentView;
       button.classList.toggle('active', active);
       button.setAttribute('aria-pressed', String(active));
     });
-    if (!showCalendar || !hasItems) return;
+    if (!showCalendar) return;
     if (!window.FullCalendar?.Calendar) {
       notify('The exam calendar could not load. Refresh the page to try again.', true);
       return;

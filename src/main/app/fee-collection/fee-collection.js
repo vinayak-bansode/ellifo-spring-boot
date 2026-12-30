@@ -20,6 +20,7 @@
   const academicYearFilter = page.querySelector("[data-fee-year-filter]");
   const cards = page.querySelector("[data-fee-cards]");
   let students = [];
+  let allStudents = [];
   const money = (value) =>
     new Intl.NumberFormat("en-IN", {
       style: "currency",
@@ -110,7 +111,7 @@
     const yearMatches = (fee) => {
       const selectedYear = academicYearFilter?.value;
       if (!selectedYear) return true;
-      const explicitYear = String(fee.academic_year || fee.session || "");
+      const explicitYear = String(fee.academic_year_id ?? fee.academicYearId ?? fee.academic_year ?? fee.session ?? "");
       if (explicitYear) return explicitYear === selectedYear;
       const date = String(fee.due_date || fee.start_date || "");
       if (!/^\d{4}-\d{2}/.test(date)) return true;
@@ -243,12 +244,14 @@
     if (!studentSelect) return;
     try {
       const result = await request("/api/students/list?page=1&limit=500");
-      students = Array.isArray(result) ? result : (result?.content || []);
-      students.forEach((student) => {
-        const name = [student.first_name, student.middle_name, student.last_name].filter(Boolean).join(" ") || `Student ${student.id}`;
-        studentSelect.add(new Option(`${name}${student.class_name ? ` · ${student.class_name}${student.section ? ` - ${student.section}` : ""}` : ""}`, student.id));
-      });
-      [...new Set(students.map((student) => student.class_name).filter(Boolean))].sort((a, b) => a.localeCompare(b)).forEach((className) => studentClassFilter.add(new Option(className, className)));
+      allStudents = Array.isArray(result) ? result : (result?.content || []);
+      const years = await request("/api/academic-years/list").catch(() => []);
+      if (academicYearFilter && Array.isArray(years) && years.length) {
+        academicYearFilter.replaceChildren(new Option("All academic years", ""));
+        years.forEach((year) => academicYearFilter.add(new Option(year.name || year.year_name || `Academic year ${year.id}`, year.id)));
+      }
+      [...new Set(allStudents.map((student) => student.class_name).filter(Boolean))].sort((a, b) => a.localeCompare(b)).forEach((className) => studentClassFilter.add(new Option(className, className)));
+      await refreshStudentOptions(false);
       const params = new URLSearchParams(window.location.search);
       let requestedStudentId = params.get("student_id") || params.get("studentId") || "";
       const requestedFeeId = params.get("student_fee_id") || "";
@@ -267,6 +270,35 @@
       }
     } catch (error) { notify(`Could not load students: ${error.message}`, true); }
     finally { loading.hidden = true; }
+  }
+  async function refreshStudentOptions(loadSelectedRecords = true) {
+    const selectedYear = academicYearFilter?.value || "";
+    const selectedClass = studentClassFilter?.value || "";
+    let options = allStudents;
+    if (selectedYear) {
+      const params = new URLSearchParams({ academic_year_id: selectedYear });
+      if (selectedClass) params.set("class_name", selectedClass);
+      options = await request(`/api/fee/collection/students?${params.toString()}`);
+      options = Array.isArray(options) ? options : [];
+    } else if (selectedClass) {
+      options = allStudents.filter((student) => student.class_name === selectedClass);
+    }
+    students = options;
+    const previous = String(selectedStudentId || studentSelect.value || "");
+    studentSelect.replaceChildren(new Option("Select a student", ""));
+    students.forEach((student) => {
+      const name = [student.first_name, student.middle_name, student.last_name].filter(Boolean).join(" ") || `Student ${student.id}`;
+      studentSelect.add(new Option(`${name}${student.class_name ? ` · ${student.class_name}${student.section ? ` - ${student.section}` : ""}` : ""}`, student.id));
+    });
+    if (previous && students.some((student) => String(student.id) === previous)) {
+      studentSelect.value = previous;
+      selectedStudentId = previous;
+      if (loadSelectedRecords) await loadStudentRecords();
+    } else {
+      studentSelect.value = "";
+      selectedStudentId = "";
+      await loadStudentRecords();
+    }
   }
   async function showHistory(fee) {
     const title = detailsDialog.querySelector("[data-module-details-title]");
@@ -376,19 +408,8 @@
     selectedStudentId = studentSelect.value;
     await loadStudentRecords();
   });
-  studentClassFilter?.addEventListener("change", async () => {
-    const selected = students.find((student) => String(student.id) === String(studentSelect.value));
-    if (selected && selected.class_name !== studentClassFilter.value) {
-      studentSelect.value = "";
-      selectedStudentId = "";
-    }
-    [...studentSelect.options].slice(1).forEach((option) => {
-      const student = students.find((row) => String(row.id) === option.value);
-      option.hidden = Boolean(studentClassFilter.value && student?.class_name !== studentClassFilter.value);
-    });
-    await loadStudentRecords();
-  });
-  academicYearFilter?.addEventListener("change", render);
+  studentClassFilter?.addEventListener("change", () => refreshStudentOptions());
+  academicYearFilter?.addEventListener("change", () => refreshStudentOptions());
   page.querySelectorAll("[data-fee-view]").forEach((button) => button.addEventListener("click", async () => {
     viewMode = button.dataset.feeView;
     page.querySelectorAll("[data-fee-view]").forEach((tab) => tab.classList.toggle("is-active", tab === button));
