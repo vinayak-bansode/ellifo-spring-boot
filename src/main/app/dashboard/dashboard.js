@@ -186,16 +186,19 @@
   async function loadTimetable(from, to, data) {
     const params = new URLSearchParams({ from: dateKey(from), to: dateKey(to), include_cancelled: "false" });
     const role = String(data.role || "").toUpperCase();
-    if (role === "TEACHER") return apiRows(await apiData(`/timetables/teacher-self?${params}`));
+    if (role === "TEACHER" || role === "ADMIN" || role === "STAFF" || role === "SUPERADMIN") {
+      try {
+        const selfEntries = apiRows(await apiData(`/timetables/teacher-self?${params}`));
+        if (selfEntries && selfEntries.length > 0) return selfEntries;
+      } catch (_) {}
+      return [];
+    }
 
-    let standardIds;
+    let standardIds = [];
     if (role === "STUDENT") {
       standardIds = [data.student?.standard?.id].filter(Boolean);
     } else if (role === "PARENT") {
       standardIds = (data.children || []).map((child) => child.student?.standard?.id).filter(Boolean);
-    } else {
-      const standards = apiRows(await apiData("/standards/list"));
-      standardIds = standards.map((standard) => standard.id).filter(Boolean);
     }
     standardIds = [...new Set(standardIds.map(Number))];
     if (!standardIds.length) return [];

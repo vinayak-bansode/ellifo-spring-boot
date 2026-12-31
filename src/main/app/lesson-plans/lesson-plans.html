@@ -44,6 +44,14 @@
           </header>
 
           <div th:replace="~{product/fragments/list-workspace :: toolbar(~{::listToolbarContent}, 'lesson-plan-main-toolbar')}"><th:block th:fragment="listToolbarContent">
+                <div class="view-switch-tabs" role="group" aria-label="Lesson plan view mode">
+                  <button type="button" class="view-switch-btn active" data-module-calendar-view="calendar" aria-pressed="true">
+                    <i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i><span>Calendar</span>
+                  </button>
+                  <button type="button" class="view-switch-btn" data-module-calendar-view="list" aria-pressed="false">
+                    <i class="iconsax icon-category-2-copy" aria-hidden="true"></i><span>List</span>
+                  </button>
+                </div>
                 <label class="module-search"><span class="sr-only">Search lesson plans</span><input type="search" placeholder="Search lesson plans..." data-module-search /></label>
                 <select data-lesson-plan-class aria-label="Filter by class"><option value="">All classes</option></select>
                 <select data-lesson-plan-subject aria-label="Filter by subject"><option value="">All subjects</option></select>

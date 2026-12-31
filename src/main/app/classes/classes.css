@@ -687,6 +687,9 @@
   color: var(--color-slate-400);
   font-size: var(--font-caption);
 }
+.class-details-panel > div.class-students-detail {
+  grid-column: 1 / -1;
+}
 .class-details-panel b {
   overflow: hidden;
   color: var(--color-slate-700);

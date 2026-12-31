@@ -42,6 +42,14 @@
 
           <div th:replace="~{product/fragments/list-workspace :: toolbar(~{::listToolbarContent}, 'exam-toolbar')}"><th:block th:fragment="listToolbarContent">
               <div class="exam-view-controls" data-module-calendar-controls hidden>
+                <div class="view-switch-tabs" role="group" aria-label="Exam view mode">
+                  <button type="button" class="view-switch-btn active" data-assessment-view="calendar" aria-pressed="true">
+                    <i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i><span>Calendar</span>
+                  </button>
+                  <button type="button" class="view-switch-btn" data-assessment-view="list" aria-pressed="false">
+                    <i class="iconsax icon-category-2-copy" aria-hidden="true"></i><span>List</span>
+                  </button>
+                </div>
                 <select aria-label="Filter by class" data-module-class-filter>
                   <option value="">All classes</option>
                 </select>

@@ -1,613 +1,245 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
   <body>
-    <aside th:fragment="sidebar(active)" class="sidebar" id="productSidebar">
+    <!-- Hidden / Empty Sidebar Fragment for Backward Compatibility -->
+    <aside th:fragment="sidebar(active)" style="display: none !important;">
       <script th:inline="javascript">window.ellifoAccess = {grants: /*[[${uiAccess.grants()}]]*/ {}, restricted: /*[[${uiAccess.restricted()}]]*/ false, student: /*[[${uiAccess.student()}]]*/ false};</script>
       <script th:src="@{/product/assets/shared/permissions.js}"></script>
-      <a class="brand" th:href="@{/dashboard}" aria-label="Ellifo dashboard">
-        <img
-          class="sidebar-logo"
-          th:src="@{/product/assets/shared/product-logo.png}"
-          alt=""
-        />
-        <span class="brand-copy"
-          ><b th:text="${organizationName}">Ellifo</b
-          ><small>&#169; 2024 Ellifo</small></span
-        >
-      </a>
-      <div class="side-caption">WORKSPACE</div>
-      <nav class="side-nav" aria-label="Main navigation">
-        <a
-          class="nav-link"
-          th:classappend="${active == 'overview'} ? ' active'"
-          th:href="@{/dashboard}"
-          ><i
-            class="iconsax icon-category-2-copy nav-icon"
-            aria-hidden="true"
-          ></i
-          ><span class="nav-label">Dashboard</span><b class="active-rail"></b
-        ></a>
-        <a th:if="${uiAccess.route('/classes')}"
-          class="nav-link"
-          th:classappend="${active == 'classes'} ? ' active'"
-          th:href="@{/classes}"
-          ><i
-            class="iconsax icon-buildings-copy nav-icon"
-            aria-hidden="true"
-          ></i
-          ><span class="nav-label">Classes</span><b class="active-rail"></b
-        ></a>
-        <a th:if="${uiAccess.route('/subjects/manage')}"
-          class="nav-link"
-          th:classappend="${active == 'subjects'} ? ' active'"
-          th:href="@{/subjects/manage}"
-          ><i class="iconsax icon-book-copy nav-icon" aria-hidden="true"></i
-          ><span class="nav-label">Subjects</span><b class="active-rail"></b
-        ></a>
-        <a th:if="${uiAccess.route('/teachers')}"
-          class="nav-link"
-          th:classappend="${active == 'teachers'} ? ' active'"
-          th:href="@{/teachers}"
-          ><i class="iconsax icon-teacher-copy nav-icon" aria-hidden="true"></i
-          ><span class="nav-label">Teachers</span><b class="active-rail"></b
-        ></a>
-        <a
-          class="nav-link"
-          th:if="${(!uiAccess.restricted()) and uiAccess.route('/teacher-leaves')}"
-          th:classappend="${active == 'teacher-leaves'} ? ' active'"
-          th:href="@{/teacher-leaves}"
-          ><i
-            class="iconsax icon-calendar-tick-copy nav-icon"
-            aria-hidden="true"
-          ></i
-          ><span class="nav-label">Teacher Leave</span
-          ><b class="active-rail"></b
-        ></a>
-        <a
-          class="nav-link"
-          th:if="${(uiAccess.restricted()) and uiAccess.route('/students')}"
-          th:classappend="${active == 'students' or active == 'students-directory'} ? ' active'"
-          th:href="@{/students}"
-          th:attr="aria-current=${active == 'students' or active == 'students-directory'} ? 'page' : null"
-          ><i class="iconsax icon-people-copy nav-icon" aria-hidden="true"></i
-          ><span class="nav-label">Students</span><b class="active-rail"></b
-        ></a>
-        <div
-          th:unless="${uiAccess.restricted()}"
-          class="nav-group"
-          th:classappend="${active == 'students' or #strings.startsWith(active, 'students-')} ? ' active expanded'"
-        >
-          <button
-            type="button"
-            class="nav-group-toggle"
-            th:attr="aria-expanded=${active == 'students' or #strings.startsWith(active, 'students-')}"
-            aria-expanded="false"
-          >
-            <i class="iconsax icon-people-copy nav-icon" aria-hidden="true"></i
-            ><span class="nav-label">Students</span><i class="nav-chevron"></i>
-          </button>
-          <div class="nav-children">
-            <a th:if="${uiAccess.route('/students')}"
-              th:href="@{/students}"
-              th:classappend="${active == 'students' or active == 'students-directory'} ? ' active'"
-              th:attr="aria-current=${active == 'students' or active == 'students-directory'} ? 'page' : null"
-              >Student directory</a
-            ><a th:if="${uiAccess.route('/students/import-export')}"
-              th:href="@{/students/import-export}"
-              th:classappend="${active == 'students-import'} ? ' active'"
-              th:attr="aria-current=${active == 'students-import'} ? 'page' : null"
-              >Import / export</a
-            ><a th:if="${uiAccess.route('/students/move-shift')}"
-              th:href="@{/students/move-shift}"
-              th:classappend="${active == 'students-move'} ? ' active'"
-              th:attr="aria-current=${active == 'students-move'} ? 'page' : null"
-              >Move / shift</a
-            ><a th:if="${uiAccess.route('/students/electives')}"
-              th:href="@{/students/electives}"
-              th:classappend="${active == 'students-electives'} ? ' active'"
-              th:attr="aria-current=${active == 'students-electives'} ? 'page' : null"
-              >Elective enrollment</a
-            >
-          </div>
-        </div>
-        <a
-          class="nav-link"
-          th:if="${(uiAccess.restricted()) and uiAccess.route('/attendance')}"
-          th:classappend="${#strings.startsWith(active, 'attendance-')} ? ' active'"
-          th:href="@{/attendance}"
-          th:attr="aria-current=${#strings.startsWith(active, 'attendance-')} ? 'page' : null"
-          ><i class="iconsax icon-calendar-tick-copy nav-icon" aria-hidden="true"></i
-          ><span class="nav-label">Attendance</span><b class="active-rail"></b
-        ></a>
-        <div
-          th:unless="${uiAccess.restricted()}"
-          class="nav-group"
-          th:classappend="${#strings.startsWith(active, 'attendance-')} ? ' active expanded'"
-        >
-          <button
-            type="button"
-            class="nav-group-toggle"
-            th:attr="aria-expanded=${#strings.startsWith(active, 'attendance-')}"
-            aria-expanded="false"
-          >
-            <i
-              class="iconsax icon-calendar-tick-copy nav-icon"
-              aria-hidden="true"
-            ></i
-            ><span class="nav-label">Attendance</span
-            ><i class="nav-chevron"></i>
-          </button>
-          <div class="nav-children">
-            <a th:if="${uiAccess.route('/attendance/class')}"
-              th:href="@{/attendance/class}"
-              th:classappend="${active == 'attendance-class'} ? ' active'"
-              th:attr="aria-current=${active == 'attendance-class'} ? 'page' : null"
-              >Class Attendance</a
-            ><a th:if="${uiAccess.route('/attendance/subject')}"
-              th:href="@{/attendance/subject}"
-              th:classappend="${active == 'attendance-subject'} ? ' active'"
-              th:attr="aria-current=${active == 'attendance-subject'} ? 'page' : null"
-              >Subject Attendance</a
-            ><a th:if="${uiAccess.route('/attendance/reports')}"
-              th:href="@{/attendance/reports}"
-              th:classappend="${active == 'attendance-reports'} ? ' active'"
-              th:attr="aria-current=${active == 'attendance-reports'} ? 'page' : null"
-              >Reports</a
-            >
-          </div>
-        </div>
-        <a th:if="${uiAccess.route('/timetable/class')}"
-          class="nav-link"
-          th:classappend="${active == 'timetable'} ? ' active'"
-          th:href="@{/timetable/class}"
-          ><i
-            class="iconsax icon-calendar-1-copy nav-icon"
-            aria-hidden="true"
-          ></i
-          ><span class="nav-label">Timetable</span><b class="active-rail"></b
-        ></a>
-        <a th:if="${uiAccess.route('/homework')}"
-          class="nav-link"
-          th:classappend="${active == 'homework'} ? ' active'"
-          th:href="@{/homework}"
-          ><i
-            class="iconsax icon-note-text-copy nav-icon"
-            aria-hidden="true"
-          ></i
-          ><span class="nav-label">Homework</span><b class="active-rail"></b
-        ></a>
-        <a th:if="${uiAccess.route('/study-materials')}"
-          class="nav-link"
-          th:classappend="${active == 'study-materials'} ? ' active'"
-          th:href="@{/study-materials}"
-          ><i class="iconsax icon-book-1-copy nav-icon" aria-hidden="true"></i
-          ><span class="nav-label">Study Material</span
-          ><b class="active-rail"></b
-        ></a>
-        <a class="nav-link" th:if="${uiAccess.restricted() and uiAccess.route('/my-syllabus')}"
-          th:href="@{/my-syllabus}" th:classappend="${currentPath == '/my-syllabus'} ? ' active'"
-          th:attr="aria-current=${currentPath == '/my-syllabus'} ? 'page' : null">
-          <i class="iconsax icon-book-saved-copy nav-icon" aria-hidden="true"></i><span class="nav-label">Syllabus</span><b class="active-rail"></b>
-        </a>
-        <div th:unless="${uiAccess.restricted()}"
-          class="nav-group"
-          th:classappend="${active == 'syllabus'} ? ' active expanded'"
-        >
-          <button
-            type="button"
-            class="nav-group-toggle"
-            th:attr="aria-expanded=${active == 'syllabus'}"
-            aria-expanded="false"
-          >
-            <i
-              class="iconsax icon-book-saved-copy nav-icon"
-              aria-hidden="true"
-            ></i
-            ><span
-              class="nav-label"
-              >Syllabus Library</span
-            ><i class="nav-chevron"></i>
-          </button>
-          <div class="nav-children">
-            <a th:if="${uiAccess.route('/syllabus-library')}"
-              th:unless="${uiAccess.restricted()}"
-              th:href="@{/syllabus-library}"
-              th:classappend="${currentPath == '/syllabus-library' or currentPath == '/syllabus'} ? ' active'"
-              th:attr="aria-current=${currentPath == '/syllabus-library' or currentPath == '/syllabus'} ? 'page' : null"
-              >Syllabus library</a
-            >
-            <a th:if="${uiAccess.route('/syllabus-library/assignments')}"
-              th:unless="${uiAccess.restricted()}"
-              th:href="@{/syllabus-library/assignments}"
-              th:classappend="${currentPath == '/syllabus-library/assignments'} ? ' active'"
-              th:attr="aria-current=${currentPath == '/syllabus-library/assignments'} ? 'page' : null"
-              >Class assignment</a
-            >
-          </div>
-        </div>
-        <a th:if="${uiAccess.route('/lesson-plans')}"
-          class="nav-link"
-          th:classappend="${active == 'lesson-plans'} ? ' active'"
-          th:href="@{/lesson-plans}"
-          ><i
-            class="iconsax icon-task-square-copy nav-icon"
-            aria-hidden="true"
-          ></i
-          ><span class="nav-label">Lesson Plans</span><b class="active-rail"></b
-        ></a>
-        <div
-          class="nav-group"
-          th:classappend="${active == 'exams' or active == 'online-tests' or active == 'skills'} ? ' active expanded'"
-        >
-          <button
-            type="button"
-            class="nav-group-toggle"
-            th:attr="aria-expanded=${active == 'exams' or active == 'online-tests' or active == 'skills'}"
-            aria-expanded="false"
-          >
-            <i
-              class="iconsax icon-clipboard-tick-copy nav-icon"
-              aria-hidden="true"
-            ></i
-            ><span class="nav-label">Assessments</span
-            ><i class="nav-chevron"></i>
-          </button>
-          <div class="nav-children">
-            <a th:if="${uiAccess.route('/exams')}"
-              th:href="@{/exams}"
-              th:classappend="${active == 'exams'} ? ' active'"
-              th:attr="aria-current=${active == 'exams'} ? 'page' : null"
-              >Exams</a
-            ><a th:if="${uiAccess.route('/online-tests')}"
-              th:href="@{/online-tests}"
-              th:classappend="${active == 'online-tests'} ? ' active'"
-              th:attr="aria-current=${active == 'online-tests'} ? 'page' : null"
-              >Online tests</a
-            ><a th:if="${uiAccess.route('/skills')}"
-              th:href="@{/skills}"
-              th:classappend="${active == 'skills'} ? ' active'"
-              th:attr="aria-current=${active == 'skills'} ? 'page' : null"
-              >Skills</a
-            >
-          </div>
-        </div>
-        <a th:if="${uiAccess.route('/events')}"
-          class="nav-link"
-          th:classappend="${active == 'events'} ? ' active'"
-          th:href="@{/events}"
-          ><i
-            class="iconsax icon-volume-high-copy nav-icon"
-            aria-hidden="true"
-          ></i
-          ><span class="nav-label">Events &amp; Announcements</span
-          ><b class="active-rail"></b
-        ></a>
-        <a th:if="${uiAccess.route('/holidays')}"
-          class="nav-link"
-          th:classappend="${active == 'holidays'} ? ' active'"
-          th:href="@{/holidays}"
-          ><i
-            class="iconsax icon-calendar-2-copy nav-icon"
-            aria-hidden="true"
-          ></i
-          ><span class="nav-label">Holidays</span><b class="active-rail"></b
-        ></a>
-        <a class="nav-link" th:if="${uiAccess.restricted() and uiAccess.route('/fee/collection')}"
-          th:href="@{/fee/collection}" th:classappend="${active == 'fee-collection'} ? ' active'"
-          th:attr="aria-current=${active == 'fee-collection'} ? 'page' : null">
-          <i class="iconsax icon-money-3-copy nav-icon" aria-hidden="true"></i><span class="nav-label">Fee</span><b class="active-rail"></b>
-        </a>
-        <div th:unless="${uiAccess.restricted()}"
-          class="nav-group"
-          th:classappend="${active == 'admissions' or active == 'enquiries'} ? ' active expanded'"
-        >
-          <button
-            type="button"
-            class="nav-group-toggle"
-            th:attr="aria-expanded=${active == 'admissions' or active == 'enquiries'}"
-            aria-expanded="false"
-          >
-            <i
-              class="iconsax icon-user-add-copy nav-icon"
-              aria-hidden="true"
-            ></i
-            ><span class="nav-label">Enrollment</span
-            ><i class="nav-chevron"></i>
-          </button>
-          <div class="nav-children">
-            <a th:if="${uiAccess.route('/enquiries')}"
-              th:href="@{/enquiries}"
-              th:classappend="${active == 'enquiries'} ? ' active'"
-              th:attr="aria-current=${active == 'enquiries'} ? 'page' : null"
-              >Enquiries</a
-            ><a th:if="${uiAccess.route('/admissions')}"
-              th:href="@{/admissions}"
-              th:classappend="${active == 'admissions'} ? ' active'"
-              th:attr="aria-current=${active == 'admissions'} ? 'page' : null"
-              >Admissions</a
-            >
-          </div>
-        </div>
-        <div th:unless="${uiAccess.restricted()}"
-          class="nav-group"
-          th:classappend="${active == 'fees' or active == 'fee-structures' or active == 'fee-assign' or active == 'fee-collection'} ? ' active expanded'"
-        >
-          <button
-            type="button"
-            class="nav-group-toggle"
-            th:attr="aria-expanded=${active == 'fees' or active == 'fee-structures' or active == 'fee-assign' or active == 'fee-collection'}"
-            aria-expanded="false"
-          >
-            <i class="iconsax icon-money-3-copy nav-icon" aria-hidden="true"></i
-            ><span class="nav-label">Fee Management</span
-            ><i class="nav-chevron"></i>
-          </button>
-          <div class="nav-children">
-            <a th:if="${uiAccess.route('/fees')}"
-              th:href="@{/fees}"
-              th:classappend="${active == 'fees'} ? ' active'"
-              th:attr="aria-current=${active == 'fees'} ? 'page' : null"
-              >Fee dashboard</a
-            ><a th:if="${uiAccess.route('/fee/fee-structures')}"
-              th:href="@{/fee/fee-structures}"
-              th:classappend="${active == 'fee-structures'} ? ' active'"
-              th:attr="aria-current=${active == 'fee-structures'} ? 'page' : null"
-              >Fee structures</a
-            ><a th:if="${uiAccess.route('/fee/assign')}"
-              th:href="@{/fee/assign}"
-              th:classappend="${active == 'fee-assign'} ? ' active'"
-              th:attr="aria-current=${active == 'fee-assign'} ? 'page' : null"
-              >Assign fees</a
-            ><a th:if="${uiAccess.route('/fee/collection')}"
-              th:href="@{/fee/collection}"
-              th:classappend="${active == 'fee-collection'} ? ' active'"
-              th:attr="aria-current=${active == 'fee-collection'} ? 'page' : null"
-              >Fee collection</a
-            >
-          </div>
-        </div>
-        <a class="nav-link" th:if="${uiAccess.restricted()}" th:href="@{/transport/my-bus}" th:classappend="${currentPath == '/transport/my-bus'} ? ' active'" th:attr="aria-current=${currentPath == '/transport/my-bus'} ? 'page' : null"><i class="iconsax icon-bus-copy nav-icon" aria-hidden="true"></i><span class="nav-label">Bus Tracking</span></a>
-        <div class="nav-group" th:unless="${uiAccess.restricted()}" th:classappend="${#strings.startsWith(currentPath, '/transport/')} ? ' expanded'">
-          <button type="button" class="nav-group-toggle" aria-expanded="false" th:attr="aria-expanded=${#strings.startsWith(currentPath, '/transport/')}">
-            <i class="iconsax icon-bus-copy nav-icon" aria-hidden="true"></i
-            ><span class="nav-label">Transport</span><i class="nav-chevron"></i>
-          </button>
-          <div class="nav-children">
-            <a th:if="${uiAccess.route('/transport/live')}" th:href="@{/transport/live}" th:classappend="${currentPath == '/transport/live'} ? ' active'" th:attr="aria-current=${currentPath == '/transport/live'} ? 'page' : null">Live Tracking</a
-            ><a th:if="${uiAccess.route('/transport/routes')}" th:href="@{/transport/routes}" th:classappend="${#strings.startsWith(currentPath, '/transport/routes')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/transport/routes')} ? 'page' : null">Routes</a
-            ><a th:if="${uiAccess.route('/transport/vehicles')}" th:href="@{/transport/vehicles}" th:classappend="${currentPath == '/transport/vehicles'} ? ' active'" th:attr="aria-current=${currentPath == '/transport/vehicles'} ? 'page' : null">Vehicles</a
-            ><a th:if="${uiAccess.route('/transport/trips')}" th:href="@{/transport/trips}" th:classappend="${#strings.startsWith(currentPath, '/transport/trips')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/transport/trips')} ? 'page' : null">Trips</a
-            ><a th:if="${uiAccess.route('/transport/students')}" th:href="@{/transport/students}" th:classappend="${currentPath == '/transport/students'} ? ' active'" th:attr="aria-current=${currentPath == '/transport/students'} ? 'page' : null">Student Transport</a>
-          </div>
-        </div>
-        <div class="nav-group" th:classappend="${#strings.startsWith(currentPath, '/templates/') or currentPath == '/reports'} ? ' expanded'">
-          <button type="button" class="nav-group-toggle" aria-expanded="false" th:attr="aria-expanded=${#strings.startsWith(currentPath, '/templates/') or currentPath == '/reports'}">
-            <i
-              class="iconsax icon-document-copy-copy nav-icon"
-              aria-hidden="true"
-            ></i
-            ><span class="nav-label">Documents</span><i class="nav-chevron"></i>
-          </button>
-          <div class="nav-children">
-            <a th:if="${uiAccess.route('/templates/report-cards')}" th:href="@{/templates/report-cards}" th:classappend="${#strings.startsWith(currentPath, '/templates/report-cards')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/templates/report-cards')} ? 'page' : null"
-              >Progress Cards / Marksheets</a
-            ><a th:if="${uiAccess.route('/templates/id-cards')}" th:href="@{/templates/id-cards}" th:classappend="${#strings.startsWith(currentPath, '/templates/id-cards')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/templates/id-cards')} ? 'page' : null">ID Cards</a
-            ><a th:if="${uiAccess.route('/templates/leaving-certificates')}" th:href="@{/templates/leaving-certificates}" th:classappend="${#strings.startsWith(currentPath, '/templates/leaving-certificates')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/templates/leaving-certificates')} ? 'page' : null"
-              >Leaving Certificates</a
-            ><a th:if="${uiAccess.route('/templates/bonafide')}" th:href="@{/templates/bonafide}" th:classappend="${#strings.startsWith(currentPath, '/templates/bonafide')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/templates/bonafide')} ? 'page' : null">Bonafide</a
-            ><a th:if="${uiAccess.route('/templates/certificates')}" th:href="@{/templates/certificates}" th:classappend="${#strings.startsWith(currentPath, '/templates/certificates')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/templates/certificates')} ? 'page' : null">Certificates</a
-            ><a th:if="${uiAccess.route('/templates/generated')}" th:href="@{/templates/generated}" th:classappend="${currentPath == '/templates/generated'} ? ' active'" th:attr="aria-current=${currentPath == '/templates/generated'} ? 'page' : null">Generated Documents</a
-            ><a th:if="${uiAccess.route('/reports')}" th:href="@{/reports}" th:classappend="${currentPath == '/reports'} ? ' active'" th:attr="aria-current=${currentPath == '/reports'} ? 'page' : null">Excel Reports</a>
-          </div>
-        </div>
-      </nav>
     </aside>
 
-    <header th:fragment="topbar(title, subtitle)" class="topbar">
-      <div class="topbar-leading">
-        <button
-          class="icon-button sidebar-toggle"
-          type="button"
-          aria-label="Toggle navigation"
-          data-sidebar-toggle
-        >
-          <span class="hamburger-icon"></span>
-        </button>
-        <div class="page-heading">
-          <h1 th:text="${title}">Dashboard</h1>
-          <nav
-            class="topbar-breadcrumbs"
-            aria-label="Breadcrumb"
-            th:if="${breadcrumbCurrent != null}"
-          >
-            <a
-              th:href="${breadcrumbParentUrl ?: '/dashboard'}"
-              th:text="${breadcrumbParent ?: 'Dashboard'}"
-              >Dashboard</a
-            ><span aria-hidden="true">/</span
-            ><a
-              th:if="${breadcrumbMiddle != null}"
-              th:href="${breadcrumbMiddleUrl}"
-              th:text="${breadcrumbMiddle}"
-              >Student</a
-            ><span th:if="${breadcrumbMiddle != null}" aria-hidden="true"
-              >/</span
-            ><span
-              class="current"
-              aria-current="page"
-              th:text="${breadcrumbCurrent}"
-              >Current page</span
+    <!-- Topbar Navigation Header Fragment -->
+    <header th:fragment="topbar(title, subtitle)" class="topbar-container">
+      <script th:inline="javascript">window.ellifoAccess = {grants: /*[[${uiAccess.grants()}]]*/ {}, restricted: /*[[${uiAccess.restricted()}]]*/ false, student: /*[[${uiAccess.student()}]]*/ false};</script>
+      <script th:src="@{/product/assets/shared/permissions.js}"></script>
+      <div class="topbar">
+        <!-- Left: Brand Logo + Home Button + Top Navigation Menus -->
+        <div class="left-section">
+          <button class="mobile-menu-btn" type="button" aria-label="Open navigation menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+
+          <!-- School Brand & Logo -->
+          <a th:href="@{/dashboard}" class="brand-link" aria-label="Ellifo Home">
+            <img class="header-logo" th:src="@{/product/assets/shared/product-logo.png}" alt="School logo" />
+            <span th:text="${organizationName != null and organizationName != '' ? organizationName : 'Ellifo'}">Ellifo</span>
+          </a>
+
+          <!-- Home Button -->
+          <a th:href="@{/dashboard}" class="home-btn" aria-label="Dashboard Home" title="Home">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+            </svg>
+          </a>
+
+          <span class="bar-divider" aria-hidden="true"></span>
+
+          <!-- 1. School Dropdown -->
+          <div class="nav-item">
+            <button type="button" class="nav-btn">
+              <span>School</span>
+              <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="dropdown-menu">
+              <a th:if="${uiAccess.route('/classes')}" th:href="@{/classes}" class="menu-link">Classes</a>
+              <a th:if="${uiAccess.route('/subjects/manage')}" th:href="@{/subjects/manage}" class="menu-link">Subjects</a>
+              <a th:if="${uiAccess.route('/teachers')}" th:href="@{/teachers}" class="menu-link">Teachers</a>
+              <a th:if="${uiAccess.route('/teacher-leaves')}" th:href="@{/teacher-leaves}" class="menu-link">Teacher Leave</a>
+              <div class="menu-sep"></div>
+              <div class="menu-section-title">Students</div>
+              <a th:if="${uiAccess.route('/students')}" th:href="@{/students}" class="menu-link">Student directory</a>
+              <a th:if="${uiAccess.route('/students/import-export')}" th:href="@{/students/import-export}" class="menu-link">Import / export</a>
+              <a th:if="${uiAccess.route('/students/move-shift')}" th:href="@{/students/move-shift}" class="menu-link">Move / shift</a>
+              <a th:if="${uiAccess.route('/students/electives')}" th:href="@{/students/electives}" class="menu-link">Elective enrollment</a>
+              <div class="menu-sep" th:if="${!uiAccess.restricted()}"></div>
+              <div class="menu-section-title" th:if="${!uiAccess.restricted()}">Settings</div>
+              <a th:if="${uiAccess.route('/organization/organization-page')}" th:href="@{/organization/organization-page}" class="menu-link">Organization</a>
+              <a th:if="${uiAccess.route('/organization/academic-year')}" th:href="@{/organization/academic-year}" class="menu-link">Academic Year</a>
+              <a th:if="${uiAccess.route('/organization/configs')}" th:href="@{/organization/configs}" class="menu-link">Configs &amp; Access Control</a>
+            </div>
+          </div>
+
+          <!-- 2. Exam Dropdown -->
+          <div class="nav-item" th:if="${uiAccess.route('/exams') or uiAccess.route('/online-tests') or uiAccess.route('/skills')}">
+            <button type="button" class="nav-btn">
+              <span>Exam</span>
+              <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="dropdown-menu">
+              <a th:if="${uiAccess.route('/exams')}" th:href="@{/exams}" class="menu-link">Exams</a>
+              <a th:if="${uiAccess.route('/online-tests')}" th:href="@{/online-tests}" class="menu-link">Online tests</a>
+              <a th:if="${uiAccess.route('/skills')}" th:href="@{/skills}" class="menu-link">Skills</a>
+            </div>
+          </div>
+
+          <!-- 3. Timetable Dropdown -->
+          <div class="nav-item" th:if="${uiAccess.route('/timetable/class')}">
+            <button type="button" class="nav-btn">
+              <span>Timetable</span>
+              <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="dropdown-menu">
+              <a th:if="${uiAccess.route('/timetable/class')}" th:href="@{/timetable/class}" class="menu-link">Class Timetable</a>
+              <a th:if="${uiAccess.route('/lecture-timetable')}" th:href="@{/lecture-timetable}" class="menu-link">Lecture Timetable</a>
+            </div>
+          </div>
+
+          <!-- 4. Attendance Dropdown -->
+          <div class="nav-item" th:if="${uiAccess.route('/attendance') or uiAccess.route('/attendance/class')}">
+            <button type="button" class="nav-btn">
+              <span>Attendance</span>
+              <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="dropdown-menu">
+              <a th:if="${uiAccess.route('/attendance/class')}" th:href="@{/attendance/class}" class="menu-link">Class Attendance</a>
+              <a th:if="${uiAccess.route('/attendance/subject')}" th:href="@{/attendance/subject}" class="menu-link">Subject Attendance</a>
+              <a th:if="${uiAccess.route('/attendance/reports')}" th:href="@{/attendance/reports}" class="menu-link">Reports</a>
+            </div>
+          </div>
+
+          <!-- 5. Homework (Direct Button) -->
+          <div class="nav-item" th:if="${uiAccess.route('/homework')}">
+            <a th:href="@{/homework}" class="nav-btn">Homework</a>
+          </div>
+
+          <!-- 6. Learning Dropdown -->
+          <div class="nav-item" th:if="${uiAccess.route('/study-materials') or uiAccess.route('/syllabus-library') or uiAccess.route('/lesson-plans')}">
+            <button type="button" class="nav-btn">
+              <span>Learning</span>
+              <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="dropdown-menu">
+              <a th:if="${uiAccess.route('/study-materials')}" th:href="@{/study-materials}" class="menu-link">Study Material</a>
+              <a th:if="${uiAccess.route('/syllabus-library')}" th:href="@{/syllabus-library}" class="menu-link">Syllabus Library</a>
+              <a th:if="${uiAccess.route('/syllabus-library/assignments')}" th:href="@{/syllabus-library/assignments}" class="menu-link">Class Assignment</a>
+              <a th:if="${uiAccess.route('/lesson-plans')}" th:href="@{/lesson-plans}" class="menu-link">Lesson Plans</a>
+            </div>
+          </div>
+
+          <!-- 7. Activity Dropdown -->
+          <div class="nav-item" th:if="${uiAccess.route('/events') or uiAccess.route('/holidays')}">
+            <button type="button" class="nav-btn">
+              <span>Activity</span>
+              <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="dropdown-menu">
+              <a th:if="${uiAccess.route('/events')}" th:href="@{/events}" class="menu-link">Events &amp; Announcements</a>
+              <a th:if="${uiAccess.route('/holidays')}" th:href="@{/holidays}" class="menu-link">Holidays</a>
+            </div>
+          </div>
+
+          <!-- 8. Fee Dropdown -->
+          <div class="nav-item" th:if="${uiAccess.route('/fees') or uiAccess.route('/fee/collection')}">
+            <button type="button" class="nav-btn">
+              <span>Fee</span>
+              <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="dropdown-menu">
+              <a th:if="${uiAccess.route('/fees')}" th:href="@{/fees}" class="menu-link">Fee dashboard</a>
+              <a th:if="${uiAccess.route('/fee/fee-structures')}" th:href="@{/fee/fee-structures}" class="menu-link">Fee structures</a>
+              <a th:if="${uiAccess.route('/fee/assign')}" th:href="@{/fee/assign}" class="menu-link">Assign fees</a>
+              <a th:if="${uiAccess.route('/fee/collection')}" th:href="@{/fee/collection}" class="menu-link">Fee collection</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Section: Academic Year + Documents/Transport Drawer + Profile -->
+        <div class="right-section">
+          <button type="button" class="academic-pill">
+            <span class="academic-dot" aria-hidden="true"></span>
+            <span th:text="${academicYear}">2025–26</span>
+          </button>
+
+          <!-- More Modules Drawer (Documents, Transport, Enrollment) -->
+          <div class="nav-item">
+            <button
+              type="button"
+              class="more-btn"
+              aria-label="Documents &amp; Transport"
+              title="Documents &amp; Transport"
             >
-          </nav>
-          <p th:unless="${breadcrumbCurrent != null}" th:text="${subtitle}">
-            Your school at a glance
-          </p>
-        </div>
-      </div>
-      <div class="topbar-page-controls" th:if="${title == 'Homework' or title == 'Assessments and exams' or title == 'Lesson plans' or title == 'Timetable'}">
-      <nav
-        class="topbar-module-tabs topbar-homework-view"
-        aria-label="Homework views"
-        th:if="${title == 'Homework'}"
-      >
-        <button
-          type="button"
-          class="active"
-          data-homework-view="calendar"
-          aria-pressed="true"
-        >
-          <i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i
-          ><span>Calendar</span>
-        </button>
-        <button type="button" data-homework-view="list" aria-pressed="false">
-          <i class="iconsax icon-category-2-copy" aria-hidden="true"></i
-          ><span>List</span>
-        </button>
-      </nav>
-      <nav
-        class="topbar-module-tabs topbar-assessment-view"
-        aria-label="Assessment views"
-        th:if="${title == 'Assessments and exams'}"
-      >
-        <button
-          type="button"
-          class="active"
-          data-assessment-view="calendar"
-          aria-pressed="true"
-        >
-          <i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i
-          ><span>Calendar</span>
-        </button>
-        <button type="button" data-assessment-view="list" aria-pressed="false">
-          <i class="iconsax icon-category-2-copy" aria-hidden="true"></i
-          ><span>List</span>
-        </button>
-      </nav>
-        <nav class="topbar-module-tabs" aria-label="Lesson plan views" th:if="${title == 'Lesson plans'}">
-          <button type="button" class="active" data-module-calendar-view="calendar" aria-pressed="true"><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i><span>Calendar</span></button>
-          <button type="button" data-module-calendar-view="list" aria-pressed="false"><i class="iconsax icon-category-2-copy" aria-hidden="true"></i><span>List</span></button>
-        </nav>
-        <nav class="topbar-module-tabs" aria-label="Timetable type" th:if="${title == 'Timetable'}">
-          <a th:if="${uiAccess.route('/timetable/class')}" th:href="@{/timetable/class}" data-timetable-tab="class">Classes</a>
-          <a th:if="${uiAccess.route('/lecture-timetable')}" th:href="@{/lecture-timetable}" data-timetable-tab="lecture">Lectures</a>
-        </nav>
-        <nav class="topbar-module-tabs" aria-label="Timetable views" th:if="${title == 'Timetable'}">
-          <button type="button" class="active" data-view="calendar" aria-pressed="true"><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i><span>Calendar</span></button>
-          <button type="button" data-view="list" aria-pressed="false"><i class="iconsax icon-category-2-copy" aria-hidden="true"></i><span>List</span></button>
-        </nav>
-      </div>
-      <div class="topbar-actions"><select data-theme-select aria-label="Workspace colour theme" class="workspace-theme-select"><option value="teal">Teal</option><option value="blue">Blue</option><option value="violet">Violet</option></select>
-        <button
-          type="button"
-          class="icon-button assessment-refresh"
-          data-module-refresh
-          aria-label="Refresh assessments"
-          title="Refresh"
-          th:if="${title == 'Assessments and exams' or title == 'Online tests' or title == 'Skills'}"
-        >
-          <i class="iconsax icon-refresh-2" aria-hidden="true"></i>
-        </button>
-        <div class="academic-pill">
-          <span class="academic-dot"></span
-          ><span th:text="${academicYear}">Academic year</span
-          ><span class="academic-chevron" aria-hidden="true"></span>
-        </div>
-        <details
-          class="settings-menu"
-          th:if="${!uiAccess.restricted()}"
-        >
-          <summary
-            class="icon-button settings-button"
-            aria-label="Open settings menu"
-            title="Settings"
-          >
-            <i class="iconsax icon-setting-copy" aria-hidden="true"></i>
-          </summary>
-          <section class="settings-popover" aria-label="Settings options">
-            <div class="settings-popover-heading">
-              <i class="iconsax icon-setting-copy" aria-hidden="true"></i>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="4" y1="6" x2="20" y2="6"></line>
+                <line x1="4" y1="10" x2="14" y2="10"></line>
+                <line x1="4" y1="14" x2="20" y2="14"></line>
+                <line x1="4" y1="18" x2="12" y2="18"></line>
+              </svg>
+            </button>
+            <div class="dropdown-menu right two-col">
               <div>
-                <b>Settings</b>
-                <small>System and organization preferences</small>
+                <div class="menu-section-title">Documents</div>
+                <a th:if="${uiAccess.route('/templates/report-cards')}" th:href="@{/templates/report-cards}" class="menu-link">Progress Cards / Marksheets</a>
+                <a th:if="${uiAccess.route('/templates/id-cards')}" th:href="@{/templates/id-cards}" class="menu-link">ID Cards</a>
+                <a th:if="${uiAccess.route('/templates/leaving-certificates')}" th:href="@{/templates/leaving-certificates}" class="menu-link">Leaving Certificates</a>
+                <a th:if="${uiAccess.route('/templates/bonafide')}" th:href="@{/templates/bonafide}" class="menu-link">Bonafide</a>
+                <a th:if="${uiAccess.route('/templates/certificates')}" th:href="@{/templates/certificates}" class="menu-link">Certificates</a>
+                <a th:if="${uiAccess.route('/templates/generated')}" th:href="@{/templates/generated}" class="menu-link">Generated Documents</a>
+                <a th:if="${uiAccess.route('/reports')}" th:href="@{/reports}" class="menu-link">Excel Reports</a>
+              </div>
+              <div>
+                <div class="menu-section-title">Enrollment</div>
+                <a th:if="${uiAccess.route('/enquiries')}" th:href="@{/enquiries}" class="menu-link">Enquiries</a>
+                <a th:if="${uiAccess.route('/admissions')}" th:href="@{/admissions}" class="menu-link">Admissions</a>
+                <div class="menu-sep"></div>
+                <div class="menu-section-title">Transport</div>
+                <a th:if="${uiAccess.route('/transport/live')}" th:href="@{/transport/live}" class="menu-link">Live Tracking</a>
+                <a th:if="${uiAccess.route('/transport/routes')}" th:href="@{/transport/routes}" class="menu-link">Routes &amp; Vehicles</a>
+                <a th:if="${uiAccess.route('/transport/trips')}" th:href="@{/transport/trips}" class="menu-link">Trips</a>
+                <a th:if="${uiAccess.route('/transport/students')}" th:href="@{/transport/students}" class="menu-link">Student Transport</a>
               </div>
             </div>
-            <nav class="settings-nav">
-              <a th:if="${uiAccess.route('/organization/organization-page')}" th:href="@{/organization/organization-page}" class="settings-item"
-                ><i class="iconsax icon-building-copy" aria-hidden="true"></i
-                ><span>Organization</span></a
-              >
-              <a th:if="${uiAccess.route('/organization/academic-year')}" th:href="@{/organization/academic-year}" class="settings-item"
-                ><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i
-                ><span>Academic Year</span></a
-              >
-              <a th:if="${uiAccess.route('/organization/migration')}" th:href="@{/organization/migration}" class="settings-item"
-                ><i
-                  class="iconsax icon-arrow-swap-horizontal-copy"
-                  aria-hidden="true"
-                ></i
-                ><span>Migration</span></a
-              >
-              <a th:if="${uiAccess.route('/organization/configs')}" th:href="@{/organization/configs}" class="settings-item"
-                ><i class="iconsax icon-slider-copy" aria-hidden="true"></i
-                ><span>Configs</span></a
-              >
-              <a th:if="${uiAccess.route('/access-control')}" th:href="@{/access-control}" class="settings-item"
-                ><i
-                  class="iconsax icon-security-safe-copy"
-                  aria-hidden="true"
-                ></i
-                ><span>Access Control</span></a
-              >
-            </nav>
-          </section>
-        </details>
-        <details class="profile-menu">
-          <summary class="profile-chip" aria-label="Open account menu">
-            <span
-              class="avatar"
-              th:text="${#strings.substring(displayName, 0, 1).toUpperCase()}"
-              >A</span
-            >
-            <span class="profile-copy"
-              ><b th:text="${displayName}">Administrator</b
-              ><small th:text="${roleLabel}">Admin</small></span
-            >
-            <span class="profile-menu-chevron" aria-hidden="true"></span>
-          </summary>
-          <section class="profile-popover" aria-label="Account details">
-            <div class="profile-popover-heading">
-              <span
-                class="avatar"
-                th:text="${#strings.substring(displayName, 0, 1).toUpperCase()}"
-                >A</span
-              >
-              <div>
-                <b th:text="${displayName}">Administrator</b
-                ><small th:text="${profileEmail}">Account email</small>
+          </div>
+
+          <!-- User Profile -->
+          <div class="nav-item">
+            <button type="button" class="profile-btn">
+              <span class="avatar" th:text="${#strings.substring(displayName ?: 'A', 0, 1).toUpperCase()}">A</span>
+              <span>Hi <span th:text="${displayName}">Administrator</span>!</span>
+              <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="dropdown-menu right">
+              <div class="menu-section-title">Account</div>
+              <a th:if="${uiAccess.route('/access-control')}" th:href="@{/access-control}" class="menu-link" th:text="${displayName + ' (' + roleLabel + ')'}">Administrator (Admin)</a>
+              <a th:if="${uiAccess.route('/organization/organization-page')}" th:href="@{/organization/organization-page}" class="menu-link" th:text="${organizationName + ' · ' + academicYear}">Ellifo Academy · 2025–26</a>
+              <div class="menu-sep"></div>
+              <div class="menu-section-title">Theme Color</div>
+              <div class="theme-options-row">
+                <button type="button" class="theme-option-btn teal" data-theme-val="teal" title="Teal theme">
+                  <span class="theme-color-dot teal"></span> Teal
+                </button>
+                <button type="button" class="theme-option-btn blue" data-theme-val="blue" title="Blue theme">
+                  <span class="theme-color-dot blue"></span> Blue
+                </button>
+                <button type="button" class="theme-option-btn violet" data-theme-val="violet" title="Violet theme">
+                  <span class="theme-color-dot violet"></span> Violet
+                </button>
               </div>
+              <div class="menu-sep"></div>
+              <form th:action="@{/logout}" method="post" style="margin: 0;">
+                <button type="submit" class="menu-link logout-link" style="border: 0; background: transparent; width: 100%; text-align: left; cursor: pointer;">Log out</button>
+              </form>
             </div>
-            <dl class="profile-details">
-              <div>
-                <dt>Role</dt>
-                <dd th:text="${roleLabel}">Admin</dd>
-              </div>
-              <div>
-                <dt>School</dt>
-                <dd th:text="${organizationName}">School</dd>
-              </div>
-              <div>
-                <dt>Academic year</dt>
-                <dd th:text="${academicYear}">Academic year</dd>
-              </div>
-            </dl>
-            <form th:action="@{/logout}" method="post" class="profile-logout">
-              <button type="submit">
-                <i class="iconsax icon-logout-copy" aria-hidden="true"></i>Log
-                out
-              </button>
-            </form>
-          </section>
-        </details>
+          </div>
+        </div>
       </div>
     </header>
   </body>

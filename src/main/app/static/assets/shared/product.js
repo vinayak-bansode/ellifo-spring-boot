@@ -740,4 +740,55 @@
     input.form?.addEventListener("reset", () => window.setTimeout(syncClearButton, 0));
     syncClearButton();
   });
+
+  // Topbar Dropdown Navigation & Theme Selector
+  const initTopbarNavigation = () => {
+    const collapseAllHeaderDropdowns = () => {
+      document.querySelectorAll(".nav-item").forEach((el) => {
+        el.setAttribute("data-open", "false");
+      });
+      document.querySelectorAll(".dropdown-btn, .profile-btn, .nav-btn, .more-btn").forEach((btn) => {
+        btn.classList.remove("active");
+      });
+    };
+
+    document.addEventListener("click", (e) => {
+      const themeBtn = e.target.closest("[data-theme-val]");
+      if (themeBtn) {
+        const themeVal = themeBtn.dataset.themeVal;
+        if (window.EllifoTheme?.apply) {
+          window.EllifoTheme.apply(themeVal);
+        } else {
+          document.documentElement.setAttribute("data-theme", themeVal);
+          try { localStorage.setItem("ellifo-theme", themeVal); } catch (_) {}
+        }
+        return;
+      }
+
+      const toggleBtn = e.target.closest(".nav-item > button, .nav-item > .nav-btn, .nav-item > .profile-btn, .nav-item > .more-btn, .dropdown-btn");
+      if (toggleBtn) {
+        const item = toggleBtn.closest(".nav-item");
+        const menu = item?.querySelector(".dropdown-menu, .dropdown-btn-menu, .btn-icon-dropdown-menu");
+        if (menu && menu.contains(e.target)) return;
+
+        const isOpen = (item && item.getAttribute("data-open") === "true") || toggleBtn.classList.contains("active");
+        collapseAllHeaderDropdowns();
+        if (!isOpen && item) {
+          item.setAttribute("data-open", "true");
+          toggleBtn.classList.add("active");
+        }
+      } else {
+        const insideMenu = e.target.closest(".dropdown-menu, .dropdown-btn-menu, .btn-icon-dropdown-menu");
+        if (!insideMenu) {
+          collapseAllHeaderDropdowns();
+        }
+      }
+    });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initTopbarNavigation);
+  } else {
+    initTopbarNavigation();
+  }
 })();

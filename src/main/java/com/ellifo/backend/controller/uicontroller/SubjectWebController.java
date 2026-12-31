@@ -1,6 +1,10 @@
 package com.ellifo.backend.controller.uicontroller;
 
 import com.ellifo.backend.dto.*;
+import com.ellifo.backend.entity.Student;
+import com.ellifo.backend.entity.StudentStandard;
+import com.ellifo.backend.repository.StudentRepository;
+import com.ellifo.backend.repository.StudentStandardRepository;
 import com.ellifo.backend.security.PermissionEvaluator;
 import com.ellifo.backend.service.*;
 import java.io.IOException;
@@ -35,6 +39,8 @@ public class SubjectWebController {
   private final CurrentUserService currentUserService;
   private final SubjectExportService subjectExportService;
   private final PermissionEvaluator permissionEvaluator;
+  private final StudentRepository studentRepository;
+  private final StudentStandardRepository studentStandardRepository;
 
   @GetMapping(value = "/classes", produces = MediaType.TEXT_HTML_VALUE)
   public String classes(Authentication authentication, Model model) {
@@ -308,6 +314,8 @@ public class SubjectWebController {
     boolean canDeleteSubject = permissionEvaluator.allows(authentication, "DELETE_SUBJECT", true);
     boolean canAssignTeacher = permissionEvaluator.allows(authentication, "ADD_TEACHER_ASSIGNMENT", true);
 
+    Map<Integer, String> classStudentDetails = computeClassStudentDetails(organizationId, currentUserService.academicYearId(), classes);
+
     model.addAttribute("classes", classes);
     model.addAttribute("subjects", subjects);
     model.addAttribute("subjectsByClass", subjectsByClass);
@@ -318,6 +326,7 @@ public class SubjectWebController {
     model.addAttribute("classTeacherIds", classTeacherIds);
     model.addAttribute("classSubtitles", classSubtitles);
     model.addAttribute("teacherCountsByClass", teacherCountsByClass);
+    model.addAttribute("classStudentDetails", classStudentDetails);
     model.addAttribute("pendingSubjectsByClass", pendingSubjectsByClass);
     model.addAttribute("teacherNamesBySubject", teacherNamesBySubject);
     model.addAttribute("teacherIdsBySubject", teacherIdsBySubject);
@@ -338,6 +347,50 @@ public class SubjectWebController {
     model.addAttribute("canAssignClassTeacher", canAssignTeacher);
     model.addAttribute("canAddStudent", permissionEvaluator.allows(authentication, "ADD_STUDENT", true));
     model.addAttribute("canViewStudents", permissionEvaluator.allows(authentication, "VIEW_STUDENT", true));
+  }
+
+  private Map<Integer, String> computeClassStudentDetails(
+      Integer organizationId, Integer academicYearId, List<StandardResponseDto> classes) {
+    Map<Integer, int[]> statsMap = new HashMap<>();
+    List<Integer> classIds = classes.stream().map(StandardResponseDto::id).toList();
+    classIds.forEach(id -> statsMap.put(id, new int[4]));
+
+    if (classIds.isEmpty()) return Map.of();
+
+    List<StudentStandard> mappings = academicYearId != null
+        ? studentStandardRepository.findAllByStandard_IdInAndOrganization_IdAndAcademicYear_Id(classIds, organizationId, academicYearId)
+        : studentStandardRepository.findAllByOrganization_IdAndStandard_IdIn(organizationId, classIds);
+
+    if (mappings == null || mappings.isEmpty()) {
+      mappings = studentStandardRepository.findAllByOrganization_IdAndStandard_IdIn(organizationId, classIds);
+    }
+
+    if (mappings != null) {
+      for (StudentStandard mapping : mappings) {
+        if (mapping != null && mapping.getStandard() != null && mapping.getStudent() != null) {
+          Integer classId = mapping.getStandard().getId();
+          int[] counts = statsMap.get(classId);
+          if (counts != null) {
+            counts[0]++;
+            String gender = Objects.toString(mapping.getStudent().getGender(), "").trim().toLowerCase();
+            if (gender.contains("female") || gender.contains("girl") || gender.equals("f")) {
+              counts[1]++;
+            } else if (gender.contains("male") || gender.contains("boy") || gender.equals("m")) {
+              counts[2]++;
+            } else {
+              counts[3]++;
+            }
+          }
+        }
+      }
+    }
+
+    Map<Integer, String> result = new HashMap<>();
+    statsMap.forEach((classId, counts) -> {
+      result.put(classId, String.format("Total : %d [ Girls - %d / Boys - %d / Other - %d ]",
+          counts[0], counts[1], counts[2], counts[3]));
+    });
+    return result;
   }
 
   private static String firstNonBlank(String... values) {
