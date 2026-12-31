@@ -17,7 +17,7 @@ public class ExamController {
   private final ExamService service;
   private final CurrentUserService currentUserService;
 
-  @GetMapping("/list")
+  @GetMapping(value = {"", "/", "/list"}, produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
   public ApiResponseDto<?> list(
       @RequestParam(required = false) Integer academic_year_id,
       @RequestParam(required = false) Integer standard_id,
@@ -25,7 +25,7 @@ public class ExamController {
     return service.list(academicYearId(academic_year_id), standard_id, subject_id);
   }
 
-  @PostMapping("/create")
+  @PostMapping({"", "/", "/create"})
   @org.springframework.web.bind.annotation.ResponseStatus(
       org.springframework.http.HttpStatus.CREATED)
   @RequiresPermission("ADD_EXAM")

@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 public class TeacherStandardSubjectController {
   private final TeacherStandardSubjectService service;
 
-  @GetMapping("/list")
+  @GetMapping(value = {"", "/", "/list"}, produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
   public ApiResponseDto<?> list() {
     return service.listForCurrentOrganization();
   }
@@ -32,7 +32,7 @@ public class TeacherStandardSubjectController {
     return service.getById(id);
   }
 
-  @PostMapping("/create")
+  @PostMapping({"", "/", "/create"})
   @RequiresPermission("ADD_TEACHER_ASSIGNMENT")
   public ResponseEntity<ApiResponseDto<TeacherStandardSubjectResponseDto>> create(
       @org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody TeacherStandardSubjectRequestDto body) {

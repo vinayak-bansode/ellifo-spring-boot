@@ -814,3 +814,68 @@ html body .module-page[data-page-path="/online-tests"] .module-table-wrap + .mod
   }
   html body .module-page[data-page-path="/online-tests"] .online-test-summary { padding: 12px 0 14px; }
 }
+
+/* Statistics precede a single card containing the filters, results and pager. */
+html body.app-page .module-page[data-page-path="/online-tests"] > .online-test-summary {
+  margin: 0 0 18px;
+  padding: 0;
+  gap: 14px;
+}
+html body.app-page .module-page[data-page-path="/online-tests"] .online-test-table-panel {
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  overflow: visible;
+}
+html body.app-page .module-page[data-page-path="/online-tests"] .online-test-toolbar {
+  width: 100%;
+  margin: 0;
+  padding: 16px 18px !important;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 16px 16px 0 0 !important;
+}
+html body.app-page .module-page[data-page-path="/online-tests"] .online-test-toolbar .toolbar-controls {
+  min-width: 0;
+  flex: 1 1 600px;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+html body.app-page .module-page[data-page-path="/online-tests"] .online-test-toolbar .module-filters {
+  min-width: 0;
+  max-width: none;
+  flex: 1 1 420px !important;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+html body.app-page .module-page[data-page-path="/online-tests"] .online-test-toolbar .module-filter {
+  flex: 1 1 130px;
+  min-width: 130px;
+}
+html body.app-page .module-page[data-page-path="/online-tests"] .module-table-wrap {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+html body.app-page .module-page[data-page-path="/online-tests"] .module-pagination {
+  margin: 0;
+  padding: 14px 18px;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0 0 16px 16px;
+}
+html body.app-page .module-page[data-page-path="/online-tests"] .module-table-wrap + .module-pagination {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+@media (max-width: 760px) {
+  html body.app-page .module-page[data-page-path="/online-tests"] > .online-test-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  html body.app-page .module-page[data-page-path="/online-tests"] .online-test-toolbar { padding: 14px !important; }
+  html body.app-page .module-page[data-page-path="/online-tests"] .online-test-toolbar .toolbar-controls { flex-basis: 100%; }
+}

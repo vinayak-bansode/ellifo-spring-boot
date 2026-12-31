@@ -40,7 +40,7 @@ public class UserController extends OrganizationScopedController {
     this.signatureStorageService = signatureStorageService;
   }
 
-  @GetMapping("/list")
+  @GetMapping(value = {"", "/", "/list"}, produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
   public ApiResponseDto<List<UserListItemResponseDto>> list(Authentication authentication) {
     return userService.listByOrganization(organizationId(authentication));
   }
@@ -55,7 +55,7 @@ public class UserController extends OrganizationScopedController {
     return userService.getByEmail(email, organizationId(authentication));
   }
 
-  @PostMapping("/create")
+  @PostMapping({"", "/", "/create"})
   @RequiresAnyPermission({"ADD_USER", "EDIT_USER", "ADD_TEACHER", "EDIT_TEACHER"})
   public ApiResponseDto<UserResponseDto> create(
       Authentication authentication, @jakarta.validation.Valid @RequestBody UserUpsertRequestDto request) {

@@ -26,13 +26,13 @@ public class AdmissionController {
     return service.updateFormConfig(d);
   }
 
-  @GetMapping("/list")
+  @GetMapping(value = {"", "/", "/list"}, produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
   @RequiresPermission("VIEW_ADMISSION")
   public ApiResponseDto<?> list(@jakarta.validation.Valid @ModelAttribute AdmissionListQueryDto query) {
     return service.list(query);
   }
 
-  @PostMapping("/create")
+  @PostMapping({"", "/", "/create"})
   @ResponseStatus(HttpStatus.CREATED)
   @RequiresPermission("ADD_ADMISSION")
   public ApiResponseDto<?> create(

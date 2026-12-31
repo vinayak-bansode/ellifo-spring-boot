@@ -1072,3 +1072,137 @@ html body.app-page .sidebar .nav-children a {
   font-weight: 400;
 }
 html body.app-page .sidebar .nav-children a.active { font-weight: 700; }
+
+/* Color roles shared by every module: brand actions, navy structure,
+   yellow highlights, and independent status colors. */
+html body.app-page :is(.page-heading h1, .module-panel-header h2,
+  .admin-heading h2, .class-card-title h3, .panel-heading h3,
+  .activity-panel-heading h3, .dashboard-schedule-title h2) {
+  color: var(--color-heading);
+}
+html body.app-page :is(.secondary-button, .btn-outline-secondary) {
+  background: var(--color-surface);
+  border-color: var(--color-navy-border);
+  color: var(--color-navy);
+}
+html body.app-page :is(.secondary-button, .btn-outline-secondary):hover:not(:disabled) {
+  background: var(--color-navy-soft);
+  border-color: var(--color-navy-border);
+  color: var(--color-navy-hover);
+}
+html body.app-page :is([data-module-export], [data-export-excel], [data-print-calendar]) {
+  color: var(--color-navy);
+  background: var(--color-navy-soft);
+  border-color: var(--color-navy-border);
+}
+html body.app-page :is(.stream-filter.active, .filter-chip.active) {
+  color: var(--color-on-secondary);
+  background: var(--color-secondary-soft);
+  border-color: var(--color-secondary-border);
+}
+html body.app-page :is(.class-tabs button.active, .student-tabs button.active,
+  .topbar-module-tabs button.active, .topbar-module-tabs a.active) {
+  color: var(--color-navy);
+  background: var(--color-navy-soft);
+  border-color: var(--color-navy-border);
+}
+html body.app-page .topbar-module-tabs :is(button,a).active {
+  box-shadow: inset 0 0 0 1px var(--color-navy-border);
+}
+html body.app-page .academic-pill > i,
+html body.app-page .academic-pill .academic-dot { background: var(--color-secondary); }
+html body.app-page .module-page[data-page-path] .module-table th,
+html body.app-page :is(.module-table, .roster-table) th {
+  color: var(--color-navy);
+  background: var(--color-navy-soft);
+  border-bottom-color: var(--color-navy-border);
+}
+html body.app-page :is(.class-section, .role-pill) {
+  color: var(--color-navy);
+  background: var(--color-navy-soft);
+  border-color: var(--color-navy-border);
+}
+/* Highlight enrollment and payment completion with the secondary brand color. */
+html body.app-page button.primary-button[data-permission="ADD_ADMISSION"],
+html body.app-page.fee-collection-page button.primary-button[data-module-dialog-save],
+html body.app-page .button-secondary-accent {
+  background: var(--color-secondary) !important;
+  border-color: var(--color-secondary) !important;
+  color: var(--color-on-secondary) !important;
+  box-shadow: none;
+}
+html body.app-page button.primary-button[data-permission="ADD_ADMISSION"]:hover:not(:disabled),
+html body.app-page.fee-collection-page button.primary-button[data-module-dialog-save]:hover:not(:disabled),
+html body.app-page .button-secondary-accent:hover:not(:disabled) {
+  background: var(--color-secondary-hover) !important;
+  border-color: var(--color-secondary-hover) !important;
+}
+html body.app-page :is(.status-badge.pending, .status-badge-chip.pending,
+  .assignment-pill.pending, .lesson-plan-draft) {
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
+  border-color: var(--color-warning-border);
+}
+html body.app-page :is(.status-badge.approved, .status-badge.active,
+  .status-badge-chip.approved, .assignment-pill.assigned, .lesson-plan-completed) {
+  color: var(--color-success);
+  background: var(--color-success-soft);
+  border-color: var(--color-success-border);
+}
+html body.app-page :is(.status-badge.rejected, .status-badge.cancelled,
+  .status-badge-chip.rejected, .status-badge-chip.cancelled) {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-border);
+}
+html body.app-page :is(.lesson-plan-published, .status-badge.published) {
+  color: var(--color-info);
+  background: var(--color-info-soft);
+  border-color: var(--color-info-border);
+}
+html body.app-page :is(.secondary-button.danger, .btn-danger, .reject-btn) {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-border);
+}
+html body.app-page .secondary-button.danger:hover:not(:disabled) {
+  color: var(--color-danger);
+  background: var(--color-red-100);
+  border-color: var(--color-danger-border);
+}
+html body.app-page :is(.primary-button,.secondary-button,.btn):disabled {
+  opacity: .55;
+  box-shadow: none;
+}
+
+html body.app-page .class-subject-row.pending {
+  background: var(--color-warning-soft);
+  border-color: var(--color-warning-border);
+}
+html body.app-page .class-subject-row.pending :is(b,small) { color: var(--color-warning); }
+html body.app-page .class-subject-row.pending .subject-status-dot { border-color: var(--color-warning); }
+html body.app-page .live-dashboard .dashboard-quick-links a[href^="/admissions"] {
+  background: var(--color-secondary-soft);
+  color: var(--color-secondary-text);
+  border-color: var(--color-secondary-border);
+}
+html body.app-page .live-dashboard .dashboard-quick-links a[href^="/attendance"] {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+  border-color: var(--color-info-border);
+}
+html body.app-page .live-dashboard .metric-number { color: var(--color-navy); }
+html body.app-page .live-dashboard .metric-icon.amber {
+  background: var(--color-secondary-soft);
+  color: var(--color-secondary-text);
+}
+
+html body.app-page :is(.primary-button.danger, .primary-button.btn-danger) {
+  color: var(--color-white) !important;
+  background: var(--color-danger) !important;
+  border-color: var(--color-danger) !important;
+}
+html body.app-page :is(.primary-button.danger, .primary-button.btn-danger):hover:not(:disabled) {
+  background: var(--color-red-800) !important;
+  border-color: var(--color-red-800) !important;
+}

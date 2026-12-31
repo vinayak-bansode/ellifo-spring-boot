@@ -24,7 +24,7 @@ public class AcademicYearController {
     return service.current(currentUserService.organizationId(auth));
   }
 
-  @GetMapping("/list")
+  @GetMapping(value = {"", "/", "/list"}, produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
   public ApiResponseDto<?> list(
       Authentication auth,
       @RequestParam(required = false) com.ellifo.backend.entity.AcademicYearStatus status,
@@ -51,7 +51,7 @@ public class AcademicYearController {
     return service.get(currentUserService.organizationId(auth), id);
   }
 
-  @PostMapping("/create")
+  @PostMapping({"", "/", "/create"})
   @ResponseStatus(HttpStatus.CREATED)
   @RequiresRole({"ADMIN"})
   public ApiResponseDto<?> create(Authentication auth, @org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody AcademicYearRequestDto body) {

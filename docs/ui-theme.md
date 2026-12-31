@@ -38,3 +38,16 @@ individual product templates: doing so changed Classes to Inter while Dashboard
 used Arial, making identical sidebar rules look heavier between routes.
 Flutter declares Inter but currently bundles only its icon font; compare rendered
 typefaces as well as declared font sizes when checking parity.
+
+Brand color roles: `--color-brand` is the chosen primary action accent (teal by
+default), `--color-navy` is stable dark blue for headings, information controls,
+exports and view tabs, and `--color-secondary` is yellow with navy text for
+highlighted enrollment/payment actions. Use secondary soft surfaces for stream
+selections. Never put white text on secondary yellow. Green, amber, red and blue
+status tokens retain their success, pending, error and published meanings across
+workspace themes. Timetable subject colors are independent of the workspace accent.
+
+Login and registration share these brand roles. Form labels use 14px, inputs
+16px, action buttons 15px, and helper copy at least 12px. The current registration
+step and final create action use yellow with navy text. Keep input font sizes at
+16px on mobile to avoid browser zoom.

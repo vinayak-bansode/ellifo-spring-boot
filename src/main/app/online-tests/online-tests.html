@@ -44,7 +44,14 @@
           class="academic-page module-page"
           th:attr="data-api-path=${moduleApiPath},data-page-path=${currentPath},data-page-mode=${modulePageMode},data-record-id=${moduleRecordId},data-unavailable-reason=${moduleUnavailableReason}"
         >
-          <section class="module-panel">
+              <section
+                class="online-test-summary"
+                data-online-test-summary
+                hidden
+                aria-label="Online test summary"
+              ></section>
+
+          <section class="module-panel online-test-table-panel">
             <header
               class="module-panel-header"
               th:unless="${pageTitle == 'Homework' or pageTitle == 'Assessments and exams' or pageTitle == 'Online tests' or pageTitle == 'Skills' or pageTitle == 'Events and announcements' or pageTitle == 'Holidays'}"
@@ -126,12 +133,7 @@
             </div>
             <div th:replace="~{product/fragments/list-workspace :: emptyState('No records found', 'No records match your current selection. Try changing the filters or add a new record.', '')}"></div>
             <div class="module-data-view" data-module-data-view hidden>
-              <section
-                class="online-test-summary"
-                data-online-test-summary
-                hidden
-                aria-label="Online test summary"
-              ></section>
+
 
               <div class="module-table-wrap" data-module-table-wrap>
                 <table class="module-table">

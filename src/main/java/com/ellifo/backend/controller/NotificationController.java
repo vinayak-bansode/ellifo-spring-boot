@@ -24,7 +24,7 @@ public class NotificationController {
     return service.send(body);
   }
 
-  @GetMapping("/list")
+  @GetMapping(value = {"", "/", "/list"}, produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
   public ApiResponseDto<?> list(@RequestParam(required = false) String type,
       @Min(1) @Max(100) @RequestParam(defaultValue = "20") int limit,
       @Min(0) @RequestParam(defaultValue = "0") int offset) {

@@ -84,7 +84,7 @@
 .auth-kicker,
 .auth-form-kicker {
   color: var(--auth-brand);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 1.8px;
   text-transform: uppercase;
@@ -138,7 +138,7 @@
 }
 .auth-overview p {
   color: #bed8d0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.55;
 }
 .story-foot {
@@ -146,7 +146,7 @@
   justify-content: space-between;
   gap: 18px;
   color: #b8d1c9;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .auth-main {
@@ -206,7 +206,7 @@
   gap: 12px;
   margin: 22px 0;
   color: #94a0a8;
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: .7px;
 }
@@ -266,7 +266,7 @@
   border-radius: 7px;
   background: transparent;
   color: var(--auth-muted);
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 700;
 }
 .password-toggle::after { content: "Show"; }
@@ -281,7 +281,7 @@
   font-weight: 700;
 }
 .optional-org { color: var(--auth-muted); }
-.optional-org > span { font-size: 11px; font-weight: 400; }
+.optional-org > span { font-size: 12px; font-weight: 400; }
 .optional-org > input { margin-top: 7px; }
 .login-options { margin: 2px 0 20px; }
 .check-label {
@@ -333,7 +333,7 @@
   margin: 18px 0 0;
   text-align: center;
   color: #9aa5ac;
-  font-size: 10px;
+  font-size: 12px;
 }
 .form-alert {
   margin-bottom: 18px;
@@ -432,7 +432,7 @@
   display: block;
   margin-top: 5px;
   color: #929da5;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.45;
   font-weight: 400;
 }
@@ -445,7 +445,7 @@
 .registration-subheading {
   margin: 4px 0 12px;
   color: var(--auth-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -465,7 +465,7 @@
   border-left: 1px solid var(--auth-border);
   background: var(--auth-canvas);
   color: var(--auth-muted);
-  font-size: 10px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -498,8 +498,8 @@
   background: var(--color-primary-50, #edf8f4);
 }
 .enrollment-tier > span { display: grid; gap: 2px; }
-.enrollment-tier strong { font-size: 11px; }
-.enrollment-tier small { color: var(--auth-muted); font-size: 9px; }
+.enrollment-tier strong { font-size: 12px; }
+.enrollment-tier small { color: var(--auth-muted); font-size: 12px; }
 .enrollment-tier strong b,
 .enrollment-tier > i { display: none; }
 .mobile-number-row {
@@ -519,7 +519,7 @@
   border-radius: 9px;
   background: #fff;
   color: var(--auth-brand);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 .secondary-button:hover {
@@ -529,7 +529,7 @@
 .otp-status {
   margin: -7px 0 14px;
   color: var(--auth-muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .otp-verify-row { align-items: end; }
@@ -541,7 +541,7 @@
   gap: 20px;
   padding: 18px 2px 0;
   color: #909da4;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 @media (max-width: 1000px) {
@@ -596,28 +596,28 @@
 .registration-story { position: sticky; top: 24px; display: flex; flex-direction: column; min-height: 840px; padding: 36px 32px; border-radius: 22px; background: #0b1b50; color: #eff5eb; overflow: hidden; }
 .registration-story-brand { color: #fff; margin-bottom: 54px; }
 .registration-story-brand .brand-logo { width: 36px; height: 36px; }
-.registration-story-eyebrow { margin-bottom: 17px; color: #66d8cb; font-size: 10px; font-weight: 700; letter-spacing: .15em; }
+.registration-story-eyebrow { margin-bottom: 17px; color: #66d8cb; font-size: 12px; font-weight: 700; letter-spacing: .15em; }
 .registration-story h2 { margin: 0 0 18px; color: #ffffff; font: 650 clamp(30px,3vw,43px)/1.16 'Plus Jakarta Sans',Inter,sans-serif; letter-spacing: -.04em; }
 .registration-story > p { margin: 0; max-width: 310px; color: #e6f8f6; font-size: 14px; line-height: 1.8; }
 .registration-campus-art { position: relative; margin: 40px -12px 32px; padding: 16px 10px 8px; border: 1px solid #ffffff12; border-radius: 18px; background: #ffffff05; }
-.campus-art-label { display: block; text-align: center; color: #66d8cb; font-size: 9px; font-weight: 650; letter-spacing: .16em; }
+.campus-art-label { display: block; text-align: center; color: #66d8cb; font-size: 12px; font-weight: 650; letter-spacing: .16em; }
 .registration-campus-art svg { display: block; width: 100%; height: auto; }
-.campus-art-chip { width: fit-content; margin: -10px auto 8px; padding: 10px 16px; border-radius: 20px; background: #e6f8f6; color: #0b1b50; font-size: 11px; box-shadow: 0 5px 18px #00000012; }
+.campus-art-chip { width: fit-content; margin: -10px auto 8px; padding: 10px 16px; border-radius: 20px; background: #e6f8f6; color: #0b1b50; font-size: 12px; box-shadow: 0 5px 18px #00000012; }
 .campus-art-chip span { margin-right: 5px; }
 .registration-story-note { display: flex; align-items: center; gap: 12px; margin-top: auto; padding: 18px 0; border-top: 1px solid #ffffff1c; }
 .registration-note-mark { display: grid; flex: 0 0 28px; height: 28px; place-items: center; border: 1px solid #1fc3b4; border-radius: 50%; color: #ffffff; }
 .registration-story-note p { margin: 0; font-size: 12px; line-height: 1.7; color: #e6f8f6; }
-.registration-story-foot { margin-top: 10px; color: #66d8cb; font-size: 10px; }
+.registration-story-foot { margin-top: 10px; color: #66d8cb; font-size: 12px; }
 .registration-page .register-card { width: 100%; min-width: 0; padding: 36px 40px 28px; border: 1px solid #e2e8f0; border-radius: 22px; background: #fff; box-shadow: 0 6px 28px rgba(11, 27, 80, 0.05); }
 .registration-page .register-mobile-brand { display: none; }
 .registration-page .register-hero { margin: 8px 0 12px; font-size: 29px; letter-spacing: -.035em; line-height: 1.25; }
-.registration-page .register-kicker { color: #0d9488; font-size: 10px; letter-spacing: .14em; }
+.registration-page .register-kicker { color: #0d9488; font-size: 12px; letter-spacing: .14em; }
 .registration-page .register-intro { font-size: 12px; line-height: 1.7; }
 .registration-page .register-divider { margin: 24px 0; }
 .registration-progress { display: flex; gap: 10px; list-style: none; margin: 24px 0 0; padding: 0; }
 .registration-progress li { flex: 1; min-width: 0; }
-.registration-progress button { display: flex; align-items: center; gap: 7px; width: 100%; padding: 0 0 12px; border: 0; border-bottom: 2px solid #e2e8f0; background: transparent; color: #64748b; font-size: 11px; font-weight: 600; text-align: left; }
-.registration-progress button > span { display: grid; flex: 0 0 22px; height: 22px; place-items: center; border: 1px solid #cbd5e1; border-radius: 50%; font-size: 10px; }
+.registration-progress button { display: flex; align-items: center; gap: 7px; width: 100%; padding: 0 0 12px; border: 0; border-bottom: 2px solid #e2e8f0; background: transparent; color: #64748b; font-size: 12px; font-weight: 600; text-align: left; }
+.registration-progress button > span { display: grid; flex: 0 0 22px; height: 22px; place-items: center; border: 1px solid #cbd5e1; border-radius: 50%; font-size: 12px; }
 .registration-progress button[aria-current='step'],.registration-progress button.complete { color: #0d9488; border-bottom-color: #1fc3b4; }
 .registration-progress button[aria-current='step'] > span { background: #1fc3b4; border-color: #1fc3b4; color: #fff; }
 .registration-progress button.complete > span { background: #e6f8f6; border-color: #99e5dc; }
@@ -639,17 +639,17 @@
 .registration-review-block { padding: 20px; margin-bottom: 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafcfb; }
 .registration-review-block header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .registration-review-block h3 { margin: 0; font-size: 13px; color: #0b1b50; }
-.registration-review-block header button { border: 0; background: transparent; color: #0d9488; font-size: 11px; padding: 4px 0; }
+.registration-review-block header button { border: 0; background: transparent; color: #0d9488; font-size: 12px; padding: 4px 0; }
 .registration-review-block dl { display: grid; gap: 14px; margin: 20px 0 0; }
 .registration-review-block dl > div { display: grid; grid-template-columns: 100px minmax(0,1fr); gap: 12px; font-size: 12px; line-height: 1.6; }
 .registration-review-block dt { color: #64748b; }
 .registration-review-block dd { margin: 0; color: #0b1b50; overflow-wrap: anywhere; }
-.registration-review-note { color: #64748b; font-size: 11px; line-height: 1.8; }
-.registration-page .registration-footer { grid-column: 1/-1; padding: 20px 4px 0; font-size: 10px; }
-.optional-org .input-label > span { color: var(--auth-muted); font-size: 11px; font-weight: 400; }
+.registration-review-note { color: #64748b; font-size: 12px; line-height: 1.8; }
+.registration-page .registration-footer { grid-column: 1/-1; padding: 20px 4px 0; font-size: 12px; }
+.optional-org .input-label > span { color: var(--auth-muted); font-size: 12px; font-weight: 400; }
 @media(max-width:1000px) { .registration-page { padding: 16px; }.registration-page .registration-page-content { grid-template-columns: minmax(250px,.8fr) minmax(0,1.4fr); gap: 16px; }.registration-story { top: 16px; padding: 28px 24px; }.registration-page .register-card { padding: 30px 26px; }.registration-page .register-hero { font-size: 25px; } }
 @media(max-width:780px) { .registration-page .registration-page-content { display: block; max-width: 640px; }.registration-story { display: none; }.registration-page .register-mobile-brand { display: inline-flex; margin-bottom: 26px; }.registration-page .register-card { padding: 28px 24px; }.registration-page .registration-footer { padding: 20px 4px 0; } }
-@media(max-width:440px) { .registration-page { padding: 10px; }.registration-page .register-card { padding: 24px 18px; }.registration-page .registration-field-pair { grid-template-columns: 1fr; gap: 0; }.registration-progress { gap: 8px; }.registration-progress button { gap: 5px; font-size: 10px; }.registration-page .register-hero { font-size: 26px; }.registration-review-block { padding: 16px; }.registration-review-block dl > div { grid-template-columns: 1fr; gap: 3px; } }
+@media(max-width:440px) { .registration-page { padding: 10px; }.registration-page .register-card { padding: 24px 18px; }.registration-page .registration-field-pair { grid-template-columns: 1fr; gap: 0; }.registration-progress { gap: 8px; }.registration-progress button { gap: 5px; font-size: 12px; }.registration-page .register-hero { font-size: 26px; }.registration-review-block { padding: 16px; }.registration-review-block dl > div { grid-template-columns: 1fr; gap: 3px; } }
 .registration-page .register-kicker { display: block; }
 .registration-story .registration-story-brand > span { color: #fff9ed; }
 .registration-page .slug-control > input { border: 0 !important; border-radius: 0 !important; background: transparent; }
@@ -665,43 +665,43 @@
 .login-page .brand-logo { width: 36px; height: 36px; }
 .login-page .auth-story .story-content { max-width: none; width: 100%; padding: 58px 0 30px; margin: auto 0; }
 .login-page .auth-story h1 { margin: 18px 0; max-width: 440px; font-size: clamp(32px,3.4vw,46px); line-height: 1.15; letter-spacing: -.045em; color: #ffffff; overflow-wrap: anywhere; }
-.login-page .auth-story .auth-kicker { color: #1fc3b4; font-size: 9px; letter-spacing: .16em; }
+.login-page .auth-story .auth-kicker { color: #1fc3b4; font-size: 12px; letter-spacing: .16em; }
 .login-page .auth-story .story-content > p { max-width: 375px; color: #e6f8f6; font-size: 13px; line-height: 1.85; }
 .login-campus-visual { margin: 32px 0 0; padding: 20px 16px 16px; border: 1px solid #ffffff12; border-radius: 18px; background: #ffffff05; }
-.login-visual-caption { display: flex; justify-content: center; align-items: center; gap: 7px; color: #66d8cb; font-size: 8px; font-weight: 650; letter-spacing: .15em; }
+.login-visual-caption { display: flex; justify-content: center; align-items: center; gap: 7px; color: #66d8cb; font-size: 12px; font-weight: 650; letter-spacing: .15em; }
 .login-status-dot { width: 5px; height: 5px; border-radius: 50%; background: #FFBB00; }
 .login-campus-visual svg { display: block; width: 100%; max-height: 260px; margin: 0 auto; }
 .login-visual-topics { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
-.login-visual-topics > span { border: 1px solid #ffffff17; border-radius: 18px; padding: 7px 10px; color: #e6f8f6; font-size: 9px; }
-.login-page .story-foot { margin-top: auto; padding-top: 18px; border-top: 1px solid #ffffff17; color: #66d8cb; font-size: 9px; line-height: 1.7; }
+.login-visual-topics > span { border: 1px solid #ffffff17; border-radius: 18px; padding: 7px 10px; color: #e6f8f6; font-size: 12px; }
+.login-page .story-foot { margin-top: auto; padding-top: 18px; border-top: 1px solid #ffffff17; color: #66d8cb; font-size: 12px; line-height: 1.7; }
 .login-page .auth-main { min-width: 0; padding: 42px 50px; background: #fff; }
 .login-page .auth-card { width: 100%; max-width: 390px; padding: 0; border: 0; box-shadow: none; }
 .login-welcome-icon { display: grid; width: 44px; height: 44px; margin-bottom: 22px; place-items: center; border: 1px solid #e2e8f0; border-radius: 13px; background: #e6f8f6; color: #0d9488; }
 .login-welcome-icon svg { width: 23px; height: 23px; }
-.login-page .auth-form-kicker { display: block; font-size: 9px; letter-spacing: .16em; color: #0d9488; }
+.login-page .auth-form-kicker { display: block; font-size: 12px; letter-spacing: .16em; color: #0d9488; }
 .login-page .auth-card h2 { margin: 10px 0 8px; color: #0b1b50; font-size: 31px; letter-spacing: -.04em; line-height: 1.25; }
 .login-page .auth-intro { margin: 0 0 26px; color: #64748b; font-size: 12px; line-height: 1.7; }
 .login-page .google-button { height: 48px; border: 1px solid #e2e8f0; border-radius: 11px; background: #fff; color: #0b1b50; font-size: 12px; box-shadow: 0 2px 3px rgba(11, 27, 80, 0.03); }
 .login-page .google-button:hover { background: #f8fafc; border-color: #cbd5e1; }
-.login-page .form-divider { margin: 22px 0; color: #64748b; font-size: 9px; text-transform: none; letter-spacing: .03em; }
-.login-page form > label { margin-bottom: 18px; color: #334155; font-size: 11px; }
+.login-page .form-divider { margin: 22px 0; color: #64748b; font-size: 12px; text-transform: none; letter-spacing: .03em; }
+.login-page form > label { margin-bottom: 18px; color: #334155; font-size: 12px; }
 .login-page .input-label { margin-bottom: 8px; }
 .login-page input:not([type='checkbox']):not([type='radio']),.login-page select { height: 50px; border: 1px solid #e2e8f0; border-radius: 11px; background-color: #f8fafc; color: #0b1b50; font-size: 12px; font-weight: 500; }
 .login-page input::placeholder { color: #94a3b8; font-weight: 400; }
 
 
 .login-page select[name='organizationId'] { appearance: none; padding-left: 42px; padding-right: 35px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' fill='none' stroke='%230d9488' stroke-width='1.5' viewBox='0 0 24 24'%3E%3Cpath d='m3 10 9-6 9 6M5 10v10h14V10M9 20v-6h6v6M12 2v3'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%230d9488' stroke-width='1.7' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 14px center,right 14px center; }
-.login-page .password-toggle { top: 8px; right: 10px; font-size: 10px !important; color: #0d9488; }
-.login-page .text-button { color: #0d9488; font-size: 10px; font-weight: 600; }
+.login-page .password-toggle { top: 8px; right: 10px; font-size: 12px !important; color: #0d9488; }
+.login-page .text-button { color: #0d9488; font-size: 12px; font-weight: 600; }
 .login-page .login-options { margin: 2px 0 22px; }
-.login-page .check-label { color: #64748b; font-size: 11px; font-weight: 400; }
+.login-page .check-label { color: #64748b; font-size: 12px; font-weight: 400; }
 .login-page .check-label input { accent-color: #1fc3b4; }
 .login-page .primary-button { display: flex; justify-content: center; align-items: center; gap: 14px; min-height: 49px; border: 1px solid #1fc3b4; border-radius: 11px; background: #1fc3b4; color: #fff; font-size: 12px; font-weight: 600; box-shadow: 0 7px 16px rgba(31, 195, 180, 0.2); }
 .login-page .primary-button:hover { background: #0d9488; border-color: #0d9488; }
 .login-submit-arrow { width: 16px; height: 16px; }
-.login-page .auth-switch { margin-top: 24px; padding-top: 22px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 11px; }
+.login-page .auth-switch { margin-top: 24px; padding-top: 22px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 12px; }
 .login-page .auth-switch a { display: inline-block; margin-top: 4px; color: #0d9488; font-weight: 650; }
-.login-page .auth-security { margin-top: 20px; color: #94a3b8; font-size: 9px; }
+.login-page .auth-security { margin-top: 20px; color: #94a3b8; font-size: 12px; }
 .login-page .tenant-brand { margin-top: 12px; align-items: center; }
 .login-page .tenant-brand h2 { font-size: 24px; overflow-wrap: anywhere; }
 .login-page .forgot-panel { margin-top: 0; padding-top: 0; border: 0; }
@@ -745,3 +745,119 @@
 .login-page .login-school-logo img { width: 100%; height: 100%; object-fit: contain; }
 .login-page .login-school-logo b { font-size: 30px; color: #0d9488; }
 @media (max-width: 760px) { .login-page .login-school-logo { display: grid; } }
+
+/* Shared brand roles and readable form scale for sign-in and school setup. */
+.auth-page {
+  --auth-ink: var(--color-navy);
+  --auth-muted: var(--color-muted);
+  --auth-border: var(--color-border);
+  --auth-brand: var(--color-brand);
+  color: var(--auth-ink);
+  font-family: var(--font-family-ui);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.auth-page :is(button,input,select,textarea) { font-family: inherit; }
+.auth-page :is(a,.text-button,.registration-back) { color: var(--color-brand-hover); }
+.auth-page :is(.auth-story,.registration-story) {
+  background: var(--color-auth-story);
+  color: var(--color-white);
+}
+.auth-page .auth-story .auth-kicker,
+.auth-page .registration-story-eyebrow { color: var(--color-secondary); font-size: 12px; }
+.auth-page .auth-story .story-content > p,
+.auth-page .registration-story > p { color: var(--color-auth-story-text); font-size: 16px; line-height: 1.75; }
+.auth-page :is(.story-foot,.registration-story-foot,.login-visual-caption,.campus-art-label) {
+  color: var(--color-auth-story-muted);
+  font-size: 12px;
+}
+.auth-page :is(.login-visual-topics > span,.registration-story-note p) { font-size: 13px; }
+.auth-page .campus-art-chip { background: var(--color-secondary-soft); color: var(--color-navy); font-size: 13px; }
+.auth-page :is(.auth-intro,.register-intro,.registration-review-intro) {
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.login-page .auth-card { max-width: 440px; }
+.auth-page :is(.auth-form-kicker,.register-kicker) { color: var(--color-brand-hover); font-size: 12px; }
+.auth-page form > label,
+.auth-page :is(.input-label,.registration-field,.registration-subheading) {
+  color: var(--color-navy);
+  font-size: 14px;
+  font-weight: 600;
+}
+.auth-page input:not([type='checkbox']):not([type='radio']),
+.auth-page select {
+  height: 50px;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--color-navy);
+  background-color: var(--color-surface);
+  border-color: var(--color-border-strong);
+}
+.auth-page input::placeholder { color: var(--color-placeholder); }
+.auth-page :is(.registration-field small,.auth-security,.registration-review-note,.registration-footer) {
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.auth-page :is(.text-button,.check-label,.auth-switch,.registration-review-block dl > div) { font-size: 14px; }
+.auth-page .google-button { font-size: 15px; color: var(--color-navy); min-height: 50px; }
+.auth-page .form-divider { font-size: 13px; color: var(--color-muted); }
+.auth-page .primary-button {
+  min-height: 50px;
+  font-size: 15px;
+  font-weight: 600;
+  background: var(--color-brand);
+  border-color: var(--color-brand);
+  color: var(--color-on-brand);
+  box-shadow: 0 4px 12px var(--color-shadow);
+}
+.auth-page .primary-button:hover:not(:disabled) {
+  background: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
+}
+.auth-page .primary-button[data-registration-create] {
+  background: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+.auth-page .primary-button[data-registration-create]:hover:not(:disabled) {
+  background: var(--color-secondary-hover);
+  border-color: var(--color-secondary-hover);
+}
+.auth-page .registration-progress button { min-height: 44px; font-size: 13px; }
+.auth-page .registration-progress button > span { width: 26px; height: 26px; flex-basis: 26px; font-size: 12px; }
+.auth-page .registration-progress button[aria-current='step'] {
+  color: var(--color-navy);
+  border-bottom-color: var(--color-secondary);
+}
+.auth-page .registration-progress button[aria-current='step'] > span {
+  background: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+.auth-page .registration-progress button.complete { color: var(--color-brand-hover); border-bottom-color: var(--color-brand); }
+.auth-page .registration-progress button.complete > span { background: var(--color-brand-soft); border-color: var(--color-brand-border); }
+.auth-page .enrollment-tier:has(input:checked) { border-color: var(--color-secondary); background: var(--color-secondary-soft); }
+.auth-page .enrollment-tier :is(strong,small) { font-size: 13px; }
+.auth-page :is(.registration-review-block h3,.registration-review-block header button) { font-size: 14px; }
+.auth-page .registration-review-block { background: var(--color-surface); border-color: var(--color-navy-border); }
+.auth-page :is(input,select,button,a):focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
+.auth-page :is(input,select):focus { border-color: var(--color-brand); box-shadow: 0 0 0 3px var(--color-focus); }
+.auth-page :is(button,input):disabled { opacity: .6; }
+@media (max-width: 480px) {
+  .login-page { padding: 12px; }
+  .login-page .auth-main { padding: 28px 20px; }
+  .auth-page .registration-progress { gap: 6px; }
+  .auth-page .registration-progress button { gap: 5px; font-size: 12px; }
+  .auth-page .registration-wizard-actions { gap: 10px; flex-wrap: wrap; }
+  .auth-page .registration-wizard-actions .primary-button { flex: 1; min-width: 0; }
+}
+
+.auth-page .auth-switch a,
+.auth-page .registration-review-block header button,
+.auth-page .login-field-icon,
+.auth-page .password-toggle { color: var(--color-brand-hover); }
+.auth-page .registration-field > b { color: var(--color-danger); }
+.auth-page .registration-page-content .registration-review h2 { color: var(--color-navy); }

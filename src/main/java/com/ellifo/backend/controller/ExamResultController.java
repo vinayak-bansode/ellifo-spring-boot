@@ -53,13 +53,13 @@ public class ExamResultController {
     return service.calculate(examId);
   }
 
-  @GetMapping("/list")
+  @GetMapping(value = {"", "/", "/list"}, produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
   @RequiresPermission("VIEW_EXAM_RESULT")
   public ApiResponseDto<?> all() {
     return service.all();
   }
 
-  @PostMapping("/create")
+  @PostMapping({"", "/", "/create"})
   @RequiresPermission("ADD_EXAM_RESULT")
   public ApiResponseDto<?> create(@Valid @RequestBody ExamResultRequestDto body) {
     return service.create(body);

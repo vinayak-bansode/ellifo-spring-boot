@@ -23,21 +23,24 @@ class ProductPageAssetConfigTest {
     ResourceChainRegistration chainRegistration = mock(ResourceChainRegistration.class);
 
     when(registry.addResourceHandler(anyString())).thenReturn(registration);
-    when(registration.addResourceLocations(anyString(), anyString())).thenReturn(registration);
+    when(registration.addResourceLocations(anyString())).thenReturn(registration);
     when(registration.setCachePeriod(anyInt())).thenReturn(registration);
     when(registration.resourceChain(anyBoolean())).thenReturn(chainRegistration);
 
     new ProductPageAssetConfig().addResourceHandlers(registry);
 
+    verify(registry).addResourceHandler("/product/assets/**");
     verify(registry).addResourceHandler("/product/page-assets/**");
+    verify(registration).addResourceLocations("classpath:/static/assets/");
+    verify(registration).addResourceLocations("classpath:/product/");
   }
 
   @Test
   void verifyCreatedPageCssFilesExistOnClasspath() {
-    assertThat(new ClassPathResource("templates/product/classes/classes.css").exists()).isTrue();
-    assertThat(new ClassPathResource("templates/product/dashboard/dashboard.css").exists()).isTrue();
-    assertThat(new ClassPathResource("templates/product/teachers/teachers.css").exists()).isTrue();
-    assertThat(new ClassPathResource("templates/product/auth/auth.css").exists()).isTrue();
-    assertThat(new ClassPathResource("templates/product/timetable/timetable.css").exists()).isTrue();
+    assertThat(new ClassPathResource("product/classes/classes.css").exists()).isTrue();
+    assertThat(new ClassPathResource("product/dashboard/dashboard.css").exists()).isTrue();
+    assertThat(new ClassPathResource("product/teachers/teachers.css").exists()).isTrue();
+    assertThat(new ClassPathResource("product/auth/auth.css").exists()).isTrue();
+    assertThat(new ClassPathResource("product/timetable/timetable.css").exists()).isTrue();
   }
 }

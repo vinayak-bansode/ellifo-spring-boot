@@ -1328,3 +1328,13 @@
     flex-direction: column;
   }
 }
+
+/* Give the subject name and its column heading the same comfortable left inset. */
+html body.app-page .subject-directory-card .responsive-table :is(th,td):first-child {
+  padding-left: 28px;
+}
+@media (max-width: 760px) {
+  html body.app-page .subject-directory-card .responsive-table :is(th,td):first-child {
+    padding-left: 20px;
+  }
+}

@@ -41,13 +41,13 @@ public class StandardController {
     return standardService.applySetup(classes);
   }
 
-  @GetMapping("/standards/list")
+  @GetMapping(value = {"/standards", "/standards/", "/standards/list"}, produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
   @ResponseBody
   public ApiResponseDto<?> list(Authentication auth) {
     return standardService.listForUser(Integer.valueOf(auth.getName()));
   }
 
-  @PostMapping("/standards/create")
+  @PostMapping({"/standards", "/standards/", "/standards/create"})
   @ResponseBody
   public ApiResponseDto<?> create(Authentication auth, @jakarta.validation.Valid @RequestBody StandardRequestDto request) {
     return standardService.createForUser(Integer.valueOf(auth.getName()), request);

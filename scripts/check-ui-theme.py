@@ -48,7 +48,7 @@ def luminance(value):
     channels = [int(value[i:i+2], 16) / 255 for i in (1, 3, 5)]
     channels = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in channels]
     return sum(v * w for v, w in zip(channels, (.2126, .7152, .0722)))
-for foreground, background in [('primary-600', 'white'), ('slate-500', 'white'), ('green-700', 'green-50'), ('amber-800', 'amber-50'), ('red-700', 'red-50'), ('blue-700', 'blue-50')]:
+for foreground, background in [('primary-600', 'white'), ('navy', 'white'), ('navy', 'secondary'), ('secondary-text', 'secondary-soft'), ('slate-500', 'white'), ('green-700', 'green-50'), ('amber-800', 'amber-50'), ('red-700', 'red-50'), ('blue-700', 'blue-50')]:
     lights = sorted([luminance(values['color-' + foreground]), luminance(values['color-' + background])])
     contrast = (lights[1] + .05) / (lights[0] + .05)
     if contrast < 4.5:

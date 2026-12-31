@@ -46,7 +46,7 @@ public class OrganizationController extends OrganizationScopedController {
     return organizationService.regeneratePublicToken(organizationId(authentication), publicBaseUrl);
   }
 
-  @GetMapping("/list")
+  @GetMapping(value = {"", "/", "/list"}, produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
   public ApiResponseDto<?> getCurrent(Authentication authentication) {
     return organizationService.getCurrent(organizationId(authentication));
   }

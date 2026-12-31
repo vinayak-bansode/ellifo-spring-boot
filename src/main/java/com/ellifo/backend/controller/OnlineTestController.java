@@ -22,14 +22,14 @@ import org.springframework.web.bind.annotation.*;
 public class OnlineTestController {
   private final OnlineTestManagementService service;
 
-  @PostMapping("/create")
+  @PostMapping({"", "/", "/create"})
   @ResponseStatus(HttpStatus.CREATED)
   @RequiresPermission("ADD_ONLINE_TEST")
   public ApiResponseDto<?> create(@org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody OnlineTestRequestDto body) {
     return service.create(body);
   }
 
-  @GetMapping("/list")
+  @GetMapping(value = {"", "/", "/list"}, produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
   @RequiresPermission("VIEW_ONLINE_TEST")
   public ApiResponseDto<?> list(@jakarta.validation.Valid @ModelAttribute OnlineTestListQueryDto query) {
     return service.list(query);

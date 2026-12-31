@@ -3842,6 +3842,29 @@ class ApplicationIntegrationTest {
     }
 
     @Test
+    void primaryWorkspacePagesRenderWithoutTemplateErrors() {
+        createTimetableFixture();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        headers.setAccept(List.of(MediaType.TEXT_HTML));
+        for (String path : List.of("/dashboard", "/classes", "/subjects/manage", "/teachers",
+                "/teacher-leaves", "/students", "/homework", "/lesson-plans", "/study-materials",
+                "/online-tests", "/online-tests/form", "/exams", "/skills", "/events", "/holidays",
+                "/enquiries", "/admissions", "/fee", "/fee/assign", "/fee/collection",
+                "/academic-planner/list", "/syllabus-library", "/syllabus-library/assignments", "/my-syllabus",
+                "/organization/organization-page", "/organization/academic-year", "/organization/configs",
+                "/organization/migration", "/settings", "/access-control", "/profile",
+                "/transport/routes", "/transport/vehicles", "/transport/students", "/transport/trips",
+                "/timetable/class", "/lecture-timetable", "/attendance/class", "/attendance/subject",
+                "/attendance/reports", "/team", "/reports")) {
+            var response = http.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class);
+            assertThat(response.getStatusCode()).as(path).isEqualTo(HttpStatus.OK);
+            assertThat(response.getBody()).as(path).contains("class=\"app-page", "Main navigation")
+                    .doesNotContain("TemplateInputException", "Internal server error");
+        }
+    }
+
+    @Test
     void listPagesRenderSharedToolbarBeforeEmptyState() {
         createTimetableFixture();
         HttpHeaders headers = new HttpHeaders(); headers.setBearerAuth(login(PASSWORD).getBody().accessToken());

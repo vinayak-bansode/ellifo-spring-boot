@@ -24,7 +24,7 @@ public class TeacherController {
   private final CurrentUserService currentUserService;
   private final UserService userService;
 
-  @GetMapping(value = "/list", produces = MediaType.APPLICATION_JSON_VALUE)
+  @GetMapping(value = {"", "/", "/list"}, produces = MediaType.APPLICATION_JSON_VALUE)
   @ResponseBody
   @RequiresPermission("VIEW_TEACHER")
   public ApiResponseDto<?> list() {

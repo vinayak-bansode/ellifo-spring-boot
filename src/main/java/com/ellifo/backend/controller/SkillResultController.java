@@ -44,7 +44,7 @@ public class SkillResultController {
     return service.publish(body);
   }
 
-  @GetMapping("/list")
+  @GetMapping(value = {"", "/", "/list"}, produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
   public ApiResponseDto<?> list(@jakarta.validation.Valid @ModelAttribute SkillResultListQueryDto query) {
     return service.list(query);
   }

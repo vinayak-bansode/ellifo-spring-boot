@@ -25,13 +25,13 @@ public class EnquiryController {
     return service.updateFormConfig(d);
   }
 
-  @GetMapping("/list")
+  @GetMapping(value = {"", "/", "/list"}, produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
   @RequiresPermission("VIEW_ENQUIRY")
   public ApiResponseDto<?> list(@jakarta.validation.Valid @ModelAttribute EnquiryListQueryDto query) {
     return service.list(query);
   }
 
-  @PostMapping("/create")
+  @PostMapping({"", "/", "/create"})
   @RequiresPermission("ADD_ENQUIRY")
   public ApiResponseDto<?> create(@org.springframework.validation.annotation.Validated(com.ellifo.backend.dto.ValidationGroups.Create.class) @RequestBody EnquiryRequestDto d) {
     return service.create(d);

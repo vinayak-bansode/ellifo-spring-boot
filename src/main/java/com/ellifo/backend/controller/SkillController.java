@@ -28,7 +28,7 @@ public class SkillController {
   private final SkillService service;
   private final CurrentUserService currentUserService;
 
-  @PostMapping("/create")
+  @PostMapping({"", "/", "/create"})
   @ResponseStatus(HttpStatus.CREATED)
   @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
   @RequiresPermission(value = "ADD_SKILL", allowScoped = true)
@@ -36,7 +36,7 @@ public class SkillController {
     return service.create(body);
   }
 
-  @GetMapping("/list")
+  @GetMapping(value = {"", "/", "/list"}, produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
   public ApiResponseDto<?> all(@jakarta.validation.Valid @ModelAttribute SkillListQueryDto query) {
     if (query.getAcademicYearId() == null)
       query.setAcademicYearId(currentUserService.academicYearId());

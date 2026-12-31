@@ -113,6 +113,32 @@
     window.location.assign(test?.id ? `/online-tests/form?id=${encodeURIComponent(test.id)}` : '/online-tests/form');
   }
 
+  function visibleTests() {
+    const query = search.value.trim().toLowerCase();
+    return tests.filter(
+      (test) =>
+        (!query ||
+          [
+            test.title,
+            test.instructions,
+            test.status,
+            test.Subject?.name,
+            classText(test),
+          ].some((value) =>
+            String(value ?? "")
+              .toLowerCase()
+              .includes(query),
+          )) &&
+        (!statusFilter.value ||
+          statusFilter.value === "all" ||
+          test.status === statusFilter.value) &&
+        (!classFilter.value ||
+          String(test.standard_id) === classFilter.value) &&
+        (!subjectFilter.value ||
+          String(test.subject_id) === subjectFilter.value),
+    );
+  }
+
   function actionButton(text, handler, extra = "") {
     const button = document.createElement("button");
     button.type = "button";
@@ -181,7 +207,7 @@
       const note = document.createElement("small");
       const initials = document.createElement("span");
       initials.className = "online-test-initials";
-      initials.textContent = String(test.title || "T").trim().split(/\\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+      initials.textContent = String(test.title || "T").trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
       note.textContent = `${test.question_count ?? test.OnlineTestQuestions?.length ?? 0} question${Number(test.question_count ?? test.OnlineTestQuestions?.length ?? 0) === 1 ? "" : "s"}`;
       title.prepend(initials);
       const titleCopy = document.createElement("span"); titleCopy.className = "online-test-title-copy"; titleCopy.append(strong, note);

@@ -23,7 +23,7 @@ public class DocTemplateController {
       MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   private final DocTemplateService docTemplateService;
 
-  @PostMapping("/create")
+  @PostMapping({"", "/", "/create"})
   @RequiresRole("ADMIN")
   @RequiresPermission("ADD_DOC_TEMPLATE")
   public ResponseEntity<ApiResponseDto<DocTemplateResponseDto>> create(

@@ -112,7 +112,7 @@ public class SyllabusController {
     return service.carryForward(b, true);
   }
 
-  @GetMapping("/list")
+  @GetMapping(value = {"", "/", "/list"}, produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
   @RequiresAnyPermission({
     "VIEW_SYLLABUS",
     "ADD_SYLLABUS",
@@ -129,7 +129,7 @@ public class SyllabusController {
     return service.list(search, status, className, page, limit);
   }
 
-  @PostMapping("/create")
+  @PostMapping({"", "/", "/create"})
   @ResponseStatus(HttpStatus.CREATED)
   @RequiresAnyPermission({"ADD_SYLLABUS"})
   public ApiResponseDto<?> create(@org.springframework.validation.annotation.Validated(SyllabusRequestDto.SyllabusCreate.class) @RequestBody SyllabusRequestDto b) {

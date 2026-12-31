@@ -44,7 +44,7 @@ public class StudentController extends OrganizationScopedController {
     this.permissionEvaluator = permissionEvaluator;
   }
 
-  @GetMapping(value = "/list", produces = MediaType.APPLICATION_JSON_VALUE)
+  @GetMapping(value = {"", "/", "/list"}, produces = MediaType.APPLICATION_JSON_VALUE)
   @ResponseBody
   public ApiResponseDto<?> list(
       Authentication authentication,
@@ -159,7 +159,7 @@ public class StudentController extends OrganizationScopedController {
         request.getStudentIds(), request.getNewStandardId());
   }
 
-  @PostMapping(value = "/create", produces = MediaType.APPLICATION_JSON_VALUE)
+  @PostMapping(value = {"", "/", "/create"}, produces = MediaType.APPLICATION_JSON_VALUE)
   @ResponseBody
   @RequiresPermission(value = "ADD_STUDENT", allowScoped = true)
   public ResponseEntity<ApiResponseDto<StudentResponseDto>> create(

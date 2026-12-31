@@ -19,13 +19,13 @@ public class SubjectController extends OrganizationScopedController {
     this.subjectService = subjectService;
   }
 
-  @GetMapping("/list")
+  @GetMapping(value = {"", "/", "/list"}, produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
   @ResponseBody
   public ApiResponseDto<?> list(Authentication authentication) {
     return subjectService.listByOrganization(organizationId(authentication));
   }
 
-  @PostMapping("/create")
+  @PostMapping({"", "/", "/create"})
   @ResponseBody
   public ApiResponseDto<?> create(@jakarta.validation.Valid @RequestBody SubjectRequestDto request) {
     if (request.getAcademicYearId() == null) request.setAcademicYearId(academicYearId());

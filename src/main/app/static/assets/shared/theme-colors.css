@@ -36,15 +36,15 @@
   --color-slate-700: #334155;
   --color-slate-800: #1e293b;
   --color-slate-900: #0f172a;
-  --color-primary-50: #e6f8f6;
-  --color-primary-100: #ccf2ed;
-  --color-primary-200: #99e5dc;
-  --color-primary-300: #66d8cb;
-  --color-primary-400: #33ccba;
-  --color-primary-500: #1fc3b4;
-  --color-primary-600: #17ab9e;
-  --color-primary-700: #0d9488;
-  --color-primary-800: #0b7269;
+  --color-primary-50: #e6f7f3;
+  --color-primary-100: #b7e9e1;
+  --color-primary-200: #99d9cf;
+  --color-primary-300: #6bc7ba;
+  --color-primary-400: #36af9f;
+  --color-primary-500: #159589;
+  --color-primary-600: #0b8177;
+  --color-primary-700: #086d65;
+  --color-primary-800: #07574f;
   --color-primary-900: #0b1b50;
   --color-blue-50: #eff6ff;
   --color-blue-100: #dbeafe;
@@ -113,7 +113,7 @@
   --color-brand-soft: var(--color-primary-50);
   --color-brand-border: var(--color-primary-200);
   --color-text: var(--color-slate-700);
-  --color-heading: var(--color-slate-900);
+  --color-heading: var(--color-navy);
   --color-muted: var(--color-slate-500);
   --color-placeholder: var(--color-slate-500);
   --color-canvas: var(--color-slate-50);
@@ -221,4 +221,29 @@
   --color-timetable-lab-bg: #f5f3ff;
   --color-timetable-lab-text: #5b21b6;
   --color-timetable-lab-border: #c4b5fd;
+}
+
+/* Brand roles stay stable when the user changes the primary workspace accent. */
+:root {
+  --color-navy: #0b1b50;
+  --color-navy-hover: #152d6b;
+  --color-navy-soft: #eef2fb;
+  --color-navy-border: #d6def1;
+  --color-secondary: #ffbb00;
+  --color-secondary-hover: #e9ab00;
+  --color-secondary-soft: #fff7d6;
+  --color-secondary-border: #f5d77b;
+  --color-on-secondary: var(--color-navy);
+  --color-secondary-text: #7b5800;
+  --color-text-secondary: var(--color-muted);
+  --color-border-subtle: var(--color-slate-100);
+  --color-surface-subtle: var(--color-slate-50);
+  --color-brand-light: var(--color-brand-soft);
+  --color-brand-bg: var(--color-brand-soft);
+  --color-teal-700: #0f766e;
+  --color-brand-text: var(--color-primary-800);
+  --color-surface-hover: var(--color-row-hover);
+  --color-auth-story: var(--color-navy);
+  --color-auth-story-text: #e6f7f3;
+  --color-auth-story-muted: #b7e9e1;
 }

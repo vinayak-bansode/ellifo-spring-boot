@@ -1,0 +1,186 @@
+/* Login owns its layout; registration continues to use the shared auth styles. */
+body.auth-page.login-page {
+  min-height: 100dvh;
+  margin: 0;
+  padding: 32px;
+  background: var(--color-canvas);
+  color: var(--color-navy);
+  font-family: var(--font-family-ui);
+  -webkit-font-smoothing: antialiased;
+}
+.login-page .login-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  width: 100%;
+  max-width: 1120px;
+  min-height: calc(100dvh - 64px);
+  margin: 0 auto;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--color-surface);
+  box-shadow: 0 16px 48px var(--color-shadow);
+}
+.login-page .auth-story {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px;
+  background: var(--color-navy);
+}
+.login-page .auth-story::before,
+.login-page .auth-story::after { content: none; }
+.login-page .auth-story .brand { gap: 12px; font-size: 27px; font-weight: 700; }
+.login-page .auth-story .brand-logo { width: 40px; height: 40px; }
+.login-page .auth-story .story-content {
+  width: 100%;
+  padding: 44px 0 40px;
+  margin: auto 0;
+}
+.login-page .auth-story .auth-kicker {
+  color: var(--color-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: 1.3px;
+}
+.login-page .auth-story .auth-kicker svg { width: 18px; height: 18px; }
+.login-page .auth-story h1 {
+  margin: 20px 0;
+  font: 700 clamp(32px, 3.1vw, 42px)/1.15 var(--font-family-ui);
+  letter-spacing: -1px;
+  color: var(--color-white);
+}
+.login-page .auth-story .story-content > p {
+  margin: 0;
+  max-width: 360px;
+  color: var(--color-auth-story-text);
+  font-size: 16px;
+  line-height: 1.75;
+}
+.login-features { display: grid; gap: 22px; margin-top: 32px; }
+.login-feature { display: flex; align-items: flex-start; gap: 14px; }
+.login-feature-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  height: 42px;
+  border: 1px solid color-mix(in srgb, var(--color-white) 18%, transparent);
+  border-radius: 12px;
+  color: var(--color-secondary);
+  background: color-mix(in srgb, var(--color-white) 6%, transparent);
+}
+.login-feature-icon svg { width: 22px; height: 22px; }
+.login-feature strong { color: var(--color-white); font-size: 15px; font-weight: 600; line-height: 1.5; }
+.login-feature p { margin: 4px 0 0; color: var(--color-auth-story-muted); font-size: 14px; line-height: 1.6; }
+.login-page .story-foot {
+  display: block;
+  padding-top: 20px;
+  border-top: 1px solid color-mix(in srgb, var(--color-white) 16%, transparent);
+  color: var(--color-auth-story-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.login-page .story-foot span { display: block; }
+.login-page .story-foot span + span { margin-top: 6px; }
+.login-page .auth-main { display: flex; align-items: center; justify-content: center; padding: 40px 48px; }
+.login-page .auth-card { width: 100%; max-width: 416px; padding: 0; margin: 0; border: 0; box-shadow: none; }
+.login-page .mobile-brand { display: none; }
+.login-page .login-school-logo {
+  display: grid;
+  width: 76px;
+  height: 76px;
+  padding: 8px;
+  margin: 0 auto 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+.login-page .auth-form-kicker { display: block; text-align: center; font-size: 12px; font-weight: 600; letter-spacing: 1.1px; color: var(--color-brand-hover); }
+.login-page .auth-card h2 { text-align: center; margin: 10px 0; color: var(--color-navy); font-size: 30px; line-height: 1.25; letter-spacing: -.8px; }
+.login-page .tenant-brand { display: block; margin: 0; text-align: center; }
+.login-page .tenant-brand h2 { max-width: 400px; margin: 10px auto; font-size: 25px; line-height: 1.3; text-wrap: balance; }
+.login-page .auth-intro { text-align: center; margin: 0 0 24px; color: var(--color-muted); font-size: 15px; line-height: 1.6; }
+.login-page .google-button {
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  gap: 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  color: var(--color-navy);
+  background: var(--color-surface);
+  font-size: 15px;
+  box-shadow: none;
+}
+.login-page .google-button:hover { border-color: var(--color-navy-border); background: var(--color-navy-soft); }
+.login-page .form-divider { margin: 22px 0; color: var(--color-muted); font-size: 13px; letter-spacing: 0; }
+.login-page .auth-card form > label { display: block; margin: 0 0 16px; }
+.login-page .input-label { min-height: 22px; margin-bottom: 8px; color: var(--color-navy); font-size: 14px; font-weight: 600; gap: 12px; }
+.login-page .input-label > span { font-size: 13px; font-weight: 400; color: var(--color-muted); }
+.login-page input:not([type='checkbox']):not([type='radio']),
+.login-page select {
+  width: 100%;
+  height: 50px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  background-color: var(--color-surface);
+  color: var(--color-navy);
+  font-size: 16px;
+  font-weight: 400;
+}
+.login-page .login-field-icon { color: var(--color-muted); }
+.login-page .password-toggle { top: 8px; background: transparent; color: var(--color-muted); }
+.login-page .text-button { padding: 0; min-height: 22px; font-size: 13px; font-weight: 600; color: var(--color-brand-hover); white-space: nowrap; }
+.login-page .login-options { margin: 0 0 22px; }
+.login-page .check-label { display: flex; align-items: center; gap: 9px; color: var(--color-muted); font-size: 14px; }
+.login-page .check-label input { width: 16px; height: 16px; accent-color: var(--color-brand); }
+.login-page .primary-button {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 20px;
+  border: 1px solid var(--color-brand);
+  border-radius: 10px;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: none;
+}
+.login-page .primary-button:hover:not(:disabled) { background: var(--color-brand-hover); border-color: var(--color-brand-hover); }
+.login-page .auth-switch { margin: 24px 0 0; padding: 20px 0 0; border-top: 1px solid var(--color-border); text-align: center; color: var(--color-muted); font-size: 14px; line-height: 1.7; }
+.login-page .auth-switch a { display: inline; margin: 0 0 0 4px; font-weight: 600; color: var(--color-brand-hover); }
+.login-page .auth-security { margin: 18px 0 0; color: var(--color-muted); text-align: center; font-size: 12px; }
+.login-page .forgot-panel h3 { font-size: 27px; color: var(--color-navy); }
+.login-page .forgot-panel > p { font-size: 15px; color: var(--color-muted); line-height: 1.6; }
+.login-page .forgot-panel label { display: block; margin-top: 18px; font-size: 14px; }
+.login-page .forgot-panel label input { margin-top: 8px; }
+@media (max-width: 1000px) {
+  body.auth-page.login-page { padding: 20px; }
+  .login-page .login-layout { grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); min-height: calc(100dvh - 40px); }
+  .login-page .auth-story { padding: 32px; }
+  .login-page .auth-main { padding: 40px 32px; }
+}
+@media (max-width: 760px) {
+  body.auth-page.login-page { padding: 20px; }
+  .login-page .login-layout { display: block; max-width: 520px; min-height: 0; border-radius: 20px; }
+  .login-page .auth-story { display: none; }
+  .login-page .auth-main { min-height: 0; padding: 32px 28px; }
+  .login-page .auth-card { max-width: none; }
+  .login-page .auth-card h2 { font-size: 28px; }
+}
+@media (max-width: 420px) {
+  body.auth-page.login-page { padding: 12px; }
+  .login-page .auth-main { padding: 28px 20px; }
+  .login-page .input-label { gap: 8px; }
+  .login-page .text-button { font-size: 12px; }
+}
+
+/* Keep header identity centered while form labels and recovery controls stay aligned. */
+.login-page .login-school-logo img { width: 100%; height: 100%; object-fit: contain; }
+.login-page .login-school-logo b { font-size: 34px; color: var(--color-brand-hover); }
+.login-page .auth-card .tenant-brand h2 { margin-inline: auto; }
+.login-page .forgot-panel h3 { text-align: left; }
+@media (max-width: 760px) {
+  .login-page .login-school-logo { width: 68px; height: 68px; margin-bottom: 18px; }
+  .login-page .auth-card .tenant-brand h2 { font-size: 24px; }
+}
