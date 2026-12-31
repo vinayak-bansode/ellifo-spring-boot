@@ -948,3 +948,103 @@ html body.app-page dialog select.ellifo-dropdown-native {
   min-width: 0 !important; min-height: 0 !important; padding: 0 !important;
   border: 0 !important; margin: -1px !important;
 }
+
+/* Shared list fragments: keep controls above loading, results and empty states. */
+html body.app-page .module-panel > .ui-list-toolbar {
+  position: relative;
+  flex: none;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-slate-200);
+  border-radius: 0 !important;
+  background: var(--color-white);
+}
+html body.app-page .ui-list-toolbar .module-search input {
+  background-color: var(--color-slate-50);
+  border-color: var(--color-slate-200);
+  color: var(--color-slate-800);
+}
+html body.app-page .ui-list-toolbar :is(.secondary-button, .ellifo-dropdown-trigger) {
+  background-color: var(--color-white);
+  border-color: var(--color-slate-200);
+  color: var(--color-slate-700);
+}
+html body.app-page .ui-list-toolbar .secondary-button:hover {
+  background-color: var(--color-primary-50);
+  border-color: var(--color-primary-200);
+  color: var(--color-primary-700);
+}
+html body.app-page .ui-list-toolbar .primary-button {
+  background: var(--color-primary-600);
+  border-color: var(--color-primary-600);
+  color: var(--color-white);
+}
+html body.app-page .ui-list-toolbar .primary-button:hover {
+  background: var(--color-primary-700);
+  border-color: var(--color-primary-700);
+}
+html body.app-page .ui-list-empty {
+  min-height: 260px;
+  box-sizing: border-box;
+  align-content: center;
+  gap: 0;
+  padding: 40px 24px;
+  background: linear-gradient(180deg, var(--color-slate-50), var(--color-white));
+}
+html body.app-page .ui-list-empty[hidden] { display: none; }
+html body.app-page .ui-list-empty .module-empty-icon {
+  width: 60px;
+  height: 60px;
+  border: 1px solid var(--color-primary-100);
+  border-radius: 18px;
+  background: var(--color-primary-50);
+  color: var(--color-primary-600);
+}
+html body.app-page .ui-list-empty .module-empty-icon svg { width: 34px; height: 34px; }
+html body.app-page .ui-list-empty h3 {
+  margin: 18px 0 0;
+  color: var(--color-slate-800);
+  font-size: 16px;
+  font-weight: 700;
+}
+html body.app-page .ui-list-empty p {
+  max-width: 420px;
+  margin: 8px 0 0;
+  color: var(--color-slate-500);
+  font-size: 13px;
+  line-height: 1.7;
+}
+@media (max-width: 760px) {
+  html body.app-page .ui-list-toolbar .toolbar-controls { justify-content: flex-start; }
+  html body.app-page .ui-list-empty { min-height: 220px; padding: 32px 18px; }
+}
+
+/* Math and formatted test content use the same layout in author and student views. */
+.test-rich-content { overflow-wrap: anywhere; white-space: pre-wrap; line-height: 1.65; min-width: 0; }
+.test-rich-content :is(img,svg) { max-width: 100%; height: auto; }
+.test-rich-content mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; white-space: normal; }
+.test-rich-content p { margin: 0 0 10px; }
+.test-rich-content[data-math-error='true']::after { display: block; margin-top: 6px; color: var(--color-amber-700); font-size: 12px; content: 'Some formulas could not be rendered. Check the notation.'; }
+
+/* Small, aligned leading icons in action menus throughout the workspace. */
+html body.app-page .ui-menu-action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  text-align: left;
+}
+html body.app-page .ui-menu-action > :is(.ui-menu-icon, i.iconsax, svg, img) {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1;
+  pointer-events: none;
+}
+html body.app-page .ui-menu-action > .ui-menu-icon { color: currentColor; }
+html body.app-page .ui-menu-action[hidden] { display: none !important; }
+html body.app-page .class-menu { min-width: 200px; max-width: calc(100vw - 24px); }

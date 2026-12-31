@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!-- Supply a local fragment containing the search, filters and permitted actions.
+       Place this toolbar before loading, empty state and the data-view container. -->
+  <div th:fragment="toolbar(content, extraClass)" class="module-toolbar ui-list-toolbar"
+       th:classappend="${extraClass}" role="group" aria-label="Search, filters and actions">
+    <th:block th:replace="${content}"></th:block>
+  </div>
+
+  <div th:fragment="emptyState(title, description, extraClass)" class="module-empty ui-list-empty"
+       th:classappend="${extraClass}" data-module-empty role="status" aria-live="polite" hidden>
+    <span class="module-empty-icon" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none"><rect x="9" y="11" width="30" height="28" rx="6" stroke="currentColor" stroke-width="2"/><path d="M17 7v8M31 7v8M10 21h28M18 28h12M21 33h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </span>
+    <h3 data-module-empty-title th:text="${title}">No records found</h3>
+    <p data-module-empty-copy th:text="${description}">Try changing the filters or add a new record.</p>
+  </div>
+</body>
+</html>

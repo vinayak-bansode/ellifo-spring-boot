@@ -111,7 +111,7 @@
     const container = $('[data-syllabus-mapping-classes]'); container.replaceChildren();
     const assignments = [];
     (options.classes || []).forEach((group) => {
-      const standard = group.standard || {}; const section = document.createElement('section'); section.className = 'syllabus-assignment'; const title = document.createElement('h4'); title.textContent = [standard.class_name, standard.section].filter(Boolean).join(' - ') || `Class ${standard.id}`; section.append(title);
+      const standard = group.standard || {}; const section = document.createElement('section'); section.className = 'syllabus-assignment'; const title = document.createElement('h4'); title.textContent = [standard.class_name, standard.section, standard.stream].filter(Boolean).join(' - ') || `Class ${standard.id}`; section.append(title);
       const grid = document.createElement('div'); grid.className = 'syllabus-assignment-grid';
       (group.subjects || []).forEach((subject) => { const field = document.createElement('label'); field.className = 'syllabus-assignment-subject'; const label = document.createElement('span'); label.textContent = subject.name || `Subject ${subject.id}`; const select = document.createElement('select'); select.className = 'syllabus-mapping-select'; select.dataset.standardId = standard.id; select.dataset.subjectId = subject.id; select.add(new Option('Not assigned', '')); available.filter((row) => String(row.status || '').toUpperCase() !== 'ARCHIVED').forEach((row) => select.add(new Option(`${syllabusCourse(row)} · ${syllabusName(row)}`, row.id))); const current = subject.mappings?.[0]; if (current) select.value = String(current.syllabus_id); select.dataset.mappingId = current?.id || ''; field.append(label, select); grid.append(field); });
       section.append(grid); container.append(section);
@@ -121,7 +121,7 @@
   }
   async function loadSyllabusViewer() {
     showSyllabusSurface('viewer'); const result = await request('/syllabi/viewer/mappings'); const rows = findRows(responseData(result)); const list = $('[data-syllabus-viewer-classes]'); list.replaceChildren();
-    const groups = new Map(); rows.forEach((row) => { const standard = row.standard || {}; const label = [standard.class_name || row.class_name || row.standard_name, standard.section || row.section].filter(Boolean).join(' - ') || `Class ${row.standard_id}`; const values = groups.get(label) || []; values.push(row); groups.set(label, values); });
+    const groups = new Map(); rows.forEach((row) => { const standard = row.standard || {}; const label = [standard.class_name || row.class_name || row.standard_name, standard.section || row.section, standard.stream || row.stream].filter(Boolean).join(' - ') || `Class ${row.standard_id}`; const values = groups.get(label) || []; values.push(row); groups.set(label, values); });
     groups.forEach((items, label) => { const button = document.createElement('button'); button.type='button'; button.className='syllabus-viewer-class'; button.textContent=`${label} · ${items.length} subjects`; button.addEventListener('click', () => { list.querySelectorAll('.active').forEach((x)=>x.classList.remove('active')); button.classList.add('active'); const first=items[0]; const target=$('[data-syllabus-viewer-tree]'); loadSyllabusTree(first.syllabus_id, first.id, target).catch((error)=>showFeedback(error.message,true)); }); list.append(button); });
     if (!rows.length) list.innerHTML = '<div class="syllabus-plan-empty">No syllabus has been assigned to your classes.</div>';
   }

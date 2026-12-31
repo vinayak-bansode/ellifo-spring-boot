@@ -28,6 +28,9 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/app-ui.css}" />
   <script th:src="@{/product/assets/shared/theme.js}" defer></script>
   <script th:src="@{/product/assets/shared/ui-layout.js}" defer></script>
+  <script th:src="@{/product/assets/vendor/dompurify/purify.min.js}" defer></script>
+  <script th:src="@{/product/assets/shared/test-content.js}" defer></script>
+  <script th:src="@{/product/assets/vendor/mathjax/tex-mml-svg.js}" defer></script>
 </head>
 
   <body
@@ -60,37 +63,7 @@
 
             </header>
 
-            <div
-              class="module-feedback"
-              data-module-feedback
-              role="status"
-              hidden
-            ></div>
-            <div class="module-loading" data-module-loading>
-              <span class="module-spinner"></span><span>Loading records…</span>
-            </div>
-            <div class="module-empty" data-module-empty hidden>
-              <span class="module-empty-icon"
-                ><i
-                  class="iconsax icon-document-text-copy"
-                  aria-hidden="true"
-                ></i
-              ></span>
-              <h3 data-module-empty-title>No records to show</h3>
-              <p data-module-empty-copy>
-                This page is connected to the school data service. There are no
-                records available for the current account.
-              </p>
-            </div>
-            <div class="module-data-view" data-module-data-view hidden>
-              <section
-                class="online-test-summary"
-                data-online-test-summary
-                hidden
-                aria-label="Online test summary"
-              ></section>
-
-              <div class="module-toolbar online-test-toolbar">
+            <div th:replace="~{product/fragments/list-workspace :: toolbar(~{::listToolbarContent}, 'online-test-toolbar')}"><th:block th:fragment="listToolbarContent">
                 <label class="module-search"
                   ><span class="sr-only">Search tests</span
                   ><input
@@ -145,9 +118,26 @@
                   data-module-add
                   hidden
                 >
-                  Add record
+                  Create Test
                 </button>
-              </div>
+              </th:block></div>
+          <div
+              class="module-feedback"
+              data-module-feedback
+              role="status"
+              hidden
+            ></div>
+            <div class="module-loading" data-module-loading>
+              <span class="module-spinner"></span><span>Loading records…</span>
+            </div>
+            <div th:replace="~{product/fragments/list-workspace :: emptyState('No records found', 'No records match your current selection. Try changing the filters or add a new record.', '')}"></div>
+            <div class="module-data-view" data-module-data-view hidden>
+              <section
+                class="online-test-summary"
+                data-online-test-summary
+                hidden
+                aria-label="Online test summary"
+              ></section>
 
               <div class="module-table-wrap" data-module-table-wrap>
                 <table class="module-table">
@@ -182,88 +172,6 @@
         </div>
       </main>
     </div>
-    <dialog class="module-dialog" data-module-dialog>
-      <form method="dialog" data-module-form novalidate>
-        <header>
-          <div>
-            <span class="module-eyebrow" data-module-dialog-eyebrow
-              >RECORD</span
-            >
-            <h2 data-module-dialog-title>Add record</h2>
-          </div>
-          <button
-            type="button"
-            class="icon-button"
-            data-module-dialog-close
-            aria-label="Close"
-          >
-            ×
-          </button>
-        </header>
-        <div class="module-dialog-fields" data-module-dialog-fields>
-          <label class="module-form-field"
-            ><span>Class</span
-            ><select name="standard_id" data-test-class required>
-              <option value="">Select class</option>
-            </select></label
-          >
-          <label class="module-form-field"
-            ><span>Subject</span
-            ><select name="subject_id" data-test-subject required disabled>
-              <option value="">Select class first</option>
-            </select></label
-          >
-          <label class="module-form-field"
-            ><span>Title</span><input name="title" required maxlength="180"
-          /></label>
-          <label class="module-form-field"
-            ><span>Duration (minutes)</span
-            ><input name="duration_minutes" type="number" min="1"
-          /></label>
-          <label class="module-form-field module-form-field-wide"
-            ><span>Instructions</span
-            ><textarea name="instructions" rows="3"></textarea>
-          </label>
-        </div>
-        <section class="test-question-builder">
-          <div class="test-question-builder-heading">
-            <div>
-              <h3>Questions</h3>
-              <p>Add each question and mark the correct answer.</p>
-            </div>
-            <button
-              type="button"
-              class="secondary-button"
-              data-test-add-question
-            >
-              Add question
-            </button>
-          </div>
-          <div class="test-question-list" data-test-question-list></div>
-        </section>
-        <div
-          class="module-dialog-error"
-          data-module-dialog-error
-          role="alert"
-          hidden
-        ></div>
-        <footer>
-          <button
-            type="button"
-            class="btn btn-outline-secondary secondary-button"
-            data-module-dialog-cancel
-          >
-            Cancel</button
-          ><button data-permission="ADD_ONLINE_TEST|EDIT_ONLINE_TEST"
-            type="submit"
-            class="btn btn-primary primary-button"
-            data-module-dialog-save
-          >
-            Save
-          </button>
-        </footer>
-      </form>
-    </dialog>
     <dialog class="test-results-dialog" data-test-results-dialog>
       <header>
         <div>

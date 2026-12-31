@@ -221,9 +221,9 @@
         if (result?.comment && !data.comment) data.comment = result.comment;
         draftData.set(String(student.id), data);
       });
-      classRows = [...new Map(students.map((student) => [String(studentClassId(student)), { id: studentClassId(student), class_name: student.class_name || student.standard_name || `Class ${studentClassId(student)}`, section: student.section }]).filter(([id]) => id && id !== 'undefined')).values()];
+      classRows = [...new Map(students.map((student) => [String(studentClassId(student)), { id: studentClassId(student), class_name: student.class_name || student.standard_name || `Class ${studentClassId(student)}`, section: student.section, stream: student.stream }]).filter(([id]) => id && id !== 'undefined')).values()];
       classFilter.replaceChildren(new Option('All classes', ''));
-      classRows.sort((left, right) => String(left.class_name).localeCompare(String(right.class_name), undefined, { numeric: true })).forEach((row) => classFilter.add(new Option([row.class_name, row.section].filter(Boolean).join(' · '), String(row.id))));
+      classRows.sort((left, right) => String(left.class_name).localeCompare(String(right.class_name), undefined, { numeric: true })).forEach((row) => classFilter.add(new Option([row.class_name, row.section, row.stream].filter(Boolean).join(' · '), String(row.id))));
       if (skill.standard_id) { classFilter.value = String(skill.standard_id); classFilter.disabled = true; }
       else classFilter.disabled = false;
       $('[data-skill-name]').textContent = skill.name || 'Skill results';

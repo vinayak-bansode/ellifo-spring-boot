@@ -333,7 +333,8 @@
   font-weight: 600;
 }
 .no-sig-view i { font-size: 24px; color: var(--color-slate-300); }
-.sig-preview-img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.flutter-signature-box > [hidden] { display: none; }
+.sig-preview-img { display: block; width: 100%; height: 100%; min-height: 0; padding: 8px; box-sizing: border-box; object-fit: contain; }
 .signature-btn-wrap { margin-top: 8px; }
 .upload-sig-btn {
   width: 100%;

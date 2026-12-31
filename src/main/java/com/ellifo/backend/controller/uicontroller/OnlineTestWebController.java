@@ -25,6 +25,18 @@ public class OnlineTestWebController {
     return "product/online-tests/online-tests";
   }
 
+  @GetMapping(value = "/online-tests/form", produces = MediaType.TEXT_HTML_VALUE)
+  @com.ellifo.backend.security.RequiresAnyPermission({"ADD_ONLINE_TEST", "EDIT_ONLINE_TEST"})
+  public String testForm(@org.springframework.web.bind.annotation.RequestParam(required = false) Integer id,
+      HttpServletRequest request, Model model) {
+    populateOnlineTestModel(id == null ? "Create online test" : "Edit online test",
+        "Prepare questions, preview formulas, and save your assessment.", "/online-tests/list", request, model);
+    model.addAttribute("onlineTestId", id);
+    model.addAttribute("breadcrumbParent", "Online tests");
+    model.addAttribute("breadcrumbParentUrl", "/online-tests");
+    return "product/online-tests/online-test-form";
+  }
+
   @GetMapping(value = "/public/online-test/{publicToken}/take", produces = MediaType.TEXT_HTML_VALUE)
   public String takeOnlineTest(@PathVariable String publicToken, Model model) {
     model.addAttribute("publicToken", publicToken);

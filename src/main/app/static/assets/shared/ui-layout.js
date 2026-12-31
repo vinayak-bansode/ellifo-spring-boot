@@ -281,3 +281,84 @@
     movePageSizes();
   }).observe(document.body, { childList: true, subtree: true });
 })();
+
+/* Leading action icons are shared by static menus and menus built after loading. */
+(() => {
+  const menus = '.class-menu,.class-subject-menu,.subject-action-popover,.assessment-menu-panel,.enrollment-row-menu,.student-row-menu,.student-action-menu,.student-row-popover,.syllabus-popover,.settings-nav,.fee-structure-menu,.calendar-more-popover,.profile-logout,[role="menu"]';
+  const paths = {
+    download: '<path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/>',
+    upload: '<path d="M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4"/>',
+    edit: '<path d="m15 4 5 5M4 20l4-1L20 7a2 2 0 0 0-5-5L3 15l-1 5Z"/>',
+    delete: '<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',
+    people: '<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6m2 11v-3a6 6 0 0 0-3-5"/>',
+    book: '<path d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1Zm0 0v15"/>',
+    copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V3H3v13h5"/>',
+    share: '<circle cx="18" cy="4" r="3"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="20" r="3"/><path d="m8 10 7-4M8 14l7 4"/>',
+    chart: '<path d="M4 3v18h17M8 17v-5m5 5V7m5 10V3"/>',
+    view: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+    lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/>',
+    unlock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0m-4 9v2"/>',
+    print: '<path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6Z"/><path d="M17 11h1"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="m7 12 3 3 7-7"/>',
+    close: '<circle cx="12" cy="12" r="9"/><path d="m8 8 8 8m0-8-8 8"/>',
+    refresh: '<path d="M20 7V2m0 5h-5M4 17v5m0-5h5M4 9a8 8 0 0 1 14-5l2 3M4 17l2 3a8 8 0 0 0 14-5"/>',
+    settings: '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>',
+    link: '<path d="m9 15 6-6M8 17l-2 2a4 4 0 0 1-5-5l5-5a4 4 0 0 1 5 0m2-2 2-2a4 4 0 0 1 5 5l-5 5a4 4 0 0 1-5 0"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18M8 15h2m4 0h2"/>',
+    up: '<path d="M12 20V4m-6 6 6-6 6 6"/>',
+    down: '<path d="M12 4v16m-6-6 6 6 6-6"/>',
+    arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
+  };
+  function iconFor(label) {
+    if (/unpublish|reject|cancel|deactivat|disable|close test/.test(label)) return 'close';
+    if (/unlock/.test(label)) return 'unlock';
+    if (/lock|password/.test(label)) return 'lock';
+    if (/move up/.test(label)) return 'up';
+    if (/move down/.test(label)) return 'down';
+    if (/delete|remove|archive/.test(label)) return 'delete';
+    if (/download|export/.test(label)) return 'download';
+    if (/upload|import/.test(label)) return 'upload';
+    if (/duplicate|copy/.test(label)) return 'copy';
+    if (/edit|rename/.test(label)) return 'edit';
+    if (/result|report|analytics/.test(label)) return 'chart';
+    if (/view|preview|detail/.test(label)) return 'view';
+    if (/share/.test(label)) return 'share';
+    if (/teacher|student|assign|member|enrol/.test(label)) return 'people';
+    if (/subject|syllabus/.test(label)) return 'book';
+    if (/publish|approve|activate|enable|complete/.test(label)) return 'check';
+    if (/print/.test(label)) return 'print';
+    if (/refresh|regenerate|retry/.test(label)) return 'refresh';
+    if (/status|setting|configur|manage/.test(label)) return 'settings';
+    if (/link/.test(label)) return 'link';
+    if (/schedule|calendar|timetable/.test(label)) return 'calendar';
+    return 'arrow';
+  }
+  function enhance(action) {
+    if (!action.matches('button,a,[role="menuitem"]') || !action.closest(menus) || !action.textContent.trim()) return;
+    action.classList.add('ui-menu-action');
+    if (action.querySelector('svg,i.iconsax,img,.ui-menu-icon')) return;
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.classList.add('ui-menu-icon');
+    icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('fill', 'none');
+    icon.setAttribute('stroke', 'currentColor'); icon.setAttribute('stroke-width', '1.7');
+    icon.setAttribute('stroke-linecap', 'round'); icon.setAttribute('stroke-linejoin', 'round');
+    icon.setAttribute('aria-hidden', 'true'); icon.setAttribute('focusable', 'false');
+    icon.innerHTML = paths[iconFor(action.textContent.trim().toLowerCase())];
+    action.prepend(icon);
+  }
+  function scan(root) {
+    if (!(root instanceof Element)) return;
+    enhance(root);
+    if (root.matches(menus) || root.closest(menus)) root.querySelectorAll('button,a,[role="menuitem"]').forEach(enhance);
+    else root.querySelectorAll(menus).forEach(menu => menu.querySelectorAll('button,a,[role="menuitem"]').forEach(enhance));
+  }
+  scan(document.body);
+  new MutationObserver(changes => {
+    const roots = new Set();
+    changes.forEach(change => {
+      if (change.target instanceof Element && change.target.closest(menus)) roots.add(change.target);
+      change.addedNodes.forEach(node => { if (node instanceof Element && !node.closest('.ui-menu-icon')) roots.add(node); });
+    });
+    roots.forEach(scan);
+  }).observe(document.body, { childList: true, subtree: true });
+})();

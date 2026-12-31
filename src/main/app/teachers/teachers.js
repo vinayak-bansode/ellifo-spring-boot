@@ -85,13 +85,13 @@
         const found = classesList.find((c) => String(c.id) === String(stdId));
         if (found) {
           const cName = found.className || found.class_name || 'Class';
-          return `${cName}${found.section ? ' - ' + found.section : ''}`;
+          return [cName, found.section, found.stream].filter(Boolean).join(' - ');
         }
       }
       const stdObj = a.standard || a.Standard || {};
       const cName = stdObj.className || stdObj.class_name;
       if (cName) {
-        return `${cName}${stdObj.section ? ' - ' + stdObj.section : ''}`;
+        return [cName, stdObj.section, stdObj.stream].filter(Boolean).join(' - ');
       }
       return a.standardName || 'Class';
     }
@@ -212,21 +212,28 @@
     // Render assigned subjects & class teacher roles
     renderAssignments(selectedTeacherId);
 
-    // Signature Preview
-    const signatureImg = document.querySelector('[data-signature-img]');
-    const noSignature = document.querySelector('[data-no-signature]');
-    const signatureBtnLabel = document.querySelector('[data-signature-btn-label]');
+    renderSignature(signatureUrl);
+  }
 
-    if (signatureUrl && signatureImg && noSignature) {
-      signatureImg.src = signatureUrl;
-      signatureImg.hidden = false;
-      noSignature.hidden = true;
-      if (signatureBtnLabel) signatureBtnLabel.textContent = 'Update Signature';
-    } else if (signatureImg && noSignature) {
-      signatureImg.hidden = true;
-      noSignature.hidden = false;
-      if (signatureBtnLabel) signatureBtnLabel.textContent = 'Upload Signature';
-    }
+  function renderSignature(url) {
+    const image = document.querySelector('[data-signature-img]');
+    const placeholder = document.querySelector('[data-no-signature]');
+    const label = document.querySelector('[data-signature-btn-label]');
+    if (!image || !placeholder) return;
+    const message = placeholder.querySelector('span');
+    image.onload = null;
+    image.onerror = null;
+    image.hidden = !url;
+    placeholder.hidden = Boolean(url);
+    if (label) label.textContent = url ? 'Update Signature' : 'Upload Signature';
+    if (message) message.textContent = 'No Signature Uploaded';
+    if (!url) { image.removeAttribute('src'); return; }
+    image.onerror = () => {
+      image.hidden = true;
+      placeholder.hidden = false;
+      if (message) message.textContent = 'Signature image could not be loaded';
+    };
+    image.src = url;
   }
 
   teacherCards.forEach((card) => {
@@ -698,9 +705,10 @@
   signatureFileInput?.addEventListener('change', async () => {
     if (!signatureFileInput.files || signatureFileInput.files.length === 0 || !selectedTeacherId) return;
     const file = signatureFileInput.files[0];
+    const teacherId = selectedTeacherId;
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('userId', selectedTeacherId);
+    formData.append('userId', teacherId);
 
     try {
       const response = await fetch('/users/upload-signature', {
@@ -709,13 +717,19 @@
       });
       const data = await response.json().catch(() => ({}));
       if (response.ok && data.success !== false) {
+        const url = data.data?.url || data.url;
+        if (!url) throw new Error('The uploaded signature URL is missing.');
+        const card = teacherCards.find(item => item.dataset.id === teacherId);
+        if (card) card.dataset.signature = url;
+        if (selectedTeacherId === teacherId) renderSignature(url);
         showToast('Digital signature uploaded successfully!', 'success');
-        window.location.reload();
       } else {
         showToast(data.message || 'Signature upload failed.', 'error');
       }
     } catch (_) {
-      showToast('Network error during upload.', 'error');
+      showToast('Could not upload the signature. Please try again.', 'error');
+    } finally {
+      signatureFileInput.value = '';
     }
   });
 

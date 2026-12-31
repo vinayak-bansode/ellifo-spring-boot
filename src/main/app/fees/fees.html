@@ -64,7 +64,42 @@
               </button>
             </header>
 
-            <div
+            <div th:replace="~{product/fragments/list-workspace :: toolbar(~{::listToolbarContent}, '')}"><th:block th:fragment="listToolbarContent">
+                <label class="module-search"
+                  ><span class="sr-only">Search records</span
+                  ><input
+                    type="search"
+                    placeholder="Search records..."
+                    data-module-search
+                /></label>
+                <div class="module-filters" data-module-filters></div>
+                <label class="module-page-size"
+                  ><span>Rows</span
+                  ><select data-module-page-size>
+                    <option>10</option>
+                    <option>20</option>
+                    <option>25</option>
+                    <option>50</option>
+                    <option>100</option>
+                  </select></label
+                >
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary secondary-button"
+                  data-module-export
+                >
+                  Export Excel
+                </button>
+                <button data-permission="CREATE_FEE"
+                  type="button"
+                  class="btn btn-primary primary-button"
+                  data-module-add
+                  hidden
+                >
+                  Add record
+                </button>
+              </th:block></div>
+          <div
               class="module-feedback"
               data-module-feedback
               role="status"
@@ -73,19 +108,7 @@
             <div class="module-loading" data-module-loading>
               <span class="module-spinner"></span><span>Loading records…</span>
             </div>
-            <div class="module-empty" data-module-empty hidden>
-              <span class="module-empty-icon"
-                ><i
-                  class="iconsax icon-document-text-copy"
-                  aria-hidden="true"
-                ></i
-              ></span>
-              <h3 data-module-empty-title>No records to show</h3>
-              <p data-module-empty-copy>
-                This page is connected to the school data service. There are no
-                records available for the current account.
-              </p>
-            </div>
+            <div th:replace="~{product/fragments/list-workspace :: emptyState('No records found', 'No records match your current selection. Try changing the filters or add a new record.', '')}"></div>
             <section
               class="fee-dashboard"
               data-fee-dashboard
@@ -247,41 +270,7 @@
               </section>
             </section>
             <div class="module-data-view" data-module-data-view hidden>
-              <div class="module-toolbar">
-                <label class="module-search"
-                  ><span class="sr-only">Search records</span
-                  ><input
-                    type="search"
-                    placeholder="Search records..."
-                    data-module-search
-                /></label>
-                <div class="module-filters" data-module-filters></div>
-                <label class="module-page-size"
-                  ><span>Rows</span
-                  ><select data-module-page-size>
-                    <option>10</option>
-                    <option>20</option>
-                    <option>25</option>
-                    <option>50</option>
-                    <option>100</option>
-                  </select></label
-                >
-                <button
-                  type="button"
-                  class="btn btn-outline-secondary secondary-button"
-                  data-module-export
-                >
-                  Export Excel
-                </button>
-                <button data-permission="CREATE_FEE"
-                  type="button"
-                  class="btn btn-primary primary-button"
-                  data-module-add
-                  hidden
-                >
-                  Add record
-                </button>
-              </div>
+
 
               <div class="module-table-wrap" data-module-table-wrap>
                 <table class="module-table">

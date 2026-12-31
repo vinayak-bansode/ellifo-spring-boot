@@ -27,6 +27,9 @@ public interface GeneratedDocumentRepository extends JpaRepository<GeneratedDocu
   List<GeneratedDocument> findAllByOrganizationIdAndTemplateIdAndTemplateType(
       Integer organizationId, Integer templateId, String templateType);
 
+  List<GeneratedDocument> findAllByOrganizationIdAndAcademicYearIdAndTemplateType(
+      Integer organizationId, Integer academicYearId, String templateType);
+
   long countByOrganizationId(Integer organizationId);
 
   long countByOrganizationIdAndStatus(Integer organizationId, GeneratedDocumentStatus status);

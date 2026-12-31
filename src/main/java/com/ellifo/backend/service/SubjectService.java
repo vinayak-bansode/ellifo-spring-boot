@@ -228,7 +228,8 @@ public class SubjectService {
   public ApiResponseDto<SubjectResponseDto> update(Integer subjectId, SubjectRequestDto input) {
     Integer organizationId = currentUserService.organizationId();
     Subject subject = requireInOrganization(subjectId, organizationId);
-    Integer standardId = input.getStandardId();
+    Integer standardId = input.getStandardId() != null ? input.getStandardId()
+        : subject.getStandard() == null ? null : subject.getStandard().getId();
     validateSubjectWriteScope("EDIT", standardId, subjectId);
     var standard =
         standardId == null

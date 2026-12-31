@@ -37,7 +37,12 @@ public class OnlineTestController {
 
   @GetMapping("/question-bank")
   @RequiresAnyPermission({"ADD_ONLINE_TEST", "EDIT_ONLINE_TEST"})
-  public ApiResponseDto<List<OnlineTestQuestionBankItemDto>> bank(@jakarta.validation.Valid @ModelAttribute OnlineTestQuestionBankQueryDto query) {
+  public ApiResponseDto<List<OnlineTestQuestionBankItemDto>> bank(
+      @RequestParam("subject_id") Integer subjectId,
+      @RequestParam(required = false) String search,
+      @RequestParam(name = "exclude_test_id", required = false) Integer excludeTestId) {
+    OnlineTestQuestionBankQueryDto query = new OnlineTestQuestionBankQueryDto();
+    query.setSubjectId(subjectId); query.setSearch(search); query.setExcludeTestId(excludeTestId);
     return service.questionBank(query);
   }
 

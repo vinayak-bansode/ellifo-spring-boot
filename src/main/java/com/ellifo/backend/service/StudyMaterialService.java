@@ -205,7 +205,7 @@ public class StudyMaterialService {
     Standard standard = standardById.get(m.getStandardId());
     if (standard != null)
       x.put("Standard", Map.of("id", standard.getId(), "class_name", standard.getClassName(),
-          "section", Objects.requireNonNullElse(standard.getSection(), "")));
+          "section", Objects.requireNonNullElse(standard.getSection(), ""), "stream", Objects.requireNonNullElse(standard.getStream(), "")));
     Subject subject = subjectById.get(m.getSubjectId());
     if (subject != null) x.put("Subject", Map.of("id", subject.getId(), "name", subject.getName()));
     User creator = creatorById.get(m.getCreatedBy());

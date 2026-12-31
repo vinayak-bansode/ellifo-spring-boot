@@ -82,6 +82,16 @@ public class PdfGenerationController {
         "report_cards_class_" + standardId + ".pdf");
   }
 
+  @GetMapping("/documents/students")
+  public ApiResponseDto<?> studentDocuments(@RequestParam Integer templateId, @RequestParam Integer standardId) {
+    return pdfGenerationService.studentDocumentStatuses(templateId, standardId);
+  }
+
+  @PostMapping("/documents/publish")
+  public ApiResponseDto<?> publishStudentDocuments(@jakarta.validation.Valid @RequestBody com.ellifo.backend.dto.ReportCardPublishRequestDto request) {
+    return pdfGenerationService.publishStudentDocuments(request);
+  }
+
   @PostMapping("/documents/download-combined")
   public ResponseEntity<byte[]> downloadCombinedDocuments(
       @jakarta.validation.Valid @RequestBody CombinedDocumentDownloadRequestDto request) {

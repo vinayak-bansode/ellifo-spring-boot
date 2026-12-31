@@ -1,0 +1,62 @@
+.test-editor-page { max-width: 1280px; margin: 0 auto; padding: 28px; }
+.test-back-link { display: inline-block; margin-bottom: 20px; color: var(--color-primary-700); text-decoration: none; font-weight: 600; }
+.test-editor-heading,.test-editor-section-heading,.test-editor-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.test-editor-heading { margin-bottom: 24px; }
+.test-editor-heading h1 { margin: 8px 0; font-size: 28px; color: var(--color-slate-900); }
+.test-editor-heading p,.test-editor-help,.test-editor-section-heading p { color: var(--color-slate-500); font-size: 13px; line-height: 1.6; }
+.test-editor-status { padding: 9px 14px; border-radius: 20px; background: var(--color-primary-50); color: var(--color-primary-700); font-size: 13px; font-weight: 700; }
+.test-editor-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-bottom: 22px; padding: 10px; border: 1px solid var(--color-slate-200); border-radius: 16px; background: var(--color-white); }
+.test-editor-steps button { display: flex; align-items: center; gap: 12px; text-align: left; padding: 15px; border: 0; border-radius: 12px; background: transparent; color: var(--color-slate-600); cursor: pointer; }
+.test-editor-steps button.active { color: var(--color-primary-800); background: var(--color-primary-100); }
+.test-editor-steps button > b { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--color-slate-100); }
+.test-editor-steps span { font-size: 14px; font-weight: 700; }
+.test-editor-steps small { display: block; margin-top: 4px; font-size: 11px; font-weight: 400; }
+.test-editor-panel { padding: 26px; border: 1px solid var(--color-slate-200); border-radius: 16px; background: var(--color-white); }
+.test-editor-panel h2 { margin: 0 0 6px; font-size: 20px; color: var(--color-slate-800); }
+.test-editor-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px; margin-top: 26px; }
+.test-editor-wide { grid-column: 1/-1; }
+.test-editor-page label,.test-editor-dialog label { display: grid; min-width: 0; gap: 8px; color: var(--color-slate-700); font-size: 13px; font-weight: 600; }
+.test-editor-page input:not([type='radio']),.test-editor-page select,.test-editor-page textarea,.test-editor-dialog :is(input,textarea) { width: 100%; box-sizing: border-box; min-height: 44px; padding: 12px 14px; border: 1px solid var(--color-slate-200); border-radius: 9px; color: var(--color-slate-800); background: var(--color-slate-50); font: 400 14px/1.5 Inter,Arial,sans-serif; }
+.test-editor-page textarea,.test-editor-dialog textarea { resize: vertical; }
+.test-editor-page :is(input,textarea,select):focus,.test-editor-dialog :is(input,textarea):focus { outline: 2px solid var(--color-primary-200); outline-offset: 1px; }
+.test-editor-page :is(button,a):focus-visible,.test-editor-dialog button:focus-visible { outline: 2px solid var(--color-primary-500); outline-offset: 3px; }
+.test-editor-actions,.test-editor-footer,.test-editor-footer > div,.test-editor-dialog footer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.test-editor-page :is(.primary-button,.secondary-button),.test-editor-dialog :is(button,.primary-button,.secondary-button) { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 10px 15px; border: 1px solid var(--color-slate-200); border-radius: 9px; background: var(--color-white); color: var(--color-slate-700); font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.test-editor-page .primary-button,.test-editor-dialog .primary-button { background: var(--color-primary-600); border-color: var(--color-primary-600); color: var(--color-white); }
+.test-editor-page button:disabled { opacity: .55; cursor: not-allowed; }
+.test-editor-page [hidden],.test-editor-dialog [hidden] { display: none !important; }
+.test-editor-footer { position: sticky; bottom: 0; z-index: 5; justify-content: space-between; margin-top: 20px; padding: 18px 0; background: var(--color-slate-50); }
+.test-editor-error,.test-editor-notice { padding: 14px 18px; margin-bottom: 20px; border-radius: 10px; font-size: 13px; line-height: 1.6; }
+.test-editor-error { background: var(--color-red-50); border: 1px solid var(--color-red-200); color: var(--color-red-800); }
+.test-editor-notice { background: var(--color-amber-50); border: 1px solid var(--color-amber-200); color: var(--color-amber-800); }
+.test-editor-question,.test-preview-question { margin-top: 20px; padding: 22px; border: 1px solid var(--color-slate-200); border-radius: 12px; background: var(--color-white); }
+.test-editor-question h3,.test-preview-question h3 { margin: 0; color: var(--color-slate-800); font-size: 16px; }
+.test-editor-question fieldset { display: grid; gap: 16px; min-width: 0; border: 0; padding: 20px 0 0; margin: 0; }
+.test-editor-question fieldset > label:nth-child(2) { max-width: 160px; }
+.test-editor-option { display: grid; grid-template-columns: 22px minmax(0,1fr) auto; align-items: center; gap: 12px; }
+.test-editor-option input[type='radio'] { width: 18px; height: 18px; accent-color: var(--color-primary-600); }
+.test-question-preview { margin-top: 20px; border-top: 1px solid var(--color-slate-100); padding-top: 16px; }
+.test-question-preview summary { cursor: pointer; color: var(--color-primary-700); font-size: 13px; font-weight: 600; }
+.test-question-preview-body { padding: 18px 0; }
+.test-preview-prompt { margin: 16px 0; color: var(--color-slate-800); }
+.test-preview-options { display: grid; gap: 10px; padding-left: 28px; list-style-type: upper-alpha; }
+.test-preview-options li { padding: 12px; border: 1px solid var(--color-slate-200); border-radius: 8px; }
+.test-preview-options .is-correct { border-color: var(--color-primary-200); background: var(--color-primary-50); }
+.test-preview-explanation { margin-top: 8px; color: var(--color-slate-600); }
+.test-editor-dialog { width: min(780px,calc(100vw - 32px)); max-height: calc(100dvh - 48px); box-sizing: border-box; overflow-y: auto; border: 1px solid var(--color-slate-200); border-radius: 18px; padding: 24px; color: var(--color-slate-800); background: var(--color-white); }
+.test-editor-dialog::backdrop { background: color-mix(in srgb,var(--color-slate-900) 45%,transparent); }
+.test-editor-dialog h2 { margin: 0; font-size: 20px; }
+.test-editor-dialog p { color: var(--color-slate-500); font-size: 13px; line-height: 1.6; }
+.test-editor-dialog footer { justify-content: flex-end; margin-top: 20px; }
+.test-formula-examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+.test-formula-preview { min-height: 80px; margin-top: 16px; padding: 16px; border: 1px solid var(--color-slate-200); border-radius: 10px; }
+.test-bank-question { display: grid; gap: 12px; padding: 20px 0; border-bottom: 1px solid var(--color-slate-200); }
+.test-bank-question > button { justify-self: start; }
+.test-bank-question small { color: var(--color-slate-500); }
+@media (max-width:760px) {
+  .test-editor-page { padding: 18px 12px; }.test-editor-heading h1 { font-size: 24px; }
+  .test-editor-steps { gap: 4px; padding: 6px; }.test-editor-steps button { padding: 10px 6px; flex-direction: column; text-align: center; gap: 8px; }.test-editor-steps small { display: none; }.test-editor-steps span { font-size: 12px; }
+  .test-editor-fields { grid-template-columns: minmax(0,1fr); gap: 18px; }.test-editor-panel { padding: 18px 14px; }
+  .test-editor-question,.test-preview-question { padding: 16px 12px; }.test-editor-option { grid-template-columns: 20px minmax(0,1fr); }.test-editor-option > button { grid-column: 2; justify-self: end; }
+  .test-editor-footer { align-items: flex-start; }.test-editor-footer > div { justify-content: flex-end; flex: 1; }.test-editor-dialog { padding: 18px; }
+}

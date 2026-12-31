@@ -250,7 +250,7 @@ public class DashboardService {
           standardRepository.findById(exam.getStandardId()).ifPresent(standard -> {
             Map<String, Object> value = new LinkedHashMap<>();
             value.put("id", standard.getId()); value.put("class_name", standard.getClassName());
-            value.put("section", standard.getSection()); row.put("Standard", value);
+            value.put("section", standard.getSection()); value.put("stream", standard.getStream()); row.put("Standard", value);
           });
           return row;
         }).toList();
@@ -527,7 +527,8 @@ public class DashboardService {
     data.put("Standard", Map.of(
         "id", standard.getId(),
         "class_name", standard.getClassName(),
-        "section", Objects.toString(standard.getSection(), "")));
+        "section", Objects.toString(standard.getSection(), ""),
+        "stream", Objects.toString(standard.getStream(), "")));
   }
 
   private void addAssignmentSubject(Map<String, Object> data, Subject subject) {

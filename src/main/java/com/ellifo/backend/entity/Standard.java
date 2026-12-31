@@ -41,4 +41,10 @@ public class Standard {
 
   @Column(name = "updated_at")
   private Instant updatedAt;
+  @com.fasterxml.jackson.annotation.JsonIgnore
+  public String getDisplayLabel() {
+    return java.util.stream.Stream.of(className, section, stream)
+        .filter(value -> value != null && !value.isBlank())
+        .map(String::trim).collect(java.util.stream.Collectors.joining(" - "));
+  }
 }

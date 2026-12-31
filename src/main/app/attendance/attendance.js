@@ -1080,7 +1080,7 @@
         for (const schoolClass of listFrom(schoolClasses)) {
           const option = document.createElement('option');
           option.value = schoolClass.id;
-          option.textContent = [schoolClass.class_name || schoolClass.className, schoolClass.section]
+          option.textContent = [schoolClass.class_name || schoolClass.className, schoolClass.section, schoolClass.stream]
             .filter(Boolean).join(' - ');
           select.append(option);
         }

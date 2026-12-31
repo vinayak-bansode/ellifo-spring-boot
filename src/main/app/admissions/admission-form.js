@@ -40,7 +40,7 @@
     fields = (Array.isArray(config) ? config : []).sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
     standards = Array.isArray(classes) ? classes : Array.isArray(classes?.data) ? classes.data : [];
     if (id) record = await request(`/api/admissions/${encodeURIComponent(id)}`);
-    classOptions.replaceChildren(...standards.map((item) => new Option([item.class_name || item.className || `Class ${item.id}`, item.section].filter(Boolean).join(' - '))));
+    classOptions.replaceChildren(...standards.map((item) => new Option([item.class_name || item.className || `Class ${item.id}`, item.section, item.stream].filter(Boolean).join(' - '))));
     fieldsHost.innerHTML = fields.map((field) => renderField(field, record?.[field.name] ?? record?.form_data?.[field.name] ?? '')).join('');
     for (const name of ['first_name', 'last_name', 'phone', 'email', 'date_of_birth', 'gender', 'class_applied']) {
       const field = fields.find((item) => item.name === name);
@@ -54,7 +54,7 @@
   }
   form.addEventListener('change', (event) => {
     if (event.target.name !== 'class_applied') return;
-    const match = standards.find((item) => [item.class_name || item.className, item.section].filter(Boolean).join(' - ') === event.target.value);
+    const match = standards.find((item) => [item.class_name || item.className, item.section, item.stream].filter(Boolean).join(' - ') === event.target.value);
     form.elements.namedItem('standard_id').value = match?.id || '';
   });
   form.addEventListener('submit', async (event) => {

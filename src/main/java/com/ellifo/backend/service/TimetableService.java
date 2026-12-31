@@ -801,7 +801,7 @@ public class TimetableService {
         timetable.getOverrideDate(),
         timetable.isCancelled(),
         new TimetableResponseDto.StandardSummary(
-            standard.getId(), standard.getClassName(), standard.getSection()),
+            standard.getId(), standard.getClassName(), standard.getSection(), standard.getStream()),
         subject == null
             ? null
             : new TimetableResponseDto.SubjectSummary(subject.getId(), subject.getName()),

@@ -45,7 +45,7 @@
   const canAdd = hasPermission('ADD_TIMETABLE');
   const canEdit = hasPermission('EDIT_TIMETABLE');
   const canDelete = hasPermission('DELETE_TIMETABLE');
-  classes = (Array.isArray(classes) ? classes : []).map((item) => ({ id: String(item.id), label: [item.class_name || item.className, item.section].filter(Boolean).join(' - ') }));
+  classes = (Array.isArray(classes) ? classes : []).map((item) => ({ id: String(item.id), label: [item.class_name || item.className, item.section, item.stream].filter(Boolean).join(' - ') }));
   teachers = (Array.isArray(teachers) ? teachers : [])
     .filter((item) => Boolean(item.active ?? item.is_active)
       && String(item.role || item.userType || item.user_type || '').toUpperCase() === 'TEACHER')
@@ -147,7 +147,7 @@
   const fullDate = (date) => new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(date);
   const tooltipText = (entry, date) => {
     const subject = entry.Subject?.name || entry.period_name || entry.type || 'Period';
-    const className = entry.Standard ? `${entry.Standard.class_name || ''}${entry.Standard.section ? ` ${entry.Standard.section}` : ''}`.trim() : 'Class not set';
+    const className = entry.Standard ? `${[entry.Standard.class_name, entry.Standard.section, entry.Standard.stream].filter(Boolean).join(' - ')}`.trim() : 'Class not set';
     const teacher = entry.User ? `${entry.User.first_name || ''} ${entry.User.last_name || ''}`.trim() : 'No teacher assigned';
     const schedule = entry.specific_date ? fullDate(date) : `Every ${dayNames[(date.getDay() + 6) % 7]}`;
     return [subject, className, schedule, `${timeLabel(entry.start_time)} – ${timeLabel(entry.end_time)}`, teacher, entry.room_info ? `Room: ${entry.room_info}` : '', entry.type ? `Type: ${entry.type}` : '', entry.is_cancelled ? 'Cancelled' : ''].filter(Boolean).join(' · ');
@@ -256,7 +256,7 @@
 
   function displayName(entry) {
     const subject = entry.Subject?.name || entry.period_name || entry.type || 'Period';
-    if (filterMode === 'teacher' && entry.Standard) return `${entry.Standard.class_name || ''}${entry.Standard.section ? ` ${entry.Standard.section}` : ''} · ${subject}`;
+    if (filterMode === 'teacher' && entry.Standard) return `${[entry.Standard.class_name, entry.Standard.section, entry.Standard.stream].filter(Boolean).join(' - ')} · ${subject}`;
     return subject;
   }
 
@@ -293,7 +293,7 @@
     const start = timeLabel(entry.start_time);
     const end = timeLabel(entry.end_time);
     const teacher = entry.User ? `${entry.User.first_name || ''} ${entry.User.last_name || ''}`.trim() : '';
-    const clazz = entry.Standard ? `${entry.Standard.class_name || ''}${entry.Standard.section ? ` · ${entry.Standard.section}` : ''}` : '';
+    const clazz = entry.Standard ? `${[entry.Standard.class_name, entry.Standard.section, entry.Standard.stream].filter(Boolean).join(' - ')}` : '';
     const meta = lectureMode ? clazz : teacher;
     const classes = ['calendar-event', eventColor(entry), entry.is_cancelled ? 'cancelled' : '', isReadonlyWeekly(entry) ? 'readonly' : ''].filter(Boolean).join(' ');
     const button = document.createElement('button');
@@ -378,7 +378,7 @@
       editable: mode !== 'month' && canEdit && !(lectureMode && !entry.specific_date),
       startEditable: mode !== 'month' && canEdit && !(lectureMode && !entry.specific_date),
       durationEditable: mode !== 'month' && canEdit && !(lectureMode && !entry.specific_date),
-      extendedProps: { entry, occurrenceDate: iso(date), teacher: entry.User ? `${entry.User.first_name || ''} ${entry.User.last_name || ''}`.trim() : '', className: entry.Standard ? `${entry.Standard.class_name || ''}${entry.Standard.section ? ` · ${entry.Standard.section}` : ''}` : '' },
+      extendedProps: { entry, occurrenceDate: iso(date), teacher: entry.User ? `${entry.User.first_name || ''} ${entry.User.last_name || ''}`.trim() : '', className: entry.Standard ? `${[entry.Standard.class_name, entry.Standard.section, entry.Standard.stream].filter(Boolean).join(' - ')}` : '' },
     }));
   }
 
@@ -703,7 +703,7 @@
         const color = document.createElement('i'); color.className = `list-color ${eventColor(entry)}`;
         const detail = document.createElement('span'); detail.className = 'list-main';
         const name = document.createElement('b'); name.textContent = displayName(entry);
-        const meta = document.createElement('small'); meta.textContent = [entry.Standard?.class_name, entry.Standard?.section, entry.User ? `${entry.User.first_name || ''} ${entry.User.last_name || ''}`.trim() : '', entry.room_info].filter(Boolean).join(' · ');
+        const meta = document.createElement('small'); meta.textContent = [entry.Standard?.class_name, entry.Standard?.section, entry.Standard?.stream, entry.User ? `${entry.User.first_name || ''} ${entry.User.last_name || ''}`.trim() : '', entry.room_info].filter(Boolean).join(' · ');
         detail.append(name, meta); row.append(time, color, detail); section.append(row);
       }); list.append(section);
     });
@@ -948,7 +948,7 @@
     badges.filter(Boolean).forEach((text) => { const badge = document.createElement('span'); badge.className = `detail-badge ${text === 'Cancelled' ? 'cancelled' : ''}`; badge.textContent = text; badgeTarget.append(badge); });
     const facts = document.querySelector('[data-detail-facts]'); facts.replaceChildren();
     const teacher = entry.User ? `${entry.User.first_name || ''} ${entry.User.last_name || ''}`.trim() : 'Not assigned';
-    const clazz = entry.Standard ? `${entry.Standard.class_name || ''}${entry.Standard.section ? ` · ${entry.Standard.section}` : ''}` : 'No class';
+    const clazz = entry.Standard ? `${[entry.Standard.class_name, entry.Standard.section, entry.Standard.stream].filter(Boolean).join(' - ')}` : 'No class';
     const values = [['Class', clazz], ['Teacher', teacher], ['Room', entry.room_info || 'Not set'], ['Period', entry.period_name || entry.type || 'Lesson']];
     values.forEach(([label, value]) => { const dt = document.createElement('dt'); dt.textContent = label; const dd = document.createElement('dd'); dd.textContent = value; facts.append(dt, dd); });
     const actions = document.querySelector('[data-detail-actions]'); actions.replaceChildren();

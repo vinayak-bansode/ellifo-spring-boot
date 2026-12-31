@@ -143,8 +143,20 @@ public class PdfGenerationService {
     }
     if ("ID_CARD".equalsIgnoreCase(templateType)) {
       var batch = idCardDataProvider.prepareStudentIdCardData(userId, studentId);
+      if (templateId == null) {
+        byte[] pdf = generatePdf(batch.user(), batch.standard(), batch.students(), requestDto.getTemplateName());
+        return pdfResponse(pdf, batch.students().size());
+      }
+      if (!"ID_CARD".equals(studentDocumentTemplate(templateId).getType()))
+        throw new ResponseStatusException(BAD_REQUEST, "Template type does not match the requested document type");
+      if (standardId != null && !standardId.equals(batch.standard().getId()))
+        throw new ResponseStatusException(BAD_REQUEST, "Student does not belong to the selected class");
+      requestDto.setStandardId(batch.standard().getId());
+      GeneratedDocument existing = editableStudentDocument(organizationId, currentUserService.academicYearId(),
+          templateId, studentId, requestDto.getStandardId());
       byte[] pdf = generatePdf(batch.user(), batch.standard(), batch.students(), requestDto.getTemplateName());
-      return pdfResponse(pdf, batch.students().size());
+      return storeStudentDocument(existing, userId, organizationId, studentId, requestDto, pdf,
+          Map.of("student", batch.students().get(0)));
     }
     return generateSingleStudentDocument(userId, organizationId, studentId, requestDto);
   }
@@ -167,38 +179,124 @@ public class PdfGenerationService {
     Map<String, Object> config = new LinkedHashMap<>(request.getConfig() == null ? Map.of() : request.getConfig());
     config.putAll(request.getExtensions());
     Integer yearId = currentUserService.academicYearId();
-    Map<String, Object> data = reportDataProviderService.generate(
-        templateKey, config, studentId, organizationId, yearId);
+    if (request.getStandardId() == null) throw new ResponseStatusException(BAD_REQUEST, "standardId is required");
+    config.put("standardId", request.getStandardId());
+    if (studentService.studentsByStandard(organizationId, request.getStandardId(), yearId).stream()
+        .noneMatch(row -> Objects.equals(parseInteger(row.get("id")), studentId)))
+      throw new ResponseStatusException(BAD_REQUEST, "Student does not belong to the selected class");
+    GeneratedDocument existing = editableStudentDocument(organizationId, yearId, templateId, studentId, request.getStandardId());
+    Map<String, Object> data = reportDataProviderService.generate(templateKey, config, studentId, organizationId, yearId);
     try {
       byte[] pdf = pdfComponent.generate(handlebars.compileInline(templateResources.readHtml(templateKey)).apply(data), Map.of());
-      String filename = UUID.randomUUID() + ".pdf";
-      writeGeneratedPdf(filename, pdf);
-      GeneratedDocument document = new GeneratedDocument();
-      Instant now = Instant.now();
-      document.setOrganizationId(organizationId);
-      document.setAcademicYearId(yearId);
-      document.setTemplateId(templateId);
-      document.setTemplateType(type);
-      document.setReferenceId(studentId);
-      document.setFilename(request.getFilename() == null ? filename : request.getFilename());
-      document.setFilePath("/uploads/" + filename);
-      document.setPublicUrl("/uploads/" + filename);
-      document.setFileSize(Integer.toString(pdf.length));
-      document.setStatus(GeneratedDocumentStatus.COMPLETED);
-      document.setGeneratedBy(userId);
-      document.setDataJson(data);
-      document.setRequestPayload(reportCardRequestPayload(request));
-      document.setLocked(false);
-      document.setPublished(false);
-      document.setBulk(false);
-      document.setCreatedAt(now);
-      document.setUpdatedAt(now);
-      GeneratedDocumentResponseDto saved = mapDocument(generatedDocumentRepository.save(document));
-      return ApiResponseDto.success("Document generated successfully", saved);
+      return storeStudentDocument(existing, userId, organizationId, studentId, request, pdf, data);
     } catch (IOException exception) {
-      throw new ResponseStatusException(
-          org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR, "Could not render document PDF");
+      throw new ResponseStatusException(org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR, "Could not render document PDF");
     }
+  }
+
+  private com.ellifo.backend.entity.DocTemplate studentDocumentTemplate(Integer templateId) {
+    var template = docTemplateRepository.findById(templateId)
+        .filter(t -> t.getOrganizationId() == null || currentUserService.organizationId().equals(t.getOrganizationId()))
+        .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Template not found"));
+    if (!List.of("ID_CARD", "LC", "BF", "CERTIFICATE").contains(template.getType()))
+      throw new ResponseStatusException(BAD_REQUEST, "Select a student document template");
+    return template;
+  }
+
+  /** Includes older single PDFs that stored the design name but not the template ID. */
+  private List<GeneratedDocument> matchingStudentDocuments(Integer organizationId, Integer yearId,
+      Integer templateId, Integer standardId) {
+    var template = studentDocumentTemplate(templateId);
+    String design = documentDesignKey(template.getTitle());
+    return generatedDocumentRepository.findAllByOrganizationIdAndAcademicYearIdAndTemplateType(
+        organizationId, yearId, template.getType()).stream()
+        .filter(document -> Objects.equals(document.getTemplateId(), templateId)
+            || document.getTemplateId() == null && !design.isEmpty()
+                && design.equals(documentDesignKey(Objects.toString(
+                    firstValue(objectMap(document.getRequestPayload()), "templateName", "template_name"), ""))))
+        .filter(document -> {
+          var payload = objectMap(document.getRequestPayload());
+          Integer savedClass = parseInteger(firstValue(payload, "standardId", "standard_id", "classId", "class_id"));
+          return savedClass == null || Objects.equals(savedClass, standardId);
+        })
+        .sorted(java.util.Comparator.comparing(GeneratedDocument::getUpdatedAt,
+            java.util.Comparator.nullsLast(java.util.Comparator.reverseOrder()))
+            .thenComparing(GeneratedDocument::getId, java.util.Comparator.reverseOrder()))
+        .toList();
+  }
+
+  private String documentDesignKey(String value) {
+    String name = Objects.toString(value, "").replace('\\', '/');
+    return name.substring(name.lastIndexOf('/') + 1).replaceFirst("(?i)\\.html$", "");
+  }
+
+  private List<GeneratedDocument> studentDocuments(Integer templateId, Integer standardId, String type) {
+    if (standardId == null) throw new ResponseStatusException(BAD_REQUEST, "standardId is required");
+    var roster = studentService.studentsByStandard(currentUserService.organizationId(), standardId, currentUserService.academicYearId());
+    var studentIds = roster.stream().map(row -> parseInteger(row.get("id"))).collect(java.util.stream.Collectors.toSet());
+    Map<Integer, GeneratedDocument> latest = new LinkedHashMap<>();
+    matchingStudentDocuments(currentUserService.organizationId(), currentUserService.academicYearId(), templateId, standardId).stream()
+        .filter(d -> studentIds.contains(d.getReferenceId()))
+        .forEach(d -> latest.putIfAbsent(d.getReferenceId(), d));
+    return new ArrayList<>(latest.values());
+  }
+
+  private GeneratedDocument editableStudentDocument(Integer organizationId, Integer year, Integer template, Integer student, Integer standard) {
+    var existing = matchingStudentDocuments(organizationId, year, template, standard).stream()
+        .filter(d -> Objects.equals(d.getReferenceId(), student))
+        .findFirst().orElseGet(GeneratedDocument::new);
+    if (Boolean.TRUE.equals(existing.getPublished()) || Boolean.TRUE.equals(existing.getLocked()))
+      throw new ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT, "Unpublish and unlock this document before regenerating it");
+    return existing;
+  }
+
+  private ApiResponseDto<?> storeStudentDocument(GeneratedDocument document, Integer user, Integer organizationId,
+      Integer student, PdfTemplateRequestDto request, byte[] pdf, Map<String, Object> data) {
+    String filename = UUID.randomUUID() + ".pdf";
+    try { writeGeneratedPdf(filename, pdf); }
+    catch (IOException exception) { throw new ResponseStatusException(org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR, "Could not save document PDF"); }
+    Instant now = Instant.now();
+    document.setOrganizationId(organizationId); document.setAcademicYearId(currentUserService.academicYearId());
+    document.setTemplateId(request.getTemplateId()); document.setTemplateType(request.getTemplateType());
+    document.setReferenceId(student); document.setFilename(request.getFilename() == null ? filename : request.getFilename());
+    document.setFilePath("/uploads/" + filename); document.setPublicUrl("/uploads/" + filename);
+    document.setFileSize(Integer.toString(pdf.length)); document.setStatus(GeneratedDocumentStatus.COMPLETED);
+    document.setGeneratedBy(user); document.setDataJson(data); document.setRequestPayload(reportCardRequestPayload(request));
+    document.setLocked(false); document.setPublished(false); document.setBulk(false); document.setErrorMessage(null);
+    if (document.getCreatedAt() == null) document.setCreatedAt(now);
+    document.setUpdatedAt(now);
+    return ApiResponseDto.success("Document generated successfully", mapDocument(generatedDocumentRepository.save(document)));
+  }
+
+  @Transactional(readOnly = true)
+  public ApiResponseDto<List<Map<String, Object>>> studentDocumentStatuses(Integer templateId, Integer standardId) {
+    var template = studentDocumentTemplate(templateId);
+    Map<Integer, GeneratedDocument> byStudent = studentDocuments(templateId, standardId, template.getType()).stream()
+        .collect(java.util.stream.Collectors.toMap(GeneratedDocument::getReferenceId, d -> d));
+    List<Map<String, Object>> rows = new ArrayList<>();
+    for (var student : studentService.studentsByStandard(currentUserService.organizationId(), standardId, currentUserService.academicYearId())) {
+      Integer id = parseInteger(student.get("id")); var doc = byStudent.get(id);
+      Map<String, Object> row = new LinkedHashMap<>(); row.put("studentId", id);
+      row.put("status", doc == null ? "NOT_GENERATED" : doc.getStatus()); row.put("id", doc == null ? null : doc.getId());
+      row.put("isPublished", doc != null && Boolean.TRUE.equals(doc.getPublished()));
+      row.put("isLocked", doc != null && Boolean.TRUE.equals(doc.getLocked()));
+      row.put("public_url", doc == null ? null : doc.getPublicUrl() != null ? doc.getPublicUrl() : doc.getFilePath()); rows.add(row);
+    }
+    return ApiResponseDto.success(rows);
+  }
+
+  @Transactional
+  public ApiResponseDto<Map<String, Object>> publishStudentDocuments(com.ellifo.backend.dto.ReportCardPublishRequestDto input) {
+    var template = studentDocumentTemplate(input.templateId());
+    var documents = studentDocuments(input.templateId(), input.standardId(), template.getType()).stream()
+        .filter(d -> input.studentId() == null || Objects.equals(d.getReferenceId(), input.studentId())).toList();
+    if (documents.isEmpty()) throw new ResponseStatusException(NOT_FOUND, "Generate documents before publishing");
+    boolean published = Boolean.TRUE.equals(input.published());
+    if (published && documents.stream().anyMatch(d -> d.getStatus() != GeneratedDocumentStatus.COMPLETED))
+      throw new ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT, "Only completed documents can be published");
+    documents.forEach(d -> { d.setPublished(published); d.setUpdatedAt(Instant.now()); });
+    generatedDocumentRepository.saveAll(documents);
+    return ApiResponseDto.success(Map.of("count", documents.size(), "published", published));
   }
 
   private ApiResponseDto<?> generateSingleReportCard(
@@ -666,20 +764,12 @@ public class PdfGenerationService {
         .filter(
             d -> type.equals(d.getTemplateType())
                 && d.getStatus() == GeneratedDocumentStatus.COMPLETED)
-        .filter(
-            d -> !List.of(
-                    DocumentTemplateType.ID_CARD.name(),
-                    DocumentTemplateType.BF.name(),
-                    DocumentTemplateType.CERTIFICATE.name())
-                .contains(type)
-                || Objects.equals(d.getAcademicYearId(), currentUserService.academicYearId()))
-        .filter(
-            d -> !DocumentTemplateType.CERTIFICATE.name().equals(type)
-                || Objects.equals(d.getTemplateId(), templateId))
+        .filter(d -> Objects.equals(d.getAcademicYearId(), currentUserService.academicYearId()))
+        .filter(d -> templateId == null || Objects.equals(d.getTemplateId(), templateId))
         .filter(d -> studentIds.contains(d.getReferenceId()))
         .collect(
             java.util.stream.Collectors.toMap(
-                GeneratedDocument::getReferenceId, d -> d, (older, newer) -> newer));
+                GeneratedDocument::getReferenceId, d -> d, (newest, older) -> newest));
     List<GeneratedDocument> selected = studentIds.stream().map(docs::get).filter(Objects::nonNull).toList();
     return mergeDocuments(
         selected,

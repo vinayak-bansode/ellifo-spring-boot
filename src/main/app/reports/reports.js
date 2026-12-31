@@ -54,7 +54,7 @@
         items.forEach((item) => control.add(new Option(
           filter.type === 'academic_year'
             ? (item.name || item.year_name || item.yearName || `Academic year ${item.id}`)
-            : (item.display_name || item.displayName || item.class_name || item.className || `Class ${item.id}`),
+            : ([item.class_name || item.className || item.name, item.section, item.stream].filter(Boolean).join(" - ") || item.display_name || item.displayName || `Class ${item.id}`),
           item.id,
         )));
       } else if (filter.type === 'date') {

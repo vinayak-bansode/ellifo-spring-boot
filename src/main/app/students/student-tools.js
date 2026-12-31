@@ -58,7 +58,7 @@
   function classLabel(item) {
     const name =
       item.class_name ?? item.className ?? item.name ?? `Class ${item.id}`;
-    return [name, item.section].filter(Boolean).join(" - ");
+    return [name, item.section, item.stream].filter(Boolean).join(" - ");
   }
 
   function fillClasses(select, includeAllLabel = null) {

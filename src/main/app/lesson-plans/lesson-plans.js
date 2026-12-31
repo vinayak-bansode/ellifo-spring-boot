@@ -36,7 +36,7 @@
     const object = plan[key];
     return object ? [object.first_name, object.last_name, object.class_name, object.section, object.name].filter(Boolean).join(' ') : (plan[fallback] ?? '');
   };
-  const className = (plan) => plan.Standard ? [plan.Standard.class_name, plan.Standard.section].filter(Boolean).join(' - ') : (plan.standard_name || plan.standard_id || '');
+  const className = (plan) => plan.Standard ? [plan.Standard.class_name, plan.Standard.section, plan.Standard.stream].filter(Boolean).join(' - ') : (plan.standard_name || plan.standard_id || '');
   const subjectName = (plan) => plan.Subject?.name || plan.subject_name || (plan.subject_id ? `Subject ${plan.subject_id}` : '');
   const teacherName = (plan) => plan.Teacher ? [plan.Teacher.first_name, plan.Teacher.last_name].filter(Boolean).join(' ') : (plan.teacher_name || '');
   const statusClass = (status) => `lesson-plan-${String(status || 'draft').toLowerCase()}`;
@@ -82,7 +82,7 @@
       [...values.entries()].sort((a, b) => a[1].localeCompare(b[1])).forEach(([id, text]) => select.add(new Option(text, id)));
       if ([...select.options].some((option) => option.value === chosen)) select.value = chosen;
     };
-    const classes = new Map(standards.map((standard) => [String(standard.id), [standard.class_name || standard.className || `Class ${standard.id}`, standard.section].filter(Boolean).join(' - ')]));
+    const classes = new Map(standards.map((standard) => [String(standard.id), [standard.class_name || standard.className || `Class ${standard.id}`, standard.section, standard.stream].filter(Boolean).join(' - ')]));
     const subjects = new Map(subjectOptions.map((subject) => [String(subject.id), subject.name || `Subject ${subject.id}`]));
     const teachers = new Map(teacherOptions.map((teacher) => [String(teacher.id), [teacher.first_name, teacher.last_name].filter(Boolean).join(' ') || teacher.name || `Teacher ${teacher.id}`]));
     plans.forEach((plan) => {
@@ -149,7 +149,7 @@
   function renderList(items) {
     const slotRows = timetableEvents().map((event) => {
       const entry = event.extendedProps.timetableEntry;
-      const classLabel = [entry.Standard?.class_name, entry.Standard?.section].filter(Boolean).join(' - ') || `Class ${entry.standard_id}`;
+      const classLabel = [entry.Standard?.class_name, entry.Standard?.section, entry.Standard?.stream].filter(Boolean).join(' - ') || `Class ${entry.standard_id}`;
       const subject = entry.Subject?.name || entry.subject?.name || entry.period_name || 'Timetable period';
       const date = String(event.start).slice(0, 10);
       return `<tr class="lesson-plan-unplanned-row"><td>${escapeHtml(date)}<small>${escapeHtml(String(entry.start_time || '').slice(0, 5))} – ${escapeHtml(String(entry.end_time || '').slice(0, 5))}</small></td><td><span class="lesson-plan-title-link">${escapeHtml(subject)}</span><small>Timetable period · no lesson plan attached</small></td><td>${escapeHtml(classLabel)}</td><td>${escapeHtml(entry.Subject?.name || entry.subject?.name || '—')}</td><td>${escapeHtml([entry.User?.first_name, entry.User?.last_name].filter(Boolean).join(' ') || '—')}</td><td><span class="lesson-plan-status lesson-plan-timetable">Unplanned</span></td><td><button class="lesson-plan-row-action" type="button" data-plan-timetable="${escapeHtml(entry.id)}" data-timetable-date="${escapeHtml(date)}">Attach lesson plan</button></td></tr>`;

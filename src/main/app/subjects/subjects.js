@@ -242,7 +242,7 @@
     saveSubjectForm.elements.description.value = subject?.description || "";
     saveSubjectForm.querySelector("[data-elective-toggle]").checked = subject?.elective === "true";
     const activeValue = saveSubjectForm.querySelector("[data-active-value]");
-    if (activeValue) activeValue.value = "true";
+    if (activeValue) activeValue.value = subject?.active === "false" ? "false" : "true";
 
     subjectDialog.querySelector("[data-dialog-title]").textContent = subject ? "Edit Subject" : "New Subject";
     subjectDialog.querySelector("[data-submit-label]").textContent = subject ? "Save Changes" : "Create Subject";
@@ -259,12 +259,12 @@
 
     const id = form.elements.id.value;
     const body = {
-      standardId: parseInt(form.elements.standardId.value),
+      standard_id: parseInt(form.elements.standardId.value, 10),
       name: form.elements.name.value.trim(),
       code: form.elements.code.value.trim() || null,
       description: form.elements.description.value.trim() || null,
-      elective: form.querySelector("[data-elective-toggle]").checked,
-      active: true
+      is_elective: form.querySelector("[data-elective-toggle]").checked,
+      is_active: form.querySelector("[data-active-value]")?.value !== "false"
     };
 
     try {

@@ -82,7 +82,7 @@
     if (direct) return direct;
     const option = (kind === 'class' ? standards : subjects).find((entry) => String(entry.id) === String(id));
     if (!option) return id ?? '—';
-    if (kind === 'class') return [option.class_name || option.className || `Class ${option.id}`, option.section].filter(Boolean).join(' - ');
+    if (kind === 'class') return [option.class_name || option.className || `Class ${option.id}`, option.section, option.stream].filter(Boolean).join(' - ');
     return option.name || option.subject_name || id;
   }
 
@@ -193,12 +193,12 @@
     subjects = Array.isArray(subjectData) ? subjectData : [];
     classFilter.replaceChildren(new Option('Filter Class', ''));
     standards.forEach((standard) => classFilter.add(new Option(
-      [standard.class_name || standard.className || `Class ${standard.id}`, standard.section].filter(Boolean).join(' - '), String(standard.id))));
+      [standard.class_name || standard.className || `Class ${standard.id}`, standard.section, standard.stream].filter(Boolean).join(' - '), String(standard.id))));
     subjectFilter.replaceChildren(new Option('Filter Subject', ''));
     subjects.forEach((subject) => subjectFilter.add(new Option(subject.name, String(subject.id))));
     classSelect.replaceChildren(new Option('Select class', ''));
     standards.forEach((standard) => classSelect.add(new Option(
-      [standard.class_name || standard.className || `Class ${standard.id}`, standard.section].filter(Boolean).join(' - '),
+      [standard.class_name || standard.className || `Class ${standard.id}`, standard.section, standard.stream].filter(Boolean).join(' - '),
       String(standard.id),
     )));
   }

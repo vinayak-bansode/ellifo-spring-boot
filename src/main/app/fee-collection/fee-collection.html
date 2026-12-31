@@ -105,11 +105,7 @@
                     <label class="module-search fee-collection-search"><span class="sr-only">Search fee records</span><input type="search" placeholder="Search fees..." data-module-search /></label>
                     <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export CSV</button>
                   </div>
-                  <div class="module-empty fee-collection-empty" data-module-empty hidden>
-                    <span class="module-empty-icon"><i class="iconsax icon-document-text-copy" aria-hidden="true"></i></span>
-                    <h3 data-module-empty-title>No records to show</h3>
-                    <p data-module-empty-copy>No fee records are available for the selected student.</p>
-                  </div>
+                  <div th:replace="~{product/fragments/list-workspace :: emptyState('No records found', 'No fee records are available for the selected student.', 'fee-collection-empty')}"></div>
                   <div class="fee-collection-cards" data-fee-cards></div>
                   <div class="module-table-wrap" data-module-table-wrap hidden>
                     <table class="module-table"><thead data-module-head></thead><tbody data-module-body></tbody></table>

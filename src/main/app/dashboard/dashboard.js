@@ -61,7 +61,7 @@
   const panelHeading = (eyebrow, title, trailing = "") => `<header class="panel-heading"><div><span class="eyebrow">${esc(eyebrow)}</span><h3>${esc(title)}</h3></div>${trailing}</header>`;
   const standardName = (item) => {
     const standard = item?.Standard || item?.standard || {};
-    return [standard.class_name || standard.className || item?.class_name || item?.className, standard.section || item?.section].filter(Boolean).join(" - ");
+    return [standard.class_name || standard.className || item?.class_name || item?.className, standard.section || item?.section, standard.stream || item?.stream].filter(Boolean).join(" - ");
   };
 
   function renderMetrics(data) {
@@ -70,7 +70,7 @@
     if (data.student_count != null) items.push(metricCard("Students", data.student_count, "Active students", "violet", "people"));
     if (data.enquiry_stats) items.push(metricCard("Inquiries", data.enquiry_stats.this_month ?? 0, `${data.enquiry_stats.today ?? 0} received today`, "amber", "message-2"));
     if (data.admission_stats) items.push(metricCard("Admissions", data.admission_stats.this_month ?? 0, "New admissions this month", "green", "user-add"));
-    if (data.student) items.push(metricCard("Student", data.student.name || "Student", data.student.standard?.class_name || "Class not assigned", "teal", "people"));
+    if (data.student) items.push(metricCard("Student", data.student.name || "Student", standardName(data.student) || "Class not assigned", "teal", "people"));
     if (data.todays_attendance) items.push(metricCard("Attendance", data.todays_attendance.status || "Not marked", data.todays_attendance.reason || formatDate(data.date), "violet", "calendar-1"));
     metrics.innerHTML = items.join("");
   }
@@ -134,16 +134,16 @@
       const teacher = item.User || item.user || {};
       const classTeacher = Boolean(item.class_teacher);
       const subjectName = classTeacher ? "Class Teacher" : subject.name || item.name || "Subject";
-      const className = standardName(item) || data.student?.standard?.class_name || (role === "STUDENT" ? "My subjects" : "Class");
+      const className = standardName(item) || standardName(data.student) || (role === "STUDENT" ? "My subjects" : "Class");
       const initials = String(subject.code || subjectName).slice(0, 3).toUpperCase();
       const teacherName = [teacher.first_name || teacher.firstName, teacher.last_name || teacher.lastName].filter(Boolean).join(" ");
       const tone = ["mint", "amber", "violet", "blue", "teal", "pink"][index % 6];
-      const phone = String(teacher.phone || teacher.phone_number || "").trim();
       const email = String(teacher.email || "").trim();
-      const teacherDetails = teacherName || phone || email
-        ? `<span class="assignment-teacher">${teacherName ? `<small>${esc(teacherName)}</small>` : ""}${classTeacher ? `<span class="class-teacher-badge">${crownIcon}Class teacher</span>` : ""}${phone || email ? `<span class="assignment-contact-links">${phone ? `<a href="tel:${esc(phone)}" aria-label="Call ${esc(teacherName || "teacher")}" title="Call"><i class="iconsax icon-call-copy" aria-hidden="true"></i></a>` : ""}${email ? `<a href="mailto:${esc(email)}" aria-label="Email ${esc(teacherName || "teacher")}" title="Email"><i class="iconsax icon-sms-copy" aria-hidden="true"></i></a>` : ""}</span>` : ""}</span>`
-        : classTeacher ? `<span class="assignment-teacher"><span class="class-teacher-badge">${crownIcon}Class teacher</span></span>` : "";
-      return `<article class="assignment-card"><span class="assignment-subject-badge ${tone}">${esc(initials)}</span><span class="assignment-copy"><small>${esc(className)}</small><b>${esc(subjectName)}</b>${teacherDetails}</span></article>`;
+      const teacherDetails = teacherName || classTeacher
+        ? `<span class="assignment-teacher">${teacherName ? `<small title="${esc(teacherName)}">${esc(teacherName)}</small>` : ""}${classTeacher ? `<span class="class-teacher-badge">${crownIcon}Class teacher</span>` : ""}</span>`
+        : "";
+      const contact = email ? `<span class="assignment-contact-links"><a href="mailto:${esc(email)}" aria-label="Email ${esc(teacherName || "teacher")}" title="Email ${esc(teacherName || "teacher")}"><i class="iconsax icon-sms-copy" aria-hidden="true"></i></a></span>` : "";
+      return `<article class="assignment-card"><span class="assignment-subject-badge ${tone}">${esc(initials)}</span><span class="assignment-copy"><span class="assignment-subject-row"><b title="${esc(subjectName)}">${esc(subjectName)}</b><small class="assignment-class-name" title="${esc(className)}">${esc(className)}</small></span>${teacherDetails}</span>${contact}</article>`;
     }).join("");
     assignments.innerHTML = `${panelHeading("THIS TERM", "My Classes and Subjects", `<span class="assignment-count">${displayedRows.length} active ${displayedRows.length === 1 ? "assignment" : "assignments"}</span>`)}<div class="assignment-list">${list}</div>`;
     syncAssignmentPanelHeight();
@@ -375,8 +375,8 @@
     const sections = groups.filter((group) => group.items.length).map((group) => {
       const entries = group.items.map((item) => {
         const classTeacher = item.classTeacher;
-        const contactLinks = classTeacher?.phone || classTeacher?.email
-          ? `<span class="assignment-contact-links">${classTeacher.phone ? `<a href="tel:${esc(classTeacher.phone)}" aria-label="Call ${esc(classTeacher.name || "class teacher")}" title="Call"><i class="iconsax icon-call-copy" aria-hidden="true"></i></a>` : ""}${classTeacher.email ? `<a href="mailto:${esc(classTeacher.email)}" aria-label="Email ${esc(classTeacher.name || "class teacher")}" title="Email"><i class="iconsax icon-sms-copy" aria-hidden="true"></i></a>` : ""}</span>`
+        const contactLinks = classTeacher?.email
+          ? `<span class="assignment-contact-links"><a href="mailto:${esc(classTeacher.email)}" aria-label="Email ${esc(classTeacher.name || "class teacher")}" title="Email"><i class="iconsax icon-sms-copy" aria-hidden="true"></i></a></span>`
           : "";
         const classTeacherDetails = classTeacher
           ? `<span class="dashboard-dialog-class-teacher">${crownIcon}<b>Class teacher:</b> ${esc(classTeacher.name || "Teacher")}${contactLinks}</span>`
@@ -431,7 +431,7 @@
       const name = student.name || "Student";
       const subjects = (child.subjects || []).slice(0, 5).map((subject) => subject.name || subject.Subject?.name).filter(Boolean);
       const timetable = (child.todays_timetable || []).slice(0, 2);
-      return `<article class="child-card"><div class="child-card-heading"><span class="child-avatar">${esc(name.slice(0, 1).toUpperCase())}</span><span class="row-main"><b>${esc(name)}</b><small>${esc(student.standard?.class_name || "Class not assigned")}</small></span><span class="row-tag">${esc(child.todays_attendance?.status || "Not marked")}</span></div>${subjects.length ? `<div class="child-subjects"><b>Subjects</b>${subjects.map((subject) => `<span>${esc(subject)}</span>`).join("")}</div>` : ""}${timetable.length ? `<div class="child-schedule"><b>Today's schedule</b>${timetable.map((item) => `<span>${esc(formatTime(item.start_time))} · ${esc(item.Subject?.name || item.period_name || "Class")}</span>`).join("")}</div>` : ""}<p class="child-fees">Fee pending: ₹ ${money(child.fee_stats?.overview?.total_pending)}</p></article>`;
+      return `<article class="child-card"><div class="child-card-heading"><span class="child-avatar">${esc(name.slice(0, 1).toUpperCase())}</span><span class="row-main"><b>${esc(name)}</b><small>${esc(standardName(student) || "Class not assigned")}</small></span><span class="row-tag">${esc(child.todays_attendance?.status || "Not marked")}</span></div>${subjects.length ? `<div class="child-subjects"><b>Subjects</b>${subjects.map((subject) => `<span>${esc(subject)}</span>`).join("")}</div>` : ""}${timetable.length ? `<div class="child-schedule"><b>Today's schedule</b>${timetable.map((item) => `<span>${esc(formatTime(item.start_time))} · ${esc(item.Subject?.name || item.period_name || "Class")}</span>`).join("")}</div>` : ""}<p class="child-fees">Fee pending: ₹ ${money(child.fee_stats?.overview?.total_pending)}</p></article>`;
     }).join("");
   }
 

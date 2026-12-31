@@ -3804,6 +3804,189 @@ class ApplicationIntegrationTest {
     }
 
     @Test
+    void dedicatedOnlineTestEditorPreservesMathAndLocksPublishedQuestions() {
+        TimetableFixture fixture = createTimetableFixture();
+        Subject subject = new Subject(); subject.setOrganization(organization); subject.setAcademicYear(fixture.academicYear());
+        subject.setStandard(fixture.standard()); subject.setName("Editor Maths"); subject = subjects.saveAndFlush(subject);
+        HttpHeaders headers = new HttpHeaders(); headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        HttpHeaders htmlHeaders = new HttpHeaders(); htmlHeaders.putAll(headers); htmlHeaders.setAccept(List.of(MediaType.TEXT_HTML));
+        var page = http.exchange("/online-tests/form", HttpMethod.GET, new HttpEntity<>(htmlHeaders), String.class);
+        assertThat(page.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(page.getBody()).contains("data-test-editor", "Math Formula Editor", "Question Bank", "tex-mml-svg.js");
+        String formula = "Solve \\(x^2 = 4\\)";
+        var question = Map.of("question_text", formula, "marks", 3, "explanation", "<math><msqrt><mn>4</mn></msqrt></math>",
+                "options", List.of(Map.of("option_text", "\\(2\\)", "is_correct", true), Map.of("option_text", "3", "is_correct", false)));
+        var created = http.exchange("/online-tests/create", HttpMethod.POST,
+                new HttpEntity<>(Map.of("title", "Math editor test", "standard_id", fixture.standard().getId(),
+                        "subject_id", subject.getId(), "duration_minutes", 30, "questions", List.of(question)), headers), Map.class);
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        int id = ((Number) ((Map<?, ?>) created.getBody().get("data")).get("id")).intValue();
+        var updated = http.exchange("/online-tests/" + id, HttpMethod.PUT,
+                new HttpEntity<>(Map.of("questions", List.of(question)), headers), Map.class);
+        assertThat(updated.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(onlineTestQuestions.findAllByTestIdOrderByOrderIndex(id)).singleElement()
+                .satisfies(row -> assertThat(row.getQuestionText()).isEqualTo(formula));
+        var bank = http.exchange("/online-tests/question-bank?subject_id=" + subject.getId(), HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat(bank.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(bank.getBody().toString()).contains("Math editor test", formula);
+        var published = http.exchange("/online-tests/" + id + "/status", HttpMethod.PATCH,
+                new HttpEntity<>(Map.of("status", "ACTIVE"), headers), Map.class);
+        assertThat(published.getStatusCode()).isEqualTo(HttpStatus.OK);
+        var blocked = http.exchange("/online-tests/" + id, HttpMethod.PUT,
+                new HttpEntity<>(Map.of("questions", List.of(question)), headers), Map.class);
+        assertThat(blocked.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        var metadata = http.exchange("/online-tests/" + id, HttpMethod.PUT,
+                new HttpEntity<>(Map.of("title", "Revised instructions test"), headers), Map.class);
+        assertThat(metadata.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(onlineTestQuestions.findAllByTestIdOrderByOrderIndex(id)).hasSize(1);
+    }
+
+    @Test
+    void listPagesRenderSharedToolbarBeforeEmptyState() {
+        createTimetableFixture();
+        HttpHeaders headers = new HttpHeaders(); headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        headers.setAccept(List.of(MediaType.TEXT_HTML));
+        for (String path : List.of("/transport/students", "/transport/routes", "/transport/vehicles",
+                "/homework", "/lesson-plans", "/skills")) {
+            var response = http.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class);
+            assertThat(response.getStatusCode()).as(path).isEqualTo(HttpStatus.OK);
+            String html = response.getBody();
+            assertThat(html).as(path).contains("ui-list-toolbar", "ui-list-empty", "No records found");
+            assertThat(html.indexOf("ui-list-toolbar")).as(path + " toolbar above empty state")
+                    .isLessThan(html.indexOf("ui-list-empty"));
+            assertThat(html).doesNotContain("This page is connected to the school data service");
+        }
+    }
+
+    @Test
+    void editingSubjectCodePreservesClassAndTeacherAssignment() {
+        TimetableFixture fixture = createTimetableFixture();
+        Subject subject = new Subject();
+        subject.setOrganization(organization); subject.setAcademicYear(fixture.academicYear());
+        subject.setStandard(fixture.standard()); subject.setName("Edit Subject"); subject.setActive(true);
+        subject = subjects.saveAndFlush(subject);
+        TeacherStandardSubject assignment = new TeacherStandardSubject();
+        assignment.setOrganization(organization); assignment.setAcademicYear(fixture.academicYear());
+        assignment.setStandard(fixture.standard()); assignment.setSubject(subject); assignment.setUser(user);
+        assignment.setType("SUBJECT_TEACHER");
+        teacherAssignments.saveAndFlush(assignment);
+        HttpHeaders headers = new HttpHeaders(); headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        for (Map<String, Object> payload : List.of(
+                Map.<String, Object>of("name", "Edit Subject", "code", "ENG", "standardId", fixture.standard().getId(), "elective", true),
+                Map.<String, Object>of("name", "Edit Subject", "code", "ENG2"))) {
+            var response = http.exchange("/subjects/" + subject.getId(), HttpMethod.PUT, new HttpEntity<>(payload, headers), Map.class);
+            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+            var saved = subjects.findById(subject.getId()).orElseThrow();
+            assertThat(saved.getStandard().getId()).isEqualTo(fixture.standard().getId());
+            assertThat(saved.getAcademicYear().getId()).isEqualTo(fixture.academicYear().getId());
+            assertThat(saved.isElective()).isTrue();
+            assertThat(teacherAssignments.findById(assignment.getId()).orElseThrow().getSubject().getId()).isEqualTo(subject.getId());
+        }
+        var listed = http.exchange("/subjects/list", HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat(listed.getBody().toString()).contains("Edit Subject", "ENG2");
+    }
+
+    @Test
+    void legacyLockedIdCardIsVisibleAndCanBeUnpublishedUnlockedAndRegenerated() throws Exception {
+        TimetableFixture fixture = createTimetableFixture();
+        Student student = createStudent("Legacy Card", "legacy-card@example.com");
+        addStudentToStandard(student, fixture);
+        // A later-created enrollment must not override the session year's class.
+        AcademicYear futureYear = new AcademicYear(); futureYear.setOrganization(organization);
+        futureYear.setName("2027-2028"); futureYear.setStartDate(LocalDate.of(2027, 7, 1));
+        futureYear.setEndDate(LocalDate.of(2028, 6, 30)); futureYear = academicYears.saveAndFlush(futureYear);
+        Standard futureClass = new Standard(); futureClass.setOrganization(organization); futureClass.setAcademicYear(futureYear);
+        futureClass.setClassName("Next class"); futureClass = standards.saveAndFlush(futureClass);
+        StudentStandard futureEnrollment = new StudentStandard(); futureEnrollment.setOrganization(organization);
+        futureEnrollment.setStudent(student); futureEnrollment.setStandard(futureClass); futureEnrollment.setAcademicYear(futureYear);
+        studentStandards.saveAndFlush(futureEnrollment);
+        var template = new com.ellifo.backend.entity.DocTemplate();
+        template.setTitle("school_id_card.html"); template.setType("ID_CARD"); template.setCategory("ID_CARD");
+        template.setOrganizationId(organization.getId()); template = docTemplates.saveAndFlush(template);
+        var document = new com.ellifo.backend.entity.GeneratedDocument();
+        document.setOrganizationId(organization.getId()); document.setAcademicYearId(fixture.academicYear().getId());
+        document.setTemplateType("ID_CARD"); document.setReferenceId(student.getId());
+        document.setStatus(com.ellifo.backend.constants.GeneratedDocumentStatus.COMPLETED);
+        document.setFilename("legacy.pdf"); document.setFilePath("/uploads/legacy.pdf");
+        document.setPublished(true); document.setLocked(true);
+        document.setRequestPayload("{\"templateName\":\"id_card/school_id_card\",\"studentId\":" + student.getId() + "}");
+        document = generatedDocuments.saveAndFlush(document);
+        HttpHeaders headers = new HttpHeaders(); headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        var status = http.exchange("/pdf-generation/documents/students?templateId=" + template.getId()
+                + "&standardId=" + fixture.standard().getId(), HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertThat(status.getStatusCode()).isEqualTo(HttpStatus.OK);
+        var row = (Map<?, ?>) ((List<?>) status.getBody().get("data")).get(0);
+        assertThat(row.get("id")).isEqualTo(document.getId());
+        assertThat(row.get("isLocked")).isEqualTo(true); assertThat(row.get("isPublished")).isEqualTo(true);
+        assertThat(row.get("public_url")).isEqualTo("/uploads/legacy.pdf");
+        var payload = Map.of("templateId", template.getId(), "templateType", "ID_CARD", "templateName", "id_card/school_id_card",
+                "studentId", student.getId(), "standardId", fixture.standard().getId());
+        assertThat(http.exchange("/pdf-generation/generate-single-server", HttpMethod.POST,
+                new HttpEntity<>(payload, headers), Map.class).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(http.exchange("/pdf-generation/documents/publish", HttpMethod.POST,
+                new HttpEntity<>(Map.of("templateId", template.getId(), "standardId", fixture.standard().getId(),
+                        "studentId", student.getId(), "published", false), headers), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(http.exchange("/pdf-generation/toggle-lock", HttpMethod.POST,
+                new HttpEntity<>(Map.of("id", document.getId(), "is_locked", false), headers), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(http.exchange("/pdf-generation/generate-single-server", HttpMethod.POST,
+                new HttpEntity<>(payload, headers), Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+        var saved = generatedDocuments.findById(document.getId()).orElseThrow();
+        assertThat(saved.getTemplateId()).isEqualTo(template.getId());
+        assertThat(saved.getLocked()).isFalse(); assertThat(saved.getPublished()).isFalse();
+        assertThat(saved.getFilePath()).isNotEqualTo("/uploads/legacy.pdf");
+    }
+
+    @Test
+    void studentDocumentDispatchTracksEachDocumentTypeAndPublication() throws Exception {
+        TimetableFixture fixture = createTimetableFixture();
+        Student student = createStudent("Dispatch", "dispatch@example.com");
+        addStudentToStandard(student, fixture);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        for (String type : List.of("ID_CARD", "LC", "BF", "CERTIFICATE")) {
+            var template = new com.ellifo.backend.entity.DocTemplate();
+            template.setTitle("dispatch-" + type); template.setType(type); template.setCategory(type);
+            template.setOrganizationId(organization.getId()); template = docTemplates.saveAndFlush(template);
+            var document = new com.ellifo.backend.entity.GeneratedDocument();
+            document.setOrganizationId(organization.getId()); document.setAcademicYearId(fixture.academicYear().getId());
+            document.setTemplateId(template.getId()); document.setTemplateType(type); document.setReferenceId(student.getId());
+            document.setStatus(com.ellifo.backend.constants.GeneratedDocumentStatus.COMPLETED);
+            document.setFilename("dispatch.pdf"); document.setFilePath("/uploads/dispatch.pdf");
+            document.setPublicUrl("/uploads/dispatch.pdf"); document.setPublished(false); document.setLocked(false);
+            document.setRequestPayload(Map.of("standardId", fixture.standard().getId()));
+            document = generatedDocuments.saveAndFlush(document);
+            String design = switch (type) {
+                case "ID_CARD" -> "id_card/school_id_card";
+                case "LC" -> "lc/lc_1";
+                case "BF" -> "bf/bf_1";
+                default -> "certificate/certificate";
+            };
+            var generation = http.exchange("/pdf-generation/generate-single-server", HttpMethod.POST,
+                    new HttpEntity<>(Map.of("templateId", template.getId(), "templateType", type,
+                            "templateName", design, "standardId", fixture.standard().getId(), "studentId", student.getId()), headers), Map.class);
+            assertThat(generation.getStatusCode()).as(type + " generation: " + generation.getBody()).isEqualTo(HttpStatus.OK);
+            document = generatedDocuments.findById(document.getId()).orElseThrow();
+            assertThat(document.getFilePath()).isNotEqualTo("/uploads/dispatch.pdf");
+            var generatedFile = java.nio.file.Path.of("target", "test-uploads", "pdf", document.getFilePath().substring("/uploads/".length()));
+            try (var pdf = org.apache.pdfbox.Loader.loadPDF(java.nio.file.Files.readAllBytes(generatedFile))) {
+                assertThat(pdf.getNumberOfPages()).isGreaterThan(0);
+                assertThat(new org.apache.pdfbox.text.PDFTextStripper().getText(pdf)).contains(type.equals("CERTIFICATE") ? "Certificate" : "Dispatch");
+            } catch (java.io.IOException exception) { throw new java.io.UncheckedIOException(exception); }
+            var response = http.exchange("/pdf-generation/documents/students?templateId=" + template.getId()
+                    + "&standardId=" + fixture.standard().getId(), HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+            assertThat(response.getBody().toString()).contains("COMPLETED", document.getPublicUrl());
+            for (boolean published : List.of(true, false)) {
+                var publication = http.exchange("/pdf-generation/documents/publish", HttpMethod.POST,
+                        new HttpEntity<>(Map.of("templateId", template.getId(), "standardId", fixture.standard().getId(),
+                                "studentId", student.getId(), "published", published), headers), Map.class);
+                assertThat(publication.getStatusCode()).isEqualTo(HttpStatus.OK);
+                assertThat(generatedDocuments.findById(document.getId()).orElseThrow().getPublished()).isEqualTo(published);
+            }
+        }
+    }
+
+    @Test
     void regeneratingReportUsesTheExamProviderAndPersistsTheUpdatedDocument() throws Exception {
         TimetableFixture fixture = createTimetableFixture();
         Student student = createStudent("Report Marks", "report-marks@example.com");

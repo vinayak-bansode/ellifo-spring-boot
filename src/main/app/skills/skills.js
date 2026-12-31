@@ -48,7 +48,7 @@
 
   function classText(id) {
     const standard = standards.find((item) => String(item.id) === String(id));
-    return standard ? [standard.class_name || `Class ${standard.id}`, standard.section].filter(Boolean).join(' - ') : id ? String(id) : 'School-wide';
+    return standard ? [standard.class_name || `Class ${standard.id}`, standard.section, standard.stream].filter(Boolean).join(' - ') : id ? String(id) : 'School-wide';
   }
 
   function refillSubjects(select, standardId, blankLabel, selected = '') {
@@ -239,7 +239,9 @@
 
   const addBtn = $('[data-module-add]');
   if (addBtn) {
-    addBtn.textContent = 'Add skill';
+    addBtn.textContent = "Add Skill";
+    addBtn.hidden = !window.EllifoPermissions?.can("ADD_SKILL");
+    window.EllifoPermissions?.guard(addBtn, "ADD_SKILL");
     addBtn.addEventListener('click', () => openSkill());
   }
   $('[data-module-export]')?.addEventListener('click', exportSkills);

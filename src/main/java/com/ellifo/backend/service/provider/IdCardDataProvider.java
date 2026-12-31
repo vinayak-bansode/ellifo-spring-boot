@@ -28,7 +28,10 @@ public class IdCardDataProvider {
     Integer orgId = user.getOrganization() == null ? null : user.getOrganization().getId();
     Standard standard = standards.findByIdAndOrganization_Id(standardId, orgId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Standard not found"));
-    List<Map<String, Object>> rows = students.studentsByStandard(orgId, standardId, null).stream()
+    Integer yearId = requireAcademicYear();
+    if (standard.getAcademicYear() == null || !yearId.equals(standard.getAcademicYear().getId()))
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Class not found in the selected academic year");
+    List<Map<String, Object>> rows = students.studentsByStandard(orgId, standardId, yearId).stream()
         .filter(row -> selectedStudentId == null || selectedStudentId.equals(parseInteger(row.get("id"))))
         .map(this::normalizeStudentCardData)
         .toList();
@@ -40,17 +43,24 @@ public class IdCardDataProvider {
   public Batch prepareStudentIdCardData(Integer userId, Integer studentId) {
     User user = currentUserService.requireUser(userId);
     Integer orgId = user.getOrganization() == null ? null : user.getOrganization().getId();
-    var enrollment = enrollments.findAllByStudent_IdAndOrganization_IdOrderByIdDesc(studentId, orgId)
-        .stream().findFirst()
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student class not found"));
+    Integer yearId = requireAcademicYear();
+    var enrollment = enrollments.findByStudent_IdAndOrganization_IdAndAcademicYear_Id(studentId, orgId, yearId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student class not found in the selected academic year"));
     Standard standard = enrollment.getStandard();
     List<Map<String, Object>> rows = students
-        .studentsByStandard(orgId, standard.getId(), enrollment.getAcademicYear().getId())
+        .studentsByStandard(orgId, standard.getId(), yearId)
         .stream().filter(row -> studentId.equals(parseInteger(row.get("id"))))
         .map(this::normalizeStudentCardData).toList();
     if (rows.isEmpty())
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found");
     return new Batch(user, standard, rows);
+  }
+
+  private Integer requireAcademicYear() {
+    Integer yearId = currentUserService.academicYearId();
+    if (yearId == null)
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Select an academic year before generating ID cards");
+    return yearId;
   }
 
   private Map<String, Object> normalizeStudentCardData(Map<String, Object> row) {

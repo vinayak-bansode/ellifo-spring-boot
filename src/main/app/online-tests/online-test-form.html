@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title th:text="${pageTitle + ' · Ellifo'}">Create online test</title>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/theme-colors.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/app-ui.css}" />
+  <link rel="stylesheet" th:href="@{/product/page-assets/online-tests/online-test-form.css}" />
+  <script th:src="@{/product/assets/shared/theme.js}" defer></script>
+  <script th:src="@{/product/assets/shared/ui-layout.js}" defer></script>
+  <script th:src="@{/product/assets/vendor/dompurify/purify.min.js}" defer></script>
+  <script th:src="@{/product/assets/shared/test-content.js}" defer></script>
+  <script th:src="@{/product/assets/vendor/mathjax/tex-mml-svg.js}" defer></script>
+</head>
+<body class="app-page">
+<div class="app-frame"><div class="sidebar-scrim" data-sidebar-close></div>
+  <aside th:replace="~{product/fragments/shell :: sidebar('online-tests')}"></aside>
+  <main class="app-main">
+    <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
+    <div class="test-editor-page" data-test-editor th:attr="data-test-id=${onlineTestId}">
+      <a class="test-back-link" th:href="@{/online-tests}">← Back to online tests</a>
+      <header class="test-editor-heading"><div><span class="module-eyebrow">ONLINE ASSESSMENT</span><h1 th:text="${pageTitle}">Create online test</h1><p>Prepare your questions, check the preview, and save your test.</p></div><span class="test-editor-status" data-editor-status>New draft</span></header>
+      <nav class="test-editor-steps" aria-label="Test creation steps">
+        <button type="button" data-editor-step="0"><b>1</b><span>Test Details<small>Class, subject &amp; timing</small></span></button>
+        <button type="button" data-editor-step="1"><b>2</b><span>Questions<small data-question-summary>Add questions &amp; answers</small></span></button>
+        <button type="button" data-editor-step="2"><b>3</b><span>Preview<small>Review before saving</small></span></button>
+      </nav>
+      <p class="test-editor-notice" data-editor-lock-notice hidden>This test has gone live. Its questions are locked to protect existing attempts. You can update the test details.</p>
+      <div class="test-editor-error" data-editor-error role="alert" hidden></div>
+      <p class="test-editor-loading" data-editor-loading role="status">Loading test editor…</p>
+      <form data-test-editor-form novalidate hidden>
+        <section class="test-editor-panel" data-editor-panel="0">
+          <h2>Test details</h2><p class="test-editor-help">Choose the class and subject for this assessment.</p>
+          <div class="test-editor-fields">
+            <label class="test-editor-wide">Test title <input name="title" required maxlength="180" placeholder="e.g. Algebra — Unit 1" /></label>
+            <label>Class <select name="standard_id" required><option value="">Select class</option></select></label>
+            <label>Subject <select name="subject_id" required disabled><option value="">Select class first</option></select></label>
+            <label>Duration (minutes) <input name="duration_minutes" type="number" min="1" step="1" value="30" required /></label>
+            <label class="test-editor-wide">Instructions <textarea name="instructions" rows="4" placeholder="Instructions students will see before starting…"></textarea></label>
+          </div>
+        </section>
+        <section class="test-editor-panel" data-editor-panel="1" hidden>
+          <div class="test-editor-section-heading"><div><h2>Questions &amp; answers</h2><p data-editor-totals>0 questions · 0 marks</p></div><div class="test-editor-actions"><button type="button" class="secondary-button" data-math-open>Math Formula Editor</button><button type="button" class="secondary-button" data-bank-open>Question Bank</button><button type="button" class="primary-button" data-question-add>+ Add question</button></div></div>
+          <p class="test-editor-help">Use formatted HTML, MathML, or LaTeX such as <code>\(x^2 + y^2\)</code>. Preview each question to check how it will look.</p>
+          <div data-editor-questions></div>
+        </section>
+        <section class="test-editor-panel" data-editor-panel="2" hidden>
+          <div class="test-editor-section-heading"><div><h2 data-preview-title>Test preview</h2><p data-preview-meta></p></div><button type="button" class="secondary-button" data-preview-edit>Edit questions</button></div>
+          <div class="test-preview-instructions" data-preview-instructions></div><div data-editor-preview></div>
+        </section>
+        <footer class="test-editor-footer"><a th:href="@{/online-tests}" class="secondary-button" data-editor-cancel>Cancel</a><div><button type="button" class="secondary-button" data-editor-back hidden>Back</button><button type="button" class="primary-button" data-editor-next>Next: Questions</button><button type="submit" class="primary-button" data-editor-save hidden>Save draft</button><button type="button" class="secondary-button" data-editor-publish hidden>Save &amp; publish</button></div></footer>
+      </form>
+    </div><footer class="app-footer"><span>Ellifo | School workspace</span></footer>
+  </main>
+</div>
+<dialog class="test-editor-dialog" data-formula-dialog><header><h2>Math Formula Editor</h2><button type="button" data-close-dialog aria-label="Close">×</button></header><p>Choose a template or write LaTeX. Insert it into the question, option, or explanation you last selected.</p><div class="test-formula-examples"><button type="button" data-formula-example="\frac{a}{b}">Fraction</button><button type="button" data-formula-example="\sqrt{x}">Square root</button><button type="button" data-formula-example="x^{2}">Power</button><button type="button" data-formula-example="\sum_{i=1}^{n} i">Sum</button><button type="button" data-formula-example="\int_{a}^{b} f(x)\,dx">Integral</button><button type="button" data-formula-example="\begin{pmatrix}a &amp; b \\ c &amp; d\end{pmatrix}">Matrix</button></div><label>LaTeX <textarea data-formula-source rows="4" spellcheck="false">\frac{a}{b}</textarea></label><div class="test-formula-preview" data-formula-preview></div><footer><button type="button" class="secondary-button" data-close-dialog>Cancel</button><button type="button" class="primary-button" data-formula-insert>Insert formula</button></footer></dialog>
+<dialog class="test-editor-dialog" data-bank-dialog><header><h2>Question Bank</h2><button type="button" data-close-dialog aria-label="Close">×</button></header><label>Search questions <input type="search" data-bank-search placeholder="Search questions in this subject" /></label><div data-bank-list role="status"></div><footer><button type="button" class="secondary-button" data-close-dialog>Close</button></footer></dialog>
+<div th:replace="~{product/fragments/toast :: toast}"></div>
+<script th:src="@{/product/assets/shared/product.js}" defer></script>
+<script th:src="@{/product/page-assets/online-tests/online-test-form.js}" defer></script>
+</body></html>

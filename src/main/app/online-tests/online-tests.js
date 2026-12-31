@@ -3,10 +3,8 @@
   if (!page) return;
 
   const $ = (selector, scope = page) => scope.querySelector(selector);
-  const dialog = document.querySelector("[data-module-dialog]");
-  const form = dialog?.querySelector("[data-module-form]");
   const resultsDialog = document.querySelector("[data-test-results-dialog]");
-  if (!dialog || !form || !resultsDialog) return;
+  if (!resultsDialog) return;
 
   const head = $("[data-module-head]");
   const body = $("[data-module-body]");
@@ -25,14 +23,10 @@
   const classFilter = $("[data-test-class-filter]");
   const subjectFilter = $("[data-test-subject-filter]");
   const statusFilter = $("[data-test-status-filter]");
-  const classInput = form.querySelector("[data-test-class]");
-  const subjectInput = form.querySelector("[data-test-subject]");
-  const questionList = form.querySelector("[data-test-question-list]");
   const resultsRows = resultsDialog.querySelector("[data-test-results-rows]");
   let tests = [];
   let standards = [];
   let subjects = [];
-  let editingId = null;
   let currentPage = 1;
 
   async function request(url, options = {}) {
@@ -67,7 +61,7 @@
     const id = item.standard_id;
     const row = standards.find((entry) => String(entry.id) === String(id));
     return row
-      ? [row.class_name || `Class ${row.id}`, row.section]
+      ? [row.class_name || `Class ${row.id}`, row.section, row.stream]
           .filter(Boolean)
           .join(" - ")
       : String(id ?? "—");
@@ -98,13 +92,13 @@
     ]);
     standards = Array.isArray(standardData) ? standardData : [];
     subjects = Array.isArray(subjectData) ? subjectData : [];
-    for (const select of [classFilter, classInput]) {
+    for (const select of [classFilter]) {
       const label = select === classFilter ? "All classes" : "Select class";
       select.replaceChildren(new Option(label, ""));
       standards.forEach((item) =>
         select.add(
           new Option(
-            [item.class_name || `Class ${item.id}`, item.section]
+            [item.class_name || `Class ${item.id}`, item.section, item.stream]
               .filter(Boolean)
               .join(" - "),
             String(item.id),
@@ -115,161 +109,8 @@
     refillSubjects(subjectFilter, "", "All subjects");
   }
 
-  function addQuestion(question = {}) {
-    const card = document.createElement("section");
-    card.className = "test-question-card";
-    const heading = document.createElement("div");
-    heading.className = "test-question-card-heading";
-    const label = document.createElement("strong");
-    label.textContent = `Question ${questionList.children.length + 1}`;
-    const remove = document.createElement("button"); window.EllifoPermissions.guard(remove, 'DELETE_ONLINE_TEST');
-    remove.type = "button";
-    remove.className = "test-question-remove";
-    remove.textContent = "Remove";
-    remove.addEventListener("click", () => {
-      card.remove();
-      renumberQuestions();
-    });
-    heading.append(label, remove);
-    const prompt = document.createElement("label");
-    prompt.className = "module-form-field module-form-field-wide";
-    prompt.innerHTML =
-      '<span>Question</span><textarea class="test-question-prompt" rows="2" required></textarea>';
-    prompt.querySelector("textarea").value = question.question_text || "";
-    const metadata = document.createElement("div");
-    metadata.className = "test-question-metadata";
-    const marks = document.createElement("label");
-    marks.className = "module-form-field";
-    marks.innerHTML =
-      '<span>Marks</span><input class="test-question-marks" type="number" min="1" value="1" required />';
-    marks.querySelector("input").value = question.marks || 1;
-    const explanation = document.createElement("label");
-    explanation.className = "module-form-field";
-    explanation.innerHTML =
-      '<span>Explanation (optional)</span><input class="test-question-explanation" />';
-    explanation.querySelector("input").value = question.explanation || "";
-    metadata.append(marks, explanation);
-    const optionHeading = document.createElement("p");
-    optionHeading.className = "test-options-label";
-    optionHeading.textContent = "Answer choices · select the correct answer";
-    const optionWrap = document.createElement("div");
-    optionWrap.className = "test-question-options";
-    const oldOptions = question.OnlineTestOptions || question.options || [];
-    const initial = oldOptions.length ? oldOptions : [{}, {}, {}, {}];
-    const radioGroup = `correct-${crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`}`;
-    initial.forEach((option, index) => {
-      const row = document.createElement("label");
-      row.className = "test-option-row";
-      const radio = document.createElement("input");
-      radio.type = "radio";
-      radio.name = radioGroup;
-      radio.className = "test-option-correct";
-      radio.checked = Boolean(option.is_correct);
-      radio.setAttribute("aria-label", `Mark choice ${index + 1} as correct`);
-      const text = document.createElement("input");
-      text.type = "text";
-      text.className = "test-option-text";
-      text.placeholder = `Choice ${index + 1}`;
-      text.value = option.option_text || "";
-      text.required = true;
-      row.append(radio, text);
-      optionWrap.append(row);
-    });
-    card.append(heading, prompt, metadata, optionHeading, optionWrap);
-    questionList.append(card);
-    renumberQuestions();
-  }
-
-  function renumberQuestions() {
-    [...questionList.children].forEach((card, index) => {
-      card.querySelector(".test-question-card-heading strong").textContent =
-        `Question ${index + 1}`;
-    });
-  }
-
-  function collectQuestions() {
-    return [...questionList.querySelectorAll(".test-question-card")].map(
-      (card, index) => {
-        const questionText = card
-          .querySelector(".test-question-prompt")
-          .value.trim();
-        const options = [...card.querySelectorAll(".test-option-row")]
-          .map((row) => ({
-            option_text: row.querySelector(".test-option-text").value.trim(),
-            is_correct: row.querySelector(".test-option-correct").checked,
-          }))
-          .filter((option) => option.option_text);
-        if (!questionText) throw new Error(`Enter question ${index + 1}.`);
-        if (options.length < 2)
-          throw new Error(
-            `Question ${index + 1} needs at least two answer choices.`,
-          );
-        if (options.filter((option) => option.is_correct).length !== 1)
-          throw new Error(
-            `Select exactly one correct answer for question ${index + 1}.`,
-          );
-        return {
-          question_text: questionText,
-          marks: Number(card.querySelector(".test-question-marks").value) || 1,
-          explanation: card
-            .querySelector(".test-question-explanation")
-            .value.trim(),
-          options,
-        };
-      },
-    );
-  }
-
   function openForm(test = null) {
-    editingId = test?.id ?? null;
-    form.reset();
-    form.querySelector("[data-module-dialog-error]").hidden = true;
-    questionList.replaceChildren();
-    classInput.value = test?.standard_id ? String(test.standard_id) : "";
-    refillSubjects(
-      subjectInput,
-      classInput.value,
-      "Select class first",
-      test?.subject_id,
-    );
-    form.elements.namedItem("title").value = test?.title || "";
-    form.elements.namedItem("instructions").value = test?.instructions || "";
-    form.elements.namedItem("duration_minutes").value =
-      test?.duration_minutes || "";
-    (test?.OnlineTestQuestions?.length
-      ? test.OnlineTestQuestions
-      : [{}]
-    ).forEach(addQuestion);
-    dialog.querySelector("[data-module-dialog-title]").textContent = test
-      ? "Edit online test"
-      : "Create online test";
-    dialog.showModal();
-  }
-
-  function visibleTests() {
-    const query = search.value.trim().toLowerCase();
-    return tests.filter(
-      (test) =>
-        (!query ||
-          [
-            test.title,
-            test.instructions,
-            test.status,
-            test.Subject?.name,
-            classText(test),
-          ].some((value) =>
-            String(value ?? "")
-              .toLowerCase()
-              .includes(query),
-          )) &&
-        (!statusFilter.value ||
-          statusFilter.value === "all" ||
-          test.status === statusFilter.value) &&
-        (!classFilter.value ||
-          String(test.standard_id) === classFilter.value) &&
-        (!subjectFilter.value ||
-          String(test.subject_id) === subjectFilter.value),
-    );
+    window.location.assign(test?.id ? `/online-tests/form?id=${encodeURIComponent(test.id)}` : '/online-tests/form');
   }
 
   function actionButton(text, handler, extra = "") {
@@ -394,15 +235,7 @@
           }
         }],
         ["Results", () => showResults(test)],
-        ["Edit", async () => {
-          try {
-            openForm(
-              await request(`/api/online-tests/${encodeURIComponent(test.id)}`),
-            );
-          } catch (error) {
-            notify(error.message, true);
-          }
-        }],
+        ["Edit", () => openForm(test)],
         ["Change status", () => changeStatus(test)],
         ["Delete", () => deleteTest(test), "danger"],
       ]));
@@ -536,13 +369,15 @@
             tr.append(td);
           });
           const answerCell = document.createElement("td");
-          const details = (attempt.OnlineTestAnswers || [])
-            .map(
-              (answer) =>
-                `${questionById.get(String(answer.question_id))?.question_text || `Question ${answer.question_id}`}: ${answer.is_correct ? "Correct" : "Incorrect"} (${answer.marks_awarded ?? 0} marks)`,
-            )
-            .join("\n");
-          answerCell.textContent = details || "No answers";
+          const answers = attempt.OnlineTestAnswers || [];
+          answers.forEach(answer => {
+            const row = document.createElement("div");
+            const prompt = document.createElement("span");
+            window.EllifoTestContent.render(prompt, questionById.get(String(answer.question_id))?.question_text || `Question ${answer.question_id}`);
+            row.append(prompt, document.createTextNode(`: ${answer.is_correct ? "Correct" : "Incorrect"} (${answer.marks_awarded ?? 0} marks)`));
+            answerCell.append(row);
+          });
+          if (!answers.length) answerCell.textContent = "No answers";
           answerCell.className = "test-answer-summary";
           tr.append(answerCell);
           resultsRows.append(tr);
@@ -583,57 +418,15 @@
     URL.revokeObjectURL(url);
   }
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const save = form.querySelector("[data-module-dialog-save]");
-    const errorBox = form.querySelector("[data-module-dialog-error]");
-    errorBox.hidden = true;
-    save.disabled = true;
-    try {
-      const questions = collectQuestions();
-      if (!classInput.value || !subjectInput.value)
-        throw new Error("Choose a class and subject.");
-      const payload = {
-        standard_id: Number(classInput.value),
-        subject_id: Number(subjectInput.value),
-        title: form.elements.namedItem("title").value.trim(),
-        instructions: form.elements.namedItem("instructions").value.trim(),
-        duration_minutes:
-          Number(form.elements.namedItem("duration_minutes").value) || null,
-        questions,
-      };
-      if (!payload.title) throw new Error("Enter a test title.");
-      const editing = editingId != null;
-      await request(
-        editing
-          ? `/api/online-tests/${encodeURIComponent(editingId)}`
-          : "/api/online-tests/create",
-        { method: editing ? "PUT" : "POST", body: JSON.stringify(payload) },
-      );
-      dialog.close();
-      notify(editing ? "Online test updated." : "Online test created.");
-      await loadTests();
-    } catch (error) {
-      errorBox.textContent = error.message;
-      errorBox.hidden = false;
-    } finally {
-      save.disabled = false;
-    }
-  });
-
   const addBtn = $("[data-module-add]");
   if (addBtn) {
-    addBtn.textContent = "Create test";
+    addBtn.textContent = "Create Test";
+    addBtn.hidden = !window.EllifoPermissions?.can("ADD_ONLINE_TEST");
+    window.EllifoPermissions?.guard(addBtn, "ADD_ONLINE_TEST");
     addBtn.addEventListener("click", () => openForm());
   }
   $("[data-module-refresh]")?.addEventListener("click", loadTests);
   $("[data-module-export]")?.addEventListener("click", exportTests);
-  if (dialog) {
-    $("[data-test-add-question]", dialog)?.addEventListener("click", () => addQuestion());
-  }
-  classInput?.addEventListener("change", () =>
-    refillSubjects(subjectInput, classInput.value, "Select class first"),
-  );
   classFilter?.addEventListener("change", () => {
     refillSubjects(subjectFilter, classFilter.value, "All subjects");
     currentPage = 1;
@@ -653,12 +446,6 @@
     currentPage += 1;
     renderTests();
   });
-  dialog
-    .querySelector("[data-module-dialog-close]")
-    .addEventListener("click", () => dialog.close());
-  dialog
-    .querySelector("[data-module-dialog-cancel]")
-    .addEventListener("click", () => dialog.close());
   resultsDialog
     .querySelectorAll("[data-test-results-close], [data-test-results-dismiss]")
     .forEach((button) =>

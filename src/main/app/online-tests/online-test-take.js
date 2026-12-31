@@ -51,8 +51,8 @@
       data.organization?.name || "ONLINE TEST";
     root.querySelector("[data-test-title]").textContent =
       data.test?.title || "Online test";
-    root.querySelector("[data-test-instructions]").textContent =
-      data.test?.instructions || "Answer each question, then submit your test.";
+    window.EllifoTestContent.render(root.querySelector("[data-test-instructions]"),
+      data.test?.instructions || "Answer each question, then submit your test.");
     root.querySelector("[data-test-duration]").textContent = data.test
       ?.duration_minutes
       ? `${data.test.duration_minutes} minutes`
@@ -105,7 +105,7 @@
       marks.textContent = `${question.marks || 0} marks`;
       meta.append(number, marks);
       const title = document.createElement("h2");
-      title.textContent = question.question_text || "";
+      window.EllifoTestContent.render(title, question.question_text || "");
       const options = document.createElement("div");
       options.className = "test-take-options";
       (question.OnlineTestOptions || question.options || []).forEach(
@@ -118,7 +118,7 @@
           input.value = String(option.id);
           input.dataset.questionId = String(question.id);
           const text = document.createElement("span");
-          text.textContent = option.option_text || `Choice ${optionIndex + 1}`;
+          window.EllifoTestContent.render(text, option.option_text || `Choice ${optionIndex + 1}`);
           label.append(input, text);
           options.append(label);
         },

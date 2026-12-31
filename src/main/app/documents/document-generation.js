@@ -44,7 +44,7 @@
   const generatorNext = $("[data-document-generation-next]");
   const classSelect = $("[data-generate-class]");
   const studentList = $("[data-generator-student-list]");
-  const reportStudentList = root.querySelector("[data-report-workspace] [data-student-list]");
+  const reportStudentList = generatePageMode ? studentList : root.querySelector("[data-report-workspace] [data-student-list]");
   let templates = [];
   let generated = [];
   let standards = [];
@@ -226,7 +226,7 @@
 
   function classNameFor(id) {
     const row = standards.find((item) => Number(item.id) === Number(id));
-    return row?.display_name || row?.displayName || row?.name || row?.class_name || row?.standard_name || `Class ${id}`;
+    return [row?.class_name || row?.className || row?.name || row?.standard_name, row?.section, row?.stream].filter(Boolean).join(" - ") || row?.display_name || row?.displayName || `Class ${id}`;
   }
 
   function setReportStep(step) {
@@ -248,9 +248,9 @@
     const reportTemplates = templates.filter((item) => item.type === "REPORT_CARD");
     templateSelect.innerHTML = '<option value="">Choose report card template</option>' + reportTemplates.map((item) => `<option value="${escapeHtml(item.id)}">${escapeHtml(titleFor(item))}</option>`).join("");
     const reportClassSelect = $("[data-report-class-select]");
-    const options = '<option value="">Choose a class</option>' + standards.map((item) => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.display_name || item.displayName || item.name || item.class_name || item.standard_name || `Class ${item.id}`)}</option>`).join("");
+    const options = '<option value="">Choose a class</option>' + standards.map((item) => `<option value="${escapeHtml(item.id)}">${escapeHtml([item.class_name || item.className || item.name || item.standard_name, item.section, item.stream].filter(Boolean).join(" - ") || item.display_name || item.displayName || `Class ${item.id}`)}</option>`).join("");
     reportClassSelect.innerHTML = options;
-    $("[data-report-summary-class]").innerHTML = '<option value="">All Classes</option>' + standards.map((item) => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.display_name || item.displayName || item.name || item.class_name || item.standard_name || `Class ${item.id}`)}</option>`).join("");
+    $("[data-report-summary-class]").innerHTML = '<option value="">All Classes</option>' + standards.map((item) => `<option value="${escapeHtml(item.id)}">${escapeHtml([item.class_name || item.className || item.name || item.standard_name, item.section, item.stream].filter(Boolean).join(" - ") || item.display_name || item.displayName || `Class ${item.id}`)}</option>`).join("");
   }
 
   async function loadReportSummary() {
@@ -401,7 +401,7 @@
       standards
         .map(
           (item) =>
-            `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name || item.class_name || item.standard_name || item.displayName || `Class ${item.id}`)}</option>`,
+            `<option value="${escapeHtml(item.id)}">${escapeHtml([item.class_name || item.className || item.name || item.standard_name, item.section, item.stream].filter(Boolean).join(" - ") || item.display_name || item.displayName || `Class ${item.id}`)}</option>`,
         )
         .join("");
     return standards;
@@ -474,7 +474,7 @@
       for (const selector of ["[data-config-reason]", "[data-config-conduct]", "[data-config-remarks]"])
         $(selector).hidden = template.type !== "LC";
       classSelect.value = "";
-      studentList.innerHTML = '<div class="student-list-empty">Choose a class to load students.</div>';
+      studentList.innerHTML = '<tr><td colspan="4">Choose a class to load students.</td></tr>';
       $("[data-generator-progress]").hidden = true;
       $("[data-generator-current-target]").textContent = "Select class";
       const returnPath = templatePathByType[template.type] || "/templates";
@@ -495,6 +495,7 @@
   async function loadStudents() {
     const standardId = Number(classSelect.value);
     selectedStudentIds.clear();
+    studentReports = [];
     $("[data-generator-current-target]").textContent = standardId
       ? classNameFor(standardId)
       : "Select class";
@@ -503,8 +504,9 @@
       renderStudents();
       return;
     }
-    studentList.innerHTML =
-      '<div class="student-list-empty">Loading students…</div>';
+    studentList.innerHTML = generatePageMode
+      ? '<tr><td colspan="4">Loading students…</td></tr>'
+      : '<div class="student-list-empty">Loading students…</div>';
     try {
       const result = await request("/api/students/getStudentByClassid", {
         method: "POST",
@@ -513,9 +515,10 @@
       students = Array.isArray(result) ? result : result?.students || [];
       if (selectedTemplate?.type === "REPORT_CARD")
         await loadReportState(standardId);
+      if (generatePageMode) await loadDocumentState(standardId);
       renderStudents();
     } catch (error) {
-      studentList.innerHTML = `<div class="student-list-empty">${escapeHtml(error.message)}</div>`;
+      studentList.innerHTML = generatePageMode ? `<tr><td colspan="4">${escapeHtml(error.message)}</td></tr>` : `<div class="student-list-empty">${escapeHtml(error.message)}</div>`;
     }
   }
 
@@ -536,14 +539,14 @@
     return students.filter(
       (student) =>
         !query ||
-        `${studentName(student)} ${student.roll_number || student.rollNumber || ""}`
+        `${studentName(student)} ${student.roll_number || student.rollNumber || ""} ${student.admission_number || student.admissionNumber || ""}`
           .toLowerCase()
           .includes(query),
     );
   }
   function renderStudents() {
     const rows = filteredStudents();
-    if (reportWorkspaceMode) {
+    if (reportWorkspaceMode || generatePageMode) {
       renderReportDispatch(rows);
       return;
     }
@@ -608,11 +611,19 @@
 
   function renderReportDispatch(rows = filteredStudents()) {
     reportStudentList.replaceChildren();
-    const selectedAction = $("[data-report-generate-selected]");
+    const selectedAction = $(generatePageMode ? "[data-generate-submit]" : "[data-report-generate-selected]");
     if (selectedAction) { selectedAction.hidden = selectedStudentIds.size === 0; selectedAction.textContent = `Generate selected (${selectedStudentIds.size})`; }
-    $("[data-report-student-count]").textContent = students.length;
+    $(generatePageMode ? "[data-generator-student-count]" : "[data-report-student-count]").textContent = students.length;
+    if (generatePageMode) {
+      $("[data-student-count]").textContent = `${selectedStudentIds.size} selected · ${rows.length} shown`;
+      $("[data-download-combined]").textContent = selectedStudentIds.size ? "Download selected" : "Download All";
+      $("[data-generator-run-summary]").textContent = `${studentReports.filter(row => row.status === "COMPLETED").length} of ${students.length} students have completed documents.`;
+      const completed = studentReports.filter(row => row.status === "COMPLETED");
+      $("[data-generator-publish-all]").checked = completed.length > 0 && completed.every(row => row.isPublished);
+      root.querySelectorAll("[data-document-generation-view='students'] button, [data-generator-publish-all]").forEach(control => control.disabled = busy);
+    }
     if (!selectedTemplate || !classSelect.value) {
-      reportStudentList.innerHTML = '<tr><td colspan="4">Choose a report template and class in Configuration to load students.</td></tr>';
+      reportStudentList.innerHTML = '<tr><td colspan="4">Choose a template and class in Configuration to load students.</td></tr>';
       return;
     }
     if (!rows.length) {
@@ -624,14 +635,22 @@
       const report = studentReports.find((item) => Number(item.studentId) === id);
       const row = document.createElement("tr");
       const status = report?.status || "NOT_GENERATED";
-      row.innerHTML = `<td><label class="report-student-name"><input type="checkbox" ${selectedStudentIds.has(id) ? "checked" : ""} aria-label="Select ${escapeHtml(studentName(student))}"><span class="report-student-avatar">${escapeHtml(studentName(student).slice(0, 1).toUpperCase())}</span><span><strong>${escapeHtml(studentName(student))}</strong><small>${escapeHtml(student.admission_number || student.admissionNumber || "")}</small></span></label></td><td>${escapeHtml(student.roll_number || student.rollNumber || "—")}</td><td><span class="report-pdf-status ${escapeHtml(String(status).toLowerCase())}"><i></i>${status === "COMPLETED" ? `PDF Ready · ${report?.isPublished ? "Published" : "Draft"}` : escapeHtml(status.replaceAll("_", " "))}</span></td><td><div class="report-student-actions">${report?.public_url ? '<button type="button" data-report-preview>View</button>' : ""}${report?.isPublished ? "" : `<button type="button" data-report-generate>${report?.public_url ? "Regenerate" : "Generate"}</button>`}${report?.status === "COMPLETED" ? `<button type="button" data-report-publish>${report.isPublished ? "Unpublish" : "Publish"}</button><button type="button" data-report-lock>${report.isLocked ? "Unlock" : "Lock"}</button>${report.isPublished ? "" : '<button type="button" data-report-delete>Delete</button>'}` : ""}</div></td>`;
+      row.innerHTML = `<td><label class="report-student-name"><input type="checkbox" ${selectedStudentIds.has(id) ? "checked" : ""} aria-label="Select ${escapeHtml(studentName(student))}"><span class="report-student-avatar">${escapeHtml(studentName(student).slice(0, 1).toUpperCase())}</span><span><strong>${escapeHtml(studentName(student))}</strong><small>${escapeHtml(student.admission_number || student.admissionNumber || "")}</small></span></label></td><td>${escapeHtml(student.roll_number || student.rollNumber || "—")}</td><td><span class="report-pdf-status ${escapeHtml(String(status).toLowerCase())}"><i></i>${status === "COMPLETED" ? `PDF Ready · ${report?.isPublished ? "Published" : "Draft"}${report?.isLocked ? " · Locked" : ""}` : escapeHtml(status.replaceAll("_", " "))}</span></td><td><div class="report-student-actions">${report?.public_url ? '<button type="button" data-report-preview>View</button>' : ""}<button type="button" data-report-generate>${report?.id ? "Regenerate" : "Generate"}</button>${report?.id ? `<button type="button" data-report-publish>${report.isPublished ? "Unpublish" : "Publish"}</button><button type="button" data-report-lock>${report.isLocked ? "Unlock" : "Lock"}</button><button type="button" data-report-delete>Delete</button>` : ""}</div></td>`;
       row.querySelector("input").addEventListener("change", (event) => {
         if (event.target.checked) selectedStudentIds.add(id);
         else selectedStudentIds.delete(id);
         renderReportDispatch();
       });
       row.querySelectorAll("button").forEach(button => button.disabled = busy);
-      if (report?.isLocked) { const generate = row.querySelector("[data-report-generate]"); if (generate) { generate.disabled = true; generate.title = "Unlock this report before regenerating."; } }
+      if (report?.isLocked || report?.isPublished) {
+        const generate = row.querySelector("[data-report-generate]");
+        generate.disabled = true;
+        generate.title = report.isPublished ? "Unpublish and unlock this document before regenerating." : "Unlock this document before regenerating.";
+      }
+      const publish = row.querySelector("[data-report-publish]");
+      if (publish && report.status !== "COMPLETED" && !report.isPublished) { publish.disabled = true; publish.title = "Generate a completed PDF before publishing."; }
+      const remove = row.querySelector("[data-report-delete]");
+      if (remove && report.isPublished) { remove.disabled = true; remove.title = "Unpublish this document before deleting."; }
       row.querySelector("[data-report-generate]")?.addEventListener("click", () => generateOneReport(id));
       row.querySelector("[data-report-preview]")?.addEventListener("click", () => previewGeneratedPdf(report?.public_url));
       row.querySelector("[data-report-publish]")?.addEventListener("click", () => setReportPublished(report, !report.isPublished));
@@ -1075,7 +1094,37 @@
     return result.data ?? result;
   }
 
+  async function loadDocumentState(standardId) {
+    const templateId = selectedTemplate.id;
+    const rows = await request(`/api/pdf-generation/documents/students?templateId=${encodeURIComponent(templateId)}&standardId=${standardId}`, { cache: "no-store" });
+    if (Number(selectedTemplate?.id) !== Number(templateId) || Number(classSelect.value) !== Number(standardId)) return;
+    studentReports = Array.isArray(rows) ? rows : [];
+    renderStudents();
+  }
+  async function refreshDispatchState(standardId) {
+    return generatePageMode ? loadDocumentState(standardId) : loadReportState(standardId);
+  }
+  async function generateOneDocument(studentId) {
+    if (busy) return;
+    const previewWindow = window.open("about:blank", "_blank");
+    busy = true;
+    renderStudents();
+    try {
+      const result = await request("/api/pdf-generation/generate-single-server", {
+        method: "POST", body: JSON.stringify(generationPayload(studentId, Number(classSelect.value))),
+      });
+      await previewGeneratedPdf(result.public_url || result.file_path, previewWindow);
+      await loadDocumentState(Number(classSelect.value));
+      toast("Student document generated.");
+    } catch (error) {
+      previewWindow?.close();
+      setDialogError(error.message);
+      toast(error.message, true);
+      try { await loadDocumentState(Number(classSelect.value)); } catch (_) { /* Keep the generation error visible. */ }
+    } finally { busy = false; renderStudents(); }
+  }
   async function generateOneReport(studentId) {
+    if (generatePageMode) return generateOneDocument(studentId);
     if (!reportConfigSaved)
       return setDialogError("Save the report configuration first.");
     if (busy) return;
@@ -1113,7 +1162,7 @@
         },
         body: JSON.stringify({ key }),
       });
-      if (!response.ok) throw new Error("Could not load this report card PDF.");
+      if (!response.ok) throw new Error("Could not load this document PDF.");
       const url = URL.createObjectURL(await response.blob());
       if (previewWindow) previewWindow.location.href = url;
       else window.open(url, "_blank", "noopener");
@@ -1127,7 +1176,7 @@
   async function setReportPublished(report, published) {
     if (!report?.studentId) return;
     try {
-      await request("/api/pdf-generation/report-card/publish", {
+      await request(generatePageMode ? "/api/pdf-generation/documents/publish" : "/api/pdf-generation/report-card/publish", {
         method: "POST",
         body: JSON.stringify({
           templateId: selectedTemplate.id,
@@ -1136,8 +1185,9 @@
           published,
         }),
       });
-      toast(published ? "Report card published." : "Report card unpublished.");
-      await loadReportState(Number(classSelect.value));
+      toast(published ? "Document published." : "Document unpublished.");
+      await refreshDispatchState(Number(classSelect.value));
+      if (generatePageMode) $("[data-generator-page-error]").hidden = true;
     } catch (error) {
       toast(error.message, true);
     }
@@ -1149,28 +1199,30 @@
         method: "POST",
         body: JSON.stringify({ id: report.id, is_locked: locked }),
       });
-      toast(locked ? "Report card locked." : "Report card unlocked.");
-      await loadReportState(Number(classSelect.value));
+      toast(locked ? "Document locked." : "Document unlocked.");
+      await refreshDispatchState(Number(classSelect.value));
+      if (generatePageMode) $("[data-generator-page-error]").hidden = true;
     } catch (error) {
       toast(error.message, true);
     }
   }
   async function deleteReport(report) {
-    if (!report?.id || !window.confirm("Delete this generated report card?"))
+    if (!report?.id || !window.confirm("Delete this generated document?"))
       return;
     try {
       await request(`/api/pdf-generation/${report.id}`, { method: "DELETE" });
-      toast("Report card deleted.");
-      await loadReportState(Number(classSelect.value));
+      toast("Document deleted.");
+      await refreshDispatchState(Number(classSelect.value));
+      if (generatePageMode) $("[data-generator-page-error]").hidden = true;
     } catch (error) {
       toast(error.message, true);
     }
   }
   function docConfig() {
-    const form = document.querySelector("[data-generate-form]");
+    const form = generatePageMode ? $("[data-document-generation-workspace]") : document.querySelector("[data-generate-form]");
     const config = {};
     for (const name of ["purpose", "leavingReason", "conduct", "remarks"]) {
-      const input = form.elements.namedItem(name);
+      const input = form.querySelector(`[name="${name}"]`);
       if (input && !input.closest("[hidden]")) config[name] = input.value;
     }
     return config;
@@ -1215,14 +1267,16 @@
     };
   }
 
-  async function generateSelected() {
+  async function generateSelected(requestedIds) {
+    if (busy) return;
     const standardId = Number(classSelect.value);
-    const ids = [...selectedStudentIds].filter(id => !studentReports.some(row => Number(row.studentId) === id && (row.isPublished || row.isLocked)));
+    const ids = (Array.isArray(requestedIds) ? requestedIds : [...selectedStudentIds]).filter(id => !studentReports.some(row => Number(row.studentId) === id && (row.isPublished || row.isLocked)));
     if (!standardId) return setDialogError("Choose a class first.");
-    if (!ids.length) return setDialogError("Select at least one unpublished, unlocked student report.");
+    if (!ids.length) return setDialogError("Select at least one unpublished, unlocked student document.");
     const button = $("[data-generate-submit]");
     button.disabled = true;
     busy = true;
+    if (generatePageMode) renderStudents();
     try {
       if (selectedTemplate.type === "REPORT_CARD" && !reportConfigSaved) {
         if (!(await saveReportConfiguration())) return;
@@ -1242,6 +1296,11 @@
               });
         const document = result?.document || result;
         generatedCount++;
+        if (generatePageMode) {
+          const progress = $("[data-generator-progress]");
+          progress.hidden = false;
+          progress.textContent = `Generated ${generatedCount} of ${ids.length} documents…`;
+        }
         if (ids.length === 1)
           downloadUrl(
             document.public_url || document.file_path,
@@ -1261,11 +1320,18 @@
     } finally {
       button.disabled = false;
       busy = false;
+      if (generatePageMode) {
+        $("[data-generator-progress]").hidden = true;
+        try { await loadDocumentState(standardId); } catch (error) { setDialogError(error.message); }
+        renderStudents();
+      }
     }
   }
 
   async function downloadCombined() {
-    const ids = [...selectedStudentIds];
+    const ids = generatePageMode
+      ? studentReports.filter(row => row.status === "COMPLETED" && (!selectedStudentIds.size || selectedStudentIds.has(Number(row.studentId)))).map(row => Number(row.studentId))
+      : [...selectedStudentIds];
     if (!classSelect.value) return setDialogError("Choose a class first.");
     if (!ids.length && selectedTemplate?.type !== "REPORT_CARD")
       return setDialogError("Select at least one student.");
@@ -1304,7 +1370,7 @@
         toast("Combined report card PDF downloaded.");
         return;
       }
-      if (selectedTemplate.type === "ID_CARD") {
+      if (selectedTemplate.type === "ID_CARD" && !generatePageMode) {
         for (const studentId of ids) {
           const result = await request(
             "/api/pdf-generation/generate-single-server",
@@ -1327,7 +1393,7 @@
         return;
       }
       // The server combines completed records. Generate missing documents first.
-      for (const studentId of ids)
+      if (!generatePageMode) for (const studentId of ids)
         await request("/api/pdf-generation/generate-single-server", {
           method: "POST",
           body: JSON.stringify(
@@ -1375,6 +1441,7 @@
   }
 
   async function generateWholeClass() {
+    if (generatePageMode) return generateSelected(students.map(student => Number(student.id)));
     const standardId = Number(classSelect.value);
     if (!standardId) return setDialogError("Choose a class first.");
     const button = $(reportWorkspaceMode ? "[data-report-generate-all]" : "[data-generate-class-all]");
@@ -1852,6 +1919,18 @@
     "click",
     generatedMode ? loadGenerated : loadTemplates,
   );
+  $("[data-generator-edit-config]")?.addEventListener("click", () => setGeneratorStep("configuration"));
+  $("[data-generator-publish-all]")?.addEventListener("change", async (event) => {
+    const published = event.target.checked;
+    busy = true;
+    renderStudents();
+    try {
+      await request("/api/pdf-generation/documents/publish", { method: "POST", body: JSON.stringify({ templateId: selectedTemplate.id, standardId: Number(classSelect.value), published }) });
+      await loadDocumentState(Number(classSelect.value));
+      toast(published ? "Documents published." : "Documents unpublished.");
+    } catch (error) { toast(error.message, true); }
+    finally { busy = false; renderStudents(); }
+  });
   classSelect.addEventListener("change", loadStudents);
   $("[data-document-generation-steps]").addEventListener("click", (event) => {
     const button = event.target.closest("[data-document-generation-step]");

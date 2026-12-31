@@ -17,7 +17,7 @@
       button.disabled = true;
       button.textContent = 'Adding…';
       try {
-        const response = await fetch('/subjects/list', {
+        const response = await fetch('/subjects/create', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({ name, standard_id: standardId }),

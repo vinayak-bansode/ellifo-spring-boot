@@ -116,7 +116,7 @@
   let audienceStandards = [];
   function classLabel(standard) {
     const name = String(standard.class_name || standard.className || standard.id);
-    return /^class\s/i.test(name) ? name : `Class ${name}`;
+    return [/^class\s/i.test(name) ? name : `Class ${name}`, standard.section, standard.stream].filter(Boolean).join(" - ");
   }
   function sectionLabel(standard) { return [standard.section, standard.stream].filter(Boolean).join(' · ') || 'All students'; }
   function selectedAudienceIds() { return new Set([...audience.selectedOptions].map(option => option.value)); }

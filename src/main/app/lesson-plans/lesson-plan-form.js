@@ -154,7 +154,7 @@
     teachers = rows(teacherResult).filter((teacher) => !teacher.role || String(teacher.role).toUpperCase() === 'TEACHER');
     syllabusMappings = rows(mappingResult);
     classSelect.replaceChildren(new Option('Select class', ''));
-    standards.forEach((item) => classSelect.add(new Option([item.class_name || item.className || `Class ${item.id}`, item.section].filter(Boolean).join(' - '), String(item.id))));
+    standards.forEach((item) => classSelect.add(new Option([item.class_name || item.className || `Class ${item.id}`, item.section, item.stream].filter(Boolean).join(' - '), String(item.id))));
     updateSubjects();
     teacherSelect.replaceChildren(new Option('Select teacher', ''));
     teachers.forEach((item) => teacherSelect.add(new Option([item.first_name, item.last_name].filter(Boolean).join(' ') || item.name || item.email || `Teacher ${item.id}`, String(item.id))));

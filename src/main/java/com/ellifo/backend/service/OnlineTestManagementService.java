@@ -195,7 +195,7 @@ public class OnlineTestManagementService {
     if (body.getStandardId() != null) t.setStandardId(body.getStandardId());
     if (body.getSubjectId() != null) t.setSubjectId(body.getSubjectId());
     if (body.getQuestions() != null) {
-      if (!"DRAFT".equals(t.getStatus()))
+      if (t.getStatus() != OnlineTestStatus.DRAFT)
         throw new IllegalArgumentException(
             "Questions can only be edited while the test is in DRAFT status");
       List<OnlineTestQuestionRequestDto> qs = questionPayload(body.getQuestions());

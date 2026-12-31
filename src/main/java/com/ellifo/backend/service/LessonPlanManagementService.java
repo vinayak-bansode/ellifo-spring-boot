@@ -269,7 +269,7 @@ public class LessonPlanManagementService {
     long inProgress = statusBySyllabusItem.values().stream().filter(s -> s == LessonPlanCoverageStatus.IN_PROGRESS).count();
     Map<String, Object> mappingView = new LinkedHashMap<>();
     mappingView.put("id", mapping.getId());
-    standards.findByIdAndOrganization_Id(mapping.getStandardId(), current.organizationId()).ifPresent(s -> mappingView.put("standard", Map.of("id", s.getId(), "class_name", s.getClassName(), "section", Objects.toString(s.getSection(), ""))));
+    standards.findByIdAndOrganization_Id(mapping.getStandardId(), current.organizationId()).ifPresent(s -> mappingView.put("standard", Map.of("id", s.getId(), "class_name", s.getClassName(), "section", Objects.toString(s.getSection(), ""), "stream", Objects.toString(s.getStream(), ""))));
     subjects.findByIdAndOrganization_Id(mapping.getSubjectId(), current.organizationId()).ifPresent(s -> mappingView.put("subject", Map.of("id", s.getId(), "name", s.getName())));
     Map<String, Object> summary = new LinkedHashMap<>();
     summary.put("total_syllabus_topics", totalTopics);
@@ -712,6 +712,7 @@ public class LessonPlanManagementService {
       standardData.put("id", standard.getId());
       standardData.put("class_name", standard.getClassName());
       standardData.put("section", standard.getSection());
+      standardData.put("stream", standard.getStream());
       response.put("Standard", standardData);
     }
     if (subject != null) {

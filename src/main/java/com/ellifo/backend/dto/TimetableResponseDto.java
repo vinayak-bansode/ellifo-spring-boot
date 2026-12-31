@@ -29,7 +29,7 @@ public record TimetableResponseDto(
     @JsonProperty("Subject") SubjectSummary subject,
     @JsonProperty("User") UserSummary user) {
 
-  public record StandardSummary(Integer id, @JsonProperty("class_name") String className, String section) {}
+  public record StandardSummary(Integer id, @JsonProperty("class_name") String className, String section, String stream) {}
 
   public record SubjectSummary(Integer id, String name) {}
 

@@ -599,7 +599,7 @@ public class HomeworkService {
                 row -> ((Number) row[2]).intValue()));
     Map<Integer, String> standardNames = standardIds.isEmpty() ? Map.of()
         : standards.findAllByOrganization_IdAndIdIn(organizationId, standardIds).stream()
-            .collect(java.util.stream.Collectors.toMap(Standard::getId, Standard::getClassName));
+            .collect(java.util.stream.Collectors.toMap(Standard::getId, Standard::getDisplayLabel));
     Map<Integer, String> subjectNames = subjectIds.isEmpty() ? Map.of()
         : subjects.findAllByOrganization_IdAndIdIn(organizationId, subjectIds).stream()
             .collect(java.util.stream.Collectors.toMap(Subject::getId, Subject::getName));

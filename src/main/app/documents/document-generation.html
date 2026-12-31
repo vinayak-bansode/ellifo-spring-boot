@@ -68,10 +68,10 @@
           <section class="report-step-panel document-generation-step-panel" data-document-generation-view="students" hidden>
             <div class="report-dispatch-toolbar">
               <label class="document-search"><i class="iconsax icon-search-normal-1-copy" aria-hidden="true"></i><input type="search" placeholder="Search students by name or roll number" data-generate-search /></label>
-              <div class="report-dispatch-actions"><button type="button" class="btn btn-primary primary-button" data-generate-submit>Generate selected</button><button type="button" class="btn btn-outline-secondary secondary-button" data-generate-class-all>Generate whole class</button><button type="button" class="btn btn-outline-secondary secondary-button" data-download-combined>Download selected PDF</button></div>
+              <div class="report-dispatch-actions"><button type="button" class="btn btn-primary primary-button" data-generate-submit hidden>Generate selected</button><button type="button" class="btn btn-outline-secondary secondary-button" data-generator-edit-config>Edit Config</button><button type="button" class="btn btn-primary primary-button" data-generate-class-all>Generate All</button><button type="button" class="btn btn-outline-secondary secondary-button" data-download-combined>Download All</button><label class="report-publish-toggle"><span>Publish All</span><input type="checkbox" data-generator-publish-all /><i aria-hidden="true"></i></label></div>
             </div>
             <div class="student-selection-tools"><span data-student-count>Select students below</span><button type="button" class="text-button" data-student-select-all>Select all</button></div>
-            <div class="document-student-list" data-generator-student-list><div class="student-list-empty">Choose a class to load students.</div></div>
+            <div class="report-student-table-wrap"><table class="report-student-table"><thead><tr><th>Student name</th><th>Roll</th><th>PDF status</th><th>Action</th></tr></thead><tbody data-generator-student-list><tr><td colspan="4">Choose a class to load students.</td></tr></tbody></table></div><p class="report-run-summary" data-generator-run-summary role="status"></p>
           </section>
           <div class="document-generation-page-error" data-generator-page-error role="alert" hidden></div>
           <div class="report-progress" data-generator-progress role="status" hidden></div>
