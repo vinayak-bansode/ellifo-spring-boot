@@ -17,7 +17,15 @@
     return result;
   }
   async function request(url, options = {}) { const result = await requestRaw(url, options); return result?.data ?? result; }
-  function notify(message, error = false) { feedback.textContent = message; feedback.classList.toggle('error', error); feedback.hidden = false; }
+  function notify(message, error = false) {
+    if (window.showToast) {
+      window.showToast(message, error ? "error" : "success");
+    } else {
+      feedback.textContent = message;
+      feedback.classList.toggle('error', error);
+      feedback.hidden = false;
+    }
+  }
   function badge(value) { const normalized = String(value || 'PENDING').toLowerCase().replaceAll('_', '-'); return `<span class="enrollment-status ${escapeHtml(normalized)}">${escapeHtml(readable(value || 'PENDING'))}</span>`; }
   function buildToolbar() {
     const toolbar = page.querySelector('.module-toolbar'); toolbar.className = 'module-toolbar enrollment-toolbar'; toolbar.replaceChildren();

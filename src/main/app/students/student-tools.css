@@ -7,14 +7,15 @@
 
 /* Shared tab navigation matching Student Directory top tabs */
 .student-tabs {
-  display: flex;
+  display: inline-flex;
+  max-width: 100%;
+  width: fit-content;
   align-items: center;
   gap: 6px;
   padding: 6px;
-  /* margin-bottom: 20px; */
   background: var(--color-white);
   border: 1px solid var(--color-slate-200);
-  /* border-radius: 14px; */
+  border-radius: 14px;
   overflow-x: auto;
   box-shadow: 0 4px 16px color-mix(in srgb, var(--color-slate-700) 3.50%, transparent);
 }

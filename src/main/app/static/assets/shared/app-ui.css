@@ -194,6 +194,9 @@ html body.app-page :is(.status-badge-chip.rejected, .reject-btn) {
 html body.app-page :is(.student-avatar, .leave-avatar) { border-radius: 50% !important; }
 html body.app-page :is(.class-pill, .student-status, .status-badge-chip) { border-radius: 999px !important; }
 html body.app-page .student-tabs {
+  display: inline-flex;
+  max-width: 100%;
+  width: fit-content;
   margin-bottom: 16px;
   border-radius: 14px;
   padding: 6px;
@@ -1048,3 +1051,24 @@ html body.app-page .ui-menu-action > :is(.ui-menu-icon, i.iconsax, svg, img) {
 html body.app-page .ui-menu-action > .ui-menu-icon { color: currentColor; }
 html body.app-page .ui-menu-action[hidden] { display: none !important; }
 html body.app-page .class-menu { min-width: 200px; max-width: calc(100vw - 24px); }
+
+/* The shared shell keeps the same typeface and scale on every route. */
+html body.app-page,
+html body.app-page :is(button, input, select, textarea) {
+  font-family: var(--font-family-ui);
+}
+html body.app-page .sidebar :is(.brand-copy, .nav-label, .nav-group-toggle, .nav-children a),
+html body.app-page .topbar :is(h1, p, b, small, select, button) {
+  font-family: var(--font-family-ui);
+}
+html body.app-page .sidebar :is(.nav-link, .nav-group-toggle) {
+  font-size: var(--font-nav);
+  font-weight: 700;
+  line-height: 1.25;
+}
+html body.app-page .sidebar .nav-label { font-size: inherit; font-weight: inherit; }
+html body.app-page .sidebar .nav-children a {
+  font-size: var(--font-nav-child);
+  font-weight: 400;
+}
+html body.app-page .sidebar .nav-children a.active { font-weight: 700; }

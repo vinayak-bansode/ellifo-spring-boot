@@ -260,31 +260,24 @@
     return subject;
   }
 
-  const subjectColorPalette = ['event-blue', 'event-teal', 'event-violet', 'event-amber', 'event-rose', 'event-cyan', 'event-green', 'event-orange', 'event-pink', 'event-indigo'];
-  const subjectColors = new Map();
+  const subjectColorPalette = ['event-blue', 'event-green', 'event-violet', 'event-amber', 'event-rose', 'event-teal', 'event-indigo', 'event-sky', 'event-emerald', 'event-fuchsia', 'event-lime', 'event-orange', 'event-cyan', 'event-pink'];
+  const subjectColorIndexes = new Map([['hindi', 0], ['english', 1], ['math', 2], ['maths', 2], ['mathematics', 2], ['social', 3], ['social science', 3], ['social studies', 3], ['evs', 3], ['chemistry', 4], ['marathi', 5], ['computer', 6], ['computers', 6], ['computer science', 6], ['it', 6], ['physics', 7], ['science', 8], ['general science', 8], ['history', 9], ['art', 10], ['drawing', 10], ['biology', 11], ['sanskrit', 12], ['geography', 13], ['civics', 0], ['economics', 0], ['pe', 11], ['physical education', 11], ['sports', 11]]);
   function subjectColorKey(entry) {
     const subject = subjects.find(item => String(item.id) === String(entry.subject_id));
-    return String(entry.Subject?.name || subject?.name || entry.period_name || entry.type || 'period').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
-  }
-  function assignSubjectColor(key) {
-    if (subjectColors.has(key)) return subjectColors.get(key);
-    let hash = 0; for (const char of key) hash = (hash * 31 + char.charCodeAt(0)) | 0;
-    const used = new Set(subjectColors.values());
-    const start = Math.abs(hash) % subjectColorPalette.length;
-    let color = subjectColorPalette[start];
-    for (let offset = 0; offset < subjectColorPalette.length; offset++) {
-      const candidate = subjectColorPalette[(start + offset) % subjectColorPalette.length];
-      if (!used.has(candidate)) { color = candidate; break; }
-    }
-    subjectColors.set(key, color);
-    return color;
+    return String(entry.Subject?.name || subject?.name || entry.period_name || '').trim().toLowerCase();
   }
   function eventColor(entry) {
-    if (entry.type === 'BREAK') return 'event-break';
-    if (entry.subject_id || entry.Subject?.name) return assignSubjectColor(subjectColorKey(entry));
-    if (entry.type === 'ACTIVITY') return 'event-activity';
-    if (entry.type === 'LAB') return 'event-lab';
-    return assignSubjectColor(subjectColorKey(entry));
+    const type = String(entry.type || '').toUpperCase();
+    if (['BREAK', 'ACTIVITY', 'OTHER', 'EXAM', 'ASSIGNMENT', 'LAB'].includes(type)) {
+      return `event-${type.toLowerCase()}`;
+    }
+    const key = subjectColorKey(entry);
+    if (subjectColorIndexes.has(key)) return subjectColorPalette[subjectColorIndexes.get(key)];
+    // Stable fallback independent of subject loading or display order.
+    let hash = 0;
+    for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) | 0;
+    const seed = key ? Math.abs(hash) : Math.abs(Number(entry.subject_id || entry.id) || 0);
+    return subjectColorPalette[seed % subjectColorPalette.length];
   }
 
   function isReadonlyWeekly(entry) { return lectureMode && !entry.specific_date; }
@@ -792,8 +785,6 @@
     ]);
     assignments = assignmentResult.status === 'fulfilled' && Array.isArray(assignmentResult.value) ? assignmentResult.value : [];
     subjects = subjectResult.status === 'fulfilled' && Array.isArray(subjectResult.value) ? subjectResult.value : [];
-    subjectColors.clear();
-    [...new Set(subjects.map(item => String(item.name || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase()).filter(Boolean))].sort().forEach(assignSubjectColor);
     renderPalette();
     render();
   }

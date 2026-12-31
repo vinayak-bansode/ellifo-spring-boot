@@ -144,8 +144,10 @@
       );
       renderPending(pending);
       dashboard.hidden = false;
-      page.querySelector("[data-module-data-view]").hidden = true;
-      page.querySelector("[data-module-empty]").hidden = true;
+      const dataView = page.querySelector("[data-module-data-view]");
+      if (dataView) dataView.hidden = true;
+      const emptyView = page.querySelector("[data-module-empty]");
+      if (emptyView) emptyView.hidden = true;
     } catch (error) {
       setMessage(error.message, true);
     } finally {

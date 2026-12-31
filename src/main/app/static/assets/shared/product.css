@@ -624,8 +624,8 @@ a {
   box-shadow: 0 4px 18px color-mix(in srgb, var(--color-primary-900) 2.50%, transparent);
 }
 .metric-card {
-  min-height: 147px;
-  padding: 15px;
+  min-height: 0;
+  padding: 10px 14px;
 }
 .metric-top {
   display: flex;
@@ -665,9 +665,9 @@ a {
 .metric-card > strong {
   display: block;
   font:
-    600 27px Manrope,
+    600 22px Manrope,
     sans-serif;
-  margin: 14px 0 2px;
+  margin: 6px 0 2px;
   color: var(--color-primary-900);
 }
 .metric-card > p {

@@ -8,8 +8,8 @@
   const empty = page.querySelector('[data-module-empty]');
   const wrap = page.querySelector('[data-module-table-wrap]');
   const feedback = page.querySelector('[data-module-feedback]');
-  const dialog = page.querySelector('[data-module-dialog]');
-  const form = page.querySelector('[data-module-form]');
+  const dialog = document.querySelector('[data-module-dialog]');
+  const form = document.querySelector('[data-module-form]');
 
   let events = [];
   let editingEventId = null;
@@ -47,6 +47,10 @@
   }
 
   function notify(text, error = false) {
+    if (window.showToast) {
+      window.showToast(text, error ? 'error' : 'success');
+      return;
+    }
     if (!feedback) return;
     feedback.textContent = text;
     feedback.classList.toggle('error', error);
@@ -65,7 +69,7 @@
         }
       }
     }
-    const dialogTitle = page.querySelector('[data-module-dialog-title]');
+    const dialogTitle = document.querySelector('[data-module-dialog-title]');
     if (dialogTitle) dialogTitle.textContent = row ? 'Edit event' : 'Add event';
     if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
   }
@@ -198,8 +202,8 @@
   }
 
   page.querySelector('[data-module-refresh]')?.addEventListener('click', loadEvents);
-  page.querySelector('[data-module-dialog-close]')?.addEventListener('click', () => dialog?.close());
-  page.querySelector('[data-module-dialog-cancel]')?.addEventListener('click', () => dialog?.close());
+  document.querySelector('[data-module-dialog-close]')?.addEventListener('click', () => dialog?.close());
+  document.querySelector('[data-module-dialog-cancel]')?.addEventListener('click', () => dialog?.close());
 
   loadEvents();
 })();

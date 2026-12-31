@@ -1978,26 +1978,146 @@
   }
 }
 
-/* Subject colours must also override FullCalendar's default event theme. */
-.calendar-content .calendar-event.event-blue { background: var(--color-blue-50); border-color: var(--color-blue-400); color: var(--color-blue-800); }
-.list-color.event-blue { background: var(--color-blue-400); }
-.calendar-content .calendar-event.event-teal { background: var(--color-primary-100); border-color: var(--color-primary-500); color: var(--color-primary-800); }
-.list-color.event-teal { background: var(--color-primary-500); }
-.calendar-content .calendar-event.event-violet { background: var(--color-violet-50); border-color: var(--color-violet-400); color: var(--color-violet-800); }
-.list-color.event-violet { background: var(--color-violet-400); }
-.calendar-content .calendar-event.event-amber { background: var(--color-amber-50); border-color: var(--color-amber-600); color: var(--color-amber-900); }
-.list-color.event-amber { background: var(--color-amber-600); }
-.calendar-content .calendar-event.event-rose { background: var(--color-red-50); border-color: var(--color-red-400); color: var(--color-red-800); }
-.list-color.event-rose { background: var(--color-red-400); }
-.calendar-content .calendar-event.event-cyan { background: var(--color-cyan-50); border-color: var(--color-cyan-400); color: var(--color-cyan-800); }
-.list-color.event-cyan { background: var(--color-cyan-400); }
-.calendar-content .calendar-event.event-green { background: var(--color-green-50); border-color: var(--color-green-800); color: var(--color-green-900); }
-.list-color.event-green { background: var(--color-green-800); }
-.calendar-content .calendar-event.event-orange { background: var(--color-orange-50); border-color: var(--color-orange-400); color: var(--color-orange-800); }
-.list-color.event-orange { background: var(--color-orange-400); }
-.calendar-content .calendar-event.event-pink { background: var(--color-pink-50); border-color: var(--color-pink-400); color: var(--color-pink-800); }
-.list-color.event-pink { background: var(--color-pink-400); }
-.calendar-content .calendar-event.event-indigo { background: var(--color-indigo-50); border-color: var(--color-indigo-400); color: var(--color-indigo-800); }
-.list-color.event-indigo { background: var(--color-indigo-400); }
+/* Match Flutter subject pills in every calendar view and list legend. */
+.calendar-event.event-blue,
+.calendar-content .calendar-event.event-blue {
+  background: var(--color-timetable-blue-bg);
+  border-color: var(--color-timetable-blue-border);
+  color: var(--color-timetable-blue-text);
+}
+.list-color.event-blue { background: var(--color-timetable-blue-border); }
+.calendar-event.event-green,
+.calendar-content .calendar-event.event-green {
+  background: var(--color-timetable-green-bg);
+  border-color: var(--color-timetable-green-border);
+  color: var(--color-timetable-green-text);
+}
+.list-color.event-green { background: var(--color-timetable-green-border); }
+.calendar-event.event-violet,
+.calendar-content .calendar-event.event-violet {
+  background: var(--color-timetable-violet-bg);
+  border-color: var(--color-timetable-violet-border);
+  color: var(--color-timetable-violet-text);
+}
+.list-color.event-violet { background: var(--color-timetable-violet-border); }
+.calendar-event.event-amber,
+.calendar-content .calendar-event.event-amber {
+  background: var(--color-timetable-amber-bg);
+  border-color: var(--color-timetable-amber-border);
+  color: var(--color-timetable-amber-text);
+}
+.list-color.event-amber { background: var(--color-timetable-amber-border); }
+.calendar-event.event-rose,
+.calendar-content .calendar-event.event-rose {
+  background: var(--color-timetable-rose-bg);
+  border-color: var(--color-timetable-rose-border);
+  color: var(--color-timetable-rose-text);
+}
+.list-color.event-rose { background: var(--color-timetable-rose-border); }
+.calendar-event.event-teal,
+.calendar-content .calendar-event.event-teal {
+  background: var(--color-timetable-teal-bg);
+  border-color: var(--color-timetable-teal-border);
+  color: var(--color-timetable-teal-text);
+}
+.list-color.event-teal { background: var(--color-timetable-teal-border); }
+.calendar-event.event-indigo,
+.calendar-content .calendar-event.event-indigo {
+  background: var(--color-timetable-indigo-bg);
+  border-color: var(--color-timetable-indigo-border);
+  color: var(--color-timetable-indigo-text);
+}
+.list-color.event-indigo { background: var(--color-timetable-indigo-border); }
+.calendar-event.event-sky,
+.calendar-content .calendar-event.event-sky {
+  background: var(--color-timetable-sky-bg);
+  border-color: var(--color-timetable-sky-border);
+  color: var(--color-timetable-sky-text);
+}
+.list-color.event-sky { background: var(--color-timetable-sky-border); }
+.calendar-event.event-emerald,
+.calendar-content .calendar-event.event-emerald {
+  background: var(--color-timetable-emerald-bg);
+  border-color: var(--color-timetable-emerald-border);
+  color: var(--color-timetable-emerald-text);
+}
+.list-color.event-emerald { background: var(--color-timetable-emerald-border); }
+.calendar-event.event-fuchsia,
+.calendar-content .calendar-event.event-fuchsia {
+  background: var(--color-timetable-fuchsia-bg);
+  border-color: var(--color-timetable-fuchsia-border);
+  color: var(--color-timetable-fuchsia-text);
+}
+.list-color.event-fuchsia { background: var(--color-timetable-fuchsia-border); }
+.calendar-event.event-lime,
+.calendar-content .calendar-event.event-lime {
+  background: var(--color-timetable-lime-bg);
+  border-color: var(--color-timetable-lime-border);
+  color: var(--color-timetable-lime-text);
+}
+.list-color.event-lime { background: var(--color-timetable-lime-border); }
+.calendar-event.event-orange,
+.calendar-content .calendar-event.event-orange {
+  background: var(--color-timetable-orange-bg);
+  border-color: var(--color-timetable-orange-border);
+  color: var(--color-timetable-orange-text);
+}
+.list-color.event-orange { background: var(--color-timetable-orange-border); }
+.calendar-event.event-cyan,
+.calendar-content .calendar-event.event-cyan {
+  background: var(--color-timetable-cyan-bg);
+  border-color: var(--color-timetable-cyan-border);
+  color: var(--color-timetable-cyan-text);
+}
+.list-color.event-cyan { background: var(--color-timetable-cyan-border); }
+.calendar-event.event-pink,
+.calendar-content .calendar-event.event-pink {
+  background: var(--color-timetable-pink-bg);
+  border-color: var(--color-timetable-pink-border);
+  color: var(--color-timetable-pink-text);
+}
+.list-color.event-pink { background: var(--color-timetable-pink-border); }
+.calendar-event.event-break,
+.calendar-content .calendar-event.event-break {
+  background: var(--color-timetable-break-bg);
+  border-color: var(--color-timetable-break-border);
+  color: var(--color-timetable-break-text);
+}
+.list-color.event-break { background: var(--color-timetable-break-border); }
+.calendar-event.event-activity,
+.calendar-content .calendar-event.event-activity {
+  background: var(--color-timetable-activity-bg);
+  border-color: var(--color-timetable-activity-border);
+  color: var(--color-timetable-activity-text);
+}
+.list-color.event-activity { background: var(--color-timetable-activity-border); }
+.calendar-event.event-other,
+.calendar-content .calendar-event.event-other {
+  background: var(--color-timetable-other-bg);
+  border-color: var(--color-timetable-other-border);
+  color: var(--color-timetable-other-text);
+}
+.list-color.event-other { background: var(--color-timetable-other-border); }
+.calendar-event.event-exam,
+.calendar-content .calendar-event.event-exam {
+  background: var(--color-timetable-exam-bg);
+  border-color: var(--color-timetable-exam-border);
+  color: var(--color-timetable-exam-text);
+}
+.list-color.event-exam { background: var(--color-timetable-exam-border); }
+.calendar-event.event-assignment,
+.calendar-content .calendar-event.event-assignment {
+  background: var(--color-timetable-assignment-bg);
+  border-color: var(--color-timetable-assignment-border);
+  color: var(--color-timetable-assignment-text);
+}
+.list-color.event-assignment { background: var(--color-timetable-assignment-border); }
+.calendar-event.event-lab,
+.calendar-content .calendar-event.event-lab {
+  background: var(--color-timetable-lab-bg);
+  border-color: var(--color-timetable-lab-border);
+  color: var(--color-timetable-lab-text);
+}
+.list-color.event-lab { background: var(--color-timetable-lab-border); }
 
 .calendar-content .calendar-event .fc-event-main { color: inherit; }

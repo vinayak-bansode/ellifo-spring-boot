@@ -39,9 +39,13 @@
     const content = el("div", null, "admin-content");
     panel.append(heading, message, content);
     const notify = (text, error = false) => {
-      message.textContent = text;
-      message.classList.toggle("error", error);
-      message.hidden = false;
+      if (window.showToast) {
+        window.showToast(text, error ? "error" : "success");
+      } else {
+        message.textContent = text;
+        message.classList.toggle("error", error);
+        message.hidden = false;
+      }
     };
     return { root, panel, heading, content, notify };
   }

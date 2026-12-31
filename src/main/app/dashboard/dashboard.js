@@ -53,10 +53,20 @@
     next.setDate(next.getDate() + amount);
     return next;
   };
-  const metricCard = (label, value, note, tint = "teal", icon = "category-2") => {
+  const metricCard = (caption, value, note, tint = "teal", icon = "category-2") => {
     const displayValue = typeof value === "number" ? new Intl.NumberFormat().format(value) : String(value ?? "—");
-    const textClass = displayValue.length > 10 ? " metric-text" : "";
-    return `<article class="metric-card ${tint}"><div class="metric-top"><span class="metric-icon ${tint}" aria-hidden="true"><i class="iconsax icon-${icon}-copy"></i></span><span class="metric-label">${esc(label)}</span></div><strong class="${textClass.trim()}">${esc(displayValue)}</strong><p>${esc(note)}</p></article>`;
+    return `<article class="metric-card ${tint}">
+      <span class="metric-caption">${esc(caption)}</span>
+      <div class="metric-body">
+        <div class="metric-info">
+          <strong class="metric-number">${esc(displayValue)}</strong>
+          <span class="metric-note">${esc(note)}</span>
+        </div>
+        <span class="metric-icon ${tint}" aria-hidden="true">
+          <i class="iconsax icon-${icon}-copy"></i>
+        </span>
+      </div>
+    </article>`;
   };
   const panelHeading = (eyebrow, title, trailing = "") => `<header class="panel-heading"><div><span class="eyebrow">${esc(eyebrow)}</span><h3>${esc(title)}</h3></div>${trailing}</header>`;
   const standardName = (item) => {
@@ -64,18 +74,30 @@
     return [standard.class_name || standard.className || item?.class_name || item?.className, standard.section || item?.section, standard.stream || item?.stream].filter(Boolean).join(" - ");
   };
 
+  function updateHeroGreeting(data) {
+    const greetingEl = document.getElementById("dashboard-hero-greeting");
+    if (!greetingEl) return;
+    const hour = new Date().getHours();
+    const timeGreeting = hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
+    const userName = data.student?.name || (data.displayName ? data.displayName.split(" ")[0] : "Administrator");
+    greetingEl.textContent = `${timeGreeting}, ${userName}`;
+  }
+
   function renderMetrics(data) {
     const items = [];
-    if (data.teacher_count != null) items.push(metricCard("Faculty", data.teacher_count, "Active teachers", "teal", "teacher"));
-    if (data.student_count != null) items.push(metricCard("Students", data.student_count, "Active students", "violet", "people"));
-    if (data.enquiry_stats) items.push(metricCard("Inquiries", data.enquiry_stats.this_month ?? 0, `${data.enquiry_stats.today ?? 0} received today`, "amber", "message-2"));
-    if (data.admission_stats) items.push(metricCard("Admissions", data.admission_stats.this_month ?? 0, "New admissions this month", "green", "user-add"));
-    if (data.student) items.push(metricCard("Student", data.student.name || "Student", standardName(data.student) || "Class not assigned", "teal", "people"));
-    if (data.todays_attendance) items.push(metricCard("Attendance", data.todays_attendance.status || "Not marked", data.todays_attendance.reason || formatDate(data.date), "violet", "calendar-1"));
+    if (data.teacher_count != null) items.push(metricCard("FACULTY", data.teacher_count, "Teachers", "teal", "teacher"));
+    if (data.student_count != null) items.push(metricCard("STUDENTS", data.student_count, "Active Students", "violet", "people"));
+    if (data.enquiry_stats) items.push(metricCard("INQUIRIES", data.enquiry_stats.this_month ?? 0, "Enquiries", "amber", "message-2"));
+    if (data.admission_stats) items.push(metricCard("ADMISSIONS", data.admission_stats.this_month ?? 0, "New Inflow", "green", "user-add"));
+    if (data.student) items.push(metricCard("STUDENT", data.student.name || "Student", standardName(data.student) || "Class not assigned", "teal", "people"));
+    if (data.todays_attendance) items.push(metricCard("ATTENDANCE", data.todays_attendance.status || "Not marked", data.todays_attendance.reason || formatDate(data.date), "violet", "calendar-1"));
     metrics.innerHTML = items.join("");
   }
 
-  function demographicsCard(gender) {
+  let demoChartInstance = null;
+  let feeChartInstance = null;
+
+  function demographicsCardHtml(gender) {
     const counts = [
       ["male", "Boys (Male)", number(gender.male)],
       ["female", "Girls (Female)", number(gender.female)],
@@ -87,35 +109,154 @@
       const percent = percentages[index];
       return `<div class="gender-item"><div class="gender-item-label"><span><i class="legend-dot ${key}"></i>${esc(label)}</span><b>${money(count)} <small>(${percent.toFixed(1)}%)</small></b></div><div class="legend-progress"><i class="${key}" style="width:${percent.toFixed(2)}%"></i></div></div>`;
     }).join("");
-    return `<article class="panel-card chart-card demographics-card">${panelHeading("CURRENT ACADEMIC YEAR", "Student demographics", `<span class="chart-count">${money(total)} enrolled</span>`)}<div class="demographics-content"><div class="demographics-donut" role="img" aria-label="${money(total)} enrolled students" style="--male-pct:${percentages[0].toFixed(2)}%;--female-pct:${percentages[1].toFixed(2)}%;--other-pct:${percentages[2].toFixed(2)}%"><div><i class="iconsax icon-people-copy" aria-hidden="true"></i><b>${money(total)}</b><span>Enrolled</span></div></div><div class="gender-legend">${legend}</div></div></article>`;
+    return `<article class="panel-card chart-card demographics-card">${panelHeading("CURRENT ACADEMIC YEAR", "Student demographics", `<span class="chart-count">${money(total)} enrolled</span>`)}<div class="demographics-content"><div class="demographics-chart-box" style="position:relative; width:130px; height:130px;"><canvas id="demographicsCanvas" width="130" height="130"></canvas><div class="demographics-center-text" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); text-align:center; pointer-events:none;"><b style="display:block; font-size:16px; font-weight:800; line-height:1; color:var(--color-slate-800);">${money(total)}</b><span style="font-size:9px; color:var(--color-slate-400);">Enrolled</span></div></div><div class="gender-legend">${legend}</div></div></article>`;
   }
 
-  function feeCard(fee, date) {
+  function feeCardHtml(fee, date) {
     const overview = fee.overview || {};
-    const values = [
-      ["Billed", number(overview.total_billed), "billed"],
-      ["Collected", number(overview.total_collected), "collected"],
-      ["Pending", number(overview.total_pending), "pending"],
-      ["Overdue", number(overview.total_overdue), "overdue"]
-    ];
-    const maximum = Math.max(1, ...values.map((item) => item[1]));
-    const bars = values.map(([label, amount, tone]) => {
-      const height = Math.max(2, amount / maximum * 100);
-      return `<div class="fee-bar-column"><span class="fee-bar-value" title="₹ ${money(amount)}">₹ ${money(amount)}</span><div class="fee-bar-track"><i class="fee-bar ${tone}" style="height:${height.toFixed(2)}%"></i></div><b>${esc(label)}</b></div>`;
-    }).join("");
     const monthValue = fee.collection?.this_month?.total;
     const monthDate = new Date(`${date || new Date().toISOString().slice(0, 10)}T00:00:00`);
     const monthLabel = Number.isNaN(monthDate.getTime()) ? "Fee overview" : monthDate.toLocaleDateString(undefined, { month: "long", year: "numeric" });
     const badges = `<div class="fee-summary"><span class="collected"><i></i>Collected this month: ₹ ${money(monthValue)}</span><span class="pending"><i></i>Pending: ₹ ${money(overview.total_pending)}</span></div>`;
-    return `<article class="panel-card chart-card fee-chart-card">${panelHeading("FEES", "Fee collection", `<span class="chart-month">${esc(monthLabel)}</span>`)}${badges}<div class="fee-bar-chart" role="img" aria-label="Fee overview: billed ₹ ${money(overview.total_billed)}, collected ₹ ${money(overview.total_collected)}, pending ₹ ${money(overview.total_pending)}, overdue ₹ ${money(overview.total_overdue)}">${bars}</div></article>`;
+    return `<article class="panel-card chart-card fee-chart-card">${panelHeading("FEES", "Fee collection", `<span class="chart-month">${esc(monthLabel)}</span>`)}${badges}<div class="fee-canvas-wrap" style="position:relative; height:160px; width:100%;"><canvas id="feeCanvas"></canvas></div></article>`;
+  }
+
+  function initChartCanvas(data) {
+    if (data.gender_count) {
+      const canvas = document.getElementById("demographicsCanvas");
+      if (canvas) {
+        if (demoChartInstance) demoChartInstance.destroy();
+        const m = number(data.gender_count.male);
+        const f = number(data.gender_count.female);
+        const o = number(data.gender_count.other);
+        demoChartInstance = new window.Chart(canvas, {
+          type: "doughnut",
+          data: {
+            labels: ["Boys", "Girls", "Other"],
+            datasets: [{
+              data: [m, f, o],
+              backgroundColor: ["#2563eb", "#ec4899", "#fbbf24"],
+              borderWidth: 2,
+              borderColor: "#ffffff"
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` ${ctx.label}: ${ctx.formattedValue} students`
+                }
+              }
+            },
+            cutout: "70%"
+          }
+        });
+      }
+    }
+
+    if (data.fee_stats) {
+      const canvas = document.getElementById("feeCanvas");
+      if (canvas) {
+        if (feeChartInstance) feeChartInstance.destroy();
+        const overview = data.fee_stats.overview || {};
+        const collection = data.fee_stats.collection || {};
+        const trend = Array.isArray(collection.monthly_trend) ? collection.monthly_trend : [];
+
+        if (trend.length > 0) {
+          feeChartInstance = new window.Chart(canvas, {
+            type: "bar",
+            data: {
+              labels: trend.map(item => item.month),
+              datasets: [{
+                label: "Fee Collected (₹)",
+                data: trend.map(item => number(item.total)),
+                backgroundColor: "rgba(13, 148, 136, 0.75)",
+                borderColor: "#0d9488",
+                borderWidth: 1.5,
+                borderRadius: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ` Collected: ₹ ${money(ctx.raw)}`
+                  }
+                }
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  ticks: {
+                    callback: (val) => `₹${money(val)}`
+                  },
+                  grid: { color: "#f1f5f9" }
+                },
+                x: {
+                  grid: { display: false }
+                }
+              }
+            }
+          });
+        } else {
+          feeChartInstance = new window.Chart(canvas, {
+            type: "bar",
+            data: {
+              labels: ["Billed", "Collected", "Pending", "Overdue"],
+              datasets: [{
+                label: "Amount (₹)",
+                data: [
+                  number(overview.total_billed),
+                  number(overview.total_collected),
+                  number(overview.total_pending),
+                  number(overview.total_overdue)
+                ],
+                backgroundColor: ["#3b82f6", "#10b981", "#f59e0b", "#ef4444"],
+                borderRadius: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ` ₹ ${money(ctx.raw)}`
+                  }
+                }
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  ticks: { callback: (val) => `₹${money(val)}` },
+                  grid: { color: "#f1f5f9" }
+                },
+                x: { grid: { display: false } }
+              }
+            }
+          });
+        }
+      }
+    }
   }
 
   function renderCharts(data) {
     const cards = [];
-    if (data.gender_count) cards.push(demographicsCard(data.gender_count));
-    if (data.fee_stats) cards.push(feeCard(data.fee_stats, data.date));
+    if (data.gender_count) cards.push(demographicsCardHtml(data.gender_count));
+    if (data.fee_stats) cards.push(feeCardHtml(data.fee_stats, data.date));
     charts.innerHTML = cards.join("");
     charts.hidden = cards.length === 0;
+
+    if (cards.length > 0 && typeof window.Chart !== "undefined") {
+      setTimeout(() => initChartCanvas(data), 50);
+    }
   }
 
   function renderAssignments(data) {
@@ -131,21 +272,30 @@
     }
     const list = displayedRows.map((item, index) => {
       const subject = item.Subject || item.subject || item;
-      const teacher = item.User || item.user || {};
       const classTeacher = Boolean(item.class_teacher);
-      const subjectName = classTeacher ? "Class Teacher" : subject.name || item.name || "Subject";
-      const className = standardName(item) || standardName(data.student) || (role === "STUDENT" ? "My subjects" : "Class");
+      const subjectName = subject.name || item.name || "Subject";
+      const className = standardName(item) || standardName(data.student) || (role === "STUDENT" ? "My subjects" : "Class 1");
       const initials = String(subject.code || subjectName).slice(0, 3).toUpperCase();
-      const teacherName = [teacher.first_name || teacher.firstName, teacher.last_name || teacher.lastName].filter(Boolean).join(" ");
       const tone = ["mint", "amber", "violet", "blue", "teal", "pink"][index % 6];
-      const email = String(teacher.email || "").trim();
-      const teacherDetails = teacherName || classTeacher
-        ? `<span class="assignment-teacher">${teacherName ? `<small title="${esc(teacherName)}">${esc(teacherName)}</small>` : ""}${classTeacher ? `<span class="class-teacher-badge">${crownIcon}Class teacher</span>` : ""}</span>`
-        : "";
-      const contact = email ? `<span class="assignment-contact-links"><a href="mailto:${esc(email)}" aria-label="Email ${esc(teacherName || "teacher")}" title="Email ${esc(teacherName || "teacher")}"><i class="iconsax icon-sms-copy" aria-hidden="true"></i></a></span>` : "";
-      return `<article class="assignment-card"><span class="assignment-subject-badge ${tone}">${esc(initials)}</span><span class="assignment-copy"><span class="assignment-subject-row"><b title="${esc(subjectName)}">${esc(subjectName)}</b><small class="assignment-class-name" title="${esc(className)}">${esc(className)}</small></span>${teacherDetails}</span>${contact}</article>`;
+
+      const badgeContent = classTeacher
+        ? `<span class="assignment-subject-badge crown-gold">${crownIcon}</span>`
+        : `<span class="assignment-subject-badge ${tone}">${esc(initials)}</span>`;
+
+      const subtitleText = classTeacher
+        ? '<span class="class-teacher-text">Class Teacher</span>'
+        : esc(subjectName);
+
+      return `<article class="assignment-card">
+        ${badgeContent}
+        <div class="assignment-copy">
+          <b title="${esc(className)}">${esc(className)}</b>
+          <small>${subtitleText}</small>
+        </div>
+        <i class="iconsax icon-arrow-right-3-copy assignment-arrow" aria-hidden="true"></i>
+      </article>`;
     }).join("");
-    assignments.innerHTML = `${panelHeading("THIS TERM", "My Classes and Subjects", `<span class="assignment-count">${displayedRows.length} active ${displayedRows.length === 1 ? "assignment" : "assignments"}</span>`)}<div class="assignment-list">${list}</div>`;
+    assignments.innerHTML = `${panelHeading("THIS TERM", "My Classes And Subjects", `<span class="assignment-count">${displayedRows.length}</span>`)}<div class="assignment-list">${list}</div>`;
     syncAssignmentPanelHeight();
   }
 
@@ -441,7 +591,8 @@
   function render(data) {
     dashboardData = data;
     const role = String(data.role || "").toUpperCase();
-    dateLabel.textContent = [role.replaceAll("_", " "), formatDate(data.date)].filter(Boolean).join(" · ");
+    dateLabel.textContent = formatDate(data.date) || dateKey(new Date());
+    updateHeroGreeting(data);
     renderMetrics(data);
     renderCharts(data);
     renderAssignments(data);

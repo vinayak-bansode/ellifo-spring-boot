@@ -6,10 +6,10 @@
   const calendarEl = section.querySelector('[data-lesson-plan-calendar]');
   const listEl = section.querySelector('[data-lesson-plan-list]');
   const calendarTitle = section.querySelector('[data-lesson-plan-calendar-title]');
-  const classFilter = section.querySelector('[data-lesson-plan-class]');
-  const subjectFilter = section.querySelector('[data-lesson-plan-subject]');
-  const teacherFilter = section.querySelector('[data-lesson-plan-teacher]');
-  const statusFilter = section.querySelector('[data-lesson-plan-status]');
+  const classFilter = page.querySelector('[data-lesson-plan-class]');
+  const subjectFilter = page.querySelector('[data-lesson-plan-subject]');
+  const teacherFilter = page.querySelector('[data-lesson-plan-teacher]');
+  const statusFilter = page.querySelector('[data-lesson-plan-status]');
   const detailDialog = document.querySelector('[data-module-details-dialog]');
   const coverageDialog = document.querySelector('[data-module-coverage-dialog]');
   const coverageForm = coverageDialog?.querySelector('[data-module-coverage-form]');
@@ -55,6 +55,10 @@
     return result?.data ?? result;
   }
   function notify(message, error = false) {
+    if (window.showToast) {
+      window.showToast(message, error ? 'error' : 'success');
+      return;
+    }
     if (!feedback) return;
     feedback.textContent = message;
     feedback.classList.toggle('error', error);

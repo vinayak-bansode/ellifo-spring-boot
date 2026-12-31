@@ -2,6 +2,16 @@
    Palette ramps run from tinted surfaces (50) to strong text (900).
    Keep status meanings stable: green=success, amber=pending, red=danger. */
 :root {
+  /* Use the dashboard font consistently; page-specific web fonts must not change the shell. */
+  --font-family-ui: Arial, sans-serif;
+  --font-nav: 13px;
+  --font-nav-child: 12px;
+  /* Flutter AppColors used by the shared navigation. */
+  --color-flutter-primary: #0b8177;
+  --color-flutter-divider: #e5e7eb;
+  --color-flutter-primary-dark: #086d65;
+  --color-flutter-primary-light: #b7e9e1;
+  --color-flutter-primary-soft: #e6f7f3;
   --color-cyan-50: #ecfeff;
   --color-cyan-400: #22d3ee;
   --color-cyan-800: #155e75;
@@ -147,4 +157,68 @@
   --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --icon-chevron-small: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --icon-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* Timetable event palette mirrored from Flutter TimetableController. */
+:root {
+  --color-timetable-blue-bg: #dbeafe;
+  --color-timetable-blue-text: #1e3a8a;
+  --color-timetable-blue-border: #60a5fa;
+  --color-timetable-green-bg: #dcfce7;
+  --color-timetable-green-text: #14532d;
+  --color-timetable-green-border: #4ade80;
+  --color-timetable-violet-bg: #ede9fe;
+  --color-timetable-violet-text: #4c1d95;
+  --color-timetable-violet-border: #a78bfa;
+  --color-timetable-amber-bg: #fef3c7;
+  --color-timetable-amber-text: #78350f;
+  --color-timetable-amber-border: #fbbf24;
+  --color-timetable-rose-bg: #ffe4e6;
+  --color-timetable-rose-text: #881337;
+  --color-timetable-rose-border: #fb7185;
+  --color-timetable-teal-bg: #ccfbf1;
+  --color-timetable-teal-text: #134e4a;
+  --color-timetable-teal-border: #2dd4bf;
+  --color-timetable-indigo-bg: #e0e7ff;
+  --color-timetable-indigo-text: #312e81;
+  --color-timetable-indigo-border: #818cf8;
+  --color-timetable-sky-bg: #e0f2fe;
+  --color-timetable-sky-text: #0c4a6e;
+  --color-timetable-sky-border: #38bdf8;
+  --color-timetable-emerald-bg: #d1fae5;
+  --color-timetable-emerald-text: #064e3b;
+  --color-timetable-emerald-border: #34d399;
+  --color-timetable-fuchsia-bg: #fae8ff;
+  --color-timetable-fuchsia-text: #701a75;
+  --color-timetable-fuchsia-border: #e879f9;
+  --color-timetable-lime-bg: #ecfccb;
+  --color-timetable-lime-text: #365314;
+  --color-timetable-lime-border: #a3e635;
+  --color-timetable-orange-bg: #ffedd5;
+  --color-timetable-orange-text: #7c2d12;
+  --color-timetable-orange-border: #fb923c;
+  --color-timetable-cyan-bg: #cffafe;
+  --color-timetable-cyan-text: #164e63;
+  --color-timetable-cyan-border: #22d3ee;
+  --color-timetable-pink-bg: #fce7f3;
+  --color-timetable-pink-text: #831843;
+  --color-timetable-pink-border: #f472b6;
+  --color-timetable-break-bg: #f1f5f9;
+  --color-timetable-break-text: #475569;
+  --color-timetable-break-border: #cbd5e1;
+  --color-timetable-activity-bg: #f0fdfa;
+  --color-timetable-activity-text: #115e59;
+  --color-timetable-activity-border: #5eead4;
+  --color-timetable-other-bg: #f8fafc;
+  --color-timetable-other-text: #475569;
+  --color-timetable-other-border: #e2e8f0;
+  --color-timetable-exam-bg: #fef2f2;
+  --color-timetable-exam-text: #991b1b;
+  --color-timetable-exam-border: #fca5a5;
+  --color-timetable-assignment-bg: #eef2ff;
+  --color-timetable-assignment-text: #3730a3;
+  --color-timetable-assignment-border: #a5b4fc;
+  --color-timetable-lab-bg: #f5f3ff;
+  --color-timetable-lab-text: #5b21b6;
+  --color-timetable-lab-border: #c4b5fd;
 }

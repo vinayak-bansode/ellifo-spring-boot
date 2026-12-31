@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Logs request failures with their stack trace and returns the API's standard response envelope. */
+/** Logs expected request failures briefly and preserves stack traces for server errors. */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -39,9 +39,15 @@ public class GlobalExceptionHandler {
   }
 
   @ExceptionHandler(ResponseStatusException.class)
-  public ResponseEntity<ApiResponseDto<Void>> responseStatus(ResponseStatusException exception) {
+  public ResponseEntity<ApiResponseDto<Void>> responseStatus(ResponseStatusException exception, HttpServletRequest request) {
     HttpStatus status = HttpStatus.valueOf(exception.getStatusCode().value());
-    log.warn("Request failed with HTTP {}: {}", status.value(), exception.getReason(), exception);
+    if (status.is5xxServerError()) {
+      log.error("HTTP {} | {} {} | {}", status.value(), request.getMethod(),
+          request.getRequestURI(), logText(exception.getReason()), exception);
+    } else {
+      log.warn("HTTP {} | {} {} | {}", status.value(), request.getMethod(),
+          request.getRequestURI(), logText(exception.getReason()));
+    }
     return ResponseEntity.status(status)
         .body(new ApiResponseDto<>(false, exception.getReason(), null));
   }
@@ -59,14 +65,14 @@ public class GlobalExceptionHandler {
           .map(error -> error.getField() + ": " + error.getDefaultMessage())
           .collect(Collectors.joining("; "));
     }
-    log.warn("Request validation failed: {}", message, exception);
+    log.warn("HTTP 400 | Request validation failed: {}", logText(message));
     return ResponseEntity.badRequest().body(new ApiResponseDto<>(false, message, null));
   }
 
   @ExceptionHandler(ConstraintViolationException.class)
   public ResponseEntity<ApiResponseDto<Void>> constraintViolation(
       ConstraintViolationException exception) {
-    log.warn("Request constraint failed", exception);
+    log.warn("HTTP 400 | Request constraint failed: {}", logText(exception.getMessage()));
     return ResponseEntity.badRequest()
         .body(new ApiResponseDto<>(false, exception.getMessage(), null));
   }
@@ -77,7 +83,7 @@ public class GlobalExceptionHandler {
     MethodArgumentTypeMismatchException.class
   })
   public ResponseEntity<ApiResponseDto<Void>> unreadableRequest(Exception exception) {
-    log.warn("Request could not be bound", exception);
+    log.warn("HTTP 400 | Invalid request parameters or body ({})", exception.getClass().getSimpleName());
     return ResponseEntity.badRequest()
         .body(new ApiResponseDto<>(false, "Request parameters or body are invalid", null));
   }
@@ -85,7 +91,7 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(NoResourceFoundException.class)
   public ResponseEntity<ApiResponseDto<Void>> resourceNotFound(
       NoResourceFoundException exception) {
-    log.warn("Request path was not found: {}", exception.getResourcePath());
+    log.warn("HTTP 404 | Request path was not found: {}", logText(exception.getResourcePath()));
     return ResponseEntity.status(HttpStatus.NOT_FOUND)
         .body(new ApiResponseDto<>(false, "Requested endpoint was not found", null));
   }
@@ -112,14 +118,15 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(DataIntegrityViolationException.class)
   public ResponseEntity<ApiResponseDto<Void>> dataConflict(
       DataIntegrityViolationException exception) {
-    log.warn("Request conflicted with stored data", exception);
+    log.warn("HTTP 409 | The requested change conflicts with existing data");
+    log.debug("Database conflict details", exception);
     return ResponseEntity.status(HttpStatus.CONFLICT)
         .body(new ApiResponseDto<>(false, "The requested change conflicts with existing data", null));
   }
 
   @ExceptionHandler(AccessDeniedException.class)
   public ResponseEntity<ApiResponseDto<Void>> accessDenied(AccessDeniedException exception) {
-    log.warn("Access denied: {}", exception.getMessage(), exception);
+    log.warn("HTTP 403 | Access denied: {}", logText(exception.getMessage()));
     return ResponseEntity.status(HttpStatus.FORBIDDEN)
         .body(new ApiResponseDto<>(false, exception.getMessage(), null));
   }
@@ -133,14 +140,20 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(IllegalArgumentException.class)
   public ResponseEntity<ApiResponseDto<Void>> illegalArgument(IllegalArgumentException exception) {
-    log.warn("Invalid request: {}", exception.getMessage(), exception);
+    log.warn("HTTP 400 | Invalid request: {}", logText(exception.getMessage()));
     return ResponseEntity.badRequest()
         .body(new ApiResponseDto<>(false, exception.getMessage(), null));
   }
 
+  private static String logText(String value) {
+    if (value == null || value.isBlank()) return "No further details";
+    return value.replace('\r', ' ').replace('\n', ' ');
+  }
+
   @ExceptionHandler(Exception.class)
-  public ResponseEntity<ApiResponseDto<Void>> unexpected(Exception exception) {
-    log.error("Unhandled request failure", exception);
+  public ResponseEntity<ApiResponseDto<Void>> unexpected(Exception exception, HttpServletRequest request) {
+    log.error("HTTP 500 | {} {} | Unexpected server error ({})",
+        request.getMethod(), request.getRequestURI(), exception.getClass().getSimpleName(), exception);
     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
         .body(new ApiResponseDto<>(false, "Internal server error", null));
   }

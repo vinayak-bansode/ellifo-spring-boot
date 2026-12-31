@@ -4,17 +4,25 @@
   const head = page.querySelector('[data-module-head]'), body = page.querySelector('[data-module-body]');
   const loading = page.querySelector('[data-module-loading]'), empty = page.querySelector('[data-module-empty]');
   const wrap = page.querySelector('[data-module-table-wrap]'), feedback = page.querySelector('[data-module-feedback]');
-  const dialog = page.querySelector('[data-module-dialog]'), form = page.querySelector('[data-module-form]');
+  const dialog = document.querySelector('[data-module-dialog]'), form = document.querySelector('[data-module-form]');
   let configs = [], editingConfigId = null;
   async function json(response) { const data = await response.json().catch(() => null); if (!response.ok || data?.success === false) throw new Error(data?.message || `Request failed (${response.status}).`); return data?.data ?? data; }
-  function notify(text, error = false) { feedback.textContent = text; feedback.classList.toggle('error', error); feedback.hidden = false; }
+  function notify(text, error = false) {
+    if (window.showToast) {
+      window.showToast(text, error ? "error" : "success");
+    } else {
+      feedback.textContent = text;
+      feedback.classList.toggle('error', error);
+      feedback.hidden = false;
+    }
+  }
   function renderConfigs() {
     head.innerHTML = '<tr><th>Type</th><th>Description</th><th>Status</th><th>Actions</th></tr>'; body.replaceChildren();
     configs.forEach((item) => {
       const tr = document.createElement('tr'); [item.config_type, item.description, item.is_active ? 'Active' : 'Inactive'].forEach((value) => { const td = document.createElement('td'); td.textContent = value == null ? '—' : String(value); tr.append(td); });
       const actions = document.createElement('td');
       const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'secondary-button'; edit.textContent = 'Edit';
-      edit.addEventListener('click', () => { editingConfigId = item.id; form.reset(); form.elements.namedItem('config_type').value = item.config_type ?? ''; form.elements.namedItem('config_data').value = JSON.stringify(item.config_data ?? {}, null, 2); form.elements.namedItem('description').value = item.description ?? ''; form.elements.namedItem('is_active').checked = Boolean(item.is_active); page.querySelector('[data-module-dialog-title]').textContent = 'Edit configuration'; dialog.showModal(); });
+      edit.addEventListener('click', () => { editingConfigId = item.id; form.reset(); form.elements.namedItem('config_type').value = item.config_type ?? ''; form.elements.namedItem('config_data').value = JSON.stringify(item.config_data ?? {}, null, 2); form.elements.namedItem('description').value = item.description ?? ''; form.elements.namedItem('is_active').checked = Boolean(item.is_active); document.querySelector('[data-module-dialog-title]').textContent = 'Edit configuration'; dialog.showModal(); });
       const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'secondary-button'; toggle.textContent = item.is_active ? 'Deactivate' : 'Activate';
       toggle.addEventListener('click', async () => { toggle.disabled = true; try { await json(await fetch(`/api/configs/${encodeURIComponent(item.id)}/${item.is_active ? 'deactivate' : 'activate'}`, { method: 'PATCH', credentials: 'same-origin', headers: { Accept: 'application/json' } })); notify(item.is_active ? 'Configuration deactivated.' : 'Configuration activated.'); await loadConfigs(); } catch (error) { notify(error.message, true); } finally { toggle.disabled = false; } });
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'secondary-button danger'; remove.textContent = 'Delete';
@@ -35,7 +43,7 @@
     catch (error) { const target = form.querySelector('[data-module-dialog-error]'); target.textContent = error.message; target.hidden = false; }
     finally { save.disabled = false; }
   });
-  const add = page.querySelector('[data-module-add]'); add.hidden = false; add.textContent = 'Add configuration'; add.addEventListener('click', () => { editingConfigId = null; form.reset(); form.elements.namedItem('config_data').value = '{}'; page.querySelector('[data-module-dialog-title]').textContent = 'Add configuration'; dialog.showModal(); });
-  page.querySelector('[data-module-refresh]')?.addEventListener('click', loadConfigs); page.querySelector('[data-module-dialog-close]')?.addEventListener('click', () => dialog.close()); page.querySelector('[data-module-dialog-cancel]')?.addEventListener('click', () => dialog.close());
+  const add = page.querySelector('[data-module-add]'); add.hidden = false; add.textContent = 'Add configuration'; add.addEventListener('click', () => { editingConfigId = null; form.reset(); form.elements.namedItem('config_data').value = '{}'; document.querySelector('[data-module-dialog-title]').textContent = 'Add configuration'; dialog.showModal(); });
+  page.querySelector('[data-module-refresh]')?.addEventListener('click', loadConfigs); document.querySelector('[data-module-dialog-close]')?.addEventListener('click', () => dialog.close()); document.querySelector('[data-module-dialog-cancel]')?.addEventListener('click', () => dialog.close());
   loadConfigs();
 })();

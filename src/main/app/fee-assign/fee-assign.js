@@ -14,7 +14,7 @@
   form.classList.add("fee-assignment-form");
   form.querySelector(":scope > header")?.remove();
   dialog?.remove();
-  page.querySelector("[data-module-details-dialog]")?.remove();
+  document.querySelector("[data-module-details-dialog]")?.remove();
   empty.hidden = true;
   const stepGrid = form.querySelector(".fee-assignment-step-grid");
   const academicYearLabel = document.createElement("label");
@@ -70,9 +70,13 @@
     return result?.data ?? result;
   }
   function notify(message, error = false) {
-    feedback.textContent = message;
-    feedback.classList.toggle("error", error);
-    feedback.hidden = false;
+    if (window.showToast) {
+      window.showToast(message, error ? "error" : "success");
+    } else {
+      feedback.textContent = message;
+      feedback.classList.toggle("error", error);
+      feedback.hidden = false;
+    }
   }
   function studentName(student) {
     return (

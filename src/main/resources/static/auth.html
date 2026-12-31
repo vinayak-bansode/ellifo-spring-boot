@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Auth Complete</title>
+</head>
+<body>
+<p>Authorization successful. You can close this window.</p>
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.substring(1));
+    const result = {
+      code: params.get("code") || hashParams.get("code"),
+      id_token: params.get("id_token") || hashParams.get("id_token"),
+      access_token: params.get("access_token") || hashParams.get("access_token"),
+      state: params.get("state") || hashParams.get("state"),
+      error: params.get("error") || hashParams.get("error")
+    };
+    if (window.opener) {
+      window.opener.postMessage(result, "*");
+    }
+    window.close();
+</script>
+</body>
+</html>

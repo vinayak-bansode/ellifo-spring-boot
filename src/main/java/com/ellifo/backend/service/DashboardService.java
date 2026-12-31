@@ -174,11 +174,13 @@ public class DashboardService {
         dashboardDate, "STUDENT".equalsIgnoreCase(role) && studentSummary != null
             ? studentRepository.findFirstByOrganization_IdAndEmailIgnoreCase(organizationId, user.getEmail())
                 .map(Student::getId).orElse(null) : null);
+    List<Map<String, Object>> classDist = ("ADMIN".equalsIgnoreCase(role) || "CO_ORDINATOR".equalsIgnoreCase(role))
+        ? classDistribution(organizationId, academicYearId) : List.of();
     return new DashboardResponseDto(
         role, targetDate, "STUDENT".equalsIgnoreCase(role) || "PARENT".equalsIgnoreCase(role) ? null : studentCount,
         "STUDENT".equalsIgnoreCase(role) || "PARENT".equalsIgnoreCase(role) ? null : teacherCount, studentTimetable,
         getAssignedSubjects(user, organizationId, academicYearId), dashboardSubjects, children, calendar,
-        birthdays, birthdays, todaysExams, tomorrowsExams, dashboardFees, genderCount, studentSummary,
+        birthdays, birthdays, todaysExams, tomorrowsExams, dashboardFees, genderCount, classDist, studentSummary,
         todaysAttendance, enquiryStats, admissionStats, homeworkDue);
   }
 
@@ -293,13 +295,18 @@ public class DashboardService {
 
   private Map<String, Object> studentGenderCount(
       Integer organizationId, Integer academicYearId, Integer standardId) {
-    List<Student> students = standardId == null
-        ? studentStandardRepository.findAllByOrganization_IdAndAcademicYear_Id(
-            organizationId, academicYearId).stream()
-                .map(com.ellifo.backend.entity.StudentStandard::getStudent).toList()
-        : studentStandardRepository.findAllByStandard_IdAndOrganization_IdAndAcademicYear_Id(
+    List<Student> students = standardId != null && academicYearId != null
+        ? studentStandardRepository.findAllByStandard_IdAndOrganization_IdAndAcademicYear_Id(
             standardId, organizationId, academicYearId).stream()
-                .map(com.ellifo.backend.entity.StudentStandard::getStudent).toList();
+                .map(com.ellifo.backend.entity.StudentStandard::getStudent).toList()
+        : academicYearId != null
+            ? studentStandardRepository.findAllByOrganization_IdAndAcademicYear_Id(
+                organizationId, academicYearId).stream()
+                    .map(com.ellifo.backend.entity.StudentStandard::getStudent).toList()
+            : List.of();
+    if (students.isEmpty()) {
+      students = studentRepository.findAllByOrganization_IdAndStatusIgnoreCase(organizationId, "ACTIVE");
+    }
     long male = 0;
     long female = 0;
     long other = 0;
@@ -311,6 +318,22 @@ public class DashboardService {
       else other++;
     }
     return Map.of("male", male, "female", female, "other", other);
+  }
+
+  private List<Map<String, Object>> classDistribution(Integer organizationId, Integer yearId) {
+    if (yearId == null) return List.of();
+    List<Standard> standards = standardRepository.findAllByOrganization_IdAndAcademicYear_Id(organizationId, yearId);
+    List<Map<String, Object>> result = new ArrayList<>();
+    for (Standard standard : standards) {
+      int count = studentStandardRepository.findAllByStandard_IdAndOrganization_IdAndAcademicYear_Id(
+          standard.getId(), organizationId, yearId).size();
+      if (count > 0) {
+        String label = (standard.getClassName() == null ? "" : standard.getClassName())
+            + (standard.getSection() != null && !standard.getSection().isBlank() ? " - " + standard.getSection() : "");
+        result.add(Map.of("standard_id", standard.getId(), "name", label.trim(), "count", count));
+      }
+    }
+    return result;
   }
 
   private List<Map<String, Object>> schoolTimetable(Integer organizationId, Integer yearId, String date) {
@@ -599,6 +622,22 @@ public class DashboardService {
         .map(com.ellifo.backend.entity.FeePayment::getAmount)
         .filter(Objects::nonNull)
         .reduce(BigDecimal.ZERO, BigDecimal::add);
-    return Map.of("today", Map.of("total", todayTotal), "this_month", Map.of("total", monthTotal));
+
+    List<Map<String, Object>> monthlyTrend = new ArrayList<>();
+    for (int i = 5; i >= 0; i--) {
+      YearMonth ym = month.minusMonths(i);
+      BigDecimal sum = payments.stream()
+          .filter(payment -> payment.getPaymentDate() != null
+              && YearMonth.from(payment.getPaymentDate()).equals(ym))
+          .map(com.ellifo.backend.entity.FeePayment::getAmount)
+          .filter(Objects::nonNull)
+          .reduce(BigDecimal.ZERO, BigDecimal::add);
+      String monthLabel = ym.getMonth().name().substring(0, 3) + " " + ym.getYear();
+      monthlyTrend.add(Map.of("month", monthLabel, "total", sum));
+    }
+    return Map.of(
+        "today", Map.of("total", todayTotal),
+        "this_month", Map.of("total", monthTotal),
+        "monthly_trend", monthlyTrend);
   }
 }

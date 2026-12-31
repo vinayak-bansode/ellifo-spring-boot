@@ -17,6 +17,43 @@ import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 
 class ProductNavigationTemplateTest {
   @Test
+  void calendarPagesKeepTheirTopbarViewSwitches() {
+    var resolver = new FileTemplateResolver();
+    resolver.setPrefix("src/main/app/");
+    resolver.setSuffix(".html");
+    var engine = new SpringTemplateEngine();
+    engine.setTemplateResolver(resolver);
+    var pages = java.util.Map.of(
+        "Homework", "data-homework-view",
+        "Assessments and exams", "data-assessment-view",
+        "Lesson plans", "data-module-calendar-view",
+        "Timetable", "data-view");
+    for (var page : pages.entrySet()) {
+      var servlet = new MockServletContext();
+      var request = new MockHttpServletRequest(servlet);
+      request.setRequestURI("/dashboard");
+      var context = new WebContext(JakartaServletWebApplication.buildApplication(servlet)
+          .buildExchange(request, new MockHttpServletResponse()));
+      var jwt = Jwt.withTokenValue("test").header("alg", "none").subject("1")
+          .claim("role", "ADMIN").build();
+      context.setVariable("uiAccess", new ProductUiAccess(new PermissionEvaluator(),
+          new JwtAuthenticationToken(jwt, List.of())));
+      context.setVariable("title", page.getKey());
+      context.setVariable("subtitle", "Test subtitle");
+      context.setVariable("displayName", "Administrator");
+      context.setVariable("roleLabel", "Admin");
+      context.setVariable("organizationName", "School");
+      context.setVariable("profileEmail", "admin@example.test");
+      String html = engine.process("fragments/shell", Set.of("topbar"), context);
+      assertThat(html).as(page.getKey())
+          .contains(page.getValue() + "=\"calendar\"", page.getValue() + "=\"list\"");
+      if (page.getKey().equals("Timetable")) {
+        assertThat(html).contains("data-timetable-tab=\"class\"", "data-timetable-tab=\"lecture\"");
+      }
+    }
+  }
+
+  @Test
   void studentSidebarRendersPersonalLinksWithoutManagementLinks() {
     var servlet = new MockServletContext();
     var request = new MockHttpServletRequest(servlet);

@@ -60,9 +60,13 @@
     return result?.data ?? result;
   }
   function notify(message, error = false) {
-    feedback.textContent = message;
-    feedback.classList.toggle("error", error);
-    feedback.hidden = false;
+    if (window.showToast) {
+      window.showToast(message, error ? "error" : "success");
+    } else {
+      feedback.textContent = message;
+      feedback.classList.toggle("error", error);
+      feedback.hidden = false;
+    }
   }
   function exportCsv() {
     const lines = [

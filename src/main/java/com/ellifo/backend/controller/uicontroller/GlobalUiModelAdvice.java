@@ -43,9 +43,12 @@ public class GlobalUiModelAdvice {
           jwt.getClaimAsString("email"), "School administrator"));
       model.addAttribute("roleLabel", firstNonBlank(jwt.getClaimAsString("role"), "User").replace('_', ' '));
       model.addAttribute("profileEmail", firstNonBlank(jwt.getClaimAsString("email"), "Account email"));
-      model.addAttribute("organizationName", organizationId == null ? "Your school"
-          : organizationRepository.findById(organizationId)
-              .map(Organization::getName).orElse("Your school"));
+      Organization organization = organizationId == null ? null
+          : organizationRepository.findById(organizationId).orElse(null);
+      model.addAttribute("organizationName", organization == null ? "Your school"
+          : firstNonBlank(organization.getName(), "Your school"));
+      model.addAttribute("organizationLogoUrl", organization == null ? null
+          : firstNonBlank(organization.getLogoUrl(), null));
       model.addAttribute("academicYear", (academicYearId == null || organizationId == null) ? "Academic year"
           : academicYearRepository.findByIdAndOrganization_Id(academicYearId, organizationId)
               .map(AcademicYear::getName).orElse("Academic year"));

@@ -31,3 +31,10 @@ checks at desktop and mobile widths.
 The local server serves compiled resources under `target/classes`. Rebuild or
 refresh those resources after editing templates or assets; reloading the browser
 alone cannot refresh an old compiled copy.
+
+Shared shell typography uses `--font-family-ui` (Arial, the dashboard's original
+fallback), with 13px/700 navigation and 12px submenu text. Do not load fonts in
+individual product templates: doing so changed Classes to Inter while Dashboard
+used Arial, making identical sidebar rules look heavier between routes.
+Flutter declares Inter but currently bundles only its icon font; compare rendered
+typefaces as well as declared font sizes when checking parity.

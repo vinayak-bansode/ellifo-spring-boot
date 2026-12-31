@@ -10,7 +10,15 @@
   const pageSize = page.querySelector('[data-module-page-size]');
   const driverName = id => { const driver = drivers.find(row => Number(row.id) === Number(id)); return driver ? driver.name || [driver.first_name, driver.last_name].filter(Boolean).join(' ') : 'Not assigned'; };
   async function request(url, options = {}) { const response = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}) }, ...options }); const result = await response.json().catch(() => null); if (!response.ok || result?.success === false) throw new Error(result?.message || `Request failed (${response.status}).`); return result?.data ?? result; }
-  function notify(text, error = false) { feedback.textContent = text; feedback.classList.toggle('error', error); feedback.hidden = false; }
+  function notify(text, error = false) {
+    if (window.showToast) {
+      window.showToast(text, error ? "error" : "success");
+    } else {
+      feedback.textContent = text;
+      feedback.classList.toggle('error', error);
+      feedback.hidden = false;
+    }
+  }
   function editRoute(route) {
     const url = route?.id ? `/transport/routes/form?id=${encodeURIComponent(route.id)}` : '/transport/routes/form';
     window.location.assign(url);

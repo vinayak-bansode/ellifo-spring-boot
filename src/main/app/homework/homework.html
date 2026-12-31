@@ -5,11 +5,6 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/theme-colors.css}" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-    rel="stylesheet" />
   <title th:text="${pageTitle + ' · Ellifo'}">Ellifo</title>
   <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
   <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
@@ -45,14 +40,6 @@
 
           <div th:replace="~{product/fragments/list-workspace :: toolbar(~{::listToolbarContent}, 'homework-toolbar')}"><th:block th:fragment="listToolbarContent">
               <div class="homework-view-controls" data-module-calendar-controls hidden>
-                <div class="view-switch-tabs" role="group" aria-label="Homework view mode">
-                  <button type="button" class="view-switch-btn active" data-homework-view="calendar" aria-pressed="true">
-                    <i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i><span>Calendar</span>
-                  </button>
-                  <button type="button" class="view-switch-btn" data-homework-view="list" aria-pressed="false">
-                    <i class="iconsax icon-category-2-copy" aria-hidden="true"></i><span>List</span>
-                  </button>
-                </div>
                 <select aria-label="Filter by class" data-module-class-filter>
                   <option value="">All classes</option>
                 </select>

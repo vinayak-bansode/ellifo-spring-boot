@@ -13,7 +13,7 @@
   form.removeAttribute('method');
   form.querySelector(':scope > header')?.remove();
   originalDialog.remove();
-  page.querySelector('[data-module-details-dialog]')?.remove();
+  document.querySelector('[data-module-details-dialog]')?.remove();
   page.querySelector('[data-module-table-wrap]')?.remove();
   page.querySelector('[data-module-pagination]')?.remove();
   page.querySelector('.module-toolbar')?.remove();

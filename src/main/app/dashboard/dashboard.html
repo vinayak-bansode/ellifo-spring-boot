@@ -22,12 +22,34 @@
       <main class="app-main">
         <header th:replace="~{product/fragments/shell :: topbar('Dashboard', 'A snapshot of your school activity and updates')}"></header>
         <div class="dashboard-content live-dashboard" id="dashboard-view" aria-live="polite">
-          <div class="dashboard-context-row">
-            <p id="dashboard-date">Loading your latest school data…</p>
-            <button class="dashboard-refresh" type="button" data-dashboard-refresh aria-label="Refresh dashboard">
-              <i class="iconsax icon-refresh-2" aria-hidden="true"></i><span>Refresh</span>
-            </button>
-          </div>
+          <section class="dashboard-hero-banner">
+            <div class="dashboard-hero-left">
+              <span class="dashboard-hero-icon" aria-hidden="true">
+                <i class="iconsax icon-building-copy"></i>
+              </span>
+              <div class="dashboard-hero-copy">
+                <div class="dashboard-hero-meta">
+                  <span class="dashboard-hero-school" th:text="${organizationName != null and organizationName != '' ? organizationName : 'School Workspace'}">ADARSH PRATHMIK SHALA RAMGAD</span>
+                  <span class="hero-status-badge"><i class="status-dot"></i>Campus Live</span>
+                </div>
+                <div class="dashboard-hero-title-row">
+                  <h1 class="dashboard-hero-greeting" id="dashboard-hero-greeting">Good Evening, User</h1>
+                  <span class="hero-role-badge" th:text="${roleLabel ?: 'Administrator'}">Administrator</span>
+                </div>
+                <p class="dashboard-hero-subtitle">
+                  <span th:text="${'Academic Session ' + (academicYear ?: '2026–2027')}">Academic Session 2026–2027</span>
+                  <span class="bullet-sep">•</span>
+                  <span>Real-time Campus Intelligence</span>
+                </p>
+              </div>
+            </div>
+            <div class="dashboard-hero-actions">
+              <span class="hero-date-pill" id="dashboard-date"><i class="iconsax icon-calendar-1-copy" aria-hidden="true"></i><span>2026-12-31</span></span>
+              <button class="hero-refresh-btn" type="button" data-dashboard-refresh aria-label="Refresh dashboard" title="Refresh">
+                <i class="iconsax icon-refresh-2" aria-hidden="true"></i>
+              </button>
+            </div>
+          </section>
           <div class="dashboard-loading" data-dashboard-state>Loading dashboard data…</div>
           <div class="dashboard-error" data-dashboard-error hidden></div>
           <section class="metric-grid" data-dashboard-metrics aria-label="Dashboard summary"></section>
@@ -82,6 +104,7 @@
       <div class="dashboard-day-dialog-content" data-dashboard-day-dialog-content></div>
     </dialog>
     <div th:replace="~{product/fragments/toast :: toast}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
     <script th:src="@{/product/assets/shared/product.js}" defer></script>
     <script th:src="@{/product/page-assets/dashboard/dashboard.js}" defer></script>
   </body>
