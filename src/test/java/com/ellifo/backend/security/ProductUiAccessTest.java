@@ -24,7 +24,7 @@ class ProductUiAccessTest {
         "VIEW_STUDY_MATERIAL", "VIEW_LESSON_PLAN", "VIEW_EVENT", "VIEW_SUBJECT");
     for (String path : List.of("/dashboard", "/students", "/classes", "/subjects/manage", "/attendance", "/homework",
         "/study-materials", "/lesson-plans", "/events", "/holidays", "/exams", "/online-tests",
-        "/skills", "/my-syllabus", "/fee/collection", "/transport/my-bus"))
+        "/my-syllabus", "/fee/collection", "/transport/my-bus"))
       assertThat(student.route(path)).as(path).isTrue();
     for (String path : List.of("/teachers", "/attendance/class", "/attendance/reports",
         "/students/import-export", "/students/move-shift", "/students/electives", "/fee/assign", "/fees",
@@ -40,6 +40,21 @@ class ProductUiAccessTest {
     assertThat(new RolePermissionDefaults(new ObjectMapper()).forRole("STUDENT"))
         .contains("VIEW_SUBJECT")
         .doesNotContain("ADD_SUBJECT", "EDIT_SUBJECT", "DELETE_SUBJECT");
+  }
+
+  @Test
+  void teacherDefaultsExposeTeachingPagesAndDenyManagementAndSkills() {
+    var defaults = new RolePermissionDefaults(new ObjectMapper());
+    var teacher = access("TEACHER", defaults.forRole("TEACHER").toArray());
+    for (String path : List.of("/classes", "/students", "/subjects/manage", "/attendance",
+        "/homework", "/exams", "/events", "/online-tests", "/study-materials", "/lesson-plans"))
+      assertThat(teacher.route(path)).as(path).isTrue();
+    for (String path : List.of("/skills", "/skills/1/results", "/access-control", "/organization/configs"))
+      assertThat(teacher.route(path)).as(path).isFalse();
+    assertThat(access("TEACHER", "VIEW_SKILL").route("/skills")).isTrue();
+    for (String role : List.of("ADMIN", "CO_ORDINATOR", "TEACHER", "STUDENT", "PARENT", "DRIVER"))
+      assertThat(defaults.forRole(role)).isNotEmpty().allSatisfy(permission ->
+          assertThat(permission.toString()).matches("[A-Z][A-Z0-9_]+"));
   }
 
   @Test

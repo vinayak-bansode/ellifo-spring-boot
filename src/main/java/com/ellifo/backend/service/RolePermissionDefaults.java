@@ -17,6 +17,12 @@ public class RolePermissionDefaults {
     try (var input = new ClassPathResource("role-default-permissions.json").getInputStream()) {
       defaults = objectMapper.readValue(input, new TypeReference<>() {
       });
+      defaults.forEach((role, permissions) -> {
+        for (String permission : permissions) {
+          if (permission == null || !permission.matches("[A-Z][A-Z0-9_]+"))
+            throw new IllegalStateException("Invalid default permission for role " + role);
+        }
+      });
     } catch (IOException exception) {
       throw new IllegalStateException("Could not load role permission defaults", exception);
     }

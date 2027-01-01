@@ -360,3 +360,7 @@ html body.app-page .access-control-page .permission-actions > button {
   line-height: 1;
   white-space: nowrap;
 }
+
+html body.app-page .access-control-page .permission-row:has(input:checked) { background: var(--primary-light, #e8efff); color: var(--primary, #315cce); border-color: var(--primary, #315cce); }
+html body.app-page .access-control-page .permission-row input { accent-color: var(--primary, #315cce); }
+html body.app-page .access-control-page .permission-entities > button.active, html body.app-page .access-control-page .permission-roles > button.active { background: var(--primary, #315cce); color: #fff; }

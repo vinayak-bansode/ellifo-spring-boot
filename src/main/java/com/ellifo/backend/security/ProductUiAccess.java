@@ -36,7 +36,7 @@ public final class ProductUiAccess {
     if (path == null) return false;
     path = path.split("\\?", 2)[0];
     if (path.equals("/profile") || path.equals("/settings") || path.equals("/dashboard")
-        || path.equals("/skills") || path.matches("/skills/\\d+/results")) return true;
+        ) return true;
     if (path.equals("/access-control")) return "ADMIN".equalsIgnoreCase(role);
     if (path.equals("/my-syllabus") || path.equals("/transport/my-bus")) return true;
     if (restricted() && (path.equals("/fees") || path.equals("/fee"))) return false;
