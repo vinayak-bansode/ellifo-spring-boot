@@ -55,8 +55,9 @@ A single Java process has brief downtime while rebuilding/restarting.
 | External PDF CSS, images and fonts | `src/main/resources/static/` |
 | Bundled images and spreadsheet templates | `src/main/resources/uploads/` |
 
-`web/product` and `web/templates` are runtime symlinks to the source directories,
-allowing existing Thymeleaf view names to stay unchanged. They are not copies.
+`web/product`, `web/templates`, and the top-level resource template views (such as
+`web/public`) are runtime symlinks to source. Existing Thymeleaf view names stay
+unchanged. They are not copies.
 Java PDF loaders read `src/main/resources` directly and fall back to the JAR when
 an external resource is absent. Email templates are uncached in production.
 
