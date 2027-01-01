@@ -176,6 +176,8 @@ body.auth-page.login-page {
 }
 
 /* Keep header identity centered while form labels and recovery controls stay aligned. */
+.login-page .school-selection > .ellifo-dropdown { width: 100%; margin-top: 8px; }
+.login-page .school-selection .ellifo-dropdown-trigger { min-height: 50px; padding-left: 16px; font-size: 16px; }
 .login-page .login-school-logo img { width: 100%; height: 100%; object-fit: contain; }
 .login-page .login-school-logo b { font-size: 34px; color: var(--color-brand-hover); }
 .login-page .auth-card .tenant-brand h2 { margin-inline: auto; }

@@ -13,6 +13,7 @@
 
     <link rel="stylesheet" th:href="@{/product/page-assets/auth/auth.css}" />
     <link rel="stylesheet" th:href="@{/product/page-assets/auth/login.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
 
 
   <script th:src="@{/product/assets/shared/theme.js}" defer></script>
@@ -134,10 +135,10 @@
               th:value="${tenantOrganizationId}"
             />
             <label
-              class="optional-org"
+              class="school-selection"
               th:unless="${tenantOrganizationId != null}"
-              ><span class="input-label">School <span>(optional)</span></span>
-              <select name="organizationId" data-native-dropdown="true" aria-label="School">
+              ><span class="input-label">School</span>
+              <select name="organizationId" aria-label="School" required>
                 <option value="">Select your school</option>
                 <option th:each="school : ${loginSchools}" th:value="${school.id}" th:text="${school.name}">School name</option>
               </select>

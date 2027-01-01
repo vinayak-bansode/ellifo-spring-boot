@@ -43,7 +43,8 @@ public class SecurityConfig {
   @Bean
   @Order(1)
   SecurityFilterChain jwtSecurityFilterChain(
-      HttpSecurity http, MustChangePasswordFilter mustChangePasswordFilter) throws Exception {
+      HttpSecurity http, MustChangePasswordFilter mustChangePasswordFilter,
+      com.ellifo.backend.repository.OrganizationRepository organizations) throws Exception {
     return http.securityMatcher(
             new OrRequestMatcher(
                 request -> request.getHeader("Authorization") != null,
@@ -85,7 +86,9 @@ public class SecurityConfig {
         .exceptionHandling(
             exceptions -> exceptions.authenticationEntryPoint(
                 (request, response, authException) -> writeUnauthorized(response, true)))
-        .addFilterAfter(mustChangePasswordFilter, BearerTokenAuthenticationFilter.class)
+        .addFilterAfter(new com.ellifo.backend.security.RequestIdentityFilter(organizations),
+            BearerTokenAuthenticationFilter.class)
+        .addFilterAfter(mustChangePasswordFilter, com.ellifo.backend.security.RequestIdentityFilter.class)
         .build();
   }
 
@@ -97,6 +100,7 @@ public class SecurityConfig {
   @Order(2)
   SecurityFilterChain productUiSecurityFilterChain(
       HttpSecurity http,
+      com.ellifo.backend.repository.OrganizationRepository organizations,
       org.springframework.security.web.context.SecurityContextRepository productSecurityContextRepository)
       throws Exception {
     return http
@@ -129,6 +133,8 @@ public class SecurityConfig {
                     .permitAll()
                     .anyRequest()
                     .authenticated())
+        .addFilterAfter(new com.ellifo.backend.security.RequestIdentityFilter(organizations),
+            org.springframework.security.web.context.SecurityContextHolderFilter.class)
         .formLogin(form -> form.disable())
         .httpBasic(basic -> basic.disable())
         .exceptionHandling(exceptions -> exceptions

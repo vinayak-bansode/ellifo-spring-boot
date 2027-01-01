@@ -82,6 +82,7 @@
     form.addEventListener("submit", async (event) => {
       if (!window.fetch) return;
       event.preventDefault();
+      if (!form.reportValidity()) return;
       const submit = form.querySelector('button[type="submit"]');
       const original = submit?.innerHTML;
       const values = new FormData(form);
@@ -327,6 +328,13 @@
   let googlePopup;
   let googleMessageListener;
   googleButton?.addEventListener("click", () => {
+    const school = loginForm?.elements.organizationId;
+    if (!school?.value) {
+      showAlert(loginForm, "Select your school before continuing.");
+      school?.reportValidity();
+      return;
+    }
+    const organizationId = school.value;
     const clientId = document.querySelector('meta[name="google-client-id"]')?.content;
     if (!clientId) {
       showAlert(loginForm, "Google sign-in is not configured. Please contact support.");
@@ -375,7 +383,6 @@
       }
       googleButton.disabled = true;
       try {
-        const organizationId = loginForm.elements.organizationId?.value;
         const result = await requestJson(loginForm.dataset.googleApiUrl, {
           idToken: event.data.idToken,
           accessToken: event.data.accessToken,
