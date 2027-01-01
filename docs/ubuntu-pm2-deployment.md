@@ -22,6 +22,17 @@ external config directory. This overrides the local profile selected in the comm
 file. Production credentials are plain property values; no runtime.env is used.
 Property changes need a restart. Production schema handling remains `validate`.
 
+The platform-admin panel uses the existing `sent_messages` history table and
+`message_templates` rows with `organization_id = -1`. School message templates
+remain scoped to their own organization. No new message-history table or data
+migration is required. Historical messages can reference deleted enquiries or
+templates; those messages remain visible with their stored recipient and template
+name.
+
+The panel's email action sends through the configured SMTP account. WhatsApp
+prepares chat links and records their preparation; it cannot verify whether an
+administrator pressed Send or whether the recipient received the message.
+
 ## Update the server
 
 ```bash

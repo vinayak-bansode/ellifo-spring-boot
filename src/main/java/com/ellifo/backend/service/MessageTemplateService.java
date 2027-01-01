@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class MessageTemplateService {
+  public static final int PLATFORM_ORGANIZATION_ID = -1;
   private static final List<String> PLACEHOLDERS =
       List.of("name", "email", "phone", "subject", "message", "date");
   private final MessageTemplateRepository repository;
@@ -21,8 +22,17 @@ public class MessageTemplateService {
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> list(String channel, Boolean active) {
+    return listForOrganization(currentUser.organizationId(), channel, active);
+  }
+
+  @Transactional(readOnly = true)
+  public ApiResponseDto<?> listPlatform(String channel) {
+    return listForOrganization(PLATFORM_ORGANIZATION_ID, channel, null);
+  }
+
+  private ApiResponseDto<?> listForOrganization(Integer organizationId, String channel, Boolean active) {
     List<MessageTemplate> rows = repository.findFilteredByOrganization(
-        currentUser.organizationId(),
+        organizationId,
         channel == null || channel.isBlank() ? null : MessageChannel.valueOf(channel.trim().toUpperCase(Locale.ROOT)),
         active);
     return ApiResponseDto.success(rows.stream().map(this::toMessageTemplateResponse).toList())
@@ -36,10 +46,20 @@ public class MessageTemplateService {
 
   @Transactional
   public ApiResponseDto<?> create(MessageTemplateRequestDto body) {
+    return createForOrganization(body, currentUser.organizationId());
+  }
+
+  @Transactional
+  public ApiResponseDto<?> createPlatform(MessageTemplateRequestDto body) {
+    return createForOrganization(body, PLATFORM_ORGANIZATION_ID);
+  }
+
+  private ApiResponseDto<?> createForOrganization(MessageTemplateRequestDto body, Integer organizationId) {
     MessageTemplate t = new MessageTemplate();
-    t.setOrganizationId(currentUser.organizationId());
+    t.setOrganizationId(organizationId);
     t.setCreatedBy(currentUser.requireUser(currentUser.userId()).getEmail());
     t.setCreatedAt(Instant.now());
+    t.setUpdatedAt(t.getCreatedAt());
     applyTemplateRequest(t, body);
     repository.save(t);
     return ApiResponseDto.success("Template saved", toMessageTemplateResponse(t));
@@ -47,7 +67,16 @@ public class MessageTemplateService {
 
   @Transactional
   public ApiResponseDto<?> update(Integer id, MessageTemplateRequestDto body) {
-    MessageTemplate t = requireMessageTemplate(id);
+    return updateForOrganization(id, body, currentUser.organizationId());
+  }
+
+  @Transactional
+  public ApiResponseDto<?> updatePlatform(Integer id, MessageTemplateRequestDto body) {
+    return updateForOrganization(id, body, PLATFORM_ORGANIZATION_ID);
+  }
+
+  private ApiResponseDto<?> updateForOrganization(Integer id, MessageTemplateRequestDto body, Integer organizationId) {
+    MessageTemplate t = requireMessageTemplate(id, organizationId);
     applyTemplateRequest(t, body);
     t.setUpdatedAt(Instant.now());
     return ApiResponseDto.success("Template updated", toMessageTemplateResponse(repository.save(t)));
@@ -59,9 +88,19 @@ public class MessageTemplateService {
     return ApiResponseDto.success("Template deleted", null);
   }
 
+  @Transactional
+  public ApiResponseDto<?> deletePlatform(Integer id) {
+    repository.delete(requireMessageTemplate(id, PLATFORM_ORGANIZATION_ID));
+    return ApiResponseDto.success("Template deleted", null);
+  }
+
   private MessageTemplate requireMessageTemplate(Integer id) {
+    return requireMessageTemplate(id, currentUser.organizationId());
+  }
+
+  private MessageTemplate requireMessageTemplate(Integer id, Integer organizationId) {
     return repository
-        .findByIdAndOrganizationId(id, currentUser.organizationId())
+        .findByIdAndOrganizationId(id, organizationId)
         .orElseThrow(() -> new IllegalArgumentException("Template not found"));
   }
 

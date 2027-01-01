@@ -1238,9 +1238,11 @@ function typeLabel(type) {
 // Types, design files and schools for the filters and the form
 async function loadTemplateOptions(force) {
   if (tplOptions && !force) return tplOptions;
-  const data = await apiFetch('/super-admin/templates/options');
-  if (!data || !data.success) {
-    toast((data && data.message) || 'Failed to load template options', 'error');
+  const response = await apiFetch('/super-admin/templates/options');
+  const data = response && response.data;
+  if (!response || !response.success || !data || !Array.isArray(data.types) ||
+      !Array.isArray(data.organizations) || !data.files || typeof data.files !== 'object') {
+    toast((response && response.message) || 'Failed to load template options', 'error');
     return null;
   }
   tplOptions = data;
@@ -2125,7 +2127,7 @@ function showWhatsappLinks(data) {
 let mhCache = {};
 const MH_STATUS = {
   SENT: ['badge-sent', 'Sent'],
-  OPENED: ['badge-opened', 'WhatsApp opened'],
+  OPENED: ['badge-opened', 'WhatsApp link prepared'],
   FAILED: ['badge-failed', 'Failed'],
   INVALID: ['badge-invalid', 'Invalid']
 };

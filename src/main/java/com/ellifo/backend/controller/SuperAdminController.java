@@ -14,6 +14,97 @@ import org.springframework.web.bind.annotation.*;
 public class SuperAdminController {
   private final SuperAdminManagementService service;
   private final com.ellifo.backend.service.SuperAdminPanelService panelService;
+  private final com.ellifo.backend.service.SuperAdminOperationsService operations;
+  private final com.ellifo.backend.service.SuperAdminLogService logs;
+  private final com.ellifo.backend.service.MessageTemplateService messageTemplates;
+  private final com.ellifo.backend.service.PlatformAdminMessageService messages;
+  @org.springframework.beans.factory.annotation.Value("${spring.mail.username:}")
+  private String emailFrom;
+
+  @GetMapping("/messages")
+  public ApiResponseDto<?> messages(@RequestParam(required = false) String search,
+      @RequestParam(required = false) String channel, @RequestParam(required = false) String status,
+      @RequestParam(defaultValue = "200") int limit) {
+    return messages.history(search, channel, status, limit, null);
+  }
+
+  @GetMapping("/contact-enquiries/{id}/messages")
+  public ApiResponseDto<?> enquiryMessages(@PathVariable Integer id,
+      @RequestParam(defaultValue = "200") int limit) {
+    return messages.history(null, null, null, limit, id);
+  }
+
+  @PostMapping("/messages/email")
+  public ApiResponseDto<?> sendEmail(@Valid @RequestBody PlatformAdminMessageRequestDto body) {
+    return messages.send("EMAIL", body);
+  }
+
+  @PostMapping("/messages/whatsapp")
+  public ApiResponseDto<?> prepareWhatsapp(@Valid @RequestBody PlatformAdminMessageRequestDto body) {
+    return messages.send("WHATSAPP", body);
+  }
+
+  @GetMapping("/otps")
+  public ApiResponseDto<?> otps(@RequestParam(required = false) String search,
+      @RequestParam(required = false) String status) {
+    return operations.otps(search, status);
+  }
+
+  @DeleteMapping("/otps/{id}")
+  public ApiResponseDto<?> deleteOtp(@PathVariable Integer id) {
+    return operations.deleteOtp(id);
+  }
+
+  @GetMapping("/db/tables")
+  public ApiResponseDto<?> databaseTables() {
+    return operations.databaseTables();
+  }
+
+  @GetMapping("/logs/files")
+  public ApiResponseDto<?> logFiles() {
+    return logs.files();
+  }
+
+  @GetMapping("/logs")
+  public ApiResponseDto<?> logs(@RequestParam String file, @RequestParam(defaultValue = "200") int limit,
+      @RequestParam(required = false) String level, @RequestParam(required = false) String search,
+      @RequestParam(required = false) String email, @RequestParam(required = false) String org,
+      @RequestParam(required = false) String type) {
+    return logs.read(file, limit, level, search, email, org, type);
+  }
+
+  @GetMapping("/logs/download")
+  public org.springframework.http.ResponseEntity<org.springframework.core.io.Resource> downloadLog(@RequestParam String file) {
+    var resource = logs.download(file);
+    return org.springframework.http.ResponseEntity.ok()
+        .contentType(org.springframework.http.MediaType.TEXT_PLAIN)
+        .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+            org.springframework.http.ContentDisposition.attachment().filename(file).build().toString())
+        .body(resource);
+  }
+
+  @GetMapping("/message-templates")
+  public ApiResponseDto<?> messageTemplates(@RequestParam(required = false) String channel) {
+    return messageTemplates.listPlatform(channel).withExtra("emailFrom", emailFrom);
+  }
+
+  @PostMapping("/message-templates")
+  public ApiResponseDto<?> createMessageTemplate(
+      @org.springframework.validation.annotation.Validated(MessageTemplateRequestDto.Create.class)
+      @RequestBody MessageTemplateRequestDto body) {
+    return messageTemplates.createPlatform(body);
+  }
+
+  @PutMapping("/message-templates/{id}")
+  public ApiResponseDto<?> updateMessageTemplate(@PathVariable Integer id,
+      @Valid @RequestBody MessageTemplateRequestDto body) {
+    return messageTemplates.updatePlatform(id, body);
+  }
+
+  @DeleteMapping("/message-templates/{id}")
+  public ApiResponseDto<?> deleteMessageTemplate(@PathVariable Integer id) {
+    return messageTemplates.deletePlatform(id);
+  }
 
   @GetMapping("/stats")
   public ApiResponseDto<?> stats() {

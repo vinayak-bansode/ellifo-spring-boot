@@ -38,6 +38,7 @@ public class SuperAdminPanelService {
   private final OrganizationRepository organizations;
   private final DocumentTemplateResourceService templateResources;
   private final ResourcePatternResolver resourceResolver;
+  private final PlatformAdminMessageService messages;
 
   @Value("${app.resources.directory:}")
   private String resourcesDirectory;
@@ -56,7 +57,12 @@ public class SuperAdminPanelService {
         .toList();
     List<String> sources = enquiries.findAll().stream().map(ContactEnquiry::getSource)
         .filter(Objects::nonNull).distinct().sorted(String.CASE_INSENSITIVE_ORDER).toList();
-    List<Map<String, Object>> data = rows.stream().map(this::enquiryMap).toList();
+    var followups = messages.followups(rows.stream().map(ContactEnquiry::getId).toList());
+    List<Map<String, Object>> data = rows.stream().map(e -> {
+      var row = enquiryMap(e);
+      row.put("followups", followups.get(e.getId()));
+      return row;
+    }).toList();
     return ApiResponseDto.success("Contact enquiries loaded", data).withExtra("sources", sources);
   }
 
@@ -186,7 +192,7 @@ public class SuperAdminPanelService {
     m.put("subject", e.getSubject()); m.put("message", e.getMessage()); m.put("organization_name", e.getOrganizationName());
     m.put("city", e.getCity()); m.put("address", e.getAddress()); m.put("maps_url", e.getMapsUrl());
     m.put("source", e.getSource()); m.put("status", e.getStatus().name()); m.put("created_at", e.getCreatedAt());
-    m.put("updated_at", e.getUpdatedAt()); m.put("followups", List.of());
+    m.put("updated_at", e.getUpdatedAt()); m.put("followups", null);
     return m;
   }
 
