@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
@@ -17,15 +18,21 @@ import jakarta.servlet.http.HttpServletRequest;
 /** Serves page-local styles and scripts stored beside their Thymeleaf views. */
 @Configuration
 public class ProductPageAssetConfig implements WebMvcConfigurer {
+  @Value("${app.ui.assets-location:classpath:/static/assets/}")
+  private String assetsLocation = "classpath:/static/assets/";
+
+  @Value("${app.ui.pages-location:classpath:/product/}")
+  private String pagesLocation = "classpath:/product/";
+
   @Override
   public void addResourceHandlers(ResourceHandlerRegistry registry) {
     registry
         .addResourceHandler("/product/assets/**")
-        .addResourceLocations("classpath:/static/assets/")
+        .addResourceLocations(assetsLocation)
         .setCachePeriod(0);
     registry
         .addResourceHandler("/product/page-assets/**")
-        .addResourceLocations("classpath:/product/")
+        .addResourceLocations(pagesLocation)
         .setCachePeriod(0)
         .resourceChain(false)
         .addResolver(new PathResourceResolver() {

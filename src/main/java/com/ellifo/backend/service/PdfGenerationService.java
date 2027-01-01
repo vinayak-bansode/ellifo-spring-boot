@@ -27,7 +27,6 @@ import com.ellifo.backend.repository.SubjectRepository;
 import com.github.jknack.handlebars.Handlebars;
 import com.github.jknack.handlebars.Template;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -48,7 +47,6 @@ import org.apache.pdfbox.io.RandomAccessReadBuffer;
 import org.apache.pdfbox.multipdf.PDFMergerUtility;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -1792,11 +1790,7 @@ public class PdfGenerationService {
 
   private String loadIdCardDesign(String designName) {
     try {
-      return new String(
-          new ClassPathResource("templates/id_card/" + designName + ".html")
-              .getInputStream()
-              .readAllBytes(),
-          StandardCharsets.UTF_8);
+      return templateResources.readHtml("templates/id_card/" + designName + ".html");
     } catch (IOException exception) {
       throw new ResponseStatusException(NOT_FOUND, "ID card template not found");
     }

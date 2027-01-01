@@ -5,19 +5,36 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
 @Service
 public class DocumentTemplateResourceService {
+  private final LiveResourceService resources;
+
+  public DocumentTemplateResourceService() {
+    this(new LiveResourceService());
+  }
+
+  @Autowired
+  public DocumentTemplateResourceService(LiveResourceService resources) {
+    this.resources = resources;
+  }
+
   @Value("${app.storage.template-dir:}")
   private String externalTemplateDirectory;
 
   public boolean exists(String key) {
     String relative = safeName(key);
     if (relative == null) return false;
-    for (String packaged : packagedCandidates(relative))
-      if (new ClassPathResource(packaged).exists()) return true;
+    for (String packaged : packagedCandidates(relative)) {
+      try {
+        if (resources.resolve(packaged).exists()) return true;
+      } catch (IOException exception) {
+        return false;
+      }
+    }
     Path external = externalPath(relative);
     return external != null && Files.isRegularFile(external);
   }
@@ -25,16 +42,17 @@ public class DocumentTemplateResourceService {
   public String readHtml(String key) throws IOException {
     String relative = safeName(key);
     if (relative == null) throw new IOException("Invalid template name");
+    // Check all external aliases before falling back to any packaged template.
     for (String packaged : packagedCandidates(relative)) {
-      ClassPathResource resource = new ClassPathResource(packaged);
-      if (resource.exists())
-        try (var input = resource.getInputStream()) {
-          return new String(input.readAllBytes(), StandardCharsets.UTF_8);
-        }
+      var resource = resources.external(packaged);
+      if (resource != null) return resources.readHtml(packaged);
     }
     Path external = externalPath(relative);
     if (external != null && Files.isRegularFile(external))
       return Files.readString(external, StandardCharsets.UTF_8);
+    for (String packaged : packagedCandidates(relative)) {
+      if (new ClassPathResource(packaged).exists()) return resources.readHtml(packaged);
+    }
     throw new IOException("PDF template not found");
   }
 

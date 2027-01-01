@@ -37,7 +37,7 @@ class FeeReceiptServiceTest {
     byte[] pdf = "%PDF-fixture".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
     when(pdfComponent.generate(anyString(), anyMap())).thenReturn(pdf);
 
-    FeeReceiptService service = new FeeReceiptService(pdfComponent, payments, mailSender);
+    FeeReceiptService service = new FeeReceiptService(pdfComponent, new LiveResourceService(), payments, mailSender);
     ReflectionTestUtils.setField(service, "publicApiBaseUrl", "https://ellifo.com/api/");
     ReflectionTestUtils.setField(service, "receiptDirectory", tempDir.resolve("receipts").toString());
 

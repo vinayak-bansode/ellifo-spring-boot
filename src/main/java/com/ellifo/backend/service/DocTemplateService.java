@@ -11,7 +11,6 @@ import com.ellifo.backend.repository.GeneratedDocumentRepository;
 import java.time.Instant;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
@@ -26,6 +25,7 @@ public class DocTemplateService {
   private final GeneratedDocumentRepository generatedDocumentRepository;
   private final CurrentUserService currentUserService;
   private final ObjectMapper objectMapper;
+  private final LiveResourceService resources;
 
   @Transactional(readOnly = true)
   public ApiResponseDto<List<DocTemplateResponseDto>> listForCurrentOrganization() {
@@ -114,10 +114,12 @@ public class DocTemplateService {
   public byte[] download(String filename) {
     if (filename == null || !filename.matches("[A-Za-z0-9._-]+") || filename.contains(".."))
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid filename");
-    ClassPathResource file = new ClassPathResource("uploads/xlsx/" + filename);
-    if (!file.exists()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "File not found");
-    try (var input = file.getInputStream()) {
-      return input.readAllBytes();
+    try {
+      var file = resources.resolve("uploads/xlsx/" + filename);
+      if (!file.exists()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "File not found");
+      try (var input = file.getInputStream()) {
+        return input.readAllBytes();
+      }
     } catch (java.io.IOException ex) {
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Download failed");
     }

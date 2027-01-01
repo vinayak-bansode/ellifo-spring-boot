@@ -20,7 +20,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -31,6 +30,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 public class FeeReceiptService {
   private static final Logger log = LoggerFactory.getLogger(FeeReceiptService.class);
   private final PdfComponent pdfComponent;
+  private final LiveResourceService resources;
   private final FeePaymentRepository payments;
   private final JavaMailSender mailSender;
   @Value("${spring.mail.username:}")
@@ -108,8 +108,7 @@ public class FeeReceiptService {
       context.put("transactionRef", payment.getTransactionReference());
       context.put("notes", payment.getNotes());
       context.put("signatures", Map.of());
-      String source = new String(new ClassPathResource("templates/fee/fee_receipt.html")
-          .getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+      String source = resources.readHtml("templates/fee/fee_receipt.html");
       Handlebars handlebars = new Handlebars();
       handlebars.registerHelper("eq", (value, options) ->
           java.util.Objects.equals(

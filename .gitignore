@@ -10,3 +10,10 @@ target/
 !.env.example
 *.log
 .DS_Store
+
+deploy/runtime.env
+web/
+app.jar
+
+config/application-prod.properties
+lib/
