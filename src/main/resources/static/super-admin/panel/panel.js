@@ -390,20 +390,33 @@ function switchTab(tab) {
 // ── API HELPER ────────────────────────────────────────
 async function apiFetch(path, options) {
   const opts = options || {};
-  const res = await fetch(`${API}${path}`, {
-    ...opts,
-    credentials: 'same-origin',
-    headers: Object.assign(
-      { 'Content-Type': 'application/json', [csrfHeader]: csrfToken },
-      opts.headers || {}
-    )
-  });
-  if (res.status === 401) {
-    logout();
-    toast('Session expired. Please login again.', 'error');
-    return null;
+  try {
+    const res = await fetch(`${API}${path}`, {
+      ...opts,
+      credentials: 'same-origin',
+      headers: Object.assign(
+        { 'Content-Type': 'application/json', [csrfHeader]: csrfToken },
+        opts.headers || {}
+      )
+    });
+    if (res.status === 401) {
+      logout();
+      toast('Session expired. Please login again.', 'error');
+      return null;
+    }
+    const data = await res.json();
+    if (!res.ok) {
+      return {
+        ...(data && typeof data === 'object' ? data : {}),
+        success: false,
+        message: (data && data.message) || `Request failed (${res.status})`
+      };
+    }
+    return data;
+  } catch (error) {
+    console.error('Super-admin request failed:', path, error);
+    return { success: false, message: 'Request failed. Check your connection and try again.' };
   }
-  return res.json();
 }
 
 // ── STATS ─────────────────────────────────────────────
