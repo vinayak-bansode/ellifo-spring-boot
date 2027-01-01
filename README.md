@@ -22,7 +22,7 @@ it does not create or automatically change your production schema.
 The complete project is cloned at `/home/ubuntu/ellifo/spring`.
 PM2's `deploy/start.sh` builds the JAR and runs it with
 `--spring.profiles.active=prod`. Actual production credentials are literal values
-in `/home/ubuntu/ellifo/spring-config/application-prod.properties`, outside Git.
+in `/home/ubuntu/ellifo/spring/config/application-prod.properties`, ignored by Git.
 
 ```bash
 cd /home/ubuntu/ellifo/spring

@@ -15,5 +15,8 @@ deploy/runtime.env
 web/
 app.jar
 
-config/application-prod.properties
+/config/
 lib/
+
+/backups/
+/deploy/.backup-path

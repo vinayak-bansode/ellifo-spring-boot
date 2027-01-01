@@ -15,4 +15,4 @@ done
 exec /usr/bin/java -Xms256m -Xmx1536m -XX:+ExitOnOutOfMemoryError \
   -jar target/ellifo-spring-boot-0.0.1-SNAPSHOT.jar \
   --spring.profiles.active=prod \
-  --spring.config.additional-location=file:/home/ubuntu/ellifo/spring-config/
+  --spring.config.additional-location=file:./config/

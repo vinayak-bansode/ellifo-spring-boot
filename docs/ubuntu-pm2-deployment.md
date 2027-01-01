@@ -1,6 +1,8 @@
 # Ubuntu deployment from Git with PM2
 
-The complete Git checkout is `/home/ubuntu/ellifo/spring`.
+The complete Spring installation is `/home/ubuntu/ellifo/spring`: code, private
+`config/`, deployment `backups/`, uploads, data and build output live inside this
+one directory. Private configuration and backups are ignored by Git.
 Nginx proxies product/tenant/API traffic to Spring on `127.0.0.1:3001`.
 The public marketing website remains in `/home/ubuntu/ellifo/website`.
 
@@ -12,8 +14,8 @@ placeholder expressions.
 - `src/main/resources/application.properties`: common settings; local profile by default.
 - `src/main/resources/application-local.properties`: local database/mail settings.
 - `src/main/resources/application-prod.properties`: production ports, domains and live source paths.
-- `/home/ubuntu/ellifo/spring-config/application-prod.properties`: actual production
-  credentials, outside the checkout, readable only by ubuntu.
+- `/home/ubuntu/ellifo/spring/config/application-prod.properties`: actual production
+  credentials, inside the checkout, ignored by Git and readable only by ubuntu.
 
 `deploy/start.sh` explicitly passes `--spring.profiles.active=prod` and loads that
 external config directory. This overrides the local profile selected in the common
@@ -80,9 +82,9 @@ Install Java 17 JDK, Maven and rsync. Clone the repository into the path above.
 Create the private external production properties file and restrict its permissions:
 
 ```bash
-mkdir -p /home/ubuntu/ellifo/spring-config
-chmod 700 /home/ubuntu/ellifo/spring-config
-chmod 600 /home/ubuntu/ellifo/spring-config/application-prod.properties
+mkdir -p /home/ubuntu/ellifo/spring/config
+chmod 700 /home/ubuntu/ellifo/spring/config
+chmod 600 /home/ubuntu/ellifo/spring/config/application-prod.properties
 ```
 
 Run `bash deploy/setup-browser.sh` once to install matching Chromium and its Linux
