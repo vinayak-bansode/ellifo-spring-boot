@@ -455,7 +455,7 @@ public class StudentService {
   }
 
   /** Returns null for unrestricted access and an empty list for a denied scope. */
-  private List<Integer> visibleStandardIds(
+  public List<Integer> visibleStandardIds(
       Integer organizationId, Authentication authentication) {
     if ("ADMIN".equalsIgnoreCase(currentUserService.role())) return null;
     String entityScope = permissionEvaluator.classSubjectScope(authentication, "VIEW", "STUDENT");

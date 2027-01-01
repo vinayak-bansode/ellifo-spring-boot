@@ -262,12 +262,16 @@ public class AttendanceService {
       List<Map<String, Object>> students, MonthlyMatrixSummary summary) {
   }
 
-  @RequiresPermission("VIEW_ATTENDANCE")
+  @RequiresPermission(value = "VIEW_ATTENDANCE", allowScoped = true)
   @Transactional(readOnly = true)
   public ApiResponseDto<?> classAttendance(AttendanceRangeFilterDto filter) {
     Integer organizationId = currentUserService.organizationId();
     LocalDate[] range = { filter.startDate(), filter.endDate() };
     Integer requestedStandardId = filter.standardId();
+    var visibleClasses = standardService.listForUser(currentUserService.userId()).data().stream()
+        .map(com.ellifo.backend.dto.StandardResponseDto::id).collect(Collectors.toSet());
+    if (requestedStandardId != null && !visibleClasses.contains(requestedStandardId))
+      throw new org.springframework.security.access.AccessDeniedException("Class is outside your attendance access");
     if (requestedStandardId != null) {
       return toAttendanceListResponse(
           attendanceRepository
@@ -281,7 +285,9 @@ public class AttendanceService {
     List<Attendance> attendances = attendanceRepository
         .findAllByOrganization_IdAndAcademicYear_IdAndAttendanceDateBetweenOrderByAttendanceDateDesc(
             organizationId, academicYearId(filter.academicYearId(), organizationId), range[0], range[1]);
-    return toAttendanceListResponse(attendances.stream().map(this::attendanceMap).toList());
+    return toAttendanceListResponse(attendances.stream()
+        .filter(a -> a.getStandard() != null && visibleClasses.contains(a.getStandard().getId()))
+        .map(this::attendanceMap).toList());
   }
 
   @RequiresPermission("VIEW_ATTENDANCE")

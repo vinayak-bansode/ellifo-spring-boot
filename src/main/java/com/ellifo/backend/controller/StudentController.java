@@ -100,7 +100,7 @@ public class StudentController extends OrganizationScopedController {
   @GetMapping(value = "/organization/all", produces = MediaType.APPLICATION_JSON_VALUE)
   @ResponseBody
   @RequiresRole({"ADMIN", "CO_ORDINATOR", "TEACHER"})
-  @RequiresPermission("VIEW_STUDENT")
+  @RequiresPermission(value = "VIEW_STUDENT", allowScoped = true)
   public ApiResponseDto<?> organizationAll(Authentication authentication) {
     return studentService.listByOrganization(
         organizationId(authentication), authentication, null, null, null, null, null);
