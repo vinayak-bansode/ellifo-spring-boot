@@ -48,6 +48,17 @@ class WebsiteUiControllerTest {
   }
 
   @Test
+  void platformHostRegistrationOpensTheSchoolRegistrationForm() {
+    var request = new MockHttpServletRequest();
+    request.setServerName("app.localhost");
+    request.setRequestURI("/register");
+    var model = new ConcurrentModel();
+    assertThat(controller.register(request, null, model)).isEqualTo("product/auth/register");
+    org.mockito.Mockito.verify(organizations, org.mockito.Mockito.never())
+        .findBySlugIgnoreCaseAndActiveTrueAndDeletedAtIsNull("app");
+  }
+
+  @Test
   void validTenantRootShowsThatOrganizationsLoginPage() {
     Organization school = new Organization();
     school.setId(28);

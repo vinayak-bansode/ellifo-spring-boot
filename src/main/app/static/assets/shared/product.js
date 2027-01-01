@@ -325,50 +325,55 @@
   }
   const googleButton = document.querySelector("[data-google-signin]");
   let googlePopup;
+  let googleMessageListener;
   googleButton?.addEventListener("click", () => {
-    const clientId =
-      document.querySelector('meta[name="google-client-id"]')?.content ||
-      "149131137858-a75i1iujkoik6foupm4rvjkqrkiu39vs.apps.googleusercontent.com";
-    const state = crypto.randomUUID();
-    const nonce = crypto.randomUUID();
-    const isLocalHost =
-      location.hostname === "localhost" ||
-      location.hostname.endsWith(".localhost");
-    const callbackOrigin = isLocalHost
-      ? location.origin
-      : "https://app.ellifo.com";
+    const clientId = document.querySelector('meta[name="google-client-id"]')?.content;
+    if (!clientId) {
+      showAlert(loginForm, "Google sign-in is not configured. Please contact support.");
+      return;
+    }
+    if (googleMessageListener) window.removeEventListener("message", googleMessageListener);
+    const state = JSON.stringify({ nonce: crypto.randomUUID(), origin: location.origin });
+    const configuredRedirect = document.querySelector('meta[name="google-redirect-uri"]')?.content;
+    const redirectUri = new URL(configuredRedirect || "/auth.html", location.origin);
+    const callbackOrigin = redirectUri.origin;
     const params = new URLSearchParams({
       client_id: clientId,
-      redirect_uri: `${callbackOrigin}/auth.html`,
-      response_type: "id_token token",
+      redirect_uri: redirectUri.href,
+      response_type: "token id_token",
       scope: "openid email profile",
-      nonce,
+      nonce: crypto.randomUUID(),
       state,
-      prompt: "consent",
+      prompt: "select_account",
     });
     googlePopup = window.open(
       `https://accounts.google.com/o/oauth2/v2/auth?${params}`,
       "ellifo-google-signin",
       "popup,width=520,height=650",
     );
+    if (!googlePopup) {
+      showAlert(loginForm, "Allow pop-ups for this site, then try Google sign-in again.");
+      return;
+    }
     const listener = async (event) => {
       if (
         event.origin !== callbackOrigin ||
         event.source !== googlePopup ||
         event.data?.type !== "ellifo-google-auth"
-      )
-        return;
+      ) return;
       window.removeEventListener("message", listener);
       googlePopup?.close();
       if (event.data.state !== state) {
-        showAlert(
-          loginForm,
-          "Google sign-in could not be verified. Please try again.",
-        );
+        showAlert(loginForm, "Google sign-in could not be verified. Please try again.");
         return;
       }
-      const button = googleButton;
-      button.disabled = true;
+      if (event.data.error) {
+        showAlert(loginForm, event.data.error === "access_denied"
+          ? "Google sign-in was cancelled. You can try again."
+          : "Google sign-in failed. Please try again.");
+        return;
+      }
+      googleButton.disabled = true;
       try {
         const organizationId = loginForm.elements.organizationId?.value;
         const result = await requestJson(loginForm.dataset.googleApiUrl, {
@@ -377,16 +382,15 @@
           organization_id: organizationId ? Number(organizationId) : null,
         });
         if (result.requiresOrganizationSelection)
-          throw new Error(
-            "This email belongs to more than one school. Select your school and try again.",
-          );
+          throw new Error("This email belongs to more than one school. Select your school and try again.");
         await establishSession(loginForm, result, false);
       } catch (error) {
         showAlert(loginForm, error.message);
       } finally {
-        button.disabled = false;
+        googleButton.disabled = false;
       }
     };
+    googleMessageListener = listener;
     window.addEventListener("message", listener);
   });
   const sidebar = document.getElementById("productSidebar");

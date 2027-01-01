@@ -62,3 +62,10 @@ mvn -Dtest=LiveResourceServiceTest,LiveMailTemplateTest,LivePdfResourcesTest \
 
 Real SMTP delivery, OAuth integrations and production MySQL workflows require their
 configured services and separate end-to-end verification.
+
+Production entry-point and Google callback regression checks:
+
+```bash
+mvn -Dtest=ProductionEntryPointsTest,WebsiteUiControllerTest,GoogleLoginTest test
+node --test scripts/test-google-signin.cjs
+```

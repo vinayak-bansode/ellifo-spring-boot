@@ -1,24 +1,12 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <title>Auth Complete</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico" />
+  <title>Google sign-in · Ellifo</title>
+  <script src="/product/assets/auth/google-callback.js" defer></script>
 </head>
-<body>
-<p>Authorization successful. You can close this window.</p>
-<script>
-    const params = new URLSearchParams(window.location.search);
-    const hashParams = new URLSearchParams(window.location.hash.substring(1));
-    const result = {
-      code: params.get("code") || hashParams.get("code"),
-      id_token: params.get("id_token") || hashParams.get("id_token"),
-      access_token: params.get("access_token") || hashParams.get("access_token"),
-      state: params.get("state") || hashParams.get("state"),
-      error: params.get("error") || hashParams.get("error")
-    };
-    if (window.opener) {
-      window.opener.postMessage(result, "*");
-    }
-    window.close();
-</script>
-</body>
+<body><p data-auth-status>Completing Google sign-in…</p></body>
 </html>

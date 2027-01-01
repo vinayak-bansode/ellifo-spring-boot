@@ -8,6 +8,7 @@ import com.ellifo.backend.service.CurrentUserService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.ui.Model;
@@ -22,10 +23,18 @@ public class GlobalUiModelAdvice {
   private final AcademicYearRepository academicYearRepository;
   private final com.ellifo.backend.security.PermissionEvaluator permissionEvaluator;
 
+  @Value("${app.google.client-id:}")
+  private String googleClientId;
+
+  @Value("${app.google.redirect-uri:}")
+  private String googleRedirectUri;
+
   @ModelAttribute
   public void addGlobalUiAttributes(
       Model model, Authentication authentication, HttpServletRequest request) {
     model.addAttribute("currentPath", request.getRequestURI());
+    model.addAttribute("googleClientId", googleClientId);
+    model.addAttribute("googleRedirectUri", googleRedirectUri);
     model.addAttribute("uiAccess", new com.ellifo.backend.security.ProductUiAccess(permissionEvaluator, authentication));
     addBreadcrumb(model, request.getRequestURI());
     if (request.getRequestURI().startsWith("/transport/") && authentication != null && authentication.isAuthenticated()) {

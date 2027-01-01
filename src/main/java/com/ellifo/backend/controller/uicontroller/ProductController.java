@@ -30,8 +30,7 @@ public class ProductController {
   @GetMapping({
       "/{publicPage:[a-zA-Z0-9._-]+}",
       "/assets/{*publicAssetPath}",
-      "/blog/{*publicBlogPath}",
-      "/favicon/{*publicFaviconPath}"
+      "/blog/{*publicBlogPath}"
   })
   public String publicWebsitePath(HttpServletRequest request) {
     return websiteUiController.publicWebsiteRedirect(request);

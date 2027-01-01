@@ -85,7 +85,7 @@ public class WebsiteUiController {
 
   public String register(HttpServletRequest request, Authentication authentication, Model model) {
     var tenantSlug = tenantHostResolver.tenantSlug(request.getServerName());
-    if (tenantSlug.isPresent()) {
+    if (tenantSlug.isPresent() && !platformHostLabel.equalsIgnoreCase(tenantSlug.get())) {
       return organizationRepository
           .findBySlugIgnoreCaseAndActiveTrueAndDeletedAtIsNull(tenantSlug.get())
           .isPresent()

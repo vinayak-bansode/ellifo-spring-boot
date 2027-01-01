@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +45,8 @@ public class AuthService {
   private final JwtService jwtService;
   private final String dummyHash;
   private final RestClient restClient = RestClient.create();
+  @Value("${app.google.client-id:}")
+  private String googleClientId;
   private final UserRepository userRepository;
   private final OrganizationRepository organizationRepository;
   private final AcademicYearRepository academicYearRepository;
@@ -253,11 +256,16 @@ public class AuthService {
                             .build())
                 .retrieve()
                 .body(Map.class);
+        if (googleClientId != null && !googleClientId.isBlank()
+            && (profile == null || !googleClientId.equals(profile.get("aud"))))
+          return LoginResponse.failed("Invalid Google token");
       } else {
         return LoginResponse.failed("No Google token provided");
       }
-      if (profile != null && Boolean.TRUE.equals(profile.get("email_verified"))) {
-        email = String.valueOf(profile.get("email"));
+      if (profile != null && (Boolean.TRUE.equals(profile.get("email_verified"))
+          || "true".equals(profile.get("email_verified")))) {
+        Object address = profile.get("email");
+        if (address instanceof String value && !value.isBlank()) email = value;
       }
     } catch (Exception exception) {
       return LoginResponse.failed("Invalid Google token");

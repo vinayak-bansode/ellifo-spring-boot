@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
+    <th:block th:replace="~{product/fragments/branding :: favicon}"></th:block>
   <link rel="stylesheet" th:href="@{/product/assets/shared/theme-colors.css}" />
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
   <title th:text="${pageTitle + ' · Ellifo'}">Admission · Ellifo</title>
