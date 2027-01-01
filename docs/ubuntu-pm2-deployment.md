@@ -117,3 +117,26 @@ Verify HTTPS product login, tenant routing, APIs and PDF generation before stopp
 `ellifo-backend`. For rollback, restart that process and restore the backed-up Nginx
 configuration, accounting for any new Spring database writes. Do not restore an old
 database backup over new production writes without a separate recovery plan.
+
+## APS platform administration
+
+Sign in normally at `https://aps.ellifo.com/login`, then open
+`https://aps.ellifo.com/super-admin/panel` or Settings → Platform admin.
+There is no separate platform-admin OTP step.
+
+The Java allowlist in `PlatformAdminAccess` permits only
+`vinayakbansode5@gmail.com` and `area.xperties@gmail.com`. Each request also checks
+the authenticated database account, its active APS membership, the APS host,
+token expiry, and pending password changes. Existing global admin tokens do not
+bypass these checks. The panel and its APIs are unavailable on other hosts.
+
+The panel uses the normal APS session; cookie-based admin changes require the
+CSRF token rendered into the page. Stateless API access still requires a validated
+bearer token and the same host/account/membership checks. The old admin-OTP login
+endpoints are not exposed. No other project's panel routes are added.
+
+Regression checks:
+
+```bash
+mvn -Dtest=PlatformAdminAccessTest,PlatformAdminSecurityTest test
+```

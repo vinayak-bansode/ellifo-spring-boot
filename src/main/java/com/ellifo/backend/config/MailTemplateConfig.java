@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.thymeleaf.spring6.templateresolver.SpringResourceTemplateResolver;
 
-/** Email templates keep their own resource root alongside the product page resolver. */
+/** Resource templates keep their own root alongside the product page resolver. */
 @Configuration
 public class MailTemplateConfig {
   @Bean
@@ -20,7 +20,7 @@ public class MailTemplateConfig {
     resolver.setSuffix(".html");
     resolver.setCharacterEncoding(StandardCharsets.UTF_8.name());
     resolver.setTemplateMode("HTML");
-    resolver.setResolvablePatterns(Set.of("mail/*"));
+    resolver.setResolvablePatterns(Set.of("mail/*", "super-admin/*", "public/*", "error"));
     resolver.setCheckExistence(true);
     resolver.setOrder(0);
     return resolver;

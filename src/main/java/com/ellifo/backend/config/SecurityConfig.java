@@ -49,8 +49,7 @@ public class SecurityConfig {
                 request -> request.getHeader("Authorization") != null,
                 request -> request.getRequestURI() != null && request.getRequestURI().contains("/api/"),
                 new AntPathRequestMatcher("/auth/**"),
-                new AntPathRequestMatcher("/api/**"),
-                new AntPathRequestMatcher("/super-admin/login/**")
+                new AntPathRequestMatcher("/api/**")
             ))
         .cors(Customizer.withDefaults())
         .csrf(csrf -> csrf.disable()) // Stateless JWT API uses Bearer tokens.
@@ -78,8 +77,6 @@ public class SecurityConfig {
                     .permitAll()
                     .requestMatchers(HttpMethod.GET, "/", "/**/*.html", "/assets/**", "/favicon/**", "/favicon.ico", "/robots.txt", "/sitemap.xml", "/llms.txt", "/templates/download/**", "/uploads/fee-receipts/**")
                     .permitAll()
-                    .requestMatchers(HttpMethod.POST, "/super-admin/login/**", "/api/super-admin/login/**")
-                    .permitAll()
                     .anyRequest()
                     .authenticated())
         .oauth2ResourceServer(oauth -> oauth
@@ -104,7 +101,9 @@ public class SecurityConfig {
       throws Exception {
     return http
         .cors(Customizer.withDefaults())
-        .csrf(csrf -> csrf.disable())
+        .csrf(csrf -> csrf.requireCsrfProtectionMatcher(request ->
+            !java.util.Set.of("GET", "HEAD", "OPTIONS", "TRACE").contains(request.getMethod())
+                && request.getRequestURI().substring(request.getContextPath().length()).startsWith("/super-admin/")))
         .securityContext(
             context ->
                 context.securityContextRepository(productSecurityContextRepository)

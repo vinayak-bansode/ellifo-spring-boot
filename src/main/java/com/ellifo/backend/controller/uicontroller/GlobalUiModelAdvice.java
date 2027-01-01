@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 @RequiredArgsConstructor
 public class GlobalUiModelAdvice {
   private final CurrentUserService currentUserService;
+  private final com.ellifo.backend.security.PlatformAdminAccess platformAdminAccess;
   private final OrganizationRepository organizationRepository;
   private final AcademicYearRepository academicYearRepository;
   private final com.ellifo.backend.security.PermissionEvaluator permissionEvaluator;
@@ -33,6 +34,10 @@ public class GlobalUiModelAdvice {
   public void addGlobalUiAttributes(
       Model model, Authentication authentication, HttpServletRequest request) {
     model.addAttribute("currentPath", request.getRequestURI());
+    boolean platformAdminAllowed = platformAdminAccess.allowed(authentication, request);
+    model.addAttribute("platformAdminAllowed", platformAdminAllowed);
+    if (platformAdminAllowed && authentication instanceof JwtAuthenticationToken jwt)
+      model.addAttribute("platformAdminEmail", jwt.getToken().getClaimAsString("email"));
     model.addAttribute("googleClientId", googleClientId);
     model.addAttribute("googleRedirectUri", googleRedirectUri);
     model.addAttribute("uiAccess", new com.ellifo.backend.security.ProductUiAccess(permissionEvaluator, authentication));

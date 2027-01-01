@@ -1,9 +1,9 @@
 'use strict';
 
-const API_PREFIX = window.location.pathname.startsWith('/api') ? '/api' : '';
-const API        = window.location.origin + API_PREFIX;
-let token        = localStorage.getItem('xp_admin_token') || '';
-let adminEmail = localStorage.getItem('xp_admin_email') || '';
+const API = window.location.origin;
+const adminEmail = document.body.dataset.adminEmail || '';
+const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN';
 let pendingOrgId = null;
 let searchTimeout = null;
 let ceSearchTimeout = null;
@@ -14,22 +14,9 @@ let mhSearchTimeout = null;
 
 // ── BOOT ──────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
-  if (token) {
-    showDashboard();
-  }
-
-  // Login: email → 6-digit code
-  document.getElementById('login-btn').addEventListener('click', requestLoginCode);
-  document.getElementById('login-email').addEventListener('keydown', e => {
-    if (e.key === 'Enter') requestLoginCode();
-  });
-  document.getElementById('login-verify-btn').addEventListener('click', verifyLoginCode);
-  document.getElementById('login-otp').addEventListener('input', e => {
-    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
-    if (e.target.value.length === 6) verifyLoginCode();
-  });
-  document.getElementById('login-resend').addEventListener('click', requestLoginCode);
-  document.getElementById('login-change-email').addEventListener('click', () => showLoginStep('email'));
+  localStorage.removeItem('xp_admin_token');
+  localStorage.removeItem('xp_admin_email');
+  showDashboard();
 
   // Topbar / Sidebar
   const logoutBtn = document.getElementById('logout-btn');
@@ -310,134 +297,20 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOrgMenu(); });
 });
 
-// ── AUTH ──────────────────────────────────────────────
-let resendTimer = null;
-
-function loginMessage(kind, text) {
-  const err = document.getElementById('login-error');
-  const info = document.getElementById('login-info');
-  err.style.display = kind === 'error' ? 'block' : 'none';
-  info.style.display = kind === 'info' ? 'block' : 'none';
-  if (kind === 'error') err.textContent = text;
-  if (kind === 'info') info.textContent = text;
-}
-
-function showLoginStep(step) {
-  document.getElementById('login-step-email').style.display = step === 'email' ? 'block' : 'none';
-  document.getElementById('login-step-otp').style.display = step === 'otp' ? 'block' : 'none';
-  loginMessage(null);
-  if (step === 'email') document.getElementById('login-email').focus();
-  if (step === 'otp') {
-    document.getElementById('login-otp').value = '';
-    document.getElementById('login-otp').focus();
-  }
-}
-
-// Resend is allowed again after 30 seconds
-function startResendCooldown() {
-  const btn = document.getElementById('login-resend');
-  let left = 30;
-  clearInterval(resendTimer);
-  btn.disabled = true;
-  btn.textContent = 'Resend code (' + left + 's)';
-  resendTimer = setInterval(() => {
-    left -= 1;
-    if (left <= 0) {
-      clearInterval(resendTimer);
-      btn.disabled = false;
-      btn.textContent = 'Resend code';
-    } else {
-      btn.textContent = 'Resend code (' + left + 's)';
-    }
-  }, 1000);
-}
-
-async function postJson(path, body) {
-  const res = await fetch(`${API}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
-  });
-  return res.json();
-}
-
-async function requestLoginCode() {
-  const email = document.getElementById('login-email').value.trim();
-  const btn = document.getElementById('login-btn');
-  if (!email) {
-    loginMessage('error', 'Please enter your email.');
-    return;
-  }
-
-  btn.textContent = 'Sending code…';
-  btn.disabled = true;
-  try {
-    const data = await postJson('/super-admin/login/request-otp', { email });
-    if (data.success) {
-      document.getElementById('login-otp-email').textContent = email;
-      showLoginStep('otp');
-      loginMessage('info', data.message);
-      startResendCooldown();
-    } else {
-      loginMessage('error', data.message || 'Could not send the code.');
-    }
-  } catch {
-    loginMessage('error', 'Could not reach server. Check your connection.');
-  } finally {
-    btn.textContent = 'Send Login Code';
-    btn.disabled = false;
-  }
-}
-
-async function verifyLoginCode() {
-  const email = document.getElementById('login-email').value.trim();
-  const otp = document.getElementById('login-otp').value.trim();
-  const btn = document.getElementById('login-verify-btn');
-  if (!/^\d{6}$/.test(otp)) {
-    loginMessage('error', 'Enter the 6-digit code from the email.');
-    return;
-  }
-  if (btn.disabled) return;
-
-  btn.textContent = 'Verifying…';
-  btn.disabled = true;
-  try {
-    const data = await postJson('/super-admin/login/verify-otp', { email, otp });
-    if (data.success) {
-      token = data.token;
-      adminEmail = data.email;
-      localStorage.setItem('xp_admin_token', token);
-      localStorage.setItem('xp_admin_email', adminEmail);
-      clearInterval(resendTimer);
-      showDashboard();
-    } else {
-      loginMessage('error', data.message || 'Invalid code.');
-      document.getElementById('login-otp').value = '';
-      document.getElementById('login-otp').focus();
-    }
-  } catch {
-    loginMessage('error', 'Could not reach server. Check your connection.');
-  } finally {
-    btn.textContent = 'Verify & Sign In';
-    btn.disabled = false;
-  }
-}
-
-function logout() {
+// The normal APS sign-in session authorizes this page and its API requests.
+async function logout() {
   clearInterval(logTimer);
   logTimer = null;
-  localStorage.removeItem('xp_admin_token');
-  localStorage.removeItem('xp_admin_email');
-  token = '';
-  adminEmail = '';
-  document.getElementById('login-page').style.display = 'flex';
-  document.getElementById('dashboard-page').style.display = 'none';
-  document.getElementById('login-email').value = '';
-  showLoginStep('email');
+  try {
+    await fetch('/logout', { method: 'POST', credentials: 'same-origin' });
+  } finally {
+    for (const key of ['xp_admin_token', 'xp_admin_email', 'auth_token', 'token', 'user', 'organization'])
+      localStorage.removeItem(key);
+    window.location.assign('/login');
+  }
 }
 
 function showDashboard() {
-  document.getElementById('login-page').style.display = 'none';
   document.getElementById('dashboard-page').style.display = 'block';
   document.getElementById('admin-email-display').textContent = adminEmail;
   loadStats();
@@ -519,8 +392,9 @@ async function apiFetch(path, options) {
   const opts = options || {};
   const res = await fetch(`${API}${path}`, {
     ...opts,
+    credentials: 'same-origin',
     headers: Object.assign(
-      { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      { 'Content-Type': 'application/json', [csrfHeader]: csrfToken },
       opts.headers || {}
     )
   });
@@ -1772,7 +1646,7 @@ async function exportDbQuery() {
   try {
     const res = await fetch(API + '/super-admin/db/export', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      headers: { 'Content-Type': 'application/json', [csrfHeader]: csrfToken },
       body: JSON.stringify({ sql })
     });
     if (res.status === 401) { logout(); toast('Session expired. Please login again.', 'error'); return; }
@@ -1946,7 +1820,7 @@ async function downloadLog() {
   btn.disabled = true;
   try {
     const res = await fetch(API + '/super-admin/logs/download?file=' + encodeURIComponent(file), {
-      headers: { 'Authorization': 'Bearer ' + token }
+      credentials: 'same-origin'
     });
     if (res.status === 401) { logout(); toast('Session expired. Please login again.', 'error'); return; }
     if (!res.ok) { toast('Download failed', 'error'); return; }

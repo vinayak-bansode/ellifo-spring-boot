@@ -549,6 +549,9 @@
               </div>
             </div>
             <nav class="settings-nav">
+              <a th:if="${platformAdminAllowed}" th:href="@{/super-admin/panel}" class="settings-item">
+                <span>Platform admin</span>
+              </a>
               <a th:if="${uiAccess.route('/organization/organization-page')}" th:href="@{/organization/organization-page}" class="settings-item"
                 ><i class="iconsax icon-building-copy" aria-hidden="true"></i
                 ><span>Organization</span></a
