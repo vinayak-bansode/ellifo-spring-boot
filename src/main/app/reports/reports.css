@@ -16,3 +16,20 @@
 .report-download-dialog { width:min(520px,calc(100vw - 28px)); }
 .report-filter-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
 @media(max-width:620px) { .reports-card { flex-wrap:wrap; }.reports-card button { margin-left:50px; }.report-filter-fields { grid-template-columns:1fr; } }
+
+/* Keep report copy readable alongside the shared button styles. */
+html body.app-page [data-api-path] .module-data-view { padding: 24px; }
+html body.app-page .reports-page-heading h2,
+html body.app-page .reports-category-tabs button { font-family: var(--font-family-ui); }
+html body.app-page .reports-card-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+html body.app-page .reports-card { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: start; gap: 16px 12px; padding: 20px; }
+html body.app-page .reports-card-icon { grid-column: 1; grid-row: 1; }
+html body.app-page .reports-card-copy { grid-column: 2; grid-row: 1; }
+html body.app-page .reports-card-copy h3 { font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+html body.app-page .reports-card-copy p { font-size: 13px; line-height: 1.6; }
+html body.app-page .reports-card-copy small { display: block; margin-top: 10px; font-size: 12px; }
+html body.app-page .reports-card button { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; align-self: end; width: 100%; min-height: 40px; height: auto; margin: 0; padding: 10px 16px; font-size: 13px; line-height: 1.5; }
+@media (max-width: 620px) {
+  html body.app-page [data-api-path] .module-data-view { padding: 16px; }
+  html body.app-page .reports-card-grid { grid-template-columns: 1fr; }
+}

@@ -1095,11 +1095,7 @@ html body.app-page :is([data-module-export], [data-export-excel], [data-print-ca
   background: var(--color-navy-soft);
   border-color: var(--color-navy-border);
 }
-html body.app-page :is(.stream-filter.active, .filter-chip.active) {
-  color: var(--color-on-secondary);
-  background: var(--color-secondary-soft);
-  border-color: var(--color-secondary-border);
-}
+
 html body.app-page :is(.class-tabs button.active, .student-tabs button.active,
   .topbar-module-tabs button.active, .topbar-module-tabs a.active) {
   color: var(--color-navy);

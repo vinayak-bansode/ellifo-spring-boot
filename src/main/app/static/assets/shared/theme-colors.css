@@ -1,9 +1,10 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
 /* Ellifo theme: change colors here to update every first-party web screen.
    Palette ramps run from tinted surfaces (50) to strong text (900).
    Keep status meanings stable: green=success, amber=pending, red=danger. */
 :root {
   /* Use the dashboard font consistently; page-specific web fonts must not change the shell. */
-  --font-family-ui: Arial, sans-serif;
+  --font-family-ui: "Poppins", sans-serif;
   --font-nav: 13px;
   --font-nav-child: 12px;
   /* Flutter AppColors used by the shared navigation. */

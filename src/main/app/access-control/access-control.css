@@ -361,6 +361,6 @@ html body.app-page .access-control-page .permission-actions > button {
   white-space: nowrap;
 }
 
-html body.app-page .access-control-page .permission-row:has(input:checked) { background: var(--primary-light, #e8efff); color: var(--primary, #315cce); border-color: var(--primary, #315cce); }
-html body.app-page .access-control-page .permission-row input { accent-color: var(--primary, #315cce); }
-html body.app-page .access-control-page .permission-entities > button.active, html body.app-page .access-control-page .permission-roles > button.active { background: var(--primary, #315cce); color: #fff; }
+html body.app-page .access-control-page .permission-row:has(input:checked) { background: var(--color-primary-50); color: var(--color-flutter-primary); border-color: var(--color-flutter-primary); }
+html body.app-page .access-control-page .permission-row input { accent-color: var(--color-flutter-primary); }
+html body.app-page .access-control-page .permission-entities > button.active, html body.app-page .access-control-page .permission-roles > button.active { background: var(--color-flutter-primary); color: #fff; }

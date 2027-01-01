@@ -108,6 +108,7 @@ public class PermissionEvaluator {
     if (hasPermission(claims.permissions(), requested, false)) return "ALL";
     if (hasPermission(claims.permissions(), requested + "_SUBJECT_SCOPE", false)) return "SUBJECT";
     if (hasPermission(claims.permissions(), requested + "_CLASS_SCOPE", false)) return "CLASS";
+    if (hasPermission(claims.permissions(), requested + "_CLASS_LEVEL", false)) return "CLASS";
     if (hasPermission(claims.permissions(), requested + "_OWN_SCOPE", false)) return "OWN";
     return null;
   }
@@ -121,6 +122,7 @@ public class PermissionEvaluator {
                 value -> {
                   String grant = permissionName(value);
                   return grant.equals(requested + "_CLASS_SCOPE")
+                      || grant.equals(requested + "_CLASS_LEVEL")
                       || grant.equals(requested + "_SUBJECT_SCOPE")
                       || grant.equals(requested + "_OWN_SCOPE")
                       || grant.equals(requested + "_STANDARD_LEVEL")
