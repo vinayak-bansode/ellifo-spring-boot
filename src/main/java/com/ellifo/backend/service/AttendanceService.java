@@ -43,6 +43,13 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AttendanceService {
+  private void requireAttendanceScope(String action, Integer standardId) {
+    if ("ADMIN".equalsIgnoreCase(currentUserService.role())) return;
+    var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+    String scope = new com.ellifo.backend.security.PermissionEvaluator().classSubjectScope(auth, action, "ATTENDANCE");
+    if (scope == null || "OWN".equals(scope) || standardId == null || !standardService.listForUser(currentUserService.userId()).data().stream().anyMatch(c -> c.id().equals(standardId)))
+      throw new org.springframework.security.access.AccessDeniedException("Class is outside your attendance access");
+  }
   private final AttendanceRepository attendanceRepository;
   private final SubjectAttendanceRepository subjectAttendanceRepository;
   private final StudentStandardRepository studentStandardRepository;
@@ -81,11 +88,12 @@ public class AttendanceService {
    * Returns the class attendance matrix with per-student rates and calendar day
    * markers.
    */
-  @RequiresPermission("VIEW_ATTENDANCE")
+  @RequiresPermission(value = "VIEW_ATTENDANCE", allowScoped = true)
   @Transactional(readOnly = true)
   public ApiResponseDto<?> monthlyMatrix(MonthlyAttendanceMatrixFilterDto filter, Integer yearId) {
     Integer organizationId = currentUserService.organizationId();
     Integer standardId = filter.standardId();
+    requireAttendanceScope("VIEW", standardId);
     YearMonth month = YearMonth.of(filter.year(), filter.month());
     LocalDate first = month.atDay(1);
     LocalDate last = month.atEndOfMonth();
@@ -290,14 +298,19 @@ public class AttendanceService {
         .map(this::attendanceMap).toList());
   }
 
-  @RequiresPermission("VIEW_ATTENDANCE")
+  @RequiresPermission(value = "VIEW_ATTENDANCE", allowScoped = true)
   @Transactional(readOnly = true)
   public ApiResponseDto<?> subjectAttendance(SubjectAttendanceRangeFilterDto filter) {
     Integer organizationId = currentUserService.organizationId();
     Integer yearId = academicYearId(filter.academicYearId(), organizationId);
     LocalDate[] range = { filter.startDate(), filter.endDate() };
     Integer standardId = filter.standardId();
+    requireAttendanceScope("VIEW", standardId);
     Integer subjectId = filter.subjectId();
+    boolean visibleClass = standardService.listForUser(currentUserService.userId()).data().stream()
+        .anyMatch(c -> c.id().equals(standardId));
+    if (!visibleClass)
+      throw new org.springframework.security.access.AccessDeniedException("Class is outside your attendance access");
     var subject = subjectService.requireInOrganization(subjectId, organizationId);
     if (subject.getStandard() == null || !standardId.equals(subject.getStandard().getId())) {
       throw new ResponseStatusException(
@@ -313,9 +326,10 @@ public class AttendanceService {
     return toAttendanceListResponse(attendances.stream().map(this::subjectAttendanceMap).toList());
   }
 
-  @RequiresPermission("ADD_ATTENDANCE")
+  @RequiresPermission(value = "ADD_ATTENDANCE", allowScoped = true)
   @Transactional
   public ApiResponseDto<?> bulkMark(AttendanceBulkMarkDto request) {
+    requireAttendanceScope("ADD", request.standardId());
     Integer organizationId = currentUserService.organizationId();
     Integer standardId = request.standardId();
     LocalDate attendanceDate = request.attendanceDate();
@@ -430,9 +444,10 @@ public class AttendanceService {
         .withExtra("count", saved.size());
   }
 
-  @RequiresPermission("DELETE_ATTENDANCE")
+  @RequiresPermission(value = "DELETE_ATTENDANCE", allowScoped = true)
   @Transactional
   public ApiResponseDto<?> deleteAttendanceByClassDate(AttendanceDeleteFilterDto filter) {
+    requireAttendanceScope("DELETE", filter.standardId());
     long deleted = attendanceRepository
         .deleteAllByOrganization_IdAndStandard_IdAndAcademicYear_IdAndAttendanceDate(
             currentUserService.organizationId(), filter.standardId(), currentUserService.academicYearId(),
@@ -444,10 +459,11 @@ public class AttendanceService {
     return singleResponse("Attendance deleted successfully", data);
   }
 
-  @RequiresPermission("EDIT_ATTENDANCE")
+  @RequiresPermission(value = "EDIT_ATTENDANCE", allowScoped = true)
   @Transactional
   public ApiResponseDto<?> updateAttendance(Integer attendanceId, AttendanceUpdateRequestDto request) {
     Attendance attendance = attendance(attendanceId);
+    requireAttendanceScope("EDIT", attendance.getStandard().getId());
     attendance.setPresent(request.present());
     attendance.setReason(request.reason());
     attendance.setMarkedBy(String.valueOf(currentUserService.userId()));
@@ -456,19 +472,21 @@ public class AttendanceService {
         "Attendance updated successfully", attendanceMap(attendanceRepository.save(attendance)));
   }
 
-  @RequiresPermission("DELETE_ATTENDANCE")
+  @RequiresPermission(value = "DELETE_ATTENDANCE", allowScoped = true)
   @Transactional
   public ApiResponseDto<?> deleteAttendance(Integer attendanceId) {
     Attendance attendance = attendance(attendanceId);
+    requireAttendanceScope("DELETE", attendance.getStandard().getId());
 
     attendanceRepository.delete(attendance);
     return singleResponse("Attendance deleted successfully", Map.of("id", attendanceId));
   }
 
-  @RequiresPermission("VIEW_ATTENDANCE")
+  @RequiresPermission(value = "VIEW_ATTENDANCE", allowScoped = true)
   @Transactional(readOnly = true)
   public ApiResponseDto<?> getAttendance(Integer attendanceId) {
     Attendance attendance = attendance(attendanceId);
+    requireAttendanceScope("VIEW", attendance.getStandard().getId());
 
     return singleResponse("Attendance retrieved successfully", attendanceMap(attendance));
   }
@@ -490,12 +508,14 @@ public class AttendanceService {
     return singleResponse("Daily attendance summary retrieved successfully", data);
   }
 
-  @RequiresPermission("VIEW_ATTENDANCE")
+  @RequiresPermission(value = "VIEW_ATTENDANCE", allowScoped = true)
   @Transactional(readOnly = true)
   public ApiResponseDto<?> attendanceByClassName(String className, LocalDate date) {
     Integer organizationId = currentUserService.organizationId();
     Integer yearId = currentUserService.academicYearId();
-    List<Integer> standardIds = classStandardIds(className, organizationId, yearId);
+    List<Integer> standardIds = classStandardIds(className, organizationId, yearId).stream().filter(id -> {
+      try { requireAttendanceScope("VIEW", id); return true; } catch (org.springframework.security.access.AccessDeniedException denied) { return false; }
+    }).toList();
     LocalDate targetDate = date == null ? LocalDate.now() : date;
     List<Attendance> rows = standardIds.isEmpty()
         ? List.of()
@@ -505,13 +525,15 @@ public class AttendanceService {
     return toAttendanceListResponse(rows.stream().map(this::attendanceMap).toList());
   }
 
-  @RequiresPermission("VIEW_ATTENDANCE")
+  @RequiresPermission(value = "VIEW_ATTENDANCE", allowScoped = true)
   @Transactional(readOnly = true)
   public ApiResponseDto<?> classAttendanceReport(
       String className, AttendanceClassReportQueryDto query) {
     Integer organizationId = currentUserService.organizationId();
     Integer yearId = currentUserService.academicYearId();
-    List<Integer> standardIds = classStandardIds(className, organizationId, yearId);
+    List<Integer> standardIds = classStandardIds(className, organizationId, yearId).stream().filter(id -> {
+      try { requireAttendanceScope("VIEW", id); return true; } catch (org.springframework.security.access.AccessDeniedException denied) { return false; }
+    }).toList();
     LocalDate start = query.startDate() == null
         ? LocalDate.of(LocalDate.now().getYear(), 1, 1)
         : query.startDate();
@@ -637,9 +659,10 @@ public class AttendanceService {
     }
   }
 
-  @RequiresPermission("ADD_ATTENDANCE")
+  @RequiresPermission(value = "ADD_ATTENDANCE", allowScoped = true)
   @Transactional
   public ApiResponseDto<?> bulkMarkSubject(AttendanceBulkMarkDto request) {
+    requireAttendanceScope("ADD", request.standardId());
     Integer organizationId = currentUserService.organizationId();
     Integer standardId = request.standardId();
     Integer subjectId = request.subjectId();
@@ -761,10 +784,11 @@ public class AttendanceService {
         .withExtra("count", saved.size());
   }
 
-  @RequiresPermission("DELETE_ATTENDANCE")
+  @RequiresPermission(value = "DELETE_ATTENDANCE", allowScoped = true)
   @Transactional
   public ApiResponseDto<?> deleteSubjectAttendanceByClassSubjectDate(
       SubjectAttendanceDeleteFilterDto filter) {
+    requireAttendanceScope("DELETE", filter.standardId());
     Integer organizationId = currentUserService.organizationId();
     if (filter.standardId() == null || filter.subjectId() == null || filter.date() == null) {
       throw new ResponseStatusException(
@@ -794,11 +818,12 @@ public class AttendanceService {
     return singleResponse("Subject attendance deleted successfully", data);
   }
 
-  @RequiresPermission("EDIT_ATTENDANCE")
+  @RequiresPermission(value = "EDIT_ATTENDANCE", allowScoped = true)
   @Transactional
   public ApiResponseDto<?> updateSubjectAttendance(
       Integer attendanceId, SubjectAttendanceUpdateRequestDto request) {
     SubjectAttendance attendance = subjectAttendance(attendanceId);
+    requireAttendanceScope("EDIT", attendance.getStandard().getId());
     attendance.setPresent(request.present());
     attendance.setReason(request.reason());
     attendance.setMarkedBy(String.valueOf(currentUserService.userId()));
@@ -807,19 +832,21 @@ public class AttendanceService {
     return singleResponse("Subject attendance updated successfully", subjectAttendanceMap(saved));
   }
 
-  @RequiresPermission("DELETE_ATTENDANCE")
+  @RequiresPermission(value = "DELETE_ATTENDANCE", allowScoped = true)
   @Transactional
   public ApiResponseDto<?> deleteSubjectAttendance(Integer attendanceId) {
     SubjectAttendance attendance = subjectAttendance(attendanceId);
+    requireAttendanceScope("DELETE", attendance.getStandard().getId());
 
     subjectAttendanceRepository.delete(attendance);
     return singleResponse("Subject attendance deleted successfully", Map.of("id", attendanceId));
   }
 
-  @RequiresPermission("VIEW_ATTENDANCE")
+  @RequiresPermission(value = "VIEW_ATTENDANCE", allowScoped = true)
   @Transactional(readOnly = true)
   public ApiResponseDto<?> getSubjectAttendance(Integer attendanceId) {
     SubjectAttendance attendance = subjectAttendance(attendanceId);
+    requireAttendanceScope("VIEW", attendance.getStandard().getId());
 
     return singleResponse(
         "Subject attendance retrieved successfully", subjectAttendanceMap(attendance));

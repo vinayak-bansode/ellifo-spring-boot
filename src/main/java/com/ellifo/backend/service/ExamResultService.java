@@ -32,6 +32,17 @@ public class ExamResultService {
   private final StudentRepository students;
   private final StudentStandardRepository enrollments;
   private final CurrentUserService current;
+  private final StandardService standardService;
+  private final com.ellifo.backend.security.PermissionEvaluator permissionEvaluator;
+
+  private void requireScope(String action, Exam exam, Integer owner) {
+    if ("ADMIN".equalsIgnoreCase(current.role())) return;
+    var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+    String scope = permissionEvaluator.classSubjectScope(auth, action, "EXAM_RESULT");
+    if (scope == null || ("OWN".equals(scope) && !java.util.Objects.equals(owner, current.userId()))
+        || !standardService.listForUser(current.userId()).data().stream().anyMatch(c -> c.id().equals(exam.getStandardId())))
+      throw new org.springframework.security.access.AccessDeniedException("Exam result is outside your access scope");
+  }
 
   private Integer organizationId() {
     return current.organizationId();
@@ -97,6 +108,7 @@ public class ExamResultService {
 
   private Map<String, Object> saveExamResult(ExamResultRequestDto dto, ExamResult result) {
     Exam exam = findExam(dto.exam_id());
+    requireScope(result == null ? "ADD" : "EDIT", exam, result == null ? current.userId() : result.getCreatedBy());
     Student student =
         students
             .findByIdAndOrganization_Id(dto.student_id(), organizationId())
@@ -182,6 +194,7 @@ public class ExamResultService {
   @Transactional
   public ApiResponseDto<?> calculate(Integer id) {
     Exam exam = findExam(id);
+    requireScope("EDIT", exam, exam.getCreatedBy());
     List<ExamResult> rows = recalculate(exam);
     List<Map<String, Object>> ranked =
         rows.stream()
@@ -246,7 +259,7 @@ public class ExamResultService {
             .findById(id)
             .orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Exam result not found"));
-    findExam(result.getExamId());
+    requireScope("DELETE", findExam(result.getExamId()), result.getCreatedBy());
     results.delete(result);
     return ApiResponseDto.success("Exam result deleted successfully", new com.ellifo.backend.dto.IdResponseDto(id));
   }
@@ -254,6 +267,7 @@ public class ExamResultService {
   @Transactional(readOnly = true)
   public ApiResponseDto<?> roster(Integer id) {
     Exam exam = findExam(id);
+    requireScope("VIEW", exam, exam.getCreatedBy());
     var data =
         enrollments
             .findAllByStandard_IdAndOrganization_IdAndAcademicYear_Id(
@@ -283,6 +297,10 @@ public class ExamResultService {
   /** Loads student and exam display data once for a result list. */
   private List<Map<String, Object>> toExamResultResponses(List<ExamResult> rows) {
     if (rows.isEmpty()) return List.of();
+    rows = rows.stream().filter(row -> {
+      try { requireScope("VIEW", findExam(row.getExamId()), row.getCreatedBy()); return true; }
+      catch (org.springframework.security.access.AccessDeniedException denied) { return false; }
+    }).toList();
     Integer organizationId = organizationId();
     List<Integer> studentIds = rows.stream().map(ExamResult::getStudentId).distinct().toList();
     List<Integer> examIds = rows.stream().map(ExamResult::getExamId).distinct().toList();

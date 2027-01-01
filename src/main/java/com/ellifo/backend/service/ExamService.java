@@ -29,6 +29,17 @@ public class ExamService {
   private final SubjectRepository subjects;
   private final StudentRepository students;
   private final StudentStandardRepository enrollments;
+  private final StandardService standardService;
+  private final com.ellifo.backend.security.PermissionEvaluator permissionEvaluator;
+
+  private void requireScope(String action, Integer standardId, Integer ownerId) {
+    if ("ADMIN".equalsIgnoreCase(current.role())) return;
+    var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+    String scope = permissionEvaluator.classSubjectScope(auth, action, "EXAM");
+    if (scope == null || ("OWN".equals(scope) && !Objects.equals(ownerId, current.userId()))
+        || !standardService.listForUser(current.userId()).data().stream().anyMatch(c -> c.id().equals(standardId)))
+      throw new org.springframework.security.access.AccessDeniedException("Exam is outside your access scope");
+  }
 
   private Integer currentOrganizationId() {
     return current.organizationId();
@@ -65,6 +76,7 @@ public class ExamService {
 
   @Transactional
   public ApiResponseDto<?> create(ExamRequestDto b) {
+    requireScope("ADD", b.standard_id(), current.userId());
     Integer o = currentOrganizationId();
     Integer year = b.academic_year_id();
     Integer standard = b.standard_id(), subject = b.subject_id();
@@ -93,6 +105,7 @@ public class ExamService {
   @Transactional
   public ApiResponseDto<?> update(Integer id, ExamRequestDto b) {
     Exam e = requireExam(id);
+    requireScope("EDIT", e.getStandardId(), e.getCreatedBy());
     if (b.title() != null) e.setTitle(java.util.Objects.toString(b.title(), null));
     if (b.description() != null) e.setDescription(java.util.Objects.toString(b.description(), null));
     if (b.exam_type() != null) e.setExamType(b.exam_type());
@@ -119,6 +132,7 @@ public class ExamService {
   @Transactional
   public ApiResponseDto<?> delete(Integer id) {
     Exam e = requireExam(id);
+    requireScope("DELETE", e.getStandardId(), e.getCreatedBy());
     results.deleteAllByExamId(id);
     exams.delete(e);
     return ApiResponseDto.success("Exam deleted successfully", new com.ellifo.backend.dto.IdResponseDto(id));
@@ -127,6 +141,7 @@ public class ExamService {
   @Transactional
   public ApiResponseDto<?> publish(Integer id) {
     Exam e = requireExam(id);
+    requireScope("EDIT", e.getStandardId(), e.getCreatedBy());
     e.setStatus(ExamStatus.PUBLISHED);
     e.setResultStatus(ExamResultStatus.PUBLISHED);
     e.setResultPublishDate(LocalDate.now());

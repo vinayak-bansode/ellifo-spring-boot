@@ -28,7 +28,7 @@ public class ExamController {
   @PostMapping({"", "/", "/create"})
   @org.springframework.web.bind.annotation.ResponseStatus(
       org.springframework.http.HttpStatus.CREATED)
-  @RequiresPermission("ADD_EXAM")
+  @RequiresPermission(value = "ADD_EXAM", allowScoped = true)
   public ApiResponseDto<?> create(@jakarta.validation.Valid @RequestBody ExamRequestDto body) {
     ExamRequestDto request = new ExamRequestDto(
         academicYearId(body.academic_year_id()), body.standard_id(), body.subject_id(), body.title(),
@@ -43,20 +43,20 @@ public class ExamController {
   }
 
   @PutMapping("/{id}")
-  @RequiresPermission("EDIT_EXAM")
+  @RequiresPermission(value = "EDIT_EXAM", allowScoped = true)
   public ApiResponseDto<?> update(
       @PathVariable Integer id, @jakarta.validation.Valid @RequestBody ExamRequestDto body) {
     return service.update(id, body);
   }
 
   @DeleteMapping("/{id}")
-  @RequiresPermission("DELETE_EXAM")
+  @RequiresPermission(value = "DELETE_EXAM", allowScoped = true)
   public ApiResponseDto<?> delete(@PathVariable Integer id) {
     return service.delete(id);
   }
 
   @PostMapping("/{id}/publish-results")
-  @RequiresPermission("EDIT_EXAM")
+  @RequiresPermission(value = "EDIT_EXAM", allowScoped = true)
   public ApiResponseDto<?> publish(@PathVariable Integer id) {
     return service.publish(id);
   }

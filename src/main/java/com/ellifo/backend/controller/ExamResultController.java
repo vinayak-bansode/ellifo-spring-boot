@@ -30,56 +30,56 @@ public class ExamResultController {
   }
 
   @GetMapping("/roster/{examId}")
-  @RequiresPermission("VIEW_EXAM_RESULT")
+  @RequiresPermission(value = "VIEW_EXAM_RESULT", allowScoped = true)
   public ApiResponseDto<?> roster(@PathVariable Integer examId) {
     return service.roster(examId);
   }
 
   @GetMapping("/by-student/{studentId}")
-  @RequiresPermission("VIEW_EXAM_RESULT")
+  @RequiresPermission(value = "VIEW_EXAM_RESULT", allowScoped = true)
   public ApiResponseDto<?> byStudent(@PathVariable Integer studentId) {
     return service.byStudent(studentId);
   }
 
   @PostMapping("/bulk")
-  @RequiresPermission("ADD_EXAM_RESULT")
+  @RequiresPermission(value = "ADD_EXAM_RESULT", allowScoped = true)
   public ApiResponseDto<?> bulk(@Valid @RequestBody BulkExamResultsRequestDto body) {
     return service.bulk(body);
   }
 
   @PostMapping("/calculate/{examId}")
-  @RequiresPermission("EDIT_EXAM_RESULT")
+  @RequiresPermission(value = "EDIT_EXAM_RESULT", allowScoped = true)
   public ApiResponseDto<?> calculate(@PathVariable Integer examId) {
     return service.calculate(examId);
   }
 
   @GetMapping(value = {"", "/", "/list"}, produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
-  @RequiresPermission("VIEW_EXAM_RESULT")
+  @RequiresPermission(value = "VIEW_EXAM_RESULT", allowScoped = true)
   public ApiResponseDto<?> all() {
     return service.all();
   }
 
   @PostMapping({"", "/", "/create"})
-  @RequiresPermission("ADD_EXAM_RESULT")
+  @RequiresPermission(value = "ADD_EXAM_RESULT", allowScoped = true)
   public ApiResponseDto<?> create(@Valid @RequestBody ExamResultRequestDto body) {
     return service.create(body);
   }
 
   @GetMapping("/{id}")
-  @RequiresPermission("VIEW_EXAM_RESULT")
+  @RequiresPermission(value = "VIEW_EXAM_RESULT", allowScoped = true)
   public ApiResponseDto<?> get(@PathVariable Integer id) {
     return service.byId(id);
   }
 
   @PutMapping("/{id}")
-  @RequiresPermission("EDIT_EXAM_RESULT")
+  @RequiresPermission(value = "EDIT_EXAM_RESULT", allowScoped = true)
   public ApiResponseDto<?> update(
       @PathVariable Integer id, @Valid @RequestBody ExamResultRequestDto body) {
     return service.update(id, body);
   }
 
   @DeleteMapping("/{id}")
-  @RequiresPermission("DELETE_EXAM_RESULT")
+  @RequiresPermission(value = "DELETE_EXAM_RESULT", allowScoped = true)
   public ApiResponseDto<?> delete(@PathVariable Integer id) {
     return service.delete(id);
   }
