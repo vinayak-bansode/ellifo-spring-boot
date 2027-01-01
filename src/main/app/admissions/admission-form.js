@@ -70,7 +70,7 @@
       for (const key of ['standard_id', 'source_enquiry_id']) values[key] = values[key] ? Number(values[key]) : null;
       values.status = values.status || 'PENDING';
       await request(id ? `/api/admissions/${encodeURIComponent(id)}` : '/api/admissions/create', { method: id ? 'PUT' : 'POST', body: JSON.stringify(values) });
-      location.assign('/admissions?saved=1');
+      window.ellifoNavigate('/admissions?saved=1');
     } catch (err) { error.textContent = err.message; error.hidden = false; error.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     finally { save.disabled = false; }
   });

@@ -23,10 +23,10 @@
       <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
       <div class="academic-page student-tools" th:attr="data-tool-mode=${toolMode}">
         <nav class="student-tabs" aria-label="Student features" th:unless="${#strings.toUpperCase(roleLabel) == 'STUDENT'}">
-          <a href="/students"><i class="iconsax icon-category-2-copy" aria-hidden="true"></i><span>Dashboard</span></a>
-          <a href="/students/import-export" th:classappend="${toolMode == 'import-export'} ? ' active'" th:attr="aria-current=${toolMode == 'import-export'} ? 'page' : null"><i class="iconsax icon-document-upload-copy" aria-hidden="true"></i><span>Import / export</span></a>
-          <a href="/students/move-shift" th:classappend="${toolMode == 'move-shift'} ? ' active'" th:attr="aria-current=${toolMode == 'move-shift'} ? 'page' : null"><i class="iconsax icon-arrow-swap-horizontal-copy" aria-hidden="true"></i><span>Move / shift</span></a>
-          <a href="/students/electives" th:classappend="${toolMode == 'electives'} ? ' active'" th:attr="aria-current=${toolMode == 'electives'} ? 'page' : null"><i class="iconsax icon-book-copy" aria-hidden="true"></i><span>Elective subjects</span></a>
+          <a href="/students" th:attr="data-navigation-denied=${!uiAccess.route('/students')}"><i class="iconsax icon-category-2-copy" aria-hidden="true"></i><span>Dashboard</span></a>
+          <a href="/students/import-export" th:classappend="${toolMode == 'import-export'} ? ' active'" th:attr="aria-current=${toolMode == 'import-export'} ? 'page' : null,data-navigation-denied=${!uiAccess.route('/students/import-export')}"><i class="iconsax icon-document-upload-copy" aria-hidden="true"></i><span>Import / export</span></a>
+          <a href="/students/move-shift" th:classappend="${toolMode == 'move-shift'} ? ' active'" th:attr="aria-current=${toolMode == 'move-shift'} ? 'page' : null,data-navigation-denied=${!uiAccess.route('/students/move-shift')}"><i class="iconsax icon-arrow-swap-horizontal-copy" aria-hidden="true"></i><span>Move / shift</span></a>
+          <a href="/students/electives" th:classappend="${toolMode == 'electives'} ? ' active'" th:attr="aria-current=${toolMode == 'electives'} ? 'page' : null,data-navigation-denied=${!uiAccess.route('/students/electives')}"><i class="iconsax icon-book-copy" aria-hidden="true"></i><span>Elective subjects</span></a>
         </nav>
         <section class="tool-section" th:if="${toolMode == 'import-export'}">
           <div class="tool-layout">

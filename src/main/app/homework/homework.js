@@ -236,7 +236,7 @@
         eventContent: calendarEventContent,
         eventClick: (info) => {
           info.jsEvent.preventDefault();
-          window.location.assign(homeworkDetailUrl(info.event.extendedProps.row));
+          window.ellifoNavigate(homeworkDetailUrl(info.event.extendedProps.row));
         },
         eventDrop: async (info) => {
           const row = info.event.extendedProps.row;
@@ -330,7 +330,7 @@
       tr.className = "homework-list-row";
       tr.tabIndex = 0;
       tr.setAttribute("aria-label", `Open ${row.title || "homework"} submissions`);
-      const openDetails = () => window.location.assign(homeworkDetailUrl(row));
+      const openDetails = () => window.ellifoNavigate(homeworkDetailUrl(row));
       tr.addEventListener("click", (event) => {
         if (event.target.closest("a, button, input, select, textarea, [role='button']")) return;
         openDetails();
@@ -393,7 +393,7 @@
       submissionsButton.setAttribute("aria-label", "View student submissions and grades");
       submissionsButton.innerHTML = '<i class="iconsax icon-eye-copy" aria-hidden="true"></i>';
       submissionsButton.addEventListener("click", () => {
-        window.location.assign(homeworkDetailUrl(row));
+        window.ellifoNavigate(homeworkDetailUrl(row));
       });
       const dueDateButton = document.createElement("button"); window.EllifoPermissions.guard(dueDateButton, 'EDIT_HOMEWORK');
       dueDateButton.type = "button";

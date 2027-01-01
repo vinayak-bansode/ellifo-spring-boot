@@ -214,7 +214,7 @@
     const addBtn = event.target.closest('[data-module-add]');
     if (addBtn) {
       event.preventDefault();
-      window.location.assign('/events/new');
+      window.ellifoNavigate('/events/new');
     }
   });
 

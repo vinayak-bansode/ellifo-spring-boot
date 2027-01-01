@@ -2,7 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
   <body>
     <aside th:fragment="sidebar(active)" class="sidebar" id="productSidebar">
-      <script th:inline="javascript">window.ellifoAccess = {grants: /*[[${uiAccess.grants()}]]*/ {}, restricted: /*[[${uiAccess.restricted()}]]*/ false, student: /*[[${uiAccess.student()}]]*/ false};</script>
+      <script th:inline="javascript">window.ellifoAccess = {grants: /*[[${uiAccess.grants()}]]*/ {}, restricted: /*[[${uiAccess.restricted()}]]*/ false, student: /*[[${uiAccess.student()}]]*/ false, navigation: /*[[${uiNavigation}]]*/ [], contextPath: /*[[@{/}]]*/ '/'};</script>
       <script th:src="@{/product/assets/shared/permissions.js}"></script>
       <a class="brand" th:href="@{/dashboard}" aria-label="Ellifo dashboard">
         <img

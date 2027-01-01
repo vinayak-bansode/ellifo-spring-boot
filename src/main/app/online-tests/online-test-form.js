@@ -154,7 +154,7 @@
         history.replaceState(null, '', `/online-tests/form?id=${testId}`);
         await request(`/api/online-tests/${testId}/status`, { method: 'PATCH', body: JSON.stringify({ status: 'ACTIVE' }) });
       }
-      dirty = false; window.location.assign('/online-tests');
+      dirty = false; window.ellifoNavigate('/online-tests');
     } catch (error) { showError(error.message); }
     finally { saving = false; page.removeAttribute('aria-busy'); form.querySelectorAll('button[type="submit"], [data-editor-publish]').forEach(button => { button.disabled = false; }); }
   }

@@ -224,7 +224,7 @@
       }
       await request(planId ? `/api/lesson-plans/${encodeURIComponent(planId)}` : '/api/lesson-plans/create', { method: planId ? 'PUT' : 'POST', body: JSON.stringify(values) });
       if (embedded && window.parent !== window) window.parent.postMessage({ type: 'lesson-plan-saved' }, window.location.origin);
-      else window.location.assign('/lesson-plans?saved=1');
+      else window.ellifoNavigate('/lesson-plans?saved=1');
     } catch (error) {
       errorBox.textContent = error.message;
       errorBox.hidden = false;
@@ -263,7 +263,7 @@
   setFormTab('details');
   form.querySelectorAll('[data-form-close]').forEach((button)=>button.addEventListener('click', () => {
     if (window.parent !== window) window.parent.postMessage({ type: 'lesson-plan-close' }, window.location.origin);
-    else window.location.assign('/lesson-plans');
+    else window.ellifoNavigate('/lesson-plans');
   }));
   loadOptions().then(loadPlan).then(refreshLibraryMappings).catch((error) => { errorBox.textContent = error.message; errorBox.hidden = false; });
 })();

@@ -122,7 +122,7 @@
     try {
       await request(`/api/academic-planner/delete?ids=${encodeURIComponent(id)}`, { method: 'DELETE' });
       if (typeof window.showToast === 'function') window.showToast('Event or announcement deleted.', 'success');
-      window.location.assign('/events');
+      window.ellifoNavigate('/events');
     } catch (deleteError) {
       error.textContent = deleteError.message || 'Could not delete this item.';
       error.hidden = false;

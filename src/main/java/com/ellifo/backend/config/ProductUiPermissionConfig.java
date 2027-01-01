@@ -30,14 +30,9 @@ public class ProductUiPermissionConfig implements WebMvcConfigurer {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!(authentication instanceof JwtAuthenticationToken)) return true;
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        String entity = ProductUiAccess.entity(path);
-        if (entity == null && !path.equals("/access-control")) return true;
         ProductUiAccess access = new ProductUiAccess(evaluator, authentication);
-        if (!access.route(path)) throw new AccessDeniedException("You do not have access to this page.");
-        if (entity != null && (path.endsWith("/new") || path.endsWith("/form") || path.endsWith("/edit"))) {
-          String action = path.endsWith("/edit") || request.getParameter("id") != null ? "EDIT" : "ADD";
-          if (!access.allows(action + "_" + entity)) throw new AccessDeniedException("You do not have permission to change these records.");
-        }
+        String denial = access.pageDenial(path, request.getParameter("id") != null);
+        if (denial != null) throw new AccessDeniedException(denial);
         return true;
       }
     });

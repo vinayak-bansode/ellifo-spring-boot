@@ -165,7 +165,7 @@
           );
         }
       }
-      window.location.assign(
+      window.ellifoNavigate(
         studentId ? `/students/${studentId}/view` : "/students",
       );
     } catch (error) {

@@ -296,7 +296,7 @@
         body: JSON.stringify(values),
       });
       if (typeof window.showToast === 'function') window.showToast(id ? 'Changes saved.' : 'Event or announcement created.', 'success');
-      window.location.assign(`/events/${encodeURIComponent(saved.id || id)}`);
+      window.ellifoNavigate(`/events/${encodeURIComponent(saved.id || id)}`);
     } catch (saveError) {
       notifyError(saveError.message || 'Could not save this event or announcement.');
       save.disabled = false;

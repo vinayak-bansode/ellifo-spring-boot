@@ -48,7 +48,7 @@
     statusSelect.addEventListener('change', () => { status = statusSelect.value; pageNumber = 1; load(); });
     sourceSelect.addEventListener('change', () => { source = sourceSelect.value; pageNumber = 1; load(); });
     size.addEventListener('change', () => { pageSize = Number(size.value); pageNumber = 1; load(); });
-    configure.addEventListener('click', () => window.location.assign('/enquiries/form-configuration'));
+    configure.addEventListener('click', () => window.ellifoNavigate('/enquiries/form-configuration'));
     add.addEventListener('click', () => editEnquiry());
     page.querySelector('[data-module-refresh]')?.addEventListener('click', load, { once: true });
   }
@@ -105,7 +105,7 @@
     finally { loading.hidden = true; }
   }
   function editEnquiry(row) {
-    window.location.assign(`/enquiries/form${row?.id ? `?id=${encodeURIComponent(row.id)}` : ''}`);
+    window.ellifoNavigate(`/enquiries/form${row?.id ? `?id=${encodeURIComponent(row.id)}` : ''}`);
   }  async function convertEnquiry(row) { if (!window.confirm(`Convert ${row.first_name || 'this enquiry'} to an admission?`)) return; try { const result = await request(`/api/enquiries/${encodeURIComponent(row.id)}/convert-to-admission`, { method: 'POST' }); notify(`Enquiry converted to admission${result?.admission_id ? ` #${result.admission_id}` : ''}.`); await load(); } catch (error) { notify(error.message, true); } }
   async function deleteEnquiry(row) { if (!window.confirm(`Delete enquiry for ${row.first_name || 'this person'}?`)) return; try { await request(`/api/enquiries/${encodeURIComponent(row.id)}`, { method: 'DELETE' }); notify('Enquiry deleted.'); await load(); } catch (error) { notify(error.message, true); } }
   detailsDialog.querySelector('[data-module-details-close]')?.addEventListener('click', () => detailsDialog.close()); detailsDialog.querySelector('[data-module-details-dismiss]')?.addEventListener('click', () => detailsDialog.close());

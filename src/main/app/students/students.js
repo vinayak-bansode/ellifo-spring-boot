@@ -140,11 +140,11 @@
   };
   // Student records use dedicated detail and edit pages.
   $("[data-open-add-student]")?.addEventListener("click", () => {
-    window.location.assign("/students/new");
+    window.ellifoNavigate("/students/new");
   });
   $$("[data-student-detail]").forEach((button) => {
     button.addEventListener("click", () => {
-      window.location.assign(`/students/${button.dataset.id}/view`);
+      window.ellifoNavigate(`/students/${button.dataset.id}/view`);
     });
   });
   $$("[data-delete-student]").forEach(

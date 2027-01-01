@@ -219,8 +219,8 @@
       const saved = await request(routeId ? `/api/transport/routes/${encodeURIComponent(routeId)}` : '/api/transport/routes', { method: routeId ? 'PUT' : 'POST', body: JSON.stringify(payload) });
       const id = saved?.id || routeId;
       notify(routeId ? 'Route updated.' : 'Route created.');
-      if (id) window.location.assign(`/transport/routes/detail?id=${encodeURIComponent(id)}`);
-      else window.location.assign('/transport/routes');
+      if (id) window.ellifoNavigate(`/transport/routes/detail?id=${encodeURIComponent(id)}`);
+      else window.ellifoNavigate('/transport/routes');
     } catch (error) {
       errorBox.textContent = error.message;
       errorBox.hidden = false;
@@ -228,7 +228,7 @@
       saveButton.disabled = false;
     }
   });
-  cancelButton?.addEventListener('click', () => window.location.assign(routeId ? `/transport/routes/detail?id=${routeId}` : '/transport/routes'));
+  cancelButton?.addEventListener('click', () => window.ellifoNavigate(routeId ? `/transport/routes/detail?id=${routeId}` : '/transport/routes'));
   page.querySelector('[data-module-refresh]')?.addEventListener('click', initialize);
   initialize();
 })();

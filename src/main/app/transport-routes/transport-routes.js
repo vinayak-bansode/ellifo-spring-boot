@@ -21,7 +21,7 @@
   }
   function editRoute(route) {
     const url = route?.id ? `/transport/routes/form?id=${encodeURIComponent(route.id)}` : '/transport/routes/form';
-    window.location.assign(url);
+    window.ellifoNavigate(url);
   }  function renderRoutes() {
     head.innerHTML = '<tr><th>Route</th><th>Code</th><th>Vehicle</th><th>Driver</th><th>Stops</th><th>Status</th><th>Actions</th></tr>'; body.replaceChildren();
     const term = search.value.trim().toLowerCase();

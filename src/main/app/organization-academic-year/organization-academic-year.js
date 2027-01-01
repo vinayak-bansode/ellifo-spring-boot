@@ -150,7 +150,7 @@
     });
 
     const migration = A.button('Migration', () => {
-      window.location.href = '/organization/migration';
+      window.ellifoNavigate('/organization/migration');
     });
     migration.classList.add('academic-years-migration');
     migration.prepend(icon('arrow-right-copy'));

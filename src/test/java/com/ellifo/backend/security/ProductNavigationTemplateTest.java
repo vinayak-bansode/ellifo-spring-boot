@@ -17,6 +17,36 @@ import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 
 class ProductNavigationTemplateTest {
   @Test
+  void studentTabsUseServerRouteDecisionsToGuardNavigation() {
+    var resolver = new FileTemplateResolver();
+    resolver.setPrefix("src/main/app/");
+    resolver.setSuffix(".html");
+    var engine = new SpringTemplateEngine();
+    engine.setTemplateResolver(resolver);
+    for (String template : List.of("students/students", "students/student-tools")) {
+      for (String role : List.of("TEACHER", "ADMIN")) {
+        var servlet = new MockServletContext();
+        var request = new MockHttpServletRequest(servlet);
+        request.setRequestURI("/students");
+        var context = new WebContext(JakartaServletWebApplication.buildApplication(servlet)
+            .buildExchange(request, new MockHttpServletResponse()));
+        var jwt = Jwt.withTokenValue("test").header("alg", "none").subject("1")
+            .claim("role", role).claim("permissions", List.of("VIEW_STUDENT", "EDIT_SUBJECT")).build();
+        var access = new ProductUiAccess(new PermissionEvaluator(), new JwtAuthenticationToken(jwt, List.of()));
+        context.setVariable("uiAccess", access);
+        context.setVariable("roleLabel", role);
+        context.setVariable("toolMode", "electives");
+        String html = engine.process(template, Set.of("nav.student-tabs"), context);
+        for (String route : List.of("/students", "/students/import-export", "/students/move-shift", "/students/electives")) {
+          var anchor = java.util.regex.Pattern.compile("<a\\b[^>]*href=\"" + route + "\"[^>]*>").matcher(html);
+          assertThat(anchor.find()).as(template + " " + route).isTrue();
+          assertThat(anchor.group()).contains("data-navigation-denied=\"" + !access.route(route) + "\"");
+        }
+      }
+    }
+  }
+
+  @Test
   void calendarPagesKeepTheirTopbarViewSwitches() {
     var resolver = new FileTemplateResolver();
     resolver.setPrefix("src/main/app/");
@@ -70,6 +100,7 @@ class ProductNavigationTemplateTest {
     context.setVariable("active", "homework");
     context.setVariable("currentPath", "/homework");
     context.setVariable("organizationName", "School");
+    context.setVariable("uiNavigation", List.of());
     var resolver = new FileTemplateResolver();
     resolver.setPrefix("src/main/app/");
     resolver.setSuffix(".html");

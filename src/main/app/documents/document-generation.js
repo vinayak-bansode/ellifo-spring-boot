@@ -187,7 +187,7 @@
         .querySelector("[data-generate]")
         .addEventListener("click", () => {
           if (template.type === "REPORT_CARD")
-            window.location.href = `/templates/report-cards/lms-generation?templateId=${encodeURIComponent(template.id)}`;
+            window.ellifoNavigate(`/templates/report-cards/lms-generation?templateId=${encodeURIComponent(template.id)}`);
           else openGenerator(template);
         });
       grid.append(card);
@@ -437,7 +437,7 @@
       toast(`No generation page is available for ${typeNames[template.type] || "this document"}.`, true);
       return;
     }
-    window.location.assign(`${target}?templateId=${encodeURIComponent(template.id)}`);
+    window.ellifoNavigate(`${target}?templateId=${encodeURIComponent(template.id)}`);
   }
 
   async function loadGeneratorPage() {
@@ -2055,7 +2055,7 @@
     const template = selectedTemplate;
     previewDialog.close();
     if (template?.type === "REPORT_CARD")
-      window.location.href = `/templates/report-cards/lms-generation?templateId=${encodeURIComponent(template.id)}`;
+      window.ellifoNavigate(`/templates/report-cards/lms-generation?templateId=${encodeURIComponent(template.id)}`);
     else openGenerator(template);
   });
   $("[data-generated-search]")?.addEventListener("input", renderGenerated);

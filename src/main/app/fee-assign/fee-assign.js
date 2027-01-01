@@ -269,7 +269,7 @@
     renderStudentOptions();
   });
   form.querySelector("[data-fee-cancel]")?.addEventListener("click", () => {
-    window.location.assign("/fee/fee-structures");
+    window.ellifoNavigate("/fee/fee-structures");
   });
   page.querySelector("[data-module-refresh]")?.addEventListener("click", refreshAssignmentChoices);
   loadChoices().catch((error) => {

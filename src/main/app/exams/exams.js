@@ -402,7 +402,7 @@
         events,
         eventClick: (info) => {
           info.jsEvent.preventDefault();
-          window.location.assign(`/exams/${encodeURIComponent(info.event.id)}/results`);
+          window.ellifoNavigate(`/exams/${encodeURIComponent(info.event.id)}/results`);
         },
         eventDrop: async (info) => {
           const exam = info.event.extendedProps.exam;

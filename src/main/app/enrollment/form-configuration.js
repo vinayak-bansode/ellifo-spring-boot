@@ -53,7 +53,7 @@
   });
   save.addEventListener('click', async () => {
     save.disabled = true; error.hidden = true;
-    try { await request(api, { method: 'PUT', body: JSON.stringify({ fields }) }); window.location.assign(`${type === 'admissions' ? '/admissions' : '/enquiries'}?configured=1`); }
+    try { await request(api, { method: 'PUT', body: JSON.stringify({ fields }) }); window.ellifoNavigate(`${type === 'admissions' ? '/admissions' : '/enquiries'}?configured=1`); }
     catch (failure) { error.textContent = failure.message; error.hidden = false; save.disabled = false; }
   });
   request(api).then((result) => { fields = Array.isArray(result) ? result : result?.fields || []; render(); })

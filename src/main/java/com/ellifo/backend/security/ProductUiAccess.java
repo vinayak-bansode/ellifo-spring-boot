@@ -56,6 +56,18 @@ public final class ProductUiAccess {
     return allows(action + "_" + entity);
   }
 
+  /** Shared by direct page requests and the browser's navigation check. */
+  public String pageDenial(String path, boolean hasId) {
+    String entity = entity(path);
+    if (entity == null && !path.equals("/access-control")) return null;
+    if (!route(path)) return "You do not have access to this page.";
+    if (entity != null && (path.endsWith("/new") || path.endsWith("/form") || path.endsWith("/edit"))) {
+      String action = path.endsWith("/edit") || hasId ? "EDIT" : "ADD";
+      if (!allows(action + "_" + entity)) return "You do not have permission to change these records.";
+    }
+    return null;
+  }
+
   public static String entity(String path) {
     if (path.startsWith("/students/electives")) return "SUBJECT";
     String root = path.replaceFirst("^/", "").split("/", 2)[0];

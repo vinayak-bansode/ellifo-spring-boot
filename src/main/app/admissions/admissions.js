@@ -45,7 +45,7 @@
     let searchTimer; input.addEventListener('input', () => { window.clearTimeout(searchTimer); searchTimer = window.setTimeout(() => { search = input.value.trim(); pageNumber = 1; load(); }, 250); });
     statusSelect.addEventListener('change', () => { status = statusSelect.value; pageNumber = 1; load(); });
     size.addEventListener('change', () => { pageSize = Number(size.value); pageNumber = 1; load(); });
-    configure.addEventListener('click', () => window.location.assign('/admissions/form-configuration')); add.addEventListener('click', () => editAdmission());
+    configure.addEventListener('click', () => window.ellifoNavigate('/admissions/form-configuration')); add.addEventListener('click', () => editAdmission());
     page.querySelector('[data-module-refresh]')?.addEventListener('click', load, { once: true });
   }
   async function openDetails(row) {
@@ -90,7 +90,7 @@
     finally { loading.hidden = true; }
   }
   function editAdmission(row) {
-    window.location.assign(`/admissions/form${row?.id ? `?id=${encodeURIComponent(row.id)}` : ''}`);
+    window.ellifoNavigate(`/admissions/form${row?.id ? `?id=${encodeURIComponent(row.id)}` : ''}`);
   }  async function deleteAdmission(row) { if (!window.confirm(`Delete admission for ${row.first_name || 'this person'}?`)) return; try { await request(`/api/admissions/${encodeURIComponent(row.id)}`, { method: 'DELETE' }); notify('Admission deleted.'); await load(); } catch (error) { notify(error.message, true); } }
   async function convertAdmission(row) { if (!window.confirm(`Convert ${row.first_name || 'this applicant'} to a student?`)) return; try { await request(`/api/admissions/${encodeURIComponent(row.id)}/convert-to-student`, { method: 'POST' }); notify('Admission converted to a student.'); await load(); } catch (error) { notify(error.message, true); } }
   detailsDialog.querySelector('[data-module-details-close]')?.addEventListener('click', () => detailsDialog.close()); detailsDialog.querySelector('[data-module-details-dismiss]')?.addEventListener('click', () => detailsDialog.close());

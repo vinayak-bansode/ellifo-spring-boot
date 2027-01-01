@@ -50,7 +50,7 @@
       for (const field of fields) if (!core.has(field.name) && form.elements.namedItem(field.name)) data[field.name] = form.elements.namedItem(field.name).value;
       values.form_data = data;
       await request(id ? `/api/enquiries/${encodeURIComponent(id)}` : '/api/enquiries/create', { method: id ? 'PUT' : 'POST', body: JSON.stringify(values) });
-      location.assign('/enquiries?saved=1');
+      window.ellifoNavigate('/enquiries?saved=1');
     } catch (err) { error.textContent = err.message; error.hidden = false; error.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     finally { save.disabled = false; }
   });

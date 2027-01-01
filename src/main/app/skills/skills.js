@@ -141,9 +141,9 @@
       const subjectCell = document.createElement('td'); subjectCell.textContent = skill.level === 'Subject' ? (subject?.name || '—') : '—'; tr.append(subjectCell);
       const actions = document.createElement('td'); actions.className = 'assessment-actions';
       const results = document.createElement('button'); results.type = 'button'; results.className = 'skill-results-button'; results.setAttribute('aria-label', `View or enter results for ${skill.name || 'skill'}`); results.innerHTML = '<i class="iconsax icon-task-square-copy" aria-hidden="true"></i>';
-      results.addEventListener('click', () => window.location.assign(`/skills/${encodeURIComponent(skill.id)}/results`)); const actionRow = document.createElement('div'); actionRow.className = 'module-row-actions'; actions.append(actionRow); actionRow.append(results);
+      results.addEventListener('click', () => window.ellifoNavigate(`/skills/${encodeURIComponent(skill.id)}/results`)); const actionRow = document.createElement('div'); actionRow.className = 'module-row-actions'; actions.append(actionRow); actionRow.append(results);
       actionRow.append(actionMenu([
-        ['View / enter results', () => window.location.assign(`/skills/${encodeURIComponent(skill.id)}/results`)],
+        ['View / enter results', () => window.ellifoNavigate(`/skills/${encodeURIComponent(skill.id)}/results`)],
         ['Edit skill', async () => { try { openSkill(await request(`/api/skills/${encodeURIComponent(skill.id)}`)); } catch (error) { notify(error.message, true); } }],
         [skill.is_published ? 'Unpublish' : 'Publish', () => publishSkill(skill)],
         ['Delete', () => deleteSkill(skill), 'danger'],

@@ -31,19 +31,22 @@
           aria-label="Student features"
           th:unless="${#strings.toUpperCase(roleLabel) == 'STUDENT'}"
         >
-          <a class="active" href="/students" aria-current="page"
+          <a class="active" href="/students" aria-current="page" th:attr="data-navigation-denied=${!uiAccess.route('/students')}"
             ><i class="iconsax icon-category-2-copy" aria-hidden="true"></i
             ><span>Dashboard</span></a
           ><a
             href="/students/import-export"
+            th:attr="data-navigation-denied=${!uiAccess.route('/students/import-export')}"
             ><i class="iconsax icon-document-upload-copy" aria-hidden="true"></i
             ><span>Import / export</span></a
           ><a
             href="/students/move-shift"
+            th:attr="data-navigation-denied=${!uiAccess.route('/students/move-shift')}"
             ><i class="iconsax icon-arrow-swap-horizontal-copy" aria-hidden="true"></i
             ><span>Move / shift</span></a
           ><a
             href="/students/electives"
+            th:attr="data-navigation-denied=${!uiAccess.route('/students/electives')}"
             ><i class="iconsax icon-book-copy" aria-hidden="true"></i
             ><span>Elective subjects</span></a
           >

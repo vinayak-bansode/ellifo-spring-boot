@@ -110,7 +110,7 @@
   }
 
   function openForm(test = null) {
-    window.location.assign(test?.id ? `/online-tests/form?id=${encodeURIComponent(test.id)}` : '/online-tests/form');
+    window.ellifoNavigate(test?.id ? `/online-tests/form?id=${encodeURIComponent(test.id)}` : '/online-tests/form');
   }
 
   function visibleTests() {
