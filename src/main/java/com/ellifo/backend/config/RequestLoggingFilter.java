@@ -18,6 +18,17 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Order(-101)
 public class RequestLoggingFilter extends OncePerRequestFilter {
   @Override
+  protected boolean shouldNotFilter(HttpServletRequest request) {
+    if (!"GET".equals(request.getMethod()) && !"HEAD".equals(request.getMethod())) return false;
+    String path = request.getRequestURI().substring(request.getContextPath().length());
+    return path.startsWith("/product/assets/")
+        || path.startsWith("/product/page-assets/")
+        || path.startsWith("/assets/")
+        || path.startsWith("/favicon/")
+        || path.equals("/favicon.ico");
+  }
+
+  @Override
   protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
       FilterChain chain) throws ServletException, IOException {
     Map<String, String> previous = MDC.getCopyOfContextMap();

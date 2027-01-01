@@ -16,6 +16,8 @@ import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -41,6 +43,35 @@ class RequestLoggingFilterTest {
     SecurityContextHolder.clearContext();
     MDC.clear();
     logger.detachAppender(logs);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"/product/assets/shared/theme.js",
+      "/product/page-assets/auth/login.css", "/assets/logo.png",
+      "/favicon/favicon.ico", "/favicon.ico"})
+  void staticAssetsSkipLoggingAndStillReachTheChain(String path) throws Exception {
+    for (String method : List.of("GET", "HEAD")) {
+      var request = new MockHttpServletRequest(method, "/app" + path);
+      request.setContextPath("/app");
+      var response = new MockHttpServletResponse();
+      MDC.put("trace", "existing");
+      filter.doFilter(request, response, (req, res) -> {
+        assertThat(MDC.getCopyOfContextMap()).containsOnlyKeys("trace");
+        response.setStatus(204);
+      });
+      assertThat(response.getStatus()).isEqualTo(204);
+      assertThat(logs.list).isEmpty();
+      assertThat(MDC.getCopyOfContextMap()).containsOnlyKeys("trace");
+    }
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"/", "/attendance", "/api/assets/42", "/api/report.css"})
+  void pagesAndApisStillLog(String path) throws Exception {
+    filter.doFilter(new MockHttpServletRequest("GET", path), new MockHttpServletResponse(),
+        (req, res) -> {});
+    assertThat(logs.list).hasSize(1);
+    assertThat(logs.list.get(0).getFormattedMessage()).contains("HTTP 200 | GET " + path + " |");
   }
 
   @Test
