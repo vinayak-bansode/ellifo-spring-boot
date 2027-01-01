@@ -45,6 +45,7 @@ public class HomeworkService {
   private final EntityManager entityManager;
   private final TeacherStandardSubjectRepository teacherAssignments;
   private final PermissionEvaluator permissionEvaluator;
+  private final NotificationEventPublisher notificationEvents;
 
   @org.springframework.beans.factory.annotation.Value("${app.google.client-id:}")
   private String googleClientId;
@@ -112,7 +113,14 @@ public class HomeworkService {
     h.setSubmissionType(b.getSubmissionType() == null
         ? HomeworkSubmissionType.HARD_SUBMISSION : b.getSubmissionType());
     h.setStatus(b.getStatus() == null ? HomeworkStatus.PUBLISHED : b.getStatus());
-    Map<String, Object> response = homeworkResponse(homeworks.save(h));
+    Homework saved = homeworks.save(h);
+    if (saved.getStatus() == HomeworkStatus.PUBLISHED)
+      notificationEvents.publish(NotificationEvent.of(
+          "homework", currentOrganizationId(), current.userId(), saved.getId(),
+          saved.getTitle(), java.util.Objects.toString(saved.getDescription(), saved.getTitle()),
+          "STANDARD_STUDENTS", List.of(), List.of(saved.getStandardId()), List.of(),
+          saved.getAcademicYearId()));
+    Map<String, Object> response = homeworkResponse(saved);
     return ApiResponseDto.success("Homework created successfully", response)
         .withExtra("homework", response);
   }

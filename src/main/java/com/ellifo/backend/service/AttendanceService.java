@@ -57,6 +57,7 @@ public class AttendanceService {
   private final StandardRepository standardRepository;
   private final CurrentUserService currentUserService;
   private final EntityManager entityManager;
+  private final NotificationEventPublisher notificationEvents;
   private final StandardService standardService;
   private final SubjectService subjectService;
   private final UserService userService;
@@ -69,6 +70,7 @@ public class AttendanceService {
       StandardRepository standardRepository,
       CurrentUserService currentUserService,
       EntityManager entityManager,
+      NotificationEventPublisher notificationEvents,
       StandardService standardService,
       SubjectService subjectService,
       UserService userService) {
@@ -79,6 +81,7 @@ public class AttendanceService {
     this.standardRepository = standardRepository;
     this.currentUserService = currentUserService;
     this.entityManager = entityManager;
+    this.notificationEvents = notificationEvents;
     this.standardService = standardService;
     this.subjectService = subjectService;
     this.userService = userService;
@@ -343,6 +346,14 @@ public class AttendanceService {
     List<Attendance> toSave = prepareAttendanceRecords(
         request, enrolledStudents, existing, organization, standard, academicYear, attendanceDate);
     List<Attendance> saved = attendanceRepository.saveAll(toSave);
+    List<Integer> absentStudentIds = saved.stream()
+        .filter(row -> !row.isPresent()).map(row -> row.getStudent().getId()).toList();
+    if (!absentStudentIds.isEmpty())
+      notificationEvents.publish(NotificationEvent.of(
+          "attendance_absent", organizationId, currentUserService.userId(), null,
+          "Student absent notification",
+          "A student was marked absent on " + attendanceDate + ".",
+          "ABSENT", absentStudentIds, List.of(), List.of(), yearId));
     return attendanceBulkMarkResponse(standardId, attendanceDate, saved);
   }
 

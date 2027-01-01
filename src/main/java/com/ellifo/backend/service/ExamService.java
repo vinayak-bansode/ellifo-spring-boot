@@ -31,6 +31,7 @@ public class ExamService {
   private final StudentStandardRepository enrollments;
   private final StandardService standardService;
   private final com.ellifo.backend.security.PermissionEvaluator permissionEvaluator;
+  private final NotificationEventPublisher notificationEvents;
 
   private void requireScope(String action, Integer standardId, Integer ownerId) {
     if ("ADMIN".equalsIgnoreCase(current.role())) return;
@@ -99,12 +100,20 @@ public class ExamService {
     e.setStatus(b.status() == null ? ExamStatus.ACTIVE : b.status());
     e.setResultStatus(ExamResultStatus.DRAFT);
     e.setCreatedBy(current.userId());
-    return ApiResponseDto.success("Exam created successfully", toExamResponse(exams.save(e)));
+    Exam saved = exams.save(e);
+    if (saved.getStatus() == ExamStatus.ACTIVE || saved.getStatus() == ExamStatus.PUBLISHED)
+      notificationEvents.publish(NotificationEvent.of(
+          "exam", currentOrganizationId(), current.userId(), saved.getId(),
+          saved.getTitle(), java.util.Objects.toString(saved.getDescription(), saved.getTitle()),
+          "STANDARD_STUDENTS", List.of(), List.of(saved.getStandardId()), List.of(),
+          saved.getAcademicYearId()));
+    return ApiResponseDto.success("Exam created successfully", toExamResponse(saved));
   }
 
   @Transactional
   public ApiResponseDto<?> update(Integer id, ExamRequestDto b) {
     Exam e = requireExam(id);
+    ExamStatus before = e.getStatus();
     requireScope("EDIT", e.getStandardId(), e.getCreatedBy());
     if (b.title() != null) e.setTitle(java.util.Objects.toString(b.title(), null));
     if (b.description() != null) e.setDescription(java.util.Objects.toString(b.description(), null));
@@ -126,7 +135,15 @@ public class ExamService {
     if (b.end_date() != null) e.setEndDate(b.end_date());
     if (b.result_publish_date() != null) e.setResultPublishDate(b.result_publish_date());
     if (b.status() != null) e.setStatus(b.status());
-    return ApiResponseDto.success("Exam updated successfully", toExamResponse(exams.save(e)));
+    Exam saved = exams.save(e);
+    if (before != ExamStatus.PUBLISHED
+        && (saved.getStatus() == ExamStatus.ACTIVE || saved.getStatus() == ExamStatus.PUBLISHED))
+      notificationEvents.publish(NotificationEvent.of(
+          "exam", currentOrganizationId(), current.userId(), saved.getId(),
+          saved.getTitle(), java.util.Objects.toString(saved.getDescription(), saved.getTitle()),
+          "STANDARD_STUDENTS", List.of(), List.of(saved.getStandardId()), List.of(),
+          saved.getAcademicYearId()));
+    return ApiResponseDto.success("Exam updated successfully", toExamResponse(saved));
   }
 
   @Transactional

@@ -35,6 +35,7 @@ public class AcademicPlannerService {
   private final AccessibleDataService accessibleDataService;
   private final EntityManager entityManager;
   private final ObjectMapper objectMapper;
+  private final NotificationEventPublisher notificationEvents;
 
   @Transactional(readOnly = true)
   public ApiResponseDto<PagedDataResponseDto<AcademicPlannerResponseDto>> list(
@@ -99,16 +100,23 @@ public class AcademicPlannerService {
     applyPlannerRequest(p, body, false);
     p.setCreatedAt(Instant.now());
     p.setUpdatedAt(Instant.now());
-    return ApiResponseDto.success("Planner entry created successfully", toAcademicPlannerResponse(repository.save(p)));
+    AcademicPlanner saved = repository.save(p);
+    publishPlanner(saved);
+    return ApiResponseDto.success("Planner entry created successfully", toAcademicPlannerResponse(saved));
   }
 
   @Transactional
   public ApiResponseDto<?> update(Integer id, AcademicPlannerRequestDto body) {
     AcademicPlanner p = repository.findScoped(currentUserService.organizationId(), id)
         .orElseThrow(() -> notFound("Planner entry not found"));
+    AcademicPlannerStatus before = p.getStatus();
     applyPlannerRequest(p, body, true);
     p.setUpdatedAt(Instant.now());
-    return ApiResponseDto.success("Planner entry updated successfully", toAcademicPlannerResponse(repository.save(p)));
+    AcademicPlanner saved = repository.save(p);
+    if (before != AcademicPlannerStatus.Published
+        && saved.getStatus() == AcademicPlannerStatus.Published)
+      publishPlanner(saved);
+    return ApiResponseDto.success("Planner entry updated successfully", toAcademicPlannerResponse(saved));
   }
 
   @Transactional
@@ -118,7 +126,9 @@ public class AcademicPlannerService {
         .orElseThrow(() -> notFound("Planner entry not found"));
     p.setStatus(status);
     p.setUpdatedAt(Instant.now());
-    return ApiResponseDto.success("Status updated successfully", toAcademicPlannerResponse(repository.save(p)));
+    AcademicPlanner saved = repository.save(p);
+    publishPlanner(saved);
+    return ApiResponseDto.success("Status updated successfully", toAcademicPlannerResponse(saved));
   }
 
   @Transactional
@@ -229,6 +239,25 @@ public class AcademicPlannerService {
       return true;
     List<Integer> targets = p.getTargetAudience();
     return targets == null || targets.isEmpty() || targets.stream().anyMatch(allowed::contains);
+  }
+
+  private void publishPlanner(AcademicPlanner p) {
+    if (p.getStatus() != AcademicPlannerStatus.Published
+        || (p.getType() != AcademicPlannerType.Announcement
+            && p.getType() != AcademicPlannerType.Holiday))
+      return;
+    notificationEvents.publish(NotificationEvent.of(
+        p.getType().name().toLowerCase(Locale.ROOT),
+        currentUserService.organizationId(),
+        currentUserService.userId(),
+        p.getId(),
+        p.getTitle(),
+        java.util.Objects.toString(p.getBody(), p.getTitle()),
+        "ALL_ACCESSIBLE",
+        List.of(),
+        List.of(),
+        p.getTargetAudience(),
+        p.getAcademicYear() == null ? null : p.getAcademicYear().getId()));
   }
 
   private List<Integer> viewerStandards(Integer org, Integer year, Integer requestedStudent) {

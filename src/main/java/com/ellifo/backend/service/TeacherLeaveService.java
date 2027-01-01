@@ -46,6 +46,7 @@ public class TeacherLeaveService {
   private final CurrentUserService currentUserService;
   private final UserService userService;
   private final EntityManager entityManager;
+  private final NotificationEventPublisher notificationEvents;
 
   @Transactional(readOnly = true)
   public ApiResponseDto<List<TeacherLeaveResponseDto>> list(TeacherLeaveFilterDto filters, Integer yearId, boolean allYears) {
@@ -177,9 +178,15 @@ public class TeacherLeaveService {
           "You already have a pending or approved leave request for the selected date range");
     }
     Integer yearId = resolveLeaveAcademicYear(input.getAcademicYearId(), start, organizationId);
+    TeacherLeave saved = saveLeaveApplication(
+        input, organizationId, teacher, yearId, start, end, halfDay, period);
+    notificationEvents.publish(NotificationEvent.of(
+        "teacher_leave_request", organizationId, currentUserId, saved.getId(),
+        "New teacher leave request",
+        teacher.getFirstName() + " " + teacher.getLastName() + " requested leave.",
+        "ADMIN", List.of(), List.of(), List.of(), null));
     return ApiResponseDto.success(
-        "Leave application submitted successfully",
-        toResponse(saveLeaveApplication(input, organizationId, teacher, yearId, start, end, halfDay, period)));
+        "Leave application submitted successfully", toResponse(saved));
   }
 
   /** Applies a leave for the caller or verifies that a manager may apply for another teacher. */
@@ -272,6 +279,12 @@ public class TeacherLeaveService {
         userService.requireInOrganization(
             currentUserService.userId(), currentUserService.organizationId()));
     leave.setActionAt(Instant.now());
+    notificationEvents.publish(NotificationEvent.of(
+        "teacher_leave_" + status.name().toLowerCase(Locale.ROOT),
+        currentUserService.organizationId(), currentUserService.userId(), leave.getId(),
+        "Teacher leave request " + status.name().toLowerCase(Locale.ROOT),
+        "Your leave request was " + status.name().toLowerCase(Locale.ROOT) + ".",
+        "TEACHER", List.of(leave.getTeacher().getId()), List.of(), List.of(), null));
     return ApiResponseDto.success(
         "Leave request " + status.name().toLowerCase(Locale.ROOT) + " successfully", toResponse(leave));
   }
