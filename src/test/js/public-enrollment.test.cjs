@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 class Element {
-  constructor(tag = 'div') { this.tag = tag; this.children = []; this.events = {}; this.dataset = {}; this.hidden = true; this.value = ''; this.attributes = {}; }
+  constructor(tag = 'div') { this.tag = tag; this.tagName = tag.toUpperCase(); this.children = []; this.events = {}; this.dataset = {}; this.hidden = true; this.value = ''; this.attributes = {}; }
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; }
   addEventListener(event, callback) { this.events[event] = callback; }
@@ -19,10 +19,11 @@ async function fixture(fields, options = {}) {
   node('form-root').dataset = { formType: options.kind || 'enquiry', publicToken: 'school-token' };
   node('public-form-submit').textContent = 'Submit enquiry';
   const requests = [];
+  const enhanced = [];
   const document = { getElementById: node, createElement: tag => new Element(tag) };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,
-    '../../main/resources/static/assets/public/enrollment-form.js'), 'utf8'), {
-    document, URL, window: { location: { origin: 'https://school.test' } },
+    '../../main/app/enrollment/public-form.js'), 'utf8'), {
+    document, URL, window: { location: { origin: 'https://school.test' }, EllifoDropdowns: { enhance: control => enhanced.push(control) } },
     fetch: async (url, request = {}) => {
       requests.push({ url, request });
       if (request.method === 'POST' && options.post) return options.post();
@@ -33,7 +34,7 @@ async function fixture(fields, options = {}) {
   });
   await tick();
   const all = el => [el, ...el.children.flatMap(all)];
-  return { node, document, requests, controls: () => all(node('public-form-sections')).filter(el => el.name) };
+  return { node, document, requests, enhanced, controls: () => all(node('public-form-sections')).filter(el => el.name) };
 }
 const baseFields = [
   { name: 'first_name', label: 'First Name', required: true, type: 'text' },
@@ -91,4 +92,17 @@ test('does not reconstruct disabled fields when no configured fields are enabled
   assert.equal(f.node('public-form').hidden, true);
   assert.match(f.node('message').textContent, /no available fields/);
   assert.equal(f.controls().length, 0);
+});
+
+
+test('class applied is a school class dropdown, including when no classes are available', async () => {
+  for (const options of [['Class 1 - A', 'Class 2 - B'], []]) {
+    const f = await fixture([{ name: 'class_applied', type: 'select', required: true, options }], { kind: 'admission' });
+    const control = f.controls()[0];
+    assert.equal(control.tag, 'select');
+    assert.deepEqual(f.enhanced, [control]);
+    assert.equal(control.required, true);
+    assert.deepEqual(control.children.map(option => option.value), ['', ...options]);
+    assert.equal(control.children[0].textContent, options.length ? 'Select a class' : 'No classes available');
+  }
 });

@@ -7,9 +7,11 @@
   <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico" />
   <title th:text="${formType == 'admission' ? 'Admission form · Ellifo' : 'Enquiry form · Ellifo'}">School form · Ellifo</title>
   <link rel="stylesheet" href="/product/assets/shared/theme-colors.css" />
+  <link rel="stylesheet" href="/product/assets/shared/product-controls.css" />
   <link rel="stylesheet" href="/product/page-assets/students/student-form.css" />
-  <link rel="stylesheet" href="/assets/public/enrollment-form.css" />
-  <script src="/assets/public/enrollment-form.js" defer></script>
+  <link rel="stylesheet" href="/product/page-assets/enrollment/public-form.css" />
+  <script src="/product/assets/shared/product.js" defer></script>
+  <script src="/product/page-assets/enrollment/public-form.js" defer></script>
 </head>
 <body class="public-enrollment-page">
 <main id="form-root" class="public-enrollment-workspace student-workspace student-record-page" th:attr="data-public-token=${publicToken},data-form-type=${formType}">

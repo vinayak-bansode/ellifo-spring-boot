@@ -538,6 +538,18 @@ class ApplicationIntegrationTest {
     @Test
     void publicEnrollmentFormsShowBrandingAndAcceptUnauthenticatedSubmissions() throws Exception {
         String token = UUID.randomUUID().toString();
+        TimetableFixture classFixture = createTimetableFixture();
+        Organization otherSchool = new Organization();
+        otherSchool.setName("Other school");
+        organizations.saveAndFlush(otherSchool);
+        Standard foreignClass = new Standard();
+        foreignClass.setOrganization(otherSchool);
+        foreignClass.setClassName("Foreign class");
+        standards.saveAndFlush(foreignClass);
+        Standard oldClass = new Standard();
+        oldClass.setOrganization(organization);
+        oldClass.setClassName("Old class");
+        standards.saveAndFlush(oldClass);
         byte[] logo = new byte[] {(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 1, 2, 3};
         String filename = organizationAssets.store(organization.getId(), "logo",
                 new org.springframework.mock.web.MockMultipartFile("file", "school.png", "image/png", logo));
@@ -549,12 +561,20 @@ class ApplicationIntegrationTest {
                 ResponseEntity<String> page = http.getForEntity("/public/" + kind + "/" + token + "/form", String.class);
                 assertThat(page.getStatusCode()).isEqualTo(HttpStatus.OK);
                 assertThat(page.getBody()).contains("id=\"school-logo\"", "id=\"school-name\"", "student-record-form",
-                        "enrollment-form.css", "enrollment-form.js");
+                        "/product/page-assets/enrollment/public-form.css", "/product/page-assets/enrollment/public-form.js");
                 ResponseEntity<Map> data = http.getForEntity("/public/" + kind + "/" + token, Map.class);
                 assertThat(data.getStatusCode()).isEqualTo(HttpStatus.OK);
                 Map<String, Object> form = (Map<String, Object>) data.getBody().get("data");
                 assertThat((Map<String, Object>) form.get("organization"))
                         .containsEntry("name", organization.getName()).containsEntry("logo_url", organization.getLogoUrl());
+                if ("admission".equals(kind)) {
+                    List<Map<String, Object>> fields = (List<Map<String, Object>>) form.get("fields");
+                    Map<String, Object> applied = fields.stream()
+                            .filter(field -> "class_applied".equals(field.get("name"))).findFirst().orElseThrow();
+                    assertThat(applied).containsEntry("type", "select");
+                    assertThat((List<String>) applied.get("options"))
+                            .containsExactly(classFixture.standard().getDisplayLabel());
+                }
             }
             ResponseEntity<byte[]> image = http.getForEntity("/public/school/" + token + "/logo", byte[].class);
             assertThat(image.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -562,9 +582,18 @@ class ApplicationIntegrationTest {
             assertThat(image.getBody()).isEqualTo(logo);
             assertThat(http.getForEntity("/public/school/missing-token/logo", String.class).getStatusCode())
                     .isEqualTo(HttpStatus.NOT_FOUND);
-            for (String asset : List.of("/assets/public/enrollment-form.css", "/assets/public/enrollment-form.js",
+            for (String asset : List.of("/product/page-assets/enrollment/public-form.css", "/product/page-assets/enrollment/public-form.js",
                     "/product/page-assets/students/student-form.css")) {
-                assertThat(http.getForEntity(asset, String.class).getStatusCode()).as(asset).isEqualTo(HttpStatus.OK);
+                ResponseEntity<String> resource = http.getForEntity(asset, String.class);
+                assertThat(resource.getStatusCode()).as(asset).isEqualTo(HttpStatus.OK);
+                assertThat(resource.getBody()).as(asset).isNotBlank();
+                if (asset.endsWith("public-form.js")) {
+                    assertThat(resource.getHeaders().getContentType().toString()).contains("javascript");
+                    assertThat(resource.getBody()).contains("renderFields", "brandSchool");
+                } else if (asset.endsWith("public-form.css")) {
+                    assertThat(resource.getHeaders().getContentType().toString()).contains("text/css");
+                    assertThat(resource.getBody()).contains(".public-enrollment-page", "[hidden]");
+                }
             }
             ResponseEntity<Map> submitted = http.postForEntity("/public/enquiry/" + token,
                     Map.of("first_name", "Public", "last_name", "Family", "phone", "9876543210"), Map.class);
@@ -579,6 +608,19 @@ class ApplicationIntegrationTest {
         } finally {
             java.nio.file.Files.deleteIfExists(organizationAssets.load(organization.getId(), "logo", filename).getFile().toPath());
         }
+    }
+
+    @Test
+    void feeAssignmentUsesPageHeadingInsteadOfGenericListToolbar() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        headers.setAccept(List.of(MediaType.TEXT_HTML));
+        ResponseEntity<String> page = http.exchange("/fee/assign", HttpMethod.GET,
+                new HttpEntity<>(headers), String.class);
+        assertThat(page.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(page.getBody()).contains("fee-assignment-heading", "<h1>Assign fees</h1>",
+                "data-module-refresh", "data-fee-student-search", "data-module-dialog-save")
+                .doesNotContain("ui-list-toolbar", "data-module-export", "data-module-add", "Search records...");
     }
 
     @Test

@@ -849,3 +849,11 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Assignment has a page heading like Holidays, rather than a generic list toolbar. */
+.fee-assignment-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 3px 0 20px; margin-bottom: 16px; border-bottom: 1px solid var(--color-slate-200); }
+.fee-assignment-heading .module-eyebrow { color: var(--color-primary-600); }
+.fee-assignment-heading h1 { margin: 7px 0 5px; color: var(--color-slate-800); font: 800 clamp(25px, 2vw, 32px)/1.18 'Plus Jakarta Sans', Inter, sans-serif; letter-spacing: -.035em; }
+.fee-assignment-heading p { margin: 0; color: var(--color-slate-500); font-size: 13px; line-height: 1.5; }
+.fee-assignment-heading > button { flex: none; }
+@media(max-width:600px) { .fee-assignment-heading { align-items: flex-start; gap: 14px; }.fee-assignment-heading h1 { font-size: 25px; } }

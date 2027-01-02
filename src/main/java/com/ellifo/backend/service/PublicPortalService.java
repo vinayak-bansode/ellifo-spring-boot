@@ -33,6 +33,8 @@ public class PublicPortalService {
   private final EnquiryRepository enquiries;
   private final AdmissionRepository admissions;
   private final ContactEnquiryRepository contactEnquiries;
+  private final com.ellifo.backend.repository.StandardRepository standards;
+  private final com.ellifo.backend.repository.AcademicYearRepository academicYears;
 
   @Transactional
   public ApiResponseDto<?> submitContact(ContactEnquiryRequestDto request) {
@@ -75,7 +77,23 @@ public class PublicPortalService {
     Organization organization = organization(token);
     Map<String, Object> data = new LinkedHashMap<>();
     data.put("organization", school(organization));
-    data.put("fields", PublicFormFieldDefaults.enabledFields(formFields(organization.getId(), type)));
+    List<Map<String, Object>> fields = PublicFormFieldDefaults.enabledFields(formFields(organization.getId(), type));
+    if ("ADMISSION_FORM".equals(type)) {
+      var currentYear = academicYears.findFirstByOrganization_IdAndCurrentTrueAndActiveTrue(organization.getId());
+      var classes = currentYear
+          .map(year -> standards.findAllByOrganization_IdAndAcademicYear_Id(organization.getId(), year.getId()))
+          .orElseGet(() -> standards.findAllByOrganization_Id(organization.getId()));
+      var options = classes.stream().map(com.ellifo.backend.entity.Standard::getDisplayLabel)
+          .filter(label -> !label.isBlank()).distinct().sorted(String.CASE_INSENSITIVE_ORDER).toList();
+      fields = fields.stream().map(field -> {
+        if (!"class_applied".equals(field.get("name"))) return field;
+        Map<String, Object> dropdown = new LinkedHashMap<>(field);
+        dropdown.put("type", "select");
+        dropdown.put("options", options);
+        return dropdown;
+      }).toList();
+    }
+    data.put("fields", fields);
     return ApiResponseDto.success("Form retrieved successfully", data);
   }
 

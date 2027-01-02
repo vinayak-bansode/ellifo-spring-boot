@@ -70,8 +70,8 @@
     if (type === 'boolean' || type === 'checkbox') {
       control = node('select');
       [['', 'Choose an option'], ['true', 'Yes'], ['false', 'No']].forEach(([value, text]) => { const option = node('option', text); option.value = value; control.append(option); });
-    } else if ((type === 'select' || type === 'dropdown') && options.length) {
-      control = node('select'); const placeholder = node('option', 'Select an option'); placeholder.value = ''; control.append(placeholder);
+    } else if ((type === 'select' || type === 'dropdown') && (options.length || name === 'class_applied')) {
+      control = node('select'); const placeholder = node('option', name === 'class_applied' ? (options.length ? 'Select a class' : 'No classes available') : 'Select an option'); placeholder.value = ''; control.append(placeholder);
       options.forEach(item => {
         const value = typeof item === 'object' && item !== null ? item.value ?? item.label : item;
         const text = typeof item === 'object' && item !== null ? item.label ?? item.value : String(item).replaceAll('_', ' ');
@@ -116,6 +116,9 @@
   request().then(data => {
     brandSchool(data?.organization); renderFields(Array.isArray(data?.fields) ? data.fields : []);
     ready = true; form.hidden = false;
+    controls.forEach(({ control }) => {
+      if (control.tagName === 'SELECT') window.EllifoDropdowns?.enhance(control);
+    });
   }).catch(error => showError(error.message)).finally(() => { loading.hidden = true; });
   form.addEventListener('submit', async event => {
     event.preventDefault(); if (!ready || sending || !form.reportValidity()) return;

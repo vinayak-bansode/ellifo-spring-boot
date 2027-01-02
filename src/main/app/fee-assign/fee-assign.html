@@ -27,16 +27,12 @@
       <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
       <div class="academic-page module-page"
         th:attr="data-api-path=${moduleApiPath},data-page-path=${currentPath},data-page-mode=${modulePageMode},data-record-id=${moduleRecordId},data-unavailable-reason=${moduleUnavailableReason}">
+        <header class="fee-assignment-heading">
+          <div><span class="module-eyebrow">FEE MANAGEMENT</span><h1 th:text="${pageTitle}">Assign fees</h1><p th:text="${pageSubtitle}">Assign a fee structure to students and review their balances.</p></div>
+          <button type="button" class="btn btn-outline-secondary secondary-button" data-module-refresh><i class="iconsax icon-refresh-copy" aria-hidden="true"></i>Refresh</button>
+        </header>
         <section class="module-panel">
-          <div th:replace="~{product/fragments/list-workspace :: toolbar(~{::listToolbarContent}, '')}"><th:block th:fragment="listToolbarContent">
 
-              <label class="module-search"><span class="sr-only">Search records</span><input type="search"
-                  placeholder="Search records..." data-module-search /></label>
-              <div class="module-filters" data-module-filters></div>
-
-              <button type="button" class="btn btn-outline-secondary secondary-button" data-module-export>Export CSV</button>
-              <button data-permission="ASSIGN_FEE" type="button" class="btn btn-primary primary-button" data-module-add hidden>Add record</button>
-            </th:block></div>
           <div class="module-feedback" data-module-feedback role="status" hidden></div>
           <div class="module-loading" data-module-loading><span class="module-spinner"></span><span>Loading
               records…</span></div>
