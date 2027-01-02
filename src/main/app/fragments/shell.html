@@ -245,12 +245,12 @@
         >
         <div
           class="nav-group"
-          th:classappend="${active == 'exams' or active == 'online-tests' or active == 'skills'} ? ' active expanded'"
+          th:classappend="${active == 'exams' or active == 'online-tests' or active == 'skills' or active == 'report-cards'} ? ' active expanded'"
         >
           <button
             type="button"
             class="nav-group-toggle"
-            th:attr="aria-expanded=${active == 'exams' or active == 'online-tests' or active == 'skills'}"
+            th:attr="aria-expanded=${active == 'exams' or active == 'online-tests' or active == 'skills' or active == 'report-cards'}"
             aria-expanded="false"
           >
             <b class="active-rail"></b><i
@@ -276,6 +276,9 @@
               th:classappend="${active == 'skills'} ? ' active'"
               th:attr="aria-current=${active == 'skills'} ? 'page' : null"
               >Skills</a
+            >
+            <a th:if="${uiAccess.route('/templates/report-cards')}" th:href="@{/templates/report-cards}" th:classappend="${#strings.startsWith(currentPath, '/templates/report-cards')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/templates/report-cards')} ? 'page' : null"
+              >Progress Cards / Marksheets</a
             >
           </div>
         </div>
@@ -387,8 +390,8 @@
             ><a th:if="${uiAccess.route('/transport/students')}" th:href="@{/transport/students}" th:classappend="${currentPath == '/transport/students'} ? ' active'" th:attr="aria-current=${currentPath == '/transport/students'} ? 'page' : null">Student Transport</a>
           </div>
         </div>
-        <div class="nav-group" th:classappend="${#strings.startsWith(currentPath, '/templates/') or currentPath == '/reports'} ? ' expanded'">
-          <button type="button" class="nav-group-toggle" aria-expanded="false" th:attr="aria-expanded=${#strings.startsWith(currentPath, '/templates/') or currentPath == '/reports'}">
+        <div class="nav-group" th:classappend="${(#strings.startsWith(currentPath, '/templates/') and !#strings.startsWith(currentPath, '/templates/report-cards')) or currentPath == '/reports'} ? ' expanded'">
+          <button type="button" class="nav-group-toggle" aria-expanded="false" th:attr="aria-expanded=${(#strings.startsWith(currentPath, '/templates/') and !#strings.startsWith(currentPath, '/templates/report-cards')) or currentPath == '/reports'}">
             <b class="active-rail"></b><i
               class="iconsax icon-document-copy-copy nav-icon"
               aria-hidden="true"
@@ -396,9 +399,7 @@
             ><span class="nav-label">Documents</span><i class="nav-chevron"></i>
           </button>
           <div class="nav-children">
-            <a th:if="${uiAccess.route('/templates/report-cards')}" th:href="@{/templates/report-cards}" th:classappend="${#strings.startsWith(currentPath, '/templates/report-cards')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/templates/report-cards')} ? 'page' : null"
-              >Progress Cards / Marksheets</a
-            ><a th:if="${uiAccess.route('/templates/id-cards')}" th:href="@{/templates/id-cards}" th:classappend="${#strings.startsWith(currentPath, '/templates/id-cards')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/templates/id-cards')} ? 'page' : null">ID Cards</a
+            <a th:if="${uiAccess.route('/templates/id-cards')}" th:href="@{/templates/id-cards}" th:classappend="${#strings.startsWith(currentPath, '/templates/id-cards')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/templates/id-cards')} ? 'page' : null">ID Cards</a
             ><a th:if="${uiAccess.route('/templates/leaving-certificates')}" th:href="@{/templates/leaving-certificates}" th:classappend="${#strings.startsWith(currentPath, '/templates/leaving-certificates')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/templates/leaving-certificates')} ? 'page' : null"
               >Leaving Certificates</a
             ><a th:if="${uiAccess.route('/templates/bonafide')}" th:href="@{/templates/bonafide}" th:classappend="${#strings.startsWith(currentPath, '/templates/bonafide')} ? ' active'" th:attr="aria-current=${#strings.startsWith(currentPath, '/templates/bonafide')} ? 'page' : null">Bonafide</a

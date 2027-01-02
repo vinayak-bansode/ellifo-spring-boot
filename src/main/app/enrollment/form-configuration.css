@@ -35,3 +35,11 @@
 .enrollment-config-save { border-color: var(--color-primary-600); background: var(--color-primary-600); color: var(--color-white); }
 .enrollment-config-save:disabled { opacity: .6; cursor: wait; }
 @media(max-width:720px) { .enrollment-config-page { padding: 14px; }.enrollment-config-heading,.enrollment-config-toolbar { align-items: flex-start; flex-direction: column; padding: 18px; }.enrollment-config-search { width: 100%; }.enrollment-config-columns,.enrollment-config-row { grid-template-columns: minmax(0,1fr) 62px 94px; }.enrollment-config-columns { padding-inline: 18px; }.enrollment-config-list { padding-inline: 18px; }.enrollment-config-actions { padding: 14px 18px; } }
+
+.enrollment-public-link { padding: 18px 28px; border-bottom: 1px solid var(--color-slate-100); }
+.enrollment-public-link label { color: var(--color-slate-700); font-weight: 650; }
+.enrollment-public-link p { margin: 7px 0; color: var(--color-slate-500); font-size: 12px; }
+.enrollment-public-link-controls { display: flex; flex-wrap: wrap; gap: 10px; }
+.enrollment-public-link-controls input { flex: 1 1 240px; min-width: 0; padding: 10px 12px; border: 1px solid var(--color-slate-200); border-radius: 9px; color: var(--color-slate-700); background: var(--color-slate-50); }
+.enrollment-public-link-controls [hidden] { display: none; }
+@media(max-width:720px) { .enrollment-public-link { padding: 18px; } }

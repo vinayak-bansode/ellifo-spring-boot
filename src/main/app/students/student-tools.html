@@ -14,6 +14,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/app-ui.css}" />
   <script th:src="@{/product/assets/shared/theme.js}" defer></script>
   <script th:src="@{/product/assets/shared/ui-layout.js}" defer></script>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/workspace-tabs.css}" />
 </head>
 <body class="app-page">
   <div class="app-frame">
@@ -22,7 +23,7 @@
     <main class="app-main">
       <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
       <div class="academic-page student-tools" th:attr="data-tool-mode=${toolMode}">
-        <nav class="student-tabs" aria-label="Student features" th:unless="${#strings.toUpperCase(roleLabel) == 'STUDENT'}">
+        <nav class="student-tabs workspace-tabs" aria-label="Student features" th:unless="${#strings.toUpperCase(roleLabel) == 'STUDENT'}">
           <a href="/students" th:attr="data-navigation-denied=${!uiAccess.route('/students')}"><i class="iconsax icon-category-2-copy" aria-hidden="true"></i><span>Dashboard</span></a>
           <a href="/students/import-export" th:classappend="${toolMode == 'import-export'} ? ' active'" th:attr="aria-current=${toolMode == 'import-export'} ? 'page' : null,data-navigation-denied=${!uiAccess.route('/students/import-export')}"><i class="iconsax icon-document-upload-copy" aria-hidden="true"></i><span>Import / export</span></a>
           <a href="/students/move-shift" th:classappend="${toolMode == 'move-shift'} ? ' active'" th:attr="aria-current=${toolMode == 'move-shift'} ? 'page' : null,data-navigation-denied=${!uiAccess.route('/students/move-shift')}"><i class="iconsax icon-arrow-swap-horizontal-copy" aria-hidden="true"></i><span>Move / shift</span></a>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <th:block th:replace="~{product/fragments/branding :: favicon}"></th:block>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/theme-colors.css}" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title th:text="${pageTitle + ' · Ellifo'}">Classes · Ellifo</title>
+    <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
+    <link rel="stylesheet" th:if="${classDetail == true and canAddStudent}" th:href="@{/product/page-assets/students/student-form.css}" />
+    <link rel="stylesheet" th:href="@{/product/page-assets/classes/classes.css}" />
+      <link rel="stylesheet" th:href="@{/product/assets/shared/page-toolbar-alignment.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/app-ui.css}" />
+  <script th:src="@{/product/assets/shared/theme.js}" defer></script>
+  <script th:src="@{/product/assets/shared/ui-layout.js}" defer></script>
+    <link rel="stylesheet" th:href="@{/product/page-assets/classes/class-details.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/teacher-chips.css}" />
+    <link rel="stylesheet" th:href="@{/product/assets/shared/subject-dialog.css}" />
+</head>
+  <body class="app-page class-workspace-page">
+    <div class="app-frame">
+      <div class="sidebar-scrim" data-sidebar-close></div>
+      <aside th:replace="~{product/fragments/shell :: sidebar('classes')}"></aside>
+      <main class="app-main">
+        <header th:replace="~{product/fragments/shell :: topbar('Classes', 'Class details')}"></header>
+          <section class="class-detail-overview class-context-bar" aria-label="Current class">
+            <div class="class-detail-identity"><span class="class-detail-avatar"><i class="iconsax icon-teacher-copy" aria-hidden="true"></i></span><div><h2 th:text="${pageTitle}">Class 10 - A</h2><p th:text="${classSubtitles[schoolClass.id]}">Class information</p></div></div>
+            <div class="class-detail-summary"><div><strong th:text="${#lists.size(subjectsByClass[schoolClass.id])}">0</strong><span>Subjects</span></div><div><strong th:text="${teacherCountsByClass[schoolClass.id]}">0</strong><span>Teachers</span></div><div th:if="${canViewStudents}"><strong th:text="${#lists.size(classStudents)}">0</strong><span>Students</span></div></div>
+            <label class="class-switcher">Switch class<select data-class-switcher aria-label="Switch class"><option th:each="option : ${classSwitchOptions}" th:value="@{/classes/{id}(id=${option.id})}" th:selected="${option.id == selectedClassId}" th:text="${option.className + (option.section != null ? ' - ' + option.section : '')}">Class</option></select></label>
+          </section>
+        <div class="academic-page class-detail-page">
+          <div class="class-detail-layout">
+          <aside class="class-page-sidebar" aria-label="Class workspace sidebar">
+          <span class="class-page-menu-label">CLASS SECTIONS</span>
+          <nav class="class-page-menu" aria-label="Class information">
+              <button type="button" class="active" data-class-tab="subjects" aria-pressed="true"><i class="iconsax icon-book-copy" aria-hidden="true"></i>Subjects &amp; Teachers</button>
+              <button type="button" data-class-tab="optional-subjects" th:if="${canManageClassElectives}"><i class="iconsax icon-book-copy" aria-hidden="true"></i>Optional Subjects <span th:text="${#lists.size(optionalSubjects)}">0</span></button>
+              <button type="button" data-class-tab="students" th:if="${canViewStudents}"><i class="iconsax icon-people-copy" aria-hidden="true"></i>Students <span th:text="${#lists.size(classStudents)}">0</span></button>
+              <button type="button" data-class-tab="add-student" th:if="${canAddStudent}"><i class="iconsax icon-user-add-copy" aria-hidden="true"></i>Add Student</button>
+              <button type="button" data-class-tab="import-export" th:if="${canAddStudent or canViewStudents}"><i class="iconsax icon-document-upload-copy" aria-hidden="true"></i>Import / Export</button>
+              <button type="button" data-class-tab="student-subjects" th:if="${canManageClassElectives and canViewStudents}"><i class="iconsax icon-category-copy" aria-hidden="true"></i>Student · Subject</button>
+              <a th:if="${uiAccess.route('/templates/id-cards/generate')}" th:href="@{/templates/id-cards(classId=${selectedClassId})}" data-id-card-generation><i class="iconsax icon-card-copy" aria-hidden="true"></i>ID Card Generation</a>
+              <button type="button" data-class-tab="details"><i class="iconsax icon-buildings-copy" aria-hidden="true"></i>Class Details</button>
+          </nav>
+          </aside>
+          <section class="class-card class-detail-card">
+            <section class="class-panel active" data-class-panel="subjects">
+              <div class="class-section-heading"><div><h2>Subjects &amp; teachers</h2><p>Manage the subjects taught in this class and their assigned teachers.</p></div><button type="button" class="btn primary-button" th:if="${canAddSubject}" data-open-subject-form><i class="iconsax icon-add-copy" aria-hidden="true"></i>Add subject</button></div>
+              <div class="class-subject-table-wrap"><table class="class-subject-table"><thead><tr><th>Subject</th><th>Assigned teachers</th><th>Type</th><th>Actions</th></tr></thead><tbody>
+                <tr th:each="subject : ${subjectsByClass[schoolClass.id]}">
+                  <td><strong th:text="${subject.name}">Mathematics</strong><small th:text="${subject.code ?: 'No subject code'}"></small></td>
+                  <td><div th:replace="~{product/fragments/teacher-chips :: chips(${assignmentsBySubject[subject.id]})}"></div></td>
+                  <td><span class="class-subject-type" th:classappend="${subject.elective ? 'is-optional' : ''}" th:text="${subject.elective ? 'Optional' : 'Core'}">Core</span></td>
+                  <td><div class="class-subject-row-actions"><button type="button" class="btn secondary-button" th:if="${canAssignTeacher}" data-assign-class-subject th:attr="data-id=${subject.id},data-standard-id=${schoolClass.id},data-name=${subject.name}">Assign teacher</button><button type="button" class="class-detail-edit" th:if="${canEditSubject}" data-edit-class-subject th:attr="data-id=${subject.id},data-standard-id=${schoolClass.id},data-name=${subject.name},data-code=${subject.code},data-description=${subject.description},data-active=${subject.active},data-elective=${subject.elective}" th:aria-label="${'Edit ' + subject.name}"><i class="iconsax icon-edit-copy" aria-hidden="true"></i></button></div></td>
+                </tr>
+              </tbody></table></div>
+              <div class="class-detail-empty" th:if="${#lists.isEmpty(subjectsByClass[schoolClass.id])}"><i class="iconsax icon-book-copy" aria-hidden="true"></i><h3>No subjects yet</h3><p>Add the first subject to start setting up this class.</p></div>
+
+            </section>
+              <section class="class-panel" hidden data-class-panel="add-student" th:if="${classDetail == true and canAddStudent}">
+                <div class="student-workspace student-record-page class-add-student">
+                  <h3>Add student to this class</h3>
+                  <th:block th:replace="~{product/students/student-form :: studentForm}"></th:block>
+                </div>
+              </section>
+              <section class="class-panel" hidden data-class-panel="optional-subjects" th:if="${classDetail == true and canManageClassElectives}">
+                <div class="class-electives" data-class-electives>
+                  <nav class="class-elective-sidebar" aria-label="Optional subjects">
+                    <h3>Optional subjects</h3>
+                    <button type="button" th:each="subject : ${optionalSubjects}" data-class-elective th:attr="data-id=${subject.id},data-name=${subject.name}" aria-pressed="false" th:text="${subject.name}">Subject</button>
+                    <p th:if="${#lists.isEmpty(optionalSubjects)}">No optional subjects in this class. Mark a subject as elective to manage its students here.</p>
+                  </nav>
+                  <div class="class-elective-content">
+                    <h3 data-class-elective-title>Select an optional subject</h3>
+                    <p data-class-elective-status role="status">Choose a subject to view and assign its students.</p>
+                <label class="class-student-search">Search students<input type="search" data-class-elective-search placeholder="Search name or roll number" disabled /></label>
+                    <label class="class-elective-select-all"><input type="checkbox" data-class-elective-all disabled /> Select all visible students</label>
+                    <div class="class-elective-list" data-class-elective-list></div>
+                    <p data-class-elective-error role="alert" hidden></p>
+                    <button type="button" class="btn primary-button" data-class-elective-save disabled>Save students</button>
+                  </div>
+                </div>
+              </section>
+              <section class="class-panel" hidden data-class-panel="students" th:if="${classDetail == true and canViewStudents}">
+                <div class="class-section-heading"><div><h2>Class students</h2><p>Student records and enrollment information for this class.</p></div><button type="button" class="btn primary-button" th:if="${canAddStudent}" data-open-class-student>Add student</button></div>
+                <div class="class-roster-toolbar"><label class="class-student-search">Search students<input type="search" data-class-student-search placeholder="Search name, roll number, or phone" /></label><label class="class-roster-status">Status<select data-class-student-status aria-label="Filter student status"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option><option value="LEFT">Left</option><option value="GRADUATED">Graduated</option><option value="SUSPENDED">Suspended</option></select></label></div>
+                <div class="class-student-table-wrap">
+                  <table class="class-student-table">
+                    <thead><tr><th>Student</th><th>Roll number</th><th>Contact</th><th>Date of birth</th><th>Status</th><th></th></tr></thead>
+                    <tbody><tr th:each="student : ${classStudents}" data-class-student-row th:attr="data-search=${student.firstName + ' ' + student.lastName + ' ' + student.rollNumber + ' ' + student.phone + ' ' + student.email},data-status=${student.status}">
+                      <td><div class="class-roster-person"><span class="class-roster-avatar" th:text="${#strings.substring(student.firstName,0,1)}">A</span><div><a th:href="@{/students/{id}/view(id=${student.id})}" th:text="${student.firstName + ' ' + student.lastName}"></a><small th:text="${'Student ID · ' + student.id}"></small></div></div></td>
+                      <td th:text="${student.rollNumber ?: '—'}"></td>
+                      <td><span th:text="${student.phone ?: '—'}"></span><small th:text="${student.email ?: ''}"></small></td>
+                      <td th:text="${student.dateOfBirth ?: '—'}"></td>
+                      <td><span class="class-roster-badge" th:text="${student.status ?: '—'}"></span></td>
+                      <td><a class="class-roster-view" th:href="@{/students/{id}/view(id=${student.id})}">View details →</a></td>
+                    </tr></tbody>
+                  </table>
+                </div>
+                <p class="class-student-empty" data-class-student-empty th:hidden="${!#lists.isEmpty(classStudents)}">No students found in this class.</p>
+              </section>
+              <section class="class-panel" hidden data-class-panel="import-export" th:if="${classDetail == true and (canAddStudent or canViewStudents)}">
+                <div class="class-section-heading"><div><h2>Import &amp; export</h2><p>Manage spreadsheet records for this class.</p></div></div>
+                <div class="class-transfer-grid">
+                  <section class="class-transfer-card" th:if="${canAddStudent}"><span class="class-transfer-icon"><i class="iconsax icon-people-copy" aria-hidden="true"></i></span><h3>Import students</h3><p>Download the template, complete the student details, then upload the Excel file to enroll them in this class.</p><ol><li>Download the class template.</li><li>Fill in the required student fields.</li><li>Upload the completed .xlsx file.</li></ol><div class="class-record-actions"><a class="btn secondary-button" th:href="@{'/student-import-export/template/' + ${schoolClass.id}}">Download template</a><button type="button" class="btn primary-button" data-open-class-import th:attr="data-class-id=${schoolClass.id},data-class-name=${schoolClass.className + ' ' + (schoolClass.section ?: '')}">Upload students</button></div></section>
+                  <section class="class-transfer-card" th:if="${canViewStudents}"><span class="class-transfer-icon"><i class="iconsax icon-book-copy" aria-hidden="true"></i></span><h3>Export student records</h3><p>Download the class roster in the format you need.</p><div class="class-export-list"><a th:href="@{/student-import-export/export/{id}(id=${schoolClass.id},format='all')}"><span><b>All student details</b><small>Complete student records</small></span><span aria-hidden="true">↓</span></a><a th:href="@{/student-import-export/export/{id}(id=${schoolClass.id},format='basic')}"><span><b>Basic information</b><small>Identity and contact details</small></span><span aria-hidden="true">↓</span></a><a th:href="@{/student-import-export/export/{id}(id=${schoolClass.id},format='parents')}"><span><b>Parent details</b><small>Guardian contacts and information</small></span><span aria-hidden="true">↓</span></a><a th:href="@{/student-import-export/export/{id}(id=${schoolClass.id},format='academic')}"><span><b>Academic details</b><small>Roll numbers and enrollment records</small></span><span aria-hidden="true">↓</span></a></div></section>
+                </div>
+              </section>
+            <section class="class-panel" data-class-panel="student-subjects" hidden th:if="${canManageClassElectives and canViewStudents}" data-class-student-subjects>
+              <div class="class-section-heading"><div><h2>Student subject assignments</h2><p>View each student's optional subjects and manage their enrollment.</p></div><button type="button" class="btn secondary-button" data-student-subject-refresh>Refresh</button></div>
+              <label class="class-student-search">Search students<input type="search" data-student-subject-search placeholder="Search name or roll number" /></label>
+              <p data-student-subject-message role="status">Select this tab to load subject assignments.</p>
+              <div class="class-subject-table-wrap"><table class="class-subject-table"><thead><tr><th>Student</th><th>Optional subjects</th><th>Actions</th></tr></thead><tbody>
+                <tr th:each="student : ${classStudents}" data-student-subject-row th:attr="data-id=${student.id},data-name=${student.firstName + ' ' + student.lastName},data-roll=${student.rollNumber ?: ''}"><td><strong th:text="${student.firstName + ' ' + student.lastName}"></strong><small th:text="${student.rollNumber ?: 'No roll number'}"></small></td><td data-student-subject-values>—</td><td><button type="button" class="btn secondary-button" data-student-subject-manage>Manage subjects</button></td></tr>
+              </tbody></table></div>
+            </section>
+            <section class="class-panel" data-class-panel="details" hidden>
+              <div class="class-section-heading"><div><h2>Class details</h2><p>Class information and the lead teacher.</p></div><button type="button" class="btn secondary-button" th:if="${canEditClass}" data-edit-class th:attr="data-id=${schoolClass.id},data-class-name=${schoolClass.className},data-section=${schoolClass.section},data-stream=${schoolClass.stream},data-room=${schoolClass.roomName}">Edit class</button></div>
+              <dl class="class-detail-fields"><div><dt>Class</dt><dd th:text="${schoolClass.className}"></dd></div><div><dt>Section</dt><dd th:text="${schoolClass.section ?: '—'}"></dd></div><div><dt>Stream</dt><dd th:text="${schoolClass.stream ?: '—'}"></dd></div><div><dt>Room</dt><dd th:text="${schoolClass.roomName ?: '—'}"></dd></div><div><dt>Class teacher</dt><dd th:text="${classTeacherNames[schoolClass.id] ?: 'Not assigned'}"></dd></div></dl>
+              <button type="button" class="btn secondary-button" th:if="${canAssignClassTeacher}" data-open-class-teacher th:attr="data-standard-id=${schoolClass.id},data-current-teacher-id=${classTeacherIds[schoolClass.id] ?: ''},data-current-teacher-name=${classTeacherNames[schoolClass.id]}">Assign class teacher</button>
+            </section>
+          </section>
+          </div>
+          <footer class="app-footer"><span>Ellifo | Class workspace</span></footer>
+        </div>
+      </main>
+    </div>
+    <th:block th:replace="~{product/classes/classes :: classDialogs}"></th:block>
+    <th:block th:if="${canAddSubject}"><th:block th:replace="~{product/fragments/subject-dialog :: dialog}"></th:block></th:block>
+    <div th:replace="~{product/fragments/toast :: toast}"></div>
+    <script th:src="@{/product/assets/shared/product.js}" defer></script>
+    <script th:src="@{/product/page-assets/classes/classes.js}" defer></script>
+    <script th:src="@{/product/assets/shared/subject-dialog.js}" defer></script>
+    <script th:if="${canAddStudent}" th:src="@{/product/page-assets/students/student-record.js}" defer></script>
+    <script th:if="${canManageClassElectives}" th:src="@{/product/page-assets/classes/class-electives.js}" defer></script>
+    <script th:if="${canManageClassElectives and canViewStudents}" th:src="@{/product/page-assets/classes/class-student-subjects.js}" defer></script>
+  </body>
+</html>

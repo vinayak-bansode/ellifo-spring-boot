@@ -28,6 +28,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class PublicPortalService {
   private final OrganizationRepository organizations;
+  private final OrganizationAssetStorageService organizationAssets;
   private final OrganizationConfigurationRepository configurations;
   private final EnquiryRepository enquiries;
   private final AdmissionRepository admissions;
@@ -76,6 +77,18 @@ public class PublicPortalService {
     data.put("organization", school(organization));
     data.put("fields", PublicFormFieldDefaults.enabledFields(formFields(organization.getId(), type)));
     return ApiResponseDto.success("Form retrieved successfully", data);
+  }
+
+  /** Serves only the logo of the active school identified by its public form token. */
+  @Transactional(readOnly = true)
+  public org.springframework.core.io.Resource publicLogo(String token) {
+    Organization school = organization(token);
+    String logo = school.getLogoUrl();
+    if (logo == null || !(logo.startsWith("/api/organizations/assets/logo/")
+        || logo.startsWith("/organizations/assets/logo/"))) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "School logo not found");
+    }
+    return organizationAssets.load(school.getId(), "logo", logo.substring(logo.lastIndexOf('/') + 1));
   }
 
   @Transactional

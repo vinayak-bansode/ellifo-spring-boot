@@ -158,6 +158,7 @@ class ApplicationIntegrationTest {
     @Autowired HomeworkSubmissionRepository homeworkSubmissions;
     @Autowired AdmissionRepository admissions;
     @Autowired EnquiryRepository enquiries;
+    @Autowired com.ellifo.backend.service.OrganizationAssetStorageService organizationAssets;
     @Autowired com.ellifo.backend.repository.ContactEnquiryRepository contactEnquiries;
     @Autowired SyllabusRepository syllabi;
     @Autowired SyllabusMappingRepository syllabusMappings;
@@ -433,6 +434,151 @@ class ApplicationIntegrationTest {
         assertThat(afterLogout.statusCode()).isEqualTo(302);
         assertThat(afterLogout.headers().firstValue("location"))
                 .hasValueSatisfying(location -> assertThat(location).endsWith("/login"));
+    }
+
+    @Test
+    void classDetailsShowsOnlyTheSelectedClassAndRejectsUnknownClasses() {
+        TimetableFixture fixture = createTimetableFixture();
+        Subject elective = new Subject();
+        elective.setOrganization(organization);
+        elective.setAcademicYear(fixture.academicYear());
+        elective.setStandard(fixture.standard());
+        elective.setName("Class Optional Art");
+        elective.setElective(true);
+        elective = subjects.saveAndFlush(elective);
+        User secondTeacher = createTeacher(List.of());
+        for (User assignedTeacher : List.of(user, secondTeacher)) {
+            TeacherStandardSubject assignment = new TeacherStandardSubject();
+            assignment.setUser(assignedTeacher);
+            assignment.setOrganization(organization);
+            assignment.setAcademicYear(fixture.academicYear());
+            assignment.setStandard(fixture.standard());
+            assignment.setSubject(elective);
+            assignment.setType("SUBJECT_TEACHER");
+            teacherAssignments.saveAndFlush(assignment);
+        }
+        Student classStudent = createStudent("ClassDetailStudent", "class-detail@example.com");
+        addStudentToStandard(classStudent, fixture);
+        createStudent("UnassignedStudent", "unassigned-detail@example.com");
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        headers.setAccept(List.of(MediaType.TEXT_HTML));
+        ResponseEntity<String> classesPage = http.exchange("/classes", HttpMethod.GET,
+                new HttpEntity<>(headers), String.class);
+        assertThat(classesPage.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(classesPage.getBody()).contains("href=\"/classes/" + fixture.standard().getId() + "\"");
+        ResponseEntity<String> details = http.exchange("/classes/" + fixture.standard().getId(),
+                HttpMethod.GET, new HttpEntity<>(headers), String.class);
+        assertThat(details.getStatusCode()).as("class details: %s", details.getBody()).isEqualTo(HttpStatus.OK);
+        if (Boolean.getBoolean("ellifo.class.preview")) {
+            try {
+                java.nio.file.Path preview = java.nio.file.Path.of("target/class-workspace-preview.html");
+                java.nio.file.Files.writeString(preview, details.getBody());
+            } catch (java.io.IOException failure) { throw new java.io.UncheckedIOException(failure); }
+        }
+        assertThat(details.getBody()).contains("class-detail-page", "ClassDetailStudent", "data-class-switcher",
+                "data-class-tab=\"students\"", "data-class-tab=\"import-export\"",
+                "data-class-tab=\"add-student\"", "data-class-tab=\"optional-subjects\"", "Class Optional Art",
+                "data-student-record-form", "data-class-elective-list", "class-electives.js", "student-record.js", "class-details.css", "class-page-sidebar", "class-page-menu",
+                "data-success-url=\"/classes/" + fixture.standard().getId() + "?tab=students&amp;saved=1\"",
+                "href=\"/students/" + classStudent.getId() + "/view\"")
+                .doesNotContain("UnassignedStudent", "data-class-search", "class-back-link", "class-detail-navigation", "class-detail-quick-add", ">Manage subjects</a>", "data-class-side-tab", "Current class sections");
+        assertThat(details.getBody()).contains("data-open-subject-form", "data-subject-dialog", "subject-dialog.js", "subject-dialog.css",
+                "data-default-class-id=\"" + fixture.standard().getId() + "\"");
+        assertThat(details.getBody()).containsPattern("<option[^>]*value=\"" + fixture.standard().getId()
+                + "\"[^>]*selected=\"selected\"");
+        assertThat(details.getBody()).contains("href=\"/templates/id-cards?classId=" + fixture.standard().getId() + "\"", "ID Card Generation");
+        assertThat(details.getBody().indexOf("data-id-card-generation"))
+                .isLessThan(details.getBody().indexOf("data-class-tab=\"details\""));
+        assertThat(details.getBody()).contains("teacher-chips.css", "teacher-chip-avatar", "Scoped Teacher", "Demo Admin")
+                .doesNotContain("CLASS WORKSPACE", "class-detail-eyebrow");
+        assertThat(details.getBody().split("class=\"teacher-chip\"", -1)).hasSize(3);
+        ResponseEntity<String> subjectDirectory = http.exchange("/subjects/manage", HttpMethod.GET,
+                new HttpEntity<>(headers), String.class);
+        assertThat(subjectDirectory.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(subjectDirectory.getBody()).contains("teacher-chips.css", "teacher-chip-avatar", "Scoped Teacher", "Demo Admin");
+        ResponseEntity<String> missing = http.exchange("/classes/2147483647", HttpMethod.GET,
+                new HttpEntity<>(headers), String.class);
+        assertThat(missing.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+
+        Organization otherSchool = new Organization();
+        otherSchool.setName("Other school");
+        otherSchool = organizations.saveAndFlush(otherSchool);
+        Standard foreignClass = new Standard();
+        foreignClass.setOrganization(otherSchool);
+        foreignClass.setClassName("Foreign class");
+        foreignClass.setSection("A");
+        foreignClass = standards.saveAndFlush(foreignClass);
+        ResponseEntity<String> inaccessible = http.exchange("/classes/" + foreignClass.getId(),
+                HttpMethod.GET, new HttpEntity<>(headers), String.class);
+        assertThat(inaccessible.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void reportCardPagesBelongToAssessmentsNavigation() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+        headers.setAccept(List.of(MediaType.TEXT_HTML));
+        for (String path : List.of("/templates/report-cards", "/templates/report-cards/lms-generation")) {
+            ResponseEntity<String> response = http.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class);
+            assertThat(response.getStatusCode()).as(path).isEqualTo(HttpStatus.OK);
+            String html = response.getBody();
+            int assessments = html.indexOf(">Assessments</span");
+            int reportCards = html.indexOf("href=\"/templates/report-cards\"");
+            int documents = html.indexOf(">Documents</span");
+            assertThat(assessments).isGreaterThan(0);
+            assertThat(reportCards).isBetween(assessments, documents);
+            assertThat(html.substring(0, assessments)).endsWith("<span class=\"nav-label\"");
+            assertThat(html.substring(html.lastIndexOf("<div", assessments), assessments))
+                    .contains("aria-expanded=\"true\"");
+            assertThat(html.split("href=\"/templates/report-cards\"", -1)).hasSize(2);
+        }
+    }
+
+    @Test
+    void publicEnrollmentFormsShowBrandingAndAcceptUnauthenticatedSubmissions() throws Exception {
+        String token = UUID.randomUUID().toString();
+        byte[] logo = new byte[] {(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 1, 2, 3};
+        String filename = organizationAssets.store(organization.getId(), "logo",
+                new org.springframework.mock.web.MockMultipartFile("file", "school.png", "image/png", logo));
+        try {
+            organization.setPublicToken(token);
+            organization.setLogoUrl("/api/organizations/assets/logo/" + filename);
+            organizations.saveAndFlush(organization);
+            for (String kind : List.of("enquiry", "admission")) {
+                ResponseEntity<String> page = http.getForEntity("/public/" + kind + "/" + token + "/form", String.class);
+                assertThat(page.getStatusCode()).isEqualTo(HttpStatus.OK);
+                assertThat(page.getBody()).contains("id=\"school-logo\"", "id=\"school-name\"", "student-record-form",
+                        "enrollment-form.css", "enrollment-form.js");
+                ResponseEntity<Map> data = http.getForEntity("/public/" + kind + "/" + token, Map.class);
+                assertThat(data.getStatusCode()).isEqualTo(HttpStatus.OK);
+                Map<String, Object> form = (Map<String, Object>) data.getBody().get("data");
+                assertThat((Map<String, Object>) form.get("organization"))
+                        .containsEntry("name", organization.getName()).containsEntry("logo_url", organization.getLogoUrl());
+            }
+            ResponseEntity<byte[]> image = http.getForEntity("/public/school/" + token + "/logo", byte[].class);
+            assertThat(image.getStatusCode()).isEqualTo(HttpStatus.OK);
+            assertThat(image.getHeaders().getContentType()).isEqualTo(MediaType.IMAGE_PNG);
+            assertThat(image.getBody()).isEqualTo(logo);
+            assertThat(http.getForEntity("/public/school/missing-token/logo", String.class).getStatusCode())
+                    .isEqualTo(HttpStatus.NOT_FOUND);
+            for (String asset : List.of("/assets/public/enrollment-form.css", "/assets/public/enrollment-form.js",
+                    "/product/page-assets/students/student-form.css")) {
+                assertThat(http.getForEntity(asset, String.class).getStatusCode()).as(asset).isEqualTo(HttpStatus.OK);
+            }
+            ResponseEntity<Map> submitted = http.postForEntity("/public/enquiry/" + token,
+                    Map.of("first_name", "Public", "last_name", "Family", "phone", "9876543210"), Map.class);
+            assertThat(submitted.getStatusCode()).isEqualTo(HttpStatus.OK);
+            assertThat(enquiries.findAllByOrganizationId(organization.getId()))
+                    .anySatisfy(saved -> assertThat(saved.getFirstName()).isEqualTo("Public"));
+            ResponseEntity<Map> admission = http.postForEntity("/public/admission/" + token,
+                    Map.of("first_name", "Applicant", "last_name", "Family", "phone", "9876543210",
+                            "date_of_birth", "2020-01-01", "gender", "FEMALE", "class_applied", "Class 1",
+                            "parent_name", "Guardian", "parent_phone", "9876543211"), Map.class);
+            assertThat(admission.getStatusCode()).isEqualTo(HttpStatus.OK);
+        } finally {
+            java.nio.file.Files.deleteIfExists(organizationAssets.load(organization.getId(), "logo", filename).getFile().toPath());
+        }
     }
 
     @Test
@@ -1158,6 +1304,40 @@ class ApplicationIntegrationTest {
         assertThat(flutterHomework).containsAllEntriesOf(data);
         assertThat(homeworks.findByIdAndOrganizationId(
                 ((Number) data.get("id")).intValue(), organization.getId())).isPresent();
+    }
+
+    @Test
+    void draftHomeworkCanBePublishedWithStatusOnly() {
+        TimetableFixture fixture = createTimetableFixture();
+        Subject subject = new Subject();
+        subject.setOrganization(organization);
+        subject.setAcademicYear(fixture.academicYear());
+        subject.setStandard(fixture.standard());
+        subject.setName("Mathematics");
+        subject = subjects.saveAndFlush(subject);
+        Homework homework = new Homework();
+        homework.setOrganizationId(organization.getId());
+        homework.setAcademicYearId(fixture.academicYear().getId());
+        homework.setStandardId(fixture.standard().getId());
+        homework.setSubjectId(subject.getId());
+        homework.setTeacherId(user.getId());
+        homework.setTitle("Draft assignment");
+        homework.setStatus(com.ellifo.backend.constants.HomeworkStatus.DRAFT);
+        homework.setDueDate(java.time.LocalDateTime.of(2027, 5, 10, 23, 59));
+        homework = homeworks.saveAndFlush(homework);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
+
+        ResponseEntity<Map> response = http.exchange(
+                "/homework/" + homework.getId(), HttpMethod.PUT,
+                new HttpEntity<>(Map.of("status", "PUBLISHED"), headers), Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(homeworks.findByIdAndOrganizationId(homework.getId(), organization.getId()))
+                .get().satisfies(saved -> {
+                    assertThat(saved.getStatus()).isEqualTo(com.ellifo.backend.constants.HomeworkStatus.PUBLISHED);
+                    assertThat(saved.getTitle()).isEqualTo("Draft assignment");
+                });
     }
 
     @Test
@@ -3001,12 +3181,15 @@ class ApplicationIntegrationTest {
 
     @Test
     void studentCreateEditAndViewPagesRenderFromProductControllerTemplates() {
+        TimetableFixture fixture = createTimetableFixture();
+        Student existingStudent = createStudent("Form fixture", "student-form-fixture@example.com");
+        addStudentToStandard(existingStudent, fixture);
         String token = login(PASSWORD).getBody().accessToken();
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(token);
         headers.setAccept(List.of(MediaType.TEXT_HTML));
 
-        for (String path : List.of("/students/new", "/students/73/edit", "/students/73/view")) {
+        for (String path : List.of("/students/new", "/students/" + existingStudent.getId() + "/edit", "/students/" + existingStudent.getId() + "/view")) {
             ResponseEntity<String> page = http.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class);
             assertThat(page.getStatusCode()).as(path).isEqualTo(HttpStatus.OK);
             assertThat(page.getBody()).as(path).contains(path.endsWith("/view")
@@ -3017,6 +3200,9 @@ class ApplicationIntegrationTest {
 
     @Test
     void studentImportMoveAndElectivePagesRenderTheirFunctionalWorkspaces() {
+        TimetableFixture fixture = createTimetableFixture();
+        Student existingStudent = createStudent("Tools fixture", "student-tools-fixture@example.com");
+        addStudentToStandard(existingStudent, fixture);
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(login(PASSWORD).getBody().accessToken());
         headers.setAccept(List.of(MediaType.TEXT_HTML));
@@ -3027,12 +3213,12 @@ class ApplicationIntegrationTest {
         routes.forEach((path, mode) -> {
             ResponseEntity<String> page = http.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class);
             assertThat(page.getStatusCode()).isEqualTo(HttpStatus.OK);
-            assertThat(page.getBody()).contains("data-tool-mode=\"" + mode + "\"", "student-tools.js", "product-shell.css");
+            assertThat(page.getBody()).contains("data-tool-mode=\"" + mode + "\"", "student-tools.js", "product-shell.css", "workspace-tabs.css");
         });
         assertThat(http.getForEntity("/product/page-assets/students/student-tools.js", String.class).getStatusCode())
                 .isEqualTo(HttpStatus.OK);
-        for (String path : List.of("/students/form", "/students/form?id=999999", "/students/detail/999999",
-                "/students/detail?id=999999")) {
+        for (String path : List.of("/students/form", "/students/form?id=" + existingStudent.getId(), "/students/detail/" + existingStudent.getId(),
+                "/students/detail?id=" + existingStudent.getId())) {
             ResponseEntity<String> page = http.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class);
             assertThat(page.getStatusCode()).as(path).isEqualTo(HttpStatus.OK);
             assertThat(page.getBody()).as(path).contains(path.contains("/form")

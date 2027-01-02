@@ -423,5 +423,5 @@
   .holidays-dialog form { padding: 16px; }
 }
 /* Holiday workspace uses a calm tinted surface behind the calendar cards. */
-.module-page[data-page-path="/holidays"] { background: linear-gradient(180deg,var(--color-primary-50),var(--color-slate-50) 320px,var(--color-slate-50)); }
+.module-page[data-page-path="/holidays"] { background: var(--color-workspace-background); }
 .holidays-workspace { background: transparent; }

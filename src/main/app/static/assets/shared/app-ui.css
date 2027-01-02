@@ -1072,3 +1072,9 @@ html body.app-page .sidebar .nav-children a {
   font-weight: 400;
 }
 html body.app-page .sidebar .nav-children a.active { font-weight: 700; }
+
+/* Use the Holidays workspace background consistently throughout the product. */
+html body.app-page .app-main,
+html body.app-page .app-main > :is(.academic-page, .dashboard-content, .documents-page, .timetable-page) {
+  background: var(--color-workspace-background) !important;
+}

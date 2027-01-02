@@ -1,4 +1,17 @@
 (() => {
+  document.querySelectorAll("[data-school-selector]").forEach((select) => {
+    select.addEventListener("change", () => {
+      const slug = select.selectedOptions[0]?.dataset.schoolSlug;
+      const suffix = select.dataset.tenantDomainSuffix;
+      if (!slug || !suffix || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(slug)) return;
+      const target = new URL(window.location.href);
+      target.hostname = `${slug}.${suffix}`;
+      target.pathname = "/login";
+      target.search = "";
+      target.hash = "";
+      window.location.assign(target.href);
+    });
+  });
   const requestJson = async (url, body) => {
     const response = await fetch(url, {
       method: "POST",

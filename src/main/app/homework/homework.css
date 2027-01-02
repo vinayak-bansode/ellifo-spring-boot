@@ -928,3 +928,5 @@
     min-height: 92px !important;
   }
 }
+
+.homework-pill-action.homework-publish-action { width: auto; padding: 0 5px; font-weight: 700; }

@@ -22,6 +22,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
@@ -33,6 +34,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class SubjectWebController {
 
   private final StandardService standardService;
+  private final StudentService studentService;
   private final SubjectService subjectService;
   private final TeacherStandardSubjectService assignmentService;
   private final UserService userService;
@@ -49,6 +51,7 @@ public class SubjectWebController {
     Integer userId = Integer.valueOf(authentication.getName());
     Integer organizationId = currentUserService.organizationId();
 
+    model.addAttribute("classDetail", false);
     model.addAttribute("pageTitle", "Classes");
     model.addAttribute("pageSubtitle", "Class and subject setup");
 
@@ -61,6 +64,54 @@ public class SubjectWebController {
 
     populateClassModelAttributes(model, authentication, organizationId, classes, subjects, teacherAssignments, subjectsByClass, assignmentsByClass);
     return "product/classes/classes";
+  }
+
+  @GetMapping(value = "/classes/{classId}", produces = MediaType.TEXT_HTML_VALUE)
+  public String classDetails(Authentication authentication, @PathVariable Integer classId, Model model) {
+    String view = classes(authentication, model);
+    if (view.startsWith("redirect:")) return view;
+    @SuppressWarnings("unchecked")
+    List<StandardResponseDto> visibleClasses = (List<StandardResponseDto>) model.getAttribute("classes");
+    StandardResponseDto selected = visibleClasses.stream()
+        .filter(row -> row.id().equals(classId)).findFirst()
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Class not found"));
+    String title = selected.className() + (selected.section() == null || selected.section().isBlank()
+        ? "" : " - " + selected.section());
+    model.addAttribute("schoolClass", selected);
+    model.addAttribute("classDetail", true);
+    model.addAttribute("classSwitchOptions", visibleClasses);
+    model.addAttribute("selectedClassId", classId);
+    model.addAttribute("classes", List.of(selected));
+    model.addAttribute("pageTitle", title);
+    model.addAttribute("pageSubtitle", "Class details, subjects, teachers, and students");
+    model.addAttribute("activeNav", "classes");
+    model.addAttribute("breadcrumbParent", "Classes");
+    model.addAttribute("breadcrumbParentUrl", "/classes");
+    model.addAttribute("breadcrumbCurrent", "Class details");
+    List<StudentStandardListItemDto> students = List.of();
+    if (Boolean.TRUE.equals(model.getAttribute("canViewStudents"))) {
+      StudentStandardQueryDto query = new StudentStandardQueryDto();
+      query.setStandardId(classId);
+      query.setAcademicYearId(selected.academicYearId());
+      students = studentService.listByStandard(currentUserService.organizationId(), authentication, query).data();
+    }
+    model.addAttribute("classStudents", students);
+    @SuppressWarnings("unchecked")
+    List<SubjectListItemResponseDto> subjects = (List<SubjectListItemResponseDto>) model.getAttribute("subjects");
+    model.addAttribute("optionalSubjects", subjects.stream()
+        .filter(subject -> classId.equals(subject.standardId()) && subject.elective()).toList());
+    model.addAttribute("canManageClassElectives", permissionEvaluator.allows(authentication, "EDIT_SUBJECT", false));
+    model.addAttribute("editing", false);
+    model.addAttribute("student", null);
+    model.addAttribute("studentId", null);
+    model.addAttribute("extraFields", Map.of());
+    model.addAttribute("today", java.time.LocalDate.now());
+    model.addAttribute("defaultDob", "");
+    model.addAttribute("sessionStartYear", java.time.LocalDate.now().getYear());
+    model.addAttribute("sessionEndYear", java.time.LocalDate.now().getYear() + 1);
+    model.addAttribute("studentSuccessUrl", "/classes/" + classId + "?tab=students&saved=1");
+    model.addAttribute("studentCancelUrl", "/classes/" + classId + "?tab=students");
+    return "product/classes/class-details";
   }
 
   @GetMapping(value = "/subjects/manage", produces = MediaType.TEXT_HTML_VALUE)
@@ -328,6 +379,8 @@ public class SubjectWebController {
     model.addAttribute("teacherCountsByClass", teacherCountsByClass);
     model.addAttribute("classStudentDetails", classStudentDetails);
     model.addAttribute("pendingSubjectsByClass", pendingSubjectsByClass);
+    model.addAttribute("assignmentsBySubject", groupAssignmentsBySubject(subjects, teacherAssignments));
+    model.addAttribute("canDeleteAssignment", permissionEvaluator.allows(authentication, "DELETE_TEACHER_ASSIGNMENT", true));
     model.addAttribute("teacherNamesBySubject", teacherNamesBySubject);
     model.addAttribute("teacherIdsBySubject", teacherIdsBySubject);
     model.addAttribute("streamCounts", streamCounts);

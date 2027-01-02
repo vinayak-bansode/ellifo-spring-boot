@@ -149,6 +149,31 @@
     });
   }
 
+  function publishButton(row, className) {
+    if (String(row.status).toUpperCase() !== "DRAFT") return null;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.textContent = "Publish";
+    button.title = "Publish homework";
+    window.EllifoPermissions.guard(button, "EDIT_HOMEWORK");
+    button.addEventListener("click", async (event) => {
+      event.stopPropagation();
+      button.disabled = true;
+      try {
+        await readResponse(await fetch(`/api/homework/${encodeURIComponent(row.id)}`, {
+          method: "PUT", credentials: "same-origin",
+          headers: { Accept: "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "PUBLISHED" }),
+        }));
+        notify("Homework published.");
+        await loadHomework();
+      } catch (error) { notify(error.message, true); }
+      finally { button.disabled = false; }
+    });
+    return button;
+  }
+
   function calendarEventContent(info) {
     const row = info.event.extendedProps.row;
     const card = document.createElement("div");
@@ -178,6 +203,8 @@
       event.stopPropagation();
       openHomeworkForm(row);
     });
+    const publish = publishButton(row, "homework-pill-action homework-publish-action");
+    if (publish) top.append(publish);
     top.append(edit);
     const remove = document.createElement("button"); window.EllifoPermissions.guard(remove, 'DELETE_HOMEWORK');
     remove.type = "button";
@@ -472,6 +499,8 @@
         reminderButton,
         deleteButton,
       );
+      const publish = publishButton(row, "btn primary-button");
+      if (publish) actions.prepend(publish);
       actionCell.append(actions);
       tr.append(actionCell);
       list.append(tr);

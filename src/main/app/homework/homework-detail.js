@@ -82,6 +82,18 @@
   const gradeDialog = document.querySelector("[data-homework-grade-dialog]");
   const gradeForm = gradeDialog.querySelector("[data-homework-grade-form]");
   const gradeError = gradeDialog.querySelector("[data-homework-grade-error]");
+  const publish = $("[data-homework-publish]");
+  publish.addEventListener("click", async () => {
+    publish.disabled = true;
+    try {
+      await request(`/homework/${encodeURIComponent(homeworkId)}`, {
+        method: "PUT", body: JSON.stringify({ status: "PUBLISHED" }),
+      });
+      await load();
+      window.showToast?.("Homework published.", "success");
+    } catch (error) { showError(error.message); }
+    finally { publish.disabled = false; }
+  });
   let homework = null;
   let students = [];
   let gradingSubmissionId = null;
@@ -325,6 +337,7 @@
       );
       if (!homework)
         throw new Error("This homework is unavailable for your account.");
+      publish.hidden = String(homework.status).toUpperCase() !== "DRAFT";
       students = rowsFrom(rosterResponse);
       title.textContent = homework.title || "Homework submissions";
       description.textContent =

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><body>
+<dialog class="edit-dialog subject-form-dialog" data-subject-dialog th:fragment="dialog" th:attr="data-default-class-id=${selectedClassId ?: ''}">
+  <form data-permission="ADD_SUBJECT|EDIT_SUBJECT" action="#" method="post" class="edit-form subject-form-form" data-save-subject-form>
+    <input type="hidden" name="id" data-form-id/>
+    <div class="subject-form-heading"><i class="iconsax icon-book-copy" aria-hidden="true"></i><h2 data-dialog-title>New Subject</h2></div>
+    <label class="subject-dialog-field">Class<span class="subject-dialog-control"><i class="iconsax icon-building-copy" aria-hidden="true"></i><select name="standardId" required><option value="">Select class</option><option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">Class</option></select></span></label>
+    <th:block th:replace="~{product/fragments/subject-fields :: fields}"></th:block>
+    <div class="dialog-actions"><button type="button" class="btn btn-outline-secondary secondary-button" data-close-dialog>Cancel</button><button type="submit" class="btn btn-primary primary-button" data-submit-label>Create Subject</button></div>
+  </form>
+</dialog>
+</body></html>

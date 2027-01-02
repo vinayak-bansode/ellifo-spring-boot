@@ -4,6 +4,57 @@
   const classCards = [...document.querySelectorAll('.class-card')];
   const streamFilters = [...document.querySelectorAll('[data-stream-filter]')];
   let selectedStream = '';
+  document.querySelector('[data-class-switcher]')?.addEventListener('change', (event) => {
+    if (event.target.value) window.ellifoNavigate(event.target.value);
+  });
+
+  classCards.forEach((card) => {
+    if (card.closest('.class-detail-page')) return;
+    card.tabIndex = 0;
+    card.setAttribute('aria-label', `Open ${card.querySelector('h3')?.textContent.trim() || 'class'} details`);
+    const open = () => window.ellifoNavigate(card.dataset.classDetailUrl);
+    card.addEventListener('click', (event) => {
+      if (event.target.closest('a, button, input, select, textarea, form, nav, .class-panel, footer')) return;
+      open();
+    });
+    card.addEventListener('keydown', (event) => {
+      if (event.target !== card || !['Enter', ' '].includes(event.key)) return;
+      event.preventDefault();
+      open();
+    });
+  });
+  function filterClassStudents() {
+    const query = document.querySelector('[data-class-student-search]')?.value.trim().toLowerCase() || '';
+    const status = document.querySelector('[data-class-student-status]')?.value || '';
+    let visible = 0;
+    document.querySelectorAll('[data-class-student-row]').forEach((row) => {
+      row.hidden = !(row.dataset.search || '').toLowerCase().includes(query)
+        || (status !== '' && row.dataset.status !== status);
+      if (!row.hidden) visible++;
+    });
+    const empty = document.querySelector('[data-class-student-empty]');
+    if (empty) empty.hidden = visible > 0;
+  }
+  document.querySelector('[data-class-student-search]')?.addEventListener('input', filterClassStudents);
+  document.querySelector('[data-class-student-status]')?.addEventListener('change', filterClassStudents);
+
+  document.querySelectorAll('[data-remove-assignment]').forEach(button => {
+    button.addEventListener('click', async () => {
+      if (!window.confirm('Remove this teacher assignment?')) return;
+      button.disabled = true;
+      try {
+        const response = await fetch(`/teacher-standard-subjects/${encodeURIComponent(button.dataset.id)}`, {
+          method: 'DELETE', headers: { Accept: 'application/json' },
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || result.success === false) throw new Error(result.message || 'Could not remove assignment.');
+        window.location.reload();
+      } catch (error) {
+        window.showToast?.(error.message || 'Could not remove assignment.', 'error');
+        button.disabled = false;
+      }
+    });
+  });
 
   // Quick-add uses the existing SubjectController JSON endpoint.
   document.querySelectorAll('.quick-subject-form').forEach((form) => {
@@ -311,14 +362,43 @@
     filterClasses();
   }));
   document.querySelector('[data-refresh-classes]')?.addEventListener('click', () => window.location.reload());
-  document.querySelectorAll('[data-class-tab]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const card = button.closest('.class-card');
-      const tab = button.dataset.classTab;
-      card?.querySelectorAll('[data-class-tab]').forEach((item) => item.classList.toggle('active', item === button));
-      card?.querySelectorAll('[data-class-panel]').forEach((panel) => panel.classList.toggle('active', panel.dataset.classPanel === tab));
+  function activateClassTab(button) {
+    const card = button.closest('.class-card') || document.querySelector('.class-detail-card');
+    const workspace = button.closest('.class-detail-page') || card;
+    const tab = button.dataset.classTab;
+    workspace?.querySelectorAll('[data-class-tab]').forEach((item) => {
+      item.classList.toggle('active', item === button);
+      item.setAttribute('aria-pressed', String(item === button));
+      if (item === button) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
     });
+    card?.querySelectorAll('[data-class-panel]').forEach((panel) => {
+      const active = panel.dataset.classPanel === tab;
+      panel.classList.toggle('active', active);
+      panel.hidden = !active;
+    });
+    if (card?.closest('.class-detail-page')) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', tab);
+      window.history.replaceState({}, '', url);
+    }
+  }
+  const classTabs = [...document.querySelectorAll('[data-class-tab]')];
+  document.querySelector('[data-open-class-student]')?.addEventListener('click', () => {
+    const button = classTabs.find(item => item.dataset.classTab === 'add-student');
+    if (button) activateClassTab(button);
   });
+  classTabs.forEach(button => button.addEventListener('click', () => activateClassTab(button)));
+  if (document.querySelector('.class-detail-page')) {
+    const params = new URLSearchParams(window.location.search);
+    const requestedTab = classTabs.find(button => button.dataset.classTab === params.get('tab')) || classTabs[0];
+    if (requestedTab) activateClassTab(requestedTab);
+    if (params.get('saved') === '1') {
+      window.showToast?.('Student added to the class.', 'success');
+      const url = new URL(window.location.href); url.searchParams.delete('saved');
+      window.history.replaceState({}, '', url);
+    }
+  }
   filterClasses();
 
   // Keep each small action menu associated with only one class card.
@@ -522,6 +602,10 @@
         const data = await response.json().catch(() => ({}));
         if (response.ok && data.success !== false) {
           showToast(data.message || `Class "${name}" deleted successfully.`, 'success');
+          if (document.querySelector('.class-detail-page')) {
+            window.ellifoNavigate('/classes');
+            return;
+          }
           if (card) {
             card.style.transition = 'all 0.3s ease';
             card.style.transform = 'scale(0.9)';

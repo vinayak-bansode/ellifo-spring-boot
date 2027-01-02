@@ -103,7 +103,8 @@ public class DocumentWebController {
     model.addAttribute("modulePageMode", "list");
     model.addAttribute("moduleRecordId", request.getParameter("id"));
     model.addAttribute("moduleUnavailableReason", "");
-    model.addAttribute("activeNav", "documents");
+    model.addAttribute("activeNav", request.getRequestURI().startsWith("/templates/report-cards")
+        ? "report-cards" : "documents");
     model.addAttribute("currentPath", request.getRequestURI());
     model.addAttribute("isStudent", isStudent());
     model.addAttribute("moduleNav", List.of());

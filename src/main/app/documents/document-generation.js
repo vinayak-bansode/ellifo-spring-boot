@@ -431,20 +431,27 @@
     generatorSummary.innerHTML = `<article class="document-generation-summary-card"><span class="document-generation-summary-art">${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(titleFor(template))} preview">` : `<i class="iconsax ${iconFor(template.type)}" aria-hidden="true"></i>`}</span><span class="document-generation-summary-copy"><span class="document-generation-summary-type">${escapeHtml(typeNames[template.type] || "Document")}</span><h3>${escapeHtml(titleFor(template))}</h3><p>${escapeHtml(template.description || "This document will be generated for the students you select.")}</p></span></article>`;
   }
 
+  // Preserve the class selected in the class workspace throughout ID-card generation.
+  const classContext = new URLSearchParams(window.location.search).get("classId");
+  function withClassContext(target) {
+    if (typeFromPath !== "ID_CARD" || !classContext || !/^\d+$/.test(classContext)) return target;
+    return `${target}${target.includes("?") ? "&" : "?"}classId=${encodeURIComponent(classContext)}`;
+  }
+
   function openGenerator(template) {
     const target = generationPathByType[template.type];
     if (!target) {
       toast(`No generation page is available for ${typeNames[template.type] || "this document"}.`, true);
       return;
     }
-    window.ellifoNavigate(`${target}?templateId=${encodeURIComponent(template.id)}`);
+    window.ellifoNavigate(withClassContext(`${target}?templateId=${encodeURIComponent(template.id)}`));
   }
 
   async function loadGeneratorPage() {
     const workspace = $("[data-document-generation-workspace]");
     workspace.hidden = false;
     const fallbackReturnPath = templatePathByType[typeFromPath] || "/templates";
-    document.querySelectorAll("[data-generator-return]").forEach((link) => { link.href = fallbackReturnPath; });
+    document.querySelectorAll("[data-generator-return]").forEach((link) => { link.href = withClassContext(fallbackReturnPath); });
     $("[data-generator-page-loading]").hidden = false;
     $("[data-document-generation-steps]").hidden = true;
     generatorStepViews.forEach((view) => { view.hidden = true; });
@@ -478,12 +485,17 @@
       $("[data-generator-progress]").hidden = true;
       $("[data-generator-current-target]").textContent = "Select class";
       const returnPath = templatePathByType[template.type] || "/templates";
-      document.querySelectorAll("[data-generator-return]").forEach((link) => { link.href = returnPath; });
+      document.querySelectorAll("[data-generator-return]").forEach((link) => { link.href = withClassContext(returnPath); });
       renderGeneratorSummary(template);
       $("[data-generator-page-loading]").hidden = true;
       $("[data-document-generation-steps]").hidden = false;
       $("[data-generator-page-navigation]").hidden = false;
       setGeneratorStep("summary");
+      if (typeFromPath === "ID_CARD" && classContext
+          && standards.some(standard => String(standard.id) === classContext)) {
+        classSelect.value = classContext;
+        classSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      }
     } catch (cause) {
       $("[data-generator-page-loading]").hidden = true;
       const error = $("[data-generator-page-error]");

@@ -166,7 +166,7 @@
         }
       }
       window.ellifoNavigate(
-        studentId ? `/students/${studentId}/view` : "/students",
+        form.dataset.successUrl || (studentId ? `/students/${studentId}/view` : "/students"),
       );
     } catch (error) {
       alert.textContent = error.message || "Could not save the student record.";

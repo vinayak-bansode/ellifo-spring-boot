@@ -27,6 +27,16 @@ public class PublicController {
   private final PublicOnlineTestService onlineTests;
   private final PublicDocumentVerificationService verificationService;
 
+  @GetMapping("/school/{publicToken}/logo")
+  public org.springframework.http.ResponseEntity<org.springframework.core.io.Resource> schoolLogo(
+      @PathVariable String publicToken) {
+    var logo = service.publicLogo(publicToken);
+    return org.springframework.http.ResponseEntity.ok()
+        .contentType(org.springframework.http.MediaTypeFactory.getMediaType(logo)
+            .orElse(MediaType.APPLICATION_OCTET_STREAM))
+        .body(logo);
+  }
+
   @GetMapping("/tenant/resolve")
   public ApiResponseDto<?> resolveTenant(@RequestParam String slug) {
     return service.resolveTenant(slug);

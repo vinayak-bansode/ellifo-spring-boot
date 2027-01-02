@@ -15,6 +15,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/app-ui.css}" />
   <script th:src="@{/product/assets/shared/theme.js}" defer></script>
   <script th:src="@{/product/assets/shared/ui-layout.js}" defer></script>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/workspace-tabs.css}" />
 </head>
 
 <body class="app-page">
@@ -27,7 +28,7 @@
       </header>
       <div class="academic-page student-workspace">
         <nav
-          class="student-tabs"
+          class="student-tabs workspace-tabs"
           aria-label="Student features"
           th:unless="${#strings.toUpperCase(roleLabel) == 'STUDENT'}"
         >

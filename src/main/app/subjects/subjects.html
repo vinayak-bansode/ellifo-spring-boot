@@ -14,6 +14,8 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/app-ui.css}" />
   <script th:src="@{/product/assets/shared/theme.js}" defer></script>
   <script th:src="@{/product/assets/shared/ui-layout.js}" defer></script>
+  <link rel="stylesheet" th:href="@{/product/assets/shared/teacher-chips.css}" />
+  <link rel="stylesheet" th:href="@{/product/assets/shared/subject-dialog.css}" />
 </head>
 <body class="app-page">
 <div class="app-frame">
@@ -61,7 +63,7 @@
             <tr th:each="subject : ${subjects}" th:with="subjectAssignments=${assignmentsBySubject[subject.id]}" th:attr="data-subject-row=true,data-subject-id=${subject.id},data-search=${subject.name + ' ' + (subject.code != null ? subject.code : '')},data-name=${subject.name},data-class-id=${subject.standardId},data-teacher-ids=${teacherIdsBySubject[subject.id]}">
               <td><div class="subject-name-cell"><div class="subject-name-line"><b th:text="${subject.name}">Mathematics</b><span class="subject-code-pill" th:if="${subject.code != null and !#strings.isEmpty(subject.code)}" th:text="${subject.code}">MATH</span><span class="elective-tag" th:if="${subject.elective}">Elective</span></div></div></td>
               <td><span class="class-name-cell"><i class="iconsax icon-building-copy" aria-hidden="true"></i><span th:each="schoolClass : ${classes}" th:if="${schoolClass.id == subject.standardId}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">Class</span><span th:if="${subject.standardId == null}">All classes</span></span></td>
-              <td><div class="subject-teachers"><div class="teacher-chip" th:each="assignment : ${subjectAssignments}" th:classappend="${assignment.classTeacher ? ' class-teacher-chip' : ''}"><i class="teacher-chip-avatar" th:text="${assignment.teacherName != null and !#strings.isEmpty(assignment.teacherName) ? #strings.substring(assignment.teacherName, 0, 1).toUpperCase() : 'T'}">T</i><span th:text="${assignment.teacherName != null ? assignment.teacherName : 'Teacher'}">Teacher</span><small th:if="${assignment.classTeacher}">CT</small><button data-permission="DELETE_TEACHER_ASSIGNMENT" type="button" class="teacher-chip-remove-btn" th:if="${canDeleteAssignment}" data-remove-assignment th:attr="data-id=${assignment.id}" aria-label="Remove teacher assignment" title="Remove teacher assignment"><span aria-hidden="true">&#215;</span></button></div><span class="no-teacher" th:if="${#lists.isEmpty(subjectAssignments)}"><i class="iconsax icon-warning-2-copy" aria-hidden="true"></i>No teachers assigned</span></div></td>
+              <td><div th:replace="~{product/fragments/teacher-chips :: chips(${subjectAssignments})}"></div></td>
               <td class="row-actions" th:if="${canEditSubject or canDeleteSubject or canAssignTeacher}"><div class="subject-action-menu"><button type="button" class="subject-assign-trigger" aria-label="Assign a teacher" data-subject-menu th:if="${canAssignTeacher}"><i class="iconsax icon-people-copy" aria-hidden="true"></i><span>Assign</span></button><button type="button" class="subject-more-trigger" aria-label="More subject actions" data-subject-menu th:if="${canEditSubject or canDeleteSubject}"><i class="iconsax icon-more-copy" aria-hidden="true"></i></button><div class="subject-action-popover"><button data-permission="EDIT_SUBJECT" type="button" th:if="${canEditSubject}" data-edit-subject th:attr="data-id=${subject.id},data-standard-id=${subject.standardId},data-name=${subject.name},data-code=${subject.code},data-description=${subject.description},data-active=${subject.active},data-elective=${subject.elective}"><i class="iconsax icon-edit-copy" aria-hidden="true"></i>Edit subject</button><button type="button" th:if="${canEditSubject and subject.elective}" data-manage-elective th:attr="data-id=${subject.id},data-name=${subject.name}"><i class="iconsax icon-people-copy" aria-hidden="true"></i>Manage students</button><form data-permission="ADD_TEACHER_ASSIGNMENT" class="assign-teacher-form" th:if="${canAssignTeacher}" data-assign-teacher-form th:attr="data-standard-id=${subject.standardId},data-subject-id=${subject.id}"><label>Assign teacher<select name="userId" required><option value="">Select teacher</option><option th:each="teacher : ${teacherOptions}" th:value="${teacher.key}" th:text="${teacher.value}">Teacher</option></select></label><button type="submit"><i class="iconsax icon-people-copy" aria-hidden="true"></i>Assign teacher</button></form><button data-permission="DELETE_SUBJECT" type="button" class="danger-popover-btn" th:if="${canDeleteSubject}" data-delete-subject th:attr="data-id=${subject.id},data-name=${subject.name}"><i class="iconsax icon-trash-copy" aria-hidden="true"></i>Delete subject</button></div></div></td>
             </tr>
             </tbody>
@@ -76,15 +78,7 @@
   </main>
 </div>
 
-<dialog class="edit-dialog subject-form-dialog" data-subject-dialog>
-  <form data-permission="ADD_SUBJECT|EDIT_SUBJECT" action="#" method="post" class="edit-form subject-form-form" data-save-subject-form>
-    <input type="hidden" name="id" data-form-id/>
-    <div class="subject-form-heading"><i class="iconsax icon-book-copy" aria-hidden="true"></i><h2 data-dialog-title>New Subject</h2></div>
-    <label class="subject-dialog-field">Class<span class="subject-dialog-control"><i class="iconsax icon-building-copy" aria-hidden="true"></i><select name="standardId" required><option value="">Select class</option><option th:each="schoolClass : ${classes}" th:value="${schoolClass.id}" th:text="${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' - ' + schoolClass.section : '')}">Class</option></select></span></label>
-    <th:block th:replace="~{product/fragments/subject-fields :: fields}"></th:block>
-    <div class="dialog-actions"><button type="button" class="btn btn-outline-secondary secondary-button" data-close-dialog>Cancel</button><button type="submit" class="btn btn-primary primary-button" data-submit-label>Create Subject</button></div>
-  </form>
-</dialog>
+<th:block th:replace="~{product/fragments/subject-dialog :: dialog}"></th:block>
 
 <dialog class="edit-dialog elective-students-dialog" data-elective-dialog aria-labelledby="elective-dialog-title">
   <section class="elective-dialog-content">
@@ -112,5 +106,6 @@
 <div th:replace="~{product/fragments/toast :: toast}"></div>
 <script th:src="@{/product/assets/shared/product.js}" defer></script>
 <script th:src="@{/product/page-assets/subjects/subjects.js}" defer></script>
+<script th:src="@{/product/assets/shared/subject-dialog.js}" defer></script>
 </body>
 </html>

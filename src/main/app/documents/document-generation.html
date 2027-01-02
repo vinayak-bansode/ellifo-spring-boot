@@ -24,7 +24,7 @@
       <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
       <section class="documents-page" th:attr="data-document-path=${currentPath}">
         <header class="documents-heading">
-          <div><span class="documents-kicker">DOCUMENT CENTER</span><h2 data-doc-title>Document templates</h2>
+          <div><span class="documents-kicker" th:text="${activeNav == 'report-cards' ? 'ASSESSMENTS' : 'DOCUMENT CENTER'}">DOCUMENT CENTER</span><h2 data-doc-title>Document templates</h2>
             <p data-doc-subtitle>Choose a school document, select students, and generate ready to download PDFs.</p></div>
           <button class="btn btn-outline-secondary secondary-button" type="button" data-doc-refresh>Refresh</button>
         </header>

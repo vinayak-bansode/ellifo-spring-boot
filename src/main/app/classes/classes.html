@@ -5,7 +5,7 @@
   <link rel="stylesheet" th:href="@{/product/assets/shared/theme-colors.css}" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Classes &#183; Ellifo</title>
+    <title th:text="${pageTitle + ' · Ellifo'}">Classes · Ellifo</title>
     <link rel="stylesheet" th:href="@{/product/assets/shared/product.css}" />
     <link rel="stylesheet" th:href="@{/product/assets/shared/product-shell.css}" />
     <link rel="stylesheet" th:href="@{/product/assets/shared/product-controls.css}" />
@@ -21,9 +21,9 @@
       <div class="sidebar-scrim" data-sidebar-close></div>
       <aside th:replace="~{product/fragments/shell :: sidebar('classes')}"></aside>
       <main class="app-main">
-        <header th:replace="~{product/fragments/shell :: topbar('Classes', 'Class and subject setup')}"></header>
-        <div class="academic-page">
-          <section class="academic-toolbar">
+        <header th:replace="~{product/fragments/shell :: topbar(${pageTitle}, ${pageSubtitle})}"></header>
+        <div class="academic-page" th:classappend="${classDetail == true ? 'class-detail-page' : ''}">
+          <section class="academic-toolbar" th:unless="${classDetail == true}">
             <nav class="stream-filters" aria-label="Filter classes by stream">
               <button type="button" class="stream-filter active" data-stream-filter="">All Classes <span th:text="${#lists.size(classes)}">0</span></button>
               <button type="button" class="stream-filter" th:each="stream : ${streamCounts}" th:attr="data-stream-filter=${stream.key}" th:text="${stream.key + ' ' + '(' + stream.value + ')'}">Stream</button>
@@ -37,10 +37,10 @@
           </section>
           <section class="class-grid" data-class-grid>
             <article class="class-card" th:each="schoolClass : ${classes}"
-                th:attr="data-search=${schoolClass.className + ' ' + schoolClass.section + ' ' + schoolClass.stream},data-stream=${schoolClass.stream == null ? '' : schoolClass.stream}">
+                th:attr="data-search=${schoolClass.className + ' ' + schoolClass.section + ' ' + schoolClass.stream},data-stream=${schoolClass.stream == null ? '' : schoolClass.stream},data-class-detail-url=@{/classes/{id}(id=${schoolClass.id})}">
               <header class="class-card-top">
                 <span class="class-icon" aria-hidden="true"><i class="iconsax icon-teacher-copy"></i></span>
-                <div class="class-card-title"><div class="class-title-row"><h3 th:text="${schoolClass.className}">Class 1</h3><span class="class-section" th:if="${schoolClass.section != null and !#strings.isEmpty(schoolClass.section)}" th:text="${'Sec ' + schoolClass.section}">Sec A</span></div><p th:text="${classSubtitles[schoolClass.id]}">Science | Room 12 | No class teacher</p></div>
+                <div class="class-card-title"><div class="class-title-row"><h3><a class="class-detail-link" th:href="@{/classes/{id}(id=${schoolClass.id})}" th:text="${schoolClass.className}">Class 1</a></h3><span class="class-section" th:if="${schoolClass.section != null and !#strings.isEmpty(schoolClass.section)}" th:text="${'Sec ' + schoolClass.section}">Sec A</span></div><p th:text="${classSubtitles[schoolClass.id]}">Science | Room 12 | No class teacher</p></div>
                 <div class="class-actions" th:if="${canEditClass or canDeleteClass or canAddStudent or canViewStudents or canAssignClassTeacher}">
                   <button data-permission="EDIT_STANDARD" type="button" th:if="${canEditClass}" aria-label="Edit class" title="Edit class" data-edit-class th:attr="data-id=${schoolClass.id},data-class-name=${schoolClass.className},data-section=${schoolClass.section},data-stream=${schoolClass.stream},data-room=${schoolClass.roomName}"><i class="iconsax icon-edit-copy" aria-hidden="true"></i></button>
                   <button data-permission="DELETE_STANDARD" type="button" th:if="${canDeleteClass}" aria-label="Delete class" title="Delete class" data-delete-class th:attr="data-id=${schoolClass.id},data-name=${schoolClass.className + (schoolClass.section != null and !#strings.isEmpty(schoolClass.section) ? ' ' + schoolClass.section : '')}"><i class="iconsax icon-trash-copy" aria-hidden="true"></i></button>
@@ -74,6 +74,7 @@
       </main>
     </div>
 
+    <th:block th:fragment="classDialogs">
     <dialog class="edit-dialog class-form-dialog" data-class-dialog>
       <form data-permission="ADD_STANDARD|EDIT_STANDARD" action="#" method="post" class="edit-form class-form-form" data-save-class-form>
         <input type="hidden" name="id" data-form-id />
@@ -130,6 +131,7 @@
         <div class="dialog-actions"><button type="button" class="btn btn-outline-secondary secondary-button" data-close-class-subject-assign>Cancel</button><button type="submit" class="btn btn-primary primary-button">Assign teacher</button></div>
       </form>
     </dialog>
+    </th:block>
     <div th:replace="~{product/fragments/toast :: toast}"></div>
     <script th:src="@{/product/assets/shared/product.js}" defer></script>
     <script th:src="@{/product/page-assets/classes/classes.js}" defer></script>

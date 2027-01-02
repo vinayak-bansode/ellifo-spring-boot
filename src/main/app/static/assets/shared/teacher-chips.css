@@ -1,0 +1,89 @@
+/* Teacher assignment chips shared by Subjects and class details. */
+.subject-teachers {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.teacher-chip {
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 8px 3px 4px;
+  border: 1px solid var(--color-slate-200);
+  border-radius: 999px;
+  background: var(--color-slate-50);
+  color: var(--color-slate-600);
+  font-size: var(--font-caption);
+  white-space: nowrap;
+}
+
+.teacher-chip.class-teacher-chip {
+  border-color: var(--color-amber-100);
+  background: var(--color-amber-50);
+  color: var(--color-amber-800);
+}
+
+.teacher-chip-avatar {
+  width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-primary-50);
+  color: var(--color-primary-600);
+  font-size: var(--font-caption);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.teacher-chip.class-teacher-chip .teacher-chip-avatar {
+  background: var(--color-amber-100);
+  color: var(--color-amber-800);
+}
+
+.teacher-chip small {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--color-violet-50);
+  color: var(--color-blue-900);
+  font-size: var(--font-caption);
+  font-weight: 700;
+}
+
+.teacher-chip-remove-btn {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: currentColor;
+  font-size: 15px;
+  line-height: 1;
+  opacity: 0.65;
+  cursor: pointer;
+}
+
+.teacher-chip-remove-btn:hover {
+  background: color-mix(in srgb, var(--color-slate-900) 8.00%, transparent);
+  opacity: 1;
+}
+
+.no-teacher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
+}
+
+.no-teacher .iconsax {
+  color: var(--color-amber-600);
+  font-size: 15px;
+}
+

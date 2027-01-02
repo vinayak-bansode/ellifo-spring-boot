@@ -139,7 +139,14 @@ public class HomeworkService {
     if (b.getDueDate() != null) h.setDueDate(datetime(b.getDueDate()));
     if (b.getTotalMarks() != null) h.setTotalMarks(b.getTotalMarks());
     if (b.getSubmissionType() != null) h.setSubmissionType(b.getSubmissionType());
+    boolean publishing = h.getStatus() == HomeworkStatus.DRAFT && b.getStatus() == HomeworkStatus.PUBLISHED;
     if (b.getStatus() != null) h.setStatus(b.getStatus());
+    if (publishing)
+      notificationEvents.publish(NotificationEvent.of(
+          "homework", currentOrganizationId(), current.userId(), h.getId(),
+          h.getTitle(), java.util.Objects.toString(h.getDescription(), h.getTitle()),
+          "STANDARD_STUDENTS", List.of(), List.of(h.getStandardId()), List.of(),
+          h.getAcademicYearId()));
     return ApiResponseDto.success("Homework updated successfully", homeworkResponse(homeworks.save(h)));
   }
 

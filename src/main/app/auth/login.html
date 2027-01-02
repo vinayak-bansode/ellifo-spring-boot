@@ -138,9 +138,10 @@
               class="school-selection"
               th:unless="${tenantOrganizationId != null}"
               ><span class="input-label">School</span>
-              <select name="organizationId" aria-label="School" required>
+              <select name="organizationId" aria-label="School" required
+                data-school-selector th:data-tenant-domain-suffix="${tenantDomainSuffix}">
                 <option value="">Select your school</option>
-                <option th:each="school : ${loginSchools}" th:value="${school.id}" th:text="${school.name}">School name</option>
+                <option th:each="school : ${loginSchools}" th:value="${school.id}" th:data-school-slug="${school.slug}" th:text="${school.name}">School name</option>
               </select>
             </label>
             <label

@@ -24,6 +24,16 @@
       <div class="academic-page enrollment-config-page" data-enrollment-config-page th:attr="data-config-type=${configurationType}">
         <section class="enrollment-config-card">
           <header class="enrollment-config-heading"><div><span class="module-eyebrow">FORM SETTINGS</span><h1 th:text="${pageTitle}">Form configuration</h1><p>Search fields, enable the fields families can see, and mark required fields.</p></div><span class="enrollment-config-count" data-config-count>Loading fields…</span></header>
+          <section class="enrollment-public-link" aria-label="Share public form">
+            <label for="public-form-url">Public form URL</label>
+            <p>Send this link to families to complete the form without signing in.</p>
+            <div class="enrollment-public-link-controls">
+              <input id="public-form-url" data-public-form-url readonly aria-label="Public form URL" placeholder="Loading public link…" />
+              <a class="enrollment-config-cancel" data-public-form-open target="_blank" rel="noopener noreferrer" hidden>Open form</a>
+              <button type="button" class="enrollment-config-cancel" data-public-form-copy disabled>Copy link</button>
+            </div>
+            <p data-public-form-status role="status"></p>
+          </section>
           <div class="enrollment-config-toolbar"><label class="enrollment-config-search"><i class="iconsax icon-search-normal-copy" aria-hidden="true"></i><input type="search" placeholder="Search fields…" data-config-search aria-label="Search fields" /></label><label class="enrollment-config-select-all"><input type="checkbox" data-config-select-all /><span>Enable all visible fields</span></label></div>
           <div class="enrollment-config-columns"><span>Field</span><span>Enabled</span><span>Required</span></div>
           <div class="enrollment-config-list" data-config-list><div class="enrollment-config-loading">Loading form fields…</div></div>

@@ -70,9 +70,10 @@ public class WebsiteUiController {
     var schools = new java.util.ArrayList<com.ellifo.backend.dto.SchoolLoginOptionDto>();
     for (var school : organizationRepository.findAll(org.springframework.data.domain.Sort.by("name").ascending())) {
       if (school.isActive() && school.getDeletedAt() == null)
-        schools.add(new com.ellifo.backend.dto.SchoolLoginOptionDto(school.getId(), school.getName()));
+        schools.add(new com.ellifo.backend.dto.SchoolLoginOptionDto(school.getId(), school.getName(), school.getSlug()));
     }
     model.addAttribute("loginSchools", schools);
+    model.addAttribute("tenantDomainSuffix", tenantHostResolver.tenantDomainSuffix());
     model.addAttribute("productApiBaseUrl", productApiBaseUrl);
     return "product/auth/login";
   }

@@ -1,0 +1,256 @@
+/* Shared Add/Edit Subject dialog. */
+.subject-form-dialog {
+  width: min(100% - 28px, 500px);
+}
+
+.subject-form-form {
+  gap: 16px;
+  padding: 27px;
+}
+
+.subject-form-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 3px;
+}
+
+.subject-form-heading > .iconsax {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--color-primary-50);
+  color: var(--color-primary-600);
+  font-size: 19px;
+}
+
+.subject-form-heading h2,
+.subject-form-dialog .dialog-heading h2 {
+  margin: 0;
+  color: var(--color-slate-700);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.35px;
+}
+
+.subject-dialog-field,
+.subject-form-dialog .edit-form > label {
+  display: grid;
+  gap: 7px;
+  color: var(--color-slate-600);
+  font-size: var(--font-caption);
+  font-weight: 650;
+}
+
+.subject-dialog-control {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.subject-dialog-control > .iconsax,
+.subject-dialog-control > .subject-field-symbol,
+.subject-dialog-control > .subject-description-icon {
+  position: absolute;
+  z-index: 1;
+  left: 13px;
+  color: var(--color-slate-400);
+  pointer-events: none;
+}
+
+.subject-dialog-control > .iconsax {
+  font-size: 16px;
+}
+
+.subject-dialog-control > .subject-field-symbol {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.subject-dialog-control > .subject-description-icon {
+  top: 13px;
+  width: 17px;
+  height: 17px;
+}
+
+.subject-dialog-control > input,
+.subject-dialog-control > textarea,
+.subject-dialog-control > select,
+.subject-form-dialog .edit-form input:not([type="hidden"]),
+.subject-form-dialog .edit-form select,
+.subject-form-dialog .edit-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-slate-200);
+  border-radius: 9px;
+  outline: none;
+  background: var(--color-slate-50);
+  color: var(--color-slate-700);
+  font: 400 12px/1.45 Inter, Arial, sans-serif;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.subject-dialog-control > input,
+.subject-dialog-control > textarea,
+.subject-dialog-control > select {
+  padding-left: 39px;
+}
+
+.subject-dialog-control > input:focus,
+.subject-dialog-control > textarea:focus,
+.subject-dialog-control > select:focus,
+.subject-form-dialog .edit-form input:focus,
+.subject-form-dialog .edit-form select:focus,
+.subject-form-dialog .edit-form textarea:focus {
+  border-color: var(--color-primary-500);
+  outline: none;
+  background: var(--color-white);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-500) 10.00%, transparent);
+}
+
+.subject-dialog-control > input::placeholder,
+.subject-dialog-control > textarea::placeholder,
+.subject-form-dialog .edit-form input::placeholder,
+.subject-form-dialog .edit-form textarea::placeholder {
+  color: var(--color-slate-400);
+  opacity: 1;
+}
+
+.subject-dialog-control > textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.subject-description-control {
+  align-items: flex-start;
+}
+
+.subject-dialog-control > .ellifo-dropdown,
+.subject-dialog-control > .ellifo-dropdown .ellifo-dropdown-trigger {
+  width: 100%;
+}
+
+.subject-dialog-control > .ellifo-dropdown .ellifo-dropdown-trigger {
+  min-height: 44px;
+  padding-left: 39px;
+  border-radius: 9px;
+  background: var(--color-slate-50);
+  font-size: 12px;
+}
+
+.subject-elective-card {
+  overflow: hidden;
+  border: 1px solid var(--color-slate-200);
+  border-radius: 11px;
+  background: var(--color-slate-50);
+}
+
+.subject-elective-label {
+  position: relative;
+  min-height: 67px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 14px;
+  cursor: pointer;
+}
+
+.subject-elective-label > span:first-child {
+  display: grid;
+  gap: 4px;
+}
+
+.subject-elective-label strong {
+  color: var(--color-slate-600);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.subject-elective-label small {
+  color: var(--color-slate-400);
+  font-size: var(--font-caption);
+  line-height: 1.4;
+}
+
+.subject-elective-label > input[type="checkbox"] {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  z-index: 2;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  opacity: 0;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.subject-switch {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--color-slate-300);
+  transition: background 0.16s ease;
+}
+
+.subject-switch::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-white);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--color-slate-900) 20.00%, transparent);
+  content: "";
+  transition: transform 0.16s ease;
+}
+
+.subject-elective-label > input:checked + .subject-switch {
+  background: var(--color-primary-500);
+}
+
+.subject-elective-label > input:checked + .subject-switch::after {
+  transform: translateX(16px);
+}
+
+.subject-elective-label > input:focus-visible + .subject-switch {
+  outline: 3px solid color-mix(in srgb, var(--color-primary-600) 20.00%, transparent);
+  outline-offset: 2px;
+}
+
+.subject-active-setting {
+  display: flex !important;
+  align-items: center;
+  gap: 8px !important;
+  color: var(--color-slate-500) !important;
+  font-size: 12px !important;
+}
+
+.subject-active-setting[hidden] {
+  display: none !important;
+}
+
+.subject-active-setting input {
+  width: 16px !important;
+  height: 16px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  accent-color: var(--color-primary-600);
+}
+
+
+.subject-form-dialog .dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 4px; }
+.subject-form-dialog .dialog-actions button { min-height: 42px; padding: 0 15px; border-radius: 9px; font-size: 12px; font-weight: 650; }
+.subject-form-dialog .primary-button { background: var(--color-primary-600); color: var(--color-white); }
+@media(max-width:600px) { .subject-form-dialog .subject-form-form { padding: 19px; } }

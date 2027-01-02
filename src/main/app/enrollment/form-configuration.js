@@ -19,6 +19,31 @@
     if (!response.ok || result?.success === false) throw new Error(result?.message || `Request failed (${response.status}).`);
     return result?.data ?? result;
   }
+  const publicUrl = page.querySelector('[data-public-form-url]');
+  const openForm = page.querySelector('[data-public-form-open]');
+  const copyLink = page.querySelector('[data-public-form-copy]');
+  const linkStatus = page.querySelector('[data-public-form-status]');
+  request('/api/organizations/public-token').then((result) => {
+    if (!result?.public_token) throw new Error('Public form link is unavailable.');
+    const formType = type === 'admissions' ? 'admission' : 'enquiry';
+    publicUrl.value = new URL(`/public/${formType}/${encodeURIComponent(result.public_token)}/form`, window.location.origin).href;
+    openForm.href = publicUrl.value;
+    openForm.hidden = false;
+    copyLink.disabled = false;
+  }).catch((failure) => {
+    publicUrl.placeholder = 'Public link unavailable';
+    linkStatus.textContent = failure.message;
+  });
+  copyLink.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(publicUrl.value);
+      linkStatus.textContent = 'Link copied.';
+    } catch (_) {
+      publicUrl.focus();
+      publicUrl.select();
+      linkStatus.textContent = 'Select and copy the URL to share it.';
+    }
+  });
   function visibleFields() {
     const normalized = query.trim().toLowerCase();
     return fields.map((field, index) => ({ field, index })).filter(({ field }) => !normalized || `${field.label || ''} ${field.name || ''} ${field.type || ''}`.toLowerCase().includes(normalized));

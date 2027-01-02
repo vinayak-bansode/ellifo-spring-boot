@@ -25,8 +25,8 @@ class WebsiteUiControllerTest {
 
   @Test
   void genericLoginProvidesNamedSchoolChoices() {
-    var schools = java.util.List.of(new com.ellifo.backend.dto.SchoolLoginOptionDto(7, "Model School"));
-    Organization school = new Organization(); school.setId(7); school.setName("Model School"); school.setActive(true);
+    var schools = java.util.List.of(new com.ellifo.backend.dto.SchoolLoginOptionDto(7, "Model School", "model-school"));
+    Organization school = new Organization(); school.setId(7); school.setName("Model School"); school.setActive(true); school.setSlug("model-school");
     when(organizations.findAll(org.mockito.ArgumentMatchers.any(org.springframework.data.domain.Sort.class)))
         .thenReturn(java.util.List.of(school));
     var request = new MockHttpServletRequest(); request.setServerName("localhost");
@@ -37,14 +37,15 @@ class WebsiteUiControllerTest {
 
   @Test
   void platformHostLoginAlsoProvidesSchoolChoices() {
-    var schools = java.util.List.of(new com.ellifo.backend.dto.SchoolLoginOptionDto(7, "Model School"));
-    Organization school = new Organization(); school.setId(7); school.setName("Model School"); school.setActive(true);
+    var schools = java.util.List.of(new com.ellifo.backend.dto.SchoolLoginOptionDto(7, "Model School", "model-school"));
+    Organization school = new Organization(); school.setId(7); school.setName("Model School"); school.setActive(true); school.setSlug("model-school");
     when(organizations.findAll(org.mockito.ArgumentMatchers.any(org.springframework.data.domain.Sort.class)))
         .thenReturn(java.util.List.of(school));
     var request = new MockHttpServletRequest(); request.setServerName("app.localhost");
     var model = new ConcurrentModel();
     assertThat(controller.login(request, null, model)).isEqualTo("product/auth/login");
-    assertThat(model).containsEntry("loginSchools", schools);
+    assertThat(model).containsEntry("loginSchools", schools)
+        .containsEntry("tenantDomainSuffix", "localhost");
   }
 
   @Test
