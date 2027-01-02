@@ -124,10 +124,12 @@ public class AcademicPlannerService {
     AcademicPlanner p = repository
         .findScoped(currentUserService.organizationId(), id)
         .orElseThrow(() -> notFound("Planner entry not found"));
+    AcademicPlannerStatus before = p.getStatus();
     p.setStatus(status);
     p.setUpdatedAt(Instant.now());
     AcademicPlanner saved = repository.save(p);
-    publishPlanner(saved);
+    if (before != AcademicPlannerStatus.Published && status == AcademicPlannerStatus.Published)
+      publishPlanner(saved);
     return ApiResponseDto.success("Status updated successfully", toAcademicPlannerResponse(saved));
   }
 
@@ -242,9 +244,7 @@ public class AcademicPlannerService {
   }
 
   private void publishPlanner(AcademicPlanner p) {
-    if (p.getStatus() != AcademicPlannerStatus.Published
-        || (p.getType() != AcademicPlannerType.Announcement
-            && p.getType() != AcademicPlannerType.Holiday))
+    if (p.getStatus() != AcademicPlannerStatus.Published)
       return;
     notificationEvents.publish(NotificationEvent.of(
         p.getType().name().toLowerCase(Locale.ROOT),

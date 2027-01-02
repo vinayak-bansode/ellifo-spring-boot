@@ -208,6 +208,18 @@
                 autocomplete="email"
                 placeholder="you@school.edu"
             /></label>
+            <input th:if="${tenantOrganizationId != null}" type="hidden"
+              data-reset-school th:value="${tenantOrganizationId}" />
+            <label th:if="${tenantOrganizationId != null}">School
+              <input type="text" th:value="${tenantOrganizationName}" readonly />
+            </label>
+            <label th:unless="${tenantOrganizationId != null}">School
+              <select data-reset-school aria-label="School for password reset" required>
+                <option value="">Select your school</option>
+                <option th:each="school : ${loginSchools}" th:value="${school.id}"
+                  th:text="${school.name}">School name</option>
+              </select>
+            </label>
             <div class="forgot-otp" data-forgot-otp hidden>
               <label
                 >Verification code<input

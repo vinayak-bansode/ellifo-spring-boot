@@ -80,8 +80,9 @@
               </label>
               <div class="registration-field-pair">
                 <label class="registration-field">Portal address <b>*</b>
-                  <span class="registration-input-wrap slug-control"><i class="iconsax icon-building-copy" aria-hidden="true"></i><input name="organizationSlug" autocomplete="off" required minlength="3" pattern="[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])?" maxlength="63" placeholder="your-subdomain" /><span class="slug-suffix" th:text="${tenantDomainSuffix}">.localhost</span></span>
-                  <small class="portal-preview"><i class="iconsax icon-link-copy" aria-hidden="true"></i> Portal URL: <b data-tenant-preview>your-subdomain.localhost</b></small>
+                  <span class="registration-input-wrap slug-control"><i class="iconsax icon-building-copy" aria-hidden="true"></i><input name="organizationSlug" autocomplete="off" required minlength="2" pattern="[a-z0-9][a-z0-9\-]{0,4}[a-z0-9]" maxlength="6" placeholder="apsc" aria-describedby="school-code-help" title="Use 2–6 lowercase letters, numbers, or internal hyphens" /><span class="slug-suffix" th:text="${tenantDomainSuffix}">.localhost</span></span>
+                  <small id="school-code-help">Choose a unique school code, 2–6 characters (e.g. apsc).</small>
+                  <small class="portal-preview"><i class="iconsax icon-link-copy" aria-hidden="true"></i> Portal URL: <b data-tenant-preview>apsc.localhost</b></small>
                 </label>
                 <label class="registration-field">Institution type <b>*</b>
                   <select class="form-select ui-select registration-select" name="organizationType" data-native-dropdown="true" required>

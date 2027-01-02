@@ -119,7 +119,7 @@ public class HomeworkService {
           "homework", currentOrganizationId(), current.userId(), saved.getId(),
           saved.getTitle(), java.util.Objects.toString(saved.getDescription(), saved.getTitle()),
           "STANDARD_STUDENTS", List.of(), List.of(saved.getStandardId()), List.of(),
-          saved.getAcademicYearId()));
+          saved.getAcademicYearId()).withSubject(saved.getSubjectId()));
     Map<String, Object> response = homeworkResponse(saved);
     return ApiResponseDto.success("Homework created successfully", response)
         .withExtra("homework", response);
@@ -146,7 +146,7 @@ public class HomeworkService {
           "homework", currentOrganizationId(), current.userId(), h.getId(),
           h.getTitle(), java.util.Objects.toString(h.getDescription(), h.getTitle()),
           "STANDARD_STUDENTS", List.of(), List.of(h.getStandardId()), List.of(),
-          h.getAcademicYearId()));
+          h.getAcademicYearId()).withSubject(h.getSubjectId()));
     return ApiResponseDto.success("Homework updated successfully", homeworkResponse(homeworks.save(h)));
   }
 
@@ -387,6 +387,12 @@ public class HomeworkService {
       pendingNotifications.add(n);
     }
     notifications.saveAll(pendingNotifications);
+    notificationEvents.publish(NotificationEvent.of(
+        "homework", currentOrganizationId(), current.userId(), h.getId(),
+        "Homework reminder: " + h.getTitle(),
+        "Reminder: homework is due " + h.getDueDate().toLocalDate() + ".",
+        "STANDARD_STUDENTS", List.of(), List.of(h.getStandardId()), List.of(),
+        h.getAcademicYearId()).withSubject(h.getSubjectId()));
     return ApiResponseDto.success(
         "Homework reminders queued",
         Map.of("homework_id", id, "recipients", recipientIds.size(), "sent", recipientIds.size()));

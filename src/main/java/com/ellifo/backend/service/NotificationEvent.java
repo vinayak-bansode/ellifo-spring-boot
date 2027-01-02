@@ -13,7 +13,8 @@ public record NotificationEvent(
     List<Integer> recipientIds,
     List<Integer> standardIds,
     List<Integer> targetAudience,
-    Integer academicYearId) {
+    Integer academicYearId,
+    Integer subjectId) {
   public static NotificationEvent of(
       String type, Integer organizationId, Integer sentBy, Integer referenceId,
       String title, String body, String recipientMode,
@@ -23,6 +24,11 @@ public record NotificationEvent(
         recipientMode, recipientIds == null ? List.of() : recipientIds,
         standardIds == null ? List.of() : standardIds,
         targetAudience == null ? List.of() : targetAudience,
-        academicYearId);
+        academicYearId, null);
+  }
+
+  public NotificationEvent withSubject(Integer subjectId) {
+    return new NotificationEvent(type, organizationId, sentBy, referenceId, title, body,
+        recipientMode, recipientIds, standardIds, targetAudience, academicYearId, subjectId);
   }
 }

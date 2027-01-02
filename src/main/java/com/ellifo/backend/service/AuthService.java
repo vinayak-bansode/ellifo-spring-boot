@@ -83,6 +83,11 @@ public class AuthService {
     RegisterRequest.UserInput userInput = request.user();
     RegisterRequest.OrganizationInput organizationInput = request.organization();
     String email = userInput.email().trim().toLowerCase();
+    String slug = organizationInput.slug();
+    if (slug == null || !slug.matches("[a-z0-9][a-z0-9-]{0,4}[a-z0-9]")) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+          "School code must be 2–6 lowercase letters, numbers, or internal hyphens");
+    }
     validateRegistrationUniqueness(email, organizationInput.slug());
     Organization organization = createOrganization(organizationInput);
     organization.setEmail(email);
@@ -470,7 +475,13 @@ public class AuthService {
   public Map<String, Object> sendOtp(OtpRequest request) {
     String email = request.email().trim().toLowerCase();
     String otpType = normalizeOtpType(request.type());
-    User user = userRepository.findAllByEmailIgnoreCase(email).stream().findFirst().orElse(null);
+    List<User> accounts = request.organizationId() == null || !"PASSWORD_RESET".equals(otpType)
+        ? userRepository.findAllByEmailIgnoreCase(email)
+        : userRepository.findAllByOrganization_IdAndEmailIgnoreCase(request.organizationId(), email);
+    if ("PASSWORD_RESET".equals(otpType) && accounts.size() > 1) {
+      return Map.of("success", false, "message", "Select your school to reset your password.");
+    }
+    User user = accounts.stream().findFirst().orElse(null);
     if ("ACCOUNT_VERIFICATION".equals(otpType) && user != null) {
       return Map.of("success", false, "message", "Email is already registered.");
     }
@@ -519,10 +530,18 @@ public class AuthService {
                     request.providedCode().trim(),
                     otpType,
                     Instant.now())
+                .filter(otp -> !"PASSWORD_RESET".equals(otpType)
+                    || matchesResetOrganization(otp, request.organizationId()))
                 .isPresent();
     return valid
         ? Map.of("success", true, "message", "OTP verified successfully")
         : Map.of("success", false, "message", "Invalid or expired OTP");
+  }
+
+  private boolean matchesResetOrganization(Otp otp, Integer organizationId) {
+    return organizationId == null || (otp.getUser() != null
+        && otp.getUser().getOrganization() != null
+        && organizationId.equals(otp.getUser().getOrganization().getId()));
   }
 
   private String normalizeOtpType(String rawType) {
@@ -550,7 +569,8 @@ public class AuthService {
                     "PASSWORD_RESET",
                     Instant.now())
                 .orElse(null);
-    if (otp == null) return Map.of("success", false, "message", "Invalid or expired OTP");
+    if (otp == null || !matchesResetOrganization(otp, request.organizationId()))
+      return Map.of("success", false, "message", "Invalid or expired OTP");
     User user = otp.getUser();
     if (user == null || !user.getEmail().equalsIgnoreCase(request.email().trim())) {
       return Map.of("success", false, "message", "Invalid or expired OTP");

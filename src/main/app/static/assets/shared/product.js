@@ -189,16 +189,16 @@
   const preview = document.querySelector("[data-tenant-preview]");
   const updatePreview = () => {
     if (preview)
-      preview.textContent = `${slug?.value || "your-school"}${suffix}`;
+      preview.textContent = `${slug?.value || "apsc"}${suffix}`;
   };
   name?.addEventListener("input", () => {
     if (slug?.dataset.edited === "true") return;
-    slug.value = name.value
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "")
-      .slice(0, 63);
+    if (!slug) return;
+    const words = name.value.toLowerCase().match(/[a-z0-9]+/g) || [];
+    const significant = words.filter((word) => !["and", "of", "the"].includes(word));
+    const parts = significant.length ? significant : words;
+    const suggestion = parts.length > 1 ? parts.map((word) => word[0]).join("") : parts[0] || "";
+    slug.value = (suggestion.length >= 2 ? suggestion : words.join("")).slice(0, 6);
     updatePreview();
   });
   slug?.addEventListener("input", () => {
@@ -270,6 +270,15 @@
           'form[data-auth-mode="login"] input[name="email"]',
         )?.value || "";
       forgotStep = "email";
+      const school = document.querySelector("[data-reset-school]");
+      school.value = document.querySelector('form[data-auth-mode="login"]').elements.organizationId?.value || "";
+      school.disabled = false;
+      emailInput.disabled = false;
+      document.querySelector("[data-forgot-otp]").hidden = true;
+      document.querySelector("[data-reset-otp]").value = "";
+      document.querySelector("[data-reset-password]").value = "";
+      document.querySelector("[data-forgot-action]").textContent = "Send code";
+      document.querySelector(".forgot-panel > p").textContent = "We'll send a verification code to your email to confirm it's you.";
       forgotPanel.hidden = false;
       document.querySelector('.auth-card form[data-auth-mode="login"]').hidden =
         true;
@@ -287,6 +296,12 @@
       const form = document.querySelector('form[data-auth-mode="login"]');
       const button = event.currentTarget;
       const email = document.querySelector("[data-reset-email]").value.trim();
+      const school = document.querySelector("[data-reset-school]");
+      const organizationId = school.value ? Number(school.value) : null;
+      if (!organizationId) {
+        showAlert(form, "Select your school.");
+        return;
+      }
       if (!email) {
         showAlert(form, "Enter your account email.");
         return;
@@ -296,9 +311,11 @@
         if (forgotStep === "email") {
           await requestJson(
             form.dataset.apiUrl.replace("/auth/login", "/auth/send-otp"),
-            { email, type: "PASSWORD_RESET" },
+            { email, type: "PASSWORD_RESET", organization_id: organizationId },
           );
           forgotStep = "reset";
+          school.disabled = true;
+          document.querySelector("[data-reset-email]").disabled = true;
           document.querySelector("[data-forgot-otp]").hidden = false;
           button.textContent = "Reset password";
           const note = document.querySelector(".forgot-panel > p");
@@ -311,12 +328,14 @@
           ).value;
           const result = await requestJson(
             form.dataset.apiUrl.replace("/auth/login", "/auth/reset-password"),
-            { email, type: "PASSWORD_RESET", otp, newPassword: password },
+            { email, type: "PASSWORD_RESET", otp, newPassword: password, organization_id: organizationId },
           );
           if (result.success) {
             forgotPanel.hidden = true;
             form.hidden = false;
-            document.querySelector('input[name="email"]').value = email;
+            form.elements.email.value = email;
+            form.elements.password.value = "";
+            form.elements.organizationId.value = String(organizationId);
             showAlert(
               form,
               "Password updated. Sign in with your new password.",

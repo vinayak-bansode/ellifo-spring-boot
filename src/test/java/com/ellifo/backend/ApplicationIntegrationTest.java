@@ -1124,6 +1124,44 @@ class ApplicationIntegrationTest {
     }
 
     @Test
+    void passwordResetTargetsSelectedSchoolWhenEmailIsShared() throws Exception {
+        Organization otherSchool = new Organization();
+        otherSchool.setName("Other School");
+        otherSchool.setSlug("reset-" + UUID.randomUUID());
+        otherSchool = organizations.saveAndFlush(otherSchool);
+        User other = new User();
+        other.setFirstName("Other");
+        other.setLastName("Admin");
+        other.setEmail(user.getEmail());
+        other.setPassword(encoder.encode(PASSWORD));
+        other.setOrganization(otherSchool);
+        other = users.saveAndFlush(other);
+        when(mailSender.createMimeMessage()).thenReturn(
+                new jakarta.mail.internet.MimeMessage((jakarta.mail.Session) null));
+
+        Map ambiguous = http.postForObject("/auth/send-otp",
+                Map.of("email", user.getEmail()), Map.class);
+        assertThat(ambiguous).containsEntry("success", false);
+        Map sent = http.postForObject("/auth/send-otp", Map.of("email", user.getEmail(),
+                "organization_id", otherSchool.getId()), Map.class);
+        assertThat(sent).containsEntry("success", true);
+        var otp = otps.findAll().stream().filter(row -> row.getEmail().equals(user.getEmail()))
+                .findFirst().orElseThrow();
+        Map wrongSchool = http.postForObject("/auth/reset-password", Map.of("email", user.getEmail(),
+                "otp", otp.getCode(), "newPassword", "new-school-password",
+                "organization_id", organization.getId()), Map.class);
+        assertThat(wrongSchool).containsEntry("success", false);
+        Map reset = http.postForObject("/auth/reset-password", Map.of("email", user.getEmail(),
+                "otp", otp.getCode(), "newPassword", "new-school-password",
+                "organization_id", otherSchool.getId()), Map.class);
+        assertThat(reset).containsEntry("success", true);
+        assertThat(login(PASSWORD).getBody().success()).isTrue();
+        assertThat(http.postForObject("/auth/login", new LoginRequest(user.getEmail(),
+                "new-school-password", otherSchool.getId()), LoginResponse.class).success()).isTrue();
+        assertThat(encoder.matches(PASSWORD, users.findById(user.getId()).orElseThrow().getPassword())).isTrue();
+    }
+
+    @Test
     void refreshAcceptsFlutterBodyAndKeepsItsRefreshTokenUsable() throws Exception {
         String refreshToken = login(PASSWORD).getBody().refreshToken();
         HttpHeaders headers = new HttpHeaders();
@@ -4402,9 +4440,35 @@ class ApplicationIntegrationTest {
     }
 
     @Test
+    void registrationRejectsInvalidAndDuplicateSchoolCodesWithoutCreatingAccounts() {
+        String email = "slug-validation-" + UUID.randomUUID() + "@example.com";
+        organization.setSlug("apsc");
+        organizations.saveAndFlush(organization);
+        Map<String, Object> school = new java.util.HashMap<>();
+        school.put("name", "School Code Validation");
+        Map<String, Object> payload = Map.of("user", Map.of(
+                "first_name", "Fixture", "last_name", "Admin",
+                "email", email, "password", "fixture-password-123"), "organization", school);
+        long count = organizations.count();
+        for (String invalid : List.of("", "a", "abcdefg", "-ab", "ab-", "a b", "AB", "a.b")) {
+            school.put("slug", invalid);
+            assertThat(http.postForEntity("/auth/register", payload, Map.class).getStatusCode())
+                    .as("school code %s", invalid).isEqualTo(HttpStatus.BAD_REQUEST);
+        }
+        school.remove("slug");
+        assertThat(http.postForEntity("/auth/register", payload, Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+        school.put("slug", "apsc");
+        assertThat(http.postForEntity("/auth/register", payload, Map.class).getStatusCode())
+                .isEqualTo(HttpStatus.CONFLICT);
+        assertThat(organizations.count()).isEqualTo(count);
+        assertThat(users.existsByEmailIgnoreCase(email)).isFalse();
+    }
+
+    @Test
     void flutterRegistrationCreatesCurrentYearVerifiedAdminAndCompleteSessionResponse() {
         String email = "registration-" + UUID.randomUUID() + "@example.com";
-        String slug = "school-" + UUID.randomUUID().toString().substring(0, 8);
+        String slug = UUID.randomUUID().toString().substring(0, 6);
         Map<String, Object> payload = Map.of(
                 "user", Map.of(
                         "first_name", "Fixture", "last_name", "Administrator",

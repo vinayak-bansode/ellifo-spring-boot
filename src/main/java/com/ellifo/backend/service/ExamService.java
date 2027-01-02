@@ -106,7 +106,7 @@ public class ExamService {
           "exam", currentOrganizationId(), current.userId(), saved.getId(),
           saved.getTitle(), java.util.Objects.toString(saved.getDescription(), saved.getTitle()),
           "STANDARD_STUDENTS", List.of(), List.of(saved.getStandardId()), List.of(),
-          saved.getAcademicYearId()));
+          saved.getAcademicYearId()).withSubject(saved.getSubjectId()));
     return ApiResponseDto.success("Exam created successfully", toExamResponse(saved));
   }
 
@@ -136,13 +136,13 @@ public class ExamService {
     if (b.result_publish_date() != null) e.setResultPublishDate(b.result_publish_date());
     if (b.status() != null) e.setStatus(b.status());
     Exam saved = exams.save(e);
-    if (before != ExamStatus.PUBLISHED
+    if (before != ExamStatus.ACTIVE && before != ExamStatus.PUBLISHED
         && (saved.getStatus() == ExamStatus.ACTIVE || saved.getStatus() == ExamStatus.PUBLISHED))
       notificationEvents.publish(NotificationEvent.of(
           "exam", currentOrganizationId(), current.userId(), saved.getId(),
           saved.getTitle(), java.util.Objects.toString(saved.getDescription(), saved.getTitle()),
           "STANDARD_STUDENTS", List.of(), List.of(saved.getStandardId()), List.of(),
-          saved.getAcademicYearId()));
+          saved.getAcademicYearId()).withSubject(saved.getSubjectId()));
     return ApiResponseDto.success("Exam updated successfully", toExamResponse(saved));
   }
 
@@ -159,10 +159,19 @@ public class ExamService {
   public ApiResponseDto<?> publish(Integer id) {
     Exam e = requireExam(id);
     requireScope("EDIT", e.getStandardId(), e.getCreatedBy());
+    boolean publishingResults = e.getResultStatus() != ExamResultStatus.PUBLISHED;
     e.setStatus(ExamStatus.PUBLISHED);
     e.setResultStatus(ExamResultStatus.PUBLISHED);
     e.setResultPublishDate(LocalDate.now());
-    return ApiResponseDto.success("Exam results published successfully", toExamResponse(exams.save(e)));
+    Exam saved = exams.save(e);
+    if (publishingResults)
+      notificationEvents.publish(NotificationEvent.of(
+          "exam_result", currentOrganizationId(), current.userId(), saved.getId(),
+          "Exam results published: " + saved.getTitle(),
+          "Results for " + saved.getTitle() + " are now available. Sign in to view them.",
+          "STANDARD_STUDENTS", List.of(), List.of(saved.getStandardId()), List.of(),
+          saved.getAcademicYearId()).withSubject(saved.getSubjectId()));
+    return ApiResponseDto.success("Exam results published successfully", toExamResponse(saved));
   }
 
   private Set<Integer> familyStandards(Integer year) {

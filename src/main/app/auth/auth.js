@@ -170,7 +170,7 @@
     document.querySelector(".slug-suffix")?.textContent?.trim() ||
     ".ellifo.com";
   const updateSlug = () => {
-    const slug = slugInput.value.trim().toLowerCase() || "your-subdomain";
+    const slug = slugInput.value.trim().toLowerCase() || "apsc";
     tenantPreview.textContent = `${slug}${suffix.startsWith(".") ? suffix : `.${suffix}`}`;
   };
   slugInput?.addEventListener("input", updateSlug);

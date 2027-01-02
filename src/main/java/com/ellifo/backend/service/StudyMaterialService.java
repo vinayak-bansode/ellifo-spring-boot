@@ -23,6 +23,7 @@ public class StudyMaterialService {
   private final SubjectRepository subjects;
   private final UserRepository users;
   private final AccessibleDataService accessibleDataService;
+  private final NotificationEventPublisher notificationEvents;
 
   @Transactional(readOnly = true)
   public ApiResponseDto<?> list(StudyMaterialListQueryDto query) {
@@ -85,6 +86,12 @@ public class StudyMaterialService {
     applyStudyMaterialRequest(m, b);
     m.setCreatedAt(Instant.now());
     materials.save(m);
+    notificationEvents.publish(NotificationEvent.of(
+        "study_material", current.organizationId(), current.userId(), m.getId(),
+        "New study material: " + m.getTitle(),
+        "New study material is available. Sign in to view " + m.getTitle() + ".",
+        "STANDARD_STUDENTS", List.of(), List.of(m.getStandardId()), List.of(),
+        m.getAcademicYearId()).withSubject(m.getSubjectId()));
     return ApiResponseDto.success("Study material created successfully", toStudyMaterialResponse(m));
   }
 

@@ -64,6 +64,17 @@ public interface TeacherStandardSubjectRepository
       @Param("subjectId") Integer subjectId,
       @Param("yearId") Integer academicYearId);
 
+  @Query("select distinct u from TeacherStandardSubject a join a.user u"
+      + " where a.organization.id=:org and u.organization.id=:org and u.active=true"
+      + " and a.standard.id in :standards"
+      + " and (:year is null or a.academicYear is null or a.academicYear.id=:year)"
+      + " and (:subject is null or a.classTeacher=true or a.subject is null or a.subject.id=:subject)")
+  List<com.ellifo.backend.entity.User> findNotificationTeachers(
+      @Param("org") Integer organizationId,
+      @Param("standards") List<Integer> standardIds,
+      @Param("year") Integer academicYearId,
+      @Param("subject") Integer subjectId);
+
   boolean existsByOrganization_IdAndUser_IdAndStandard_IdAndClassTeacherTrue(
       Integer organizationId, Integer userId, Integer standardId);
 
